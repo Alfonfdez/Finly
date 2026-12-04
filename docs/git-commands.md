@@ -19,23 +19,33 @@ opencode is only allowed to run **read-only** git commands (e.g., `git status`, 
 
 ## Commit Message Generation
 
-When the user says **"give me the commit message"**, run these two commands:
+This runs **after every implementation**, not only when the developer asks for it.
+Before reporting done, inspect the work with these read-only commands:
 
 ```bash
-git status
+git status --short
 git diff --stat
+git diff --cached --stat
 ```
 
-With this info, generate:
-1. A **branch name** following the project convention (`feature/`, `fix/`, `refactor/`, `chore/`, `docs/`)
-2. A **commit message** in Conventional Commits format:
+Then reply with exactly two copy-paste blocks:
+
+1. **Branch**, following the project convention (`feature/NNN-description`, `fix/`, `refactor/`, `chore/`, `docs/`).
+2. **Commit message**, Conventional Commits with a bullet body:
+
    ```
    <type>(<scope>): <description>
+
+   - What changed and why, one bullet per real change.
+   - New/removed files and the tests that cover them.
    ```
+
    - Types: `feat`, `fix`, `refactor`, `docs`, `style`, `test`, `chore`
    - Scope is optional (e.g., `feat(accounts):`, `fix(home):`)
    - Description in English, imperative mood, lowercase, no period
-   - Max 50 chars for subject line
+   - Max 50 chars for the subject line
+
+Name untracked paths the developer must `git add` (e.g. `?? FinlyApp/src/hooks/useFoo.ts`) and warn about anything already staged. Use repo-relative paths (`FinlyApp/src/...`, `spec/...`), never absolute paths.
 
 ### Branch-name-only requests
 

@@ -43,6 +43,21 @@ Types: `feat`, `fix`, `refactor`, `docs`, `style`, `test`, `chore`
 - Description in English, imperative mood, lowercase, no period
 - Max 50 chars for subject line
 
+### After every implementation
+- Before reporting done, inspect the work with the read-only commands `git status --short`, `git diff --stat` and `git diff --cached --stat`.
+- Then reply with exactly two copy-paste blocks:
+  1. **Branch:** the suggested branch name (`feature/NNN-description`, `fix/...`, `docs/...`, `refactor/...`, `chore/...`).
+  2. **Commit message:** Conventional Commit (subject <= 50 chars) whose body is a bullet list of the actual changes — behaviour, files, tests — never a generic summary:
+     ```
+     fix(scope): short imperative subject
+
+     - What changed and why, one bullet per real change.
+     - New/removed files and the tests that cover them.
+     ```
+- Name untracked paths the developer must `git add` (e.g. `?? FinlyApp/src/hooks/useFoo.ts`) and warn about anything already staged.
+- Use repo-relative paths (`FinlyApp/src/...`, `spec/...`), never absolute paths.
+- This applies to every implementation, not only when the developer asks for a commit message. Never run the git write commands (`commit`, `push`, `pull`, `fetch`, `checkout`, `merge`, `rebase`, `tag`).
+
 ## CHANGELOG
 Every code/asset change appends an entry to `docs/changelog.md`. **Always use the script** (never hand-edit):
 ```bash
