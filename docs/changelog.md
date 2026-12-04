@@ -4842,3 +4842,7 @@
 - Retry a statement once when it fails with `ERR_USING_RELEASED_SHARED_OBJECT` (raised while preparing, before any SQL runs) and log it with the new `ERROR_PREFIXES.statementRetry`.
 - Stop showing the generic error modal for background refresh failures in `AppContext`: log the failure and keep the last good data, so a transient refresh error no longer looks like a failed save.
 - Tests: statements never overlap, a transaction runs its statements inline, an external write waits for the open transaction, one retry for the released-object code and none for other errors; the AppContext refresh-failure test now asserts the log and no modal.
+
+[2026-12-04] docs | AGENTS.md, docs/git-commands.md
+- Document the commit workflow: after every implementation the agent inspects `git status --short`, `git diff --stat` and `git diff --cached --stat` and replies with a branch name plus a Conventional Commit whose body lists the real changes.
+- AGENTS.md gains an After every implementation subsection; `docs/git-commands.md` now runs on every change (not only on request), names untracked paths, warns about staged files and requires repo-relative paths, mirroring the Listly convention.
