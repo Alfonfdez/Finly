@@ -1674,3 +1674,16 @@ Applied 2026-11-26:
 - `npm run test:all` green (195 files / 1700 tests).
 
 Spec: spec/features/004-add-transaction-screen/, spec/features/005-add-category-screen/.
+
+## Database statement queue and silent refresh failures
+Status: completed.
+
+Applied 2026-12-04:
+- Every single statement now shares the queue with explicit transactions (`runStatement` in `transactionQueue.ts`, wired into both engines), so two expo-sqlite `prepareAsync`/`finalizeAsync` pairs can no longer overlap on the one SQLite connection. The race surfaced on device as `ERR_USING_RELEASED_SHARED_OBJECT` ("Cannot use shared object that was already released") in the Home refresh, followed by the generic error modal even though the transaction had been saved.
+- Statements run inline while a queued task holds the queue (a transaction's own statements, or a read issued while one is open); that keeps expo-sqlite's "statements join the open transaction" semantics and avoids a self-queue deadlock. Standalone writes keep going through `withTransaction`/`serializeWrites`, so an external write waits for an open transaction instead of joining it.
+- A statement that fails with `ERR_USING_RELEASED_SHARED_OBJECT` (raised while preparing, before any SQL runs) is retried once and logged with the new `ERROR_PREFIXES.statementRetry` prefix.
+- `AppContext`'s background refresh no longer shows the generic error modal: it logs the failure and keeps the last good data, so a transient refresh error can no longer look like a failed save. The initial load (`loadError`) and user-initiated refreshes keep their alerts.
+- Tests: statements never overlap, a transaction's statements run inline, an external write waits for the open transaction, one retry for the released-object code and none for other errors; `AppContext` now asserts the refresh failure is logged without a modal.
+- `npm run test:all` green (195 files / 1705 tests).
+
+Spec: none (database concurrency fix).

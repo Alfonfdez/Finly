@@ -4836,3 +4836,9 @@
 [2026-11-26] docs | docs/upgrade-testing.md, spec/constitution/3-roadmap.md
 - Record the 2.2.1 verification: EAS 2.2.0 (versionCode 3) upgraded in place to 2.2.1 (versionCode 4) with the data preserved and the drawer showing v2.2.1, plus the confirmed category-pin behavior for Family and Games (outside the usage top 7).
 - List the 2.2.1 EAS build IDs (Android 15cf9553, iOS simulator 814e8a59) and the published v2.2.1 GitHub release, and note that the full backup round-trip and sort-preference persistence were not re-verified.
+
+[2026-12-04] fix | FinlyApp/src/database/transactionQueue.ts, FinlyApp/src/utils/errors.ts, FinlyApp/src/context/AppContext.tsx, FinlyApp/tests/database/transactionQueue.test.ts, FinlyApp/tests/utils/errors.test.ts, FinlyApp/tests/context/AppContext.test.tsx, spec/constitution/3-roadmap.md, AGENTS.md
+- Queue every statement on the shared database queue (`runStatement`) so two expo-sqlite prepare/execute/finalize pairs can no longer overlap on the single connection; statements run inline while a queued transaction or serialized write holds the queue, which keeps the join-the-transaction semantics and avoids a self-queue deadlock.
+- Retry a statement once when it fails with `ERR_USING_RELEASED_SHARED_OBJECT` (raised while preparing, before any SQL runs) and log it with the new `ERROR_PREFIXES.statementRetry`.
+- Stop showing the generic error modal for background refresh failures in `AppContext`: log the failure and keep the last good data, so a transient refresh error no longer looks like a failed save.
+- Tests: statements never overlap, a transaction runs its statements inline, an external write waits for the open transaction, one retry for the released-object code and none for other errors; the AppContext refresh-failure test now asserts the log and no modal.
