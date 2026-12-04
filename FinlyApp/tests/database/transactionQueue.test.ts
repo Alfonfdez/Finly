@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { runExclusiveDb, serializeTransactions } from '../../src/database/transactionQueue';
+import { describe, it, expect, vi } from 'vitest';
+import { runExclusiveDb, runExclusiveWrite, runStatement, serializeTransactions } from '../../src/database/transactionQueue';
 import type { DatabaseHandle } from '../../src/database/types';
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -105,5 +105,100 @@ describe('serializeTransactions', () => {
 
     expect(maxActive).toBe(1);
     expect(events).toEqual(['start', 'end', 'start', 'end']);
+  });
+});
+
+describe('runStatement', () => {
+  it('never lets two statements overlap on the connection', async () => {
+    let active = 0;
+    let maxActive = 0;
+
+    const statement = (label: string) => runStatement(async () => {
+      active += 1;
+      maxActive = Math.max(maxActive, active);
+      await sleep(5);
+      active -= 1;
+      return label;
+    });
+
+    await expect(Promise.all([
+      statement('a'),
+      statement('b'),
+      statement('c'),
+    ])).resolves.toEqual(['a', 'b', 'c']);
+
+    expect(maxActive).toBe(1);
+  });
+
+  it('runs the statements a transaction issues inline instead of deadlocking', async () => {
+    const issued: string[] = [];
+    const db = serializeTransactions(fakeHandle({
+      runAsync: async source => {
+        issued.push(source);
+        return { lastInsertRowId: 1, changes: 1 };
+      },
+    }));
+
+    const result = await Promise.race([
+      db.withTransactionAsync(async () => { await db.runAsync('INSERT INTO t VALUES (1)'); }),
+      sleep(1000).then(() => 'timeout' as const),
+    ]);
+
+    expect(result).not.toBe('timeout');
+    expect(issued).toEqual(['INSERT INTO t VALUES (1)']);
+  });
+
+  it('makes an external write operation wait for the open transaction', async () => {
+    const events: string[] = [];
+    const db = serializeTransactions(fakeHandle({
+      withTransactionAsync: async task => {
+        events.push('tx:start');
+        await sleep(20);
+        await task();
+        events.push('tx:end');
+      },
+    }));
+
+    const tx = db.withTransactionAsync(async () => {});
+    await sleep(1);
+    const write = runExclusiveWrite(async () => { events.push('write'); });
+    await Promise.all([tx, write]);
+
+    expect(events).toEqual(['tx:start', 'tx:end', 'write']);
+  });
+
+  it('retries a statement once after a released shared object error', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    let calls = 0;
+    const db = serializeTransactions(fakeHandle({
+      getAllAsync: async <T = unknown>() => {
+        calls += 1;
+        if (calls === 1) {
+          throw Object.assign(new Error('prepareAsync rejected'), { code: 'ERR_USING_RELEASED_SHARED_OBJECT' });
+        }
+        return ['ok'] as unknown as T[];
+      },
+    }));
+
+    try {
+      await expect(db.getAllAsync('SELECT 1')).resolves.toEqual(['ok']);
+      expect(calls).toBe(2);
+      expect(logged).toHaveBeenCalledTimes(1);
+    } finally {
+      logged.mockRestore();
+    }
+  });
+
+  it('does not retry other errors', async () => {
+    let calls = 0;
+    const db = serializeTransactions(fakeHandle({
+      getAllAsync: async () => {
+        calls += 1;
+        throw new Error('no such table: nope');
+      },
+    }));
+
+    await expect(db.getAllAsync('SELECT 1')).rejects.toThrow('no such table: nope');
+    expect(calls).toBe(1);
   });
 });

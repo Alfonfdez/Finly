@@ -245,15 +245,22 @@ describe('AppProvider', () => {
     expect(ok).toBe(false);
   });
 
-  it('surfaces a refresh failure to the user', async () => {
+  it('logs a background refresh failure without a modal', async () => {
     const alertSpy = vi.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { result } = await renderHook(() => useApp(), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     mockGetBalances.mockRejectedValueOnce(new Error('refresh failed'));
     await act(async () => { result.current.refresh(); });
-    await waitFor(() => expect(alertSpy).toHaveBeenCalled());
+    await waitFor(() => expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining('Failed to refresh data'),
+      expect.anything(),
+    ));
 
+    expect(alertSpy).not.toHaveBeenCalled();
+
+    errorSpy.mockRestore();
     alertSpy.mockRestore();
   });
 

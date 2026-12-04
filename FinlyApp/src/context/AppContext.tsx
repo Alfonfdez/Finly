@@ -243,8 +243,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
           ),
         );
       } catch (error) {
+        // Background refresh: keep the last good data and let the next refresh
+        // retry. A modal here reads as "your last action failed", which is wrong —
+        // the write that triggered the refresh was already committed.
         logError(ERROR_PREFIXES.dataRefresh, error);
-        if (active) showErrorAlert();
       }
     }
     refreshAll();
