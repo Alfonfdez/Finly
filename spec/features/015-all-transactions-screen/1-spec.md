@@ -30,6 +30,7 @@
 
 - Same as 014 (section 2).
 - The default account is the one selected on HomeScreen (`activeAccount` from `AppContext`), including Total.
+- If the selected account is deleted, the filter falls back to the active account, the first regular account or Total, instead of hiding every row.
 - **Total account behavior**: when the selected account is Total, the `account_id` filter is skipped and all transactions for the active filters are shown.
 - **AccountModal**: includes Total as a selectable option alongside all other accounts.
 - Below the account selector, the total balance is shown:
