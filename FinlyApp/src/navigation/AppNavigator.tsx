@@ -82,6 +82,7 @@ const HeaderTitle = memo(function HeaderTitle({
   const maxWidth = Math.max(140, width - (wide ? 100 : 150) - (reserveRight ? HEADER_ACTION_WIDTH : 0));
   return (
     <Text
+      accessibilityLabel={label}
       numberOfLines={2}
       ellipsizeMode="tail"
       allowFontScaling={false}

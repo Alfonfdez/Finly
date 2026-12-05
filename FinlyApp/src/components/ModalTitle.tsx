@@ -20,6 +20,7 @@ export default function ModalTitle({ title, icon, align = 'center', style }: Pro
   return (
     <Text
       accessibilityRole="header"
+      accessibilityLabel={title}
       style={[styles.title, { color: c.text, fontSize: fs(size), textAlign: align }, style]}
     >
       {icon != null && (
