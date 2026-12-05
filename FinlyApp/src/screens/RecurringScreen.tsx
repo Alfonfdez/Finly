@@ -25,7 +25,7 @@ import { useApp } from '../context/AppContext';
 import { useFocusLoad } from '../hooks/useFocusLoad';
 import { useSortPreference } from '../hooks/useSortPreference';
 import { useSelectAndSearch } from '../hooks/useSelectAndSearch';
-import { useSelectableScreen } from '../hooks/useSelectableScreen';
+import { useSelectableList } from '../hooks/useSelectableList';
 import { useSearchFilter } from '../hooks/useSearchFilter';
 import { useBulkDelete } from '../hooks/useBulkDelete';
 import { t, getDisplayCategoryName } from '../i18n';
@@ -114,22 +114,9 @@ export default function RecurringScreen() {
   const {
     searchActive, searchText, setSearchText,
     selectMode, selectedIds,
-    toggleItem, reconcileSelection, exitSelectMode,
-    toggleSelectMode, toggleSearch, closeSearch,
+    toggleItem, exitSelectMode,
+    closeSearch,
   } = select;
-
-  useSelectableScreen({
-    navigation,
-    showHeader: !loading && rules.length > 0,
-    selectMode,
-    headerRight: () => (
-      <SelectSearchHeader
-        selectMode={selectMode}
-        onToggleSelect={toggleSelectMode}
-        onToggleSearch={toggleSearch}
-      />
-    ),
-  });
 
   const frequencyLabels = recurrenceFrequencyLabels(labels);
 
@@ -155,10 +142,12 @@ export default function RecurringScreen() {
 
   const visibleIds = useMemo(() => filteredRules.map((rule) => rule.id), [filteredRules]);
 
-  useEffect(() => {
-    if (loading) return;
-    reconcileSelection(visibleIds);
-  }, [visibleIds, loading, reconcileSelection]);
+  useSelectableList({
+    navigation, select, visibleIds,
+    showHeader: !loading && rules.length > 0,
+    ready: !loading,
+    headerRight: () => <SelectSearchHeader select={select} />,
+  });
 
   const sortedRules = useMemo(
     () => sortRecurringRules(filteredRules, sortBy, sortDirection),

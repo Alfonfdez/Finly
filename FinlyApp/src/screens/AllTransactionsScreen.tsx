@@ -11,7 +11,7 @@ import { useBalanceVisibility } from '../hooks/useBalanceVisibility';
 import { useFocusLoad } from '../hooks/useFocusLoad';
 import { useRecurringRuleNames } from '../hooks/useRecurringRuleNames';
 import { useSelectAndSearch } from '../hooks/useSelectAndSearch';
-import { useSelectableScreen } from '../hooks/useSelectableScreen';
+import { useSelectableList } from '../hooks/useSelectableList';
 import { useTransactionListScreen } from '../hooks/useTransactionListScreen';
 import { usePeriodNavigation } from '../hooks/usePeriodNavigation';
 import { TRANSACTION_TYPES, TYPE_FILTERS, TRANSACTION_SORT_SCOPES, type NavigationProp, type TransactionTypeFilter } from '../constants/types';
@@ -121,8 +121,7 @@ export default function AllTransactionsScreen() {
   const {
     searchText,
     selectMode, selectedIds,
-    toggleItem, reconcileSelection, exitSelectMode,
-    toggleSelectMode, toggleSearch,
+    toggleItem, exitSelectMode,
   } = select;
 
   const list = useTransactionListScreen({
@@ -153,22 +152,11 @@ export default function AllTransactionsScreen() {
   });
   const { filters, visibleIds } = list;
 
-  useEffect(() => {
-    if (loading || appLoading) return;
-    reconcileSelection(visibleIds);
-  }, [visibleIds, loading, appLoading, reconcileSelection]);
-
-  useSelectableScreen({
-    navigation,
+  useSelectableList({
+    navigation, select, visibleIds,
     showHeader: !loading && filters.sections.length > 0,
-    selectMode,
-    headerRight: () => (
-      <SelectSearchHeader
-        selectMode={selectMode}
-        onToggleSelect={toggleSelectMode}
-        onToggleSearch={toggleSearch}
-      />
-    ),
+    ready: !loading && !appLoading,
+    headerRight: () => <SelectSearchHeader select={select} />,
   });
 
   const accountBalance = useMemo(() => {

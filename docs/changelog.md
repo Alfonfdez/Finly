@@ -4899,3 +4899,10 @@
 - First load shows the shared loading indicator (`TEST_IDS.listLoading`) instead of the empty state/0,00 flash; a failed load shows `LoadErrorState` instead of a blocking alert, and retry reloads the list.
 - Bulk delete updates the snapshot through `setData`, keeping the hook comparison baseline in sync.
 - Tests: loading until the first result resolves, and the error state plus a successful retry.
+
+[2026-12-05] refactor | FinlyApp/src/hooks/useSelectableList.tsx, FinlyApp/src/hooks/useSelectAndSearch.tsx, FinlyApp/src/components/SelectSearchHeader.tsx, FinlyApp/src/screens/AccountsScreen.tsx, FinlyApp/src/screens/CategoriesScreen.tsx, FinlyApp/src/screens/CommentsScreen.tsx, FinlyApp/src/screens/RecurringScreen.tsx, FinlyApp/src/screens/TagsScreen.tsx, FinlyApp/src/screens/TransactionsScreen.tsx, FinlyApp/src/screens/AllTransactionsScreen.tsx, FinlyApp/tests/hooks/useSelectableList.test.tsx, spec/constitution/3-roadmap.md
+- Add `useSelectableList`: one call installs the shared header actions and the prune effect that drops selections hidden by a filter, with an explicit `ready` flag for the screens that must wait for their load.
+- `SelectSearchHeader` now takes the `useSelectAndSearch` controller instead of three callbacks, so each screen passes a one-line header.
+- Apply the hook to Accounts, Categories, Comments, Recurring, Tags, Transactions and All Transactions; bulk-delete wiring stays per screen because the flows differ.
+- The hook receives the header node from the screen instead of importing the component, keeping the boundaries layering intact.
+- Tests: header installation, pruning on filter change and the `ready` guard.

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { View, Text, FlatList, StyleSheet } from 'react-native';
 import ScreenShell from '../components/ScreenShell';
 import { COUNTER_STYLE } from '../components/componentStyles';
@@ -8,7 +8,7 @@ import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useSelectAndSearch } from '../hooks/useSelectAndSearch';
-import { useSelectableScreen } from '../hooks/useSelectableScreen';
+import { useSelectableList } from '../hooks/useSelectableList';
 import { useSearchFilter } from '../hooks/useSearchFilter';
 import { useSortPreference } from '../hooks/useSortPreference';
 import { t } from '../i18n';
@@ -49,22 +49,9 @@ export default function CommentsScreen() {
   const {
     searchActive, searchText, setSearchText,
     selectMode, selectedIds: selectedComments,
-    toggleItem, reconcileSelection, exitSelectMode,
-    toggleSelectMode, toggleSearch, closeSearch,
+    toggleItem, exitSelectMode,
+    closeSearch,
   } = select;
-
-  useSelectableScreen({
-    navigation,
-    showHeader: comments.length > 0,
-    selectMode,
-    headerRight: () => (
-      <SelectSearchHeader
-        selectMode={selectMode}
-        onToggleSelect={toggleSelectMode}
-        onToggleSearch={toggleSearch}
-      />
-    ),
-  });
 
   const loadComments = useCallback(() => {
     let active = true;
@@ -112,10 +99,12 @@ export default function CommentsScreen() {
 
   const visibleIds = useMemo(() => sortedComments.map((c) => c.description), [sortedComments]);
 
-  useEffect(() => {
-    if (loading) return;
-    reconcileSelection(visibleIds);
-  }, [visibleIds, loading, reconcileSelection]);
+  useSelectableList({
+    navigation, select, visibleIds,
+    showHeader: comments.length > 0,
+    ready: !loading,
+    headerRight: () => <SelectSearchHeader select={select} />,
+  });
 
   const {
     deleteModalVisible, busy, openDeleteModal, closeDeleteModal, confirmBulkDelete,
