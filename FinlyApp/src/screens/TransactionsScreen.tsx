@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useCallback } from 'react';
+import { useMemo, useCallback } from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import ScreenShell from '../components/ScreenShell';
 import { CONTROLS_GROUP_TOP_GAP } from '../components/componentStyles';
@@ -11,7 +11,7 @@ import { useBalanceVisibility } from '../hooks/useBalanceVisibility';
 import { useFocusLoad } from '../hooks/useFocusLoad';
 import { useRecurringRuleNames } from '../hooks/useRecurringRuleNames';
 import { useSelectAndSearch } from '../hooks/useSelectAndSearch';
-import { useSelectableScreen } from '../hooks/useSelectableScreen';
+import { useSelectableList } from '../hooks/useSelectableList';
 import { useTransactionListScreen } from '../hooks/useTransactionListScreen';
 import { PERIODS, TRANSACTION_SORT_SCOPES, type RootStackParamList, type NavigationProp, type IconName } from '../constants/types';
 import type { Transaction } from '../database/types';
@@ -68,8 +68,7 @@ export default function TransactionsScreen() {
   const {
     searchText,
     selectMode, selectedIds,
-    toggleItem, reconcileSelection, exitSelectMode,
-    toggleSelectMode, toggleSearch,
+    toggleItem, exitSelectMode,
   } = select;
 
   const list = useTransactionListScreen({
@@ -98,22 +97,11 @@ export default function TransactionsScreen() {
   });
   const { filters, visibleIds } = list;
 
-  useEffect(() => {
-    if (loading || appLoading) return;
-    reconcileSelection(visibleIds);
-  }, [visibleIds, loading, appLoading, reconcileSelection]);
-
-  useSelectableScreen({
-    navigation,
+  useSelectableList({
+    navigation, select, visibleIds,
     showHeader: !loading && filters.sections.length > 0,
-    selectMode,
-    headerRight: () => (
-      <SelectSearchHeader
-        selectMode={selectMode}
-        onToggleSelect={toggleSelectMode}
-        onToggleSearch={toggleSearch}
-      />
-    ),
+    ready: !loading && !appLoading,
+    headerRight: () => <SelectSearchHeader select={select} />,
   });
 
   const category = categories.find(ct => ct.id === categoryId);

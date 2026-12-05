@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import {
   View, Text, FlatList, ActivityIndicator, StyleSheet,
 } from 'react-native';
@@ -9,7 +9,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useBalanceVisibility } from '../hooks/useBalanceVisibility';
 import { useSortPreference } from '../hooks/useSortPreference';
 import { useSelectAndSearch } from '../hooks/useSelectAndSearch';
-import { useSelectableScreen } from '../hooks/useSelectableScreen';
+import { useSelectableList } from '../hooks/useSelectableList';
 import { useBulkDelete } from '../hooks/useBulkDelete';
 import { useFocusLoad } from '../hooks/useFocusLoad';
 import { useApp } from '../context/AppContext';
@@ -94,22 +94,9 @@ export default function AccountsScreen() {
   const {
     searchActive, searchText, setSearchText,
     selectMode, selectedIds,
-    toggleItem, reconcileSelection, exitSelectMode,
-    toggleSelectMode, toggleSearch, closeSearch,
+    toggleItem, exitSelectMode,
+    closeSearch,
   } = select;
-
-  useSelectableScreen({
-    navigation,
-    showHeader: nonTotalCount > 1,
-    selectMode,
-    headerRight: () => (
-      <SelectSearchHeader
-        selectMode={selectMode}
-        onToggleSelect={toggleSelectMode}
-        onToggleSearch={toggleSearch}
-      />
-    ),
-  });
 
   const filteredAccounts = useMemo(() => {
     if (!searchText.trim()) return accounts;
@@ -124,9 +111,11 @@ export default function AccountsScreen() {
     [visibleAccounts],
   );
 
-  useEffect(() => {
-    reconcileSelection(visibleIds);
-  }, [visibleIds, reconcileSelection]);
+  useSelectableList({
+    navigation, select, visibleIds,
+    showHeader: nonTotalCount > 1,
+    headerRight: () => <SelectSearchHeader select={select} />,
+  });
 
   const { handleToggleSort, handleToggleDirection } = useSortPreference({
     sortBy,

@@ -8,7 +8,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useSelectAndSearch } from '../hooks/useSelectAndSearch';
-import { useSelectableScreen } from '../hooks/useSelectableScreen';
+import { useSelectableList } from '../hooks/useSelectableList';
 import { useSearchFilter } from '../hooks/useSearchFilter';
 import { useSortPreference } from '../hooks/useSortPreference';
 import { t } from '../i18n';
@@ -51,22 +51,9 @@ export default function TagsScreen() {
   const {
     searchActive, searchText, setSearchText,
     selectMode, selectedIds,
-    toggleItem, reconcileSelection, exitSelectMode,
-    toggleSelectMode, toggleSearch, closeSearch,
+    toggleItem, exitSelectMode,
+    closeSearch,
   } = select;
-
-  useSelectableScreen({
-    navigation,
-    showHeader: tags.length > 0,
-    selectMode,
-    headerRight: () => (
-      <SelectSearchHeader
-        selectMode={selectMode}
-        onToggleSelect={toggleSelectMode}
-        onToggleSearch={toggleSearch}
-      />
-    ),
-  });
 
   const filteredTags = useSearchFilter(tags, searchText, (tag) => [tag.name]);
 
@@ -99,9 +86,11 @@ export default function TagsScreen() {
 
   const visibleIds = useMemo(() => sortedTags.map(t => t.id), [sortedTags]);
 
-  useEffect(() => {
-    reconcileSelection(visibleIds);
-  }, [visibleIds, reconcileSelection]);
+  useSelectableList({
+    navigation, select, visibleIds,
+    showHeader: tags.length > 0,
+    headerRight: () => <SelectSearchHeader select={select} />,
+  });
 
   const atTagLimit = countAtLimit(tags.length, MAX_TAGS);
 

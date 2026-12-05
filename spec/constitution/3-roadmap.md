@@ -1792,3 +1792,17 @@ Applied 2026-12-05:
 - `npm run test:all` green (198 files / 1723 tests).
 
 Spec: spec/features/011-accounts-screen/.
+
+## Shared list selection wiring
+Status: completed.
+
+Applied 2026-12-05:
+- New `useSelectableList`: takes the screen's `useSelectAndSearch` controller plus `visibleIds`/`showHeader`/`ready` and installs the shared header actions and the prune effect that drops selections hidden by a filter.
+- `SelectSearchHeader` now takes the controller (`select`) instead of three callbacks, so each screen passes a one-line header.
+- Applied to Accounts, Categories, Comments, Recurring, Tags, Transactions and All Transactions; the per-screen loading guard is preserved through `ready` (`!loading` or `!loading && !appLoading`).
+- Bulk-delete wiring stays per screen (`useBulkDelete`, `useCategoryBulkDelete`, `TransactionListBody`) because the flows differ.
+- The hook receives the header node from the screen instead of importing the component, keeping the `boundaries` layering (hooks cannot depend on components).
+- Tests: header installation, pruning on a filter change and the `ready` guard; the seven screen suites cover the call sites.
+- `npm run test:all` green (199 files / 1726 tests).
+
+Spec: none (internal refactor; selection behaviour unchanged).

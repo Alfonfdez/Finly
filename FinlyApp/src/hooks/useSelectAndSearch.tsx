@@ -1,5 +1,7 @@
 import { useState, useCallback } from 'react';
 
+export type SelectAndSearchController<T extends number | string = number> = ReturnType<typeof useSelectAndSearch<T>>;
+
 export function useSelectAndSearch<T extends number | string = number>() {
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
