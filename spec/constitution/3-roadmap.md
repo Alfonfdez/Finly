@@ -1710,3 +1710,14 @@ Applied 2026-12-05:
 - `npm run test:all` green (195 files / 1706 tests).
 
 Spec: none (internal cleanup; `isAndroidPlatform` documented as intentional).
+
+## Backup file name uses the local date
+Status: completed.
+
+Applied 2026-12-05:
+- `backupFileName()` builds the stamp from the local date (`datePart(formatDateForDB(now))`) instead of `new Date().toISOString()`, which is UTC and named an early-morning export with the previous day (and a late-night one with the next day west of UTC).
+- The function takes an optional `now` for deterministic tests; every existing caller is unchanged.
+- Tests: a real local date with a stubbed `toISOString` (fails on any host with the old implementation), a late-night case and the no-argument shape.
+- `npm run test:all` green (195 files / 1709 tests).
+
+Spec: spec/features/025-data-backup/.
