@@ -4872,3 +4872,8 @@
 - An open modify form compares `updated_at` by value, so a rewrite inside the same second (for example a Future + past rule edit) is now detected instead of leaving a stale draft.
 - `parseDbDate` accepts the optional millisecond suffix, keeping the transaction-details Updated line correct; `created_at` and the migration defaults stay at second precision on purpose.
 - Tests: the contract update asserts the millisecond shape, a second same-second write changes the value, the hook detects a millisecond-only change and the parser keeps the milliseconds.
+
+[2026-12-05] refactor | FinlyApp/src/constants/fontSizes.ts, FinlyApp/src (182 fs() call sites in 71 files), FinlyApp/tests/tooling/fontSizes.test.ts, AGENTS.md, spec/constitution/3-roadmap.md
+- Add `FONT_SIZES` (14 values matching the existing scale) and migrate all 182 `fs(<number>)` call sites in 71 files to `fs(FONT_SIZES.<name>)` with their relative import; values are unchanged, so there is no visual diff.
+- Add `tests/tooling/fontSizes.test.ts`: it fails on raw `fs(<number>)` literals in `src/`, on duplicate or unsorted token values and on tokens nobody uses.
+- Document the convention in AGENTS.md; the 7 raw `fontSize:` literals that render without `useFontSize` and the icon sizes stay out of scope, and collapsing the dense steps is a later design task.

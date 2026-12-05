@@ -6,6 +6,7 @@ import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { settingsStyles } from './settingsStyles';
 import type { IconName } from '../../constants/types';
+import { FONT_SIZES } from '../../constants/fontSizes';
 
 interface Props {
   label: string;
@@ -40,9 +41,9 @@ export default function SettingsRow({
     >
       {icon && <Ionicons name={icon} size={22} color={iconColor ?? c.primary} />}
       <View style={styles.text}>
-        <Text style={[styles.label, { color: labelColor ?? c.text, fontSize: fs(15) }]}>{label}</Text>
+        <Text style={[styles.label, { color: labelColor ?? c.text, fontSize: fs(FONT_SIZES.label) }]}>{label}</Text>
         {description ? (
-          <Text style={[styles.description, { color: c.textSecondary, fontSize: fs(12) }]}>{description}</Text>
+          <Text style={[styles.description, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>{description}</Text>
         ) : null}
       </View>
       {right}

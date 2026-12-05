@@ -6,6 +6,7 @@ import { t } from '../../i18n';
 import { DELETE_ALL_CONFIRMATION, type IconName } from '../../constants/types';
 import { isWeb } from '../../utils/platform';
 import { BUTTON_BORDER_RADIUS } from '../componentStyles';
+import { FONT_SIZES } from '../../constants/fontSizes';
 
 export interface ConfirmWithTextModalProps {
   visible: boolean;
@@ -51,7 +52,7 @@ export default function ConfirmWithTextModal({
       busy={busy}
     >
       <TextInput
-        style={[styles.input, { backgroundColor: c.background, color: c.text, borderColor: c.border, fontSize: fs(14) }, webInputFocusReset]}
+        style={[styles.input, { backgroundColor: c.background, color: c.text, borderColor: c.border, fontSize: fs(FONT_SIZES.body) }, webInputFocusReset]}
         placeholder={labels.settings_delete_data_confirm_placeholder}
         placeholderTextColor={c.textSecondary}
         value={text}

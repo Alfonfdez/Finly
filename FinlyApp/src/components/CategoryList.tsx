@@ -10,6 +10,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { t, getDisplayCategoryName } from '../i18n';
 import ListItemRow from './ListItemRow';
 import TagChip from './TagChip';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface TagBreakdown {
   tag_id: number;
@@ -61,7 +62,7 @@ function CategoryListInner({
         </View>
         {hasMore && (
           <TouchableOpacity onPress={() => onToggleExpand(categoryId)}>
-            <Text style={[styles.viewAll, { color: c.primary, fontSize: fs(11) }]}>
+            <Text style={[styles.viewAll, { color: c.primary, fontSize: fs(FONT_SIZES.tiny) }]}>
               {isExpanded ? labels.home_tag_show_less : labels.home_tag_view_all(tags.length)}
             </Text>
           </TouchableOpacity>
@@ -91,10 +92,10 @@ function CategoryListInner({
           }
           right={
             <View style={styles.amounts}>
-              <Text style={[styles.total, { color: hidden ? c.textSecondary : c.text, fontSize: fs(14) }]}>
+              <Text style={[styles.total, { color: hidden ? c.textSecondary : c.text, fontSize: fs(FONT_SIZES.body) }]}>
                 {hidden ? HIDDEN_BALANCE : formatAmount(item.total, config)}
               </Text>
-              <Text style={[styles.percentage, { color: c.textSecondary, fontSize: fs(12) }]}>{formatPercentage(item.percentage, config.decimalSeparator)}%</Text>
+              <Text style={[styles.percentage, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>{formatPercentage(item.percentage, config.decimalSeparator)}%</Text>
             </View>
           }
           onPress={() => onPress?.(item)}

@@ -4,6 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
 import type { IconName } from '../constants/types';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface Props {
   icon?: IconName;
@@ -23,7 +24,7 @@ export default function EmptyState({ icon, message }: Props) {
   return (
     <View style={styles.container}>
       {icon && <Ionicons name={icon} size={64} color={c.textSecondary} />}
-      <Text style={[styles.text, { color: c.textSecondary, fontSize: fs(16) }]}>{message}</Text>
+      <Text style={[styles.text, { color: c.textSecondary, fontSize: fs(FONT_SIZES.title) }]}>{message}</Text>
     </View>
   );
 }

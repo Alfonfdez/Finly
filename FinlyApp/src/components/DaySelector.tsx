@@ -9,6 +9,7 @@ import { isSameDay } from '../utils/formatters';
 import { withAlpha } from '../utils/color';
 import FormSectionHeader from './form/FormSectionHeader';
 import { CARD_BORDER_RADIUS } from './componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface Props {
   selectedDate: Date;
@@ -63,10 +64,10 @@ export default function DaySelector({ selectedDate, onSelect, onOpenCalendar, ti
       accessibilityRole="button"
       accessibilityState={{ selected: isSelected }}
     >
-      <Text style={[styles.date, { color: c.text, fontSize: fs(14) }]}>
+      <Text style={[styles.date, { color: c.text, fontSize: fs(FONT_SIZES.body) }]}>
         {isDynamic ? formatLongDate(date) : formatShortDate(date)}
       </Text>
-      <Text style={[styles.label, { color: isSelected ? c.primary : c.textSecondary, fontSize: fs(12) }]}>
+      <Text style={[styles.label, { color: isSelected ? c.primary : c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
         {label}
       </Text>
     </TouchableOpacity>

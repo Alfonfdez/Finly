@@ -25,6 +25,7 @@ import LabeledTextField from '../components/form/LabeledTextField';
 import PrimaryButton from '../components/form/PrimaryButton';
 import FormActions from '../components/form/FormActions';
 import FormScrollView from '../components/form/FormScrollView';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 type CreateCategoryRouteProp = RouteProp<RootStackParamList, 'CreateCategory'>;
 
@@ -114,7 +115,7 @@ export default function CreateCategoryScreen() {
           />
 
           <FormSectionHeader title={labels.create_cat_type} icon="swap-horizontal-outline" />
-          <Text style={[styles.typeText, { color: c.textSecondary, fontSize: fs(14) }]}>
+          <Text style={[styles.typeText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.body) }]}>
             {typeLabel}
           </Text>
 

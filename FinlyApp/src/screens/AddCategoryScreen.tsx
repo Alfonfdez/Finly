@@ -25,6 +25,7 @@ import { defaultCategorySortDirection, sortCategories } from '../utils/categoryS
 import { countAtLimit } from '../utils/limits';
 import { isAndroid } from '../utils/platform';
 import { setPendingCategory } from '../utils/pendingCategory';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 type AddCategoryRouteProp = RouteProp<RootStackParamList, 'AddCategory'>;
 
@@ -126,7 +127,7 @@ export default function AddCategoryScreen() {
               hideTitle
             />
             {atCategoryLimit && (
-              <Text style={[LIMIT_TEXT_STYLE, { color: c.textSecondary, fontSize: fs(13) }]}>
+              <Text style={[LIMIT_TEXT_STYLE, { color: c.textSecondary, fontSize: fs(FONT_SIZES.compact) }]}>
                 {labels.create_cat_error_limit(MAX_CATEGORIES_PER_TYPE)}
               </Text>
             )}

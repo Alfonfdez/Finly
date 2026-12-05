@@ -14,6 +14,7 @@ import ModalEntitySubject from './ModalEntitySubject';
 import { WHITE, TRANSPARENT } from '../constants/themes';
 import { CATEGORY_TRANSFER_TARGETS, type IconName, type TransferTargetId } from '../constants/types';
 import { CONTROL_BORDER_RADIUS } from './componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface BodyProps {
   categories: Category[];
@@ -37,7 +38,7 @@ export function CategoryTransferBody({
   return (
     <ScrollView style={styles.list}>
       {categories.length === 0 ? (
-        <Text style={[styles.empty, { color: c.textSecondary, fontSize: fs(14) }]}>
+        <Text style={[styles.empty, { color: c.textSecondary, fontSize: fs(FONT_SIZES.body) }]}>
           {labels.add_cat_no_results}
         </Text>
       ) : (
@@ -79,7 +80,7 @@ export function CategoryTransferBody({
           <View style={[styles.deleteIcon, { backgroundColor: c.red }]}>
             <Ionicons name="trash-outline" size={18} color={WHITE} />
           </View>
-          <Text style={[styles.deleteText, { color: c.red, fontSize: fs(14) }]} numberOfLines={1}>
+          <Text style={[styles.deleteText, { color: c.red, fontSize: fs(FONT_SIZES.body) }]} numberOfLines={1}>
             {deleteOptionLabel}
           </Text>
         </TouchableOpacity>

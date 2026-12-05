@@ -15,6 +15,7 @@ import ModalFooter from './ModalFooter';
 import { CATEGORY_TRANSFER_TARGETS, type IconName, type TransferTargetId } from '../constants/types';
 import type { BulkCategoryItem } from '../hooks/useCategoryBulkDelete';
 import { WHITE } from '../constants/themes';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface Props {
   visible: boolean;
@@ -119,7 +120,7 @@ export default function BulkCategoryTransferModal({
                           styles.decisionText,
                           {
                             color: decision == null ? c.textSecondary : c.primary,
-                            fontSize: fs(13),
+                            fontSize: fs(FONT_SIZES.compact),
                           },
                         ]}
                         numberOfLines={1}
@@ -136,7 +137,7 @@ export default function BulkCategoryTransferModal({
                 />
               );
             })}
-            <Text style={[styles.note, { color: c.textSecondary, fontSize: fs(13) }]}>
+            <Text style={[styles.note, { color: c.textSecondary, fontSize: fs(FONT_SIZES.compact) }]}>
               {labels.categories_bulk_move_note}
             </Text>
           </ScrollView>

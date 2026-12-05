@@ -16,6 +16,7 @@ import SettingsPickerRow from '../../components/settings/SettingsPickerRow';
 import SettingsSection from '../../components/settings/SettingsSection';
 import { settingsStyles } from '../../components/settings/settingsStyles';
 import { PERIODS, type Period } from '../../constants/types';
+import { FONT_SIZES } from '../../constants/fontSizes';
 
 const HOME_TOTAL_OPTION = 'total' as const;
 
@@ -99,7 +100,7 @@ export default function PersonalizationScreen() {
             icon="wallet-outline"
           />
           <View style={[settingsStyles.card, { backgroundColor: c.surface }]}>
-            <Text style={[settingsStyles.label, { color: c.text, fontSize: fs(15) }]}>{labels.settings_optional_fields}</Text>
+            <Text style={[settingsStyles.label, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>{labels.settings_optional_fields}</Text>
             <CheckboxRow
               checked={config.addShowLabels}
               onToggle={() => updateConfig({ addShowLabels: !config.addShowLabels })}
@@ -120,7 +121,7 @@ export default function PersonalizationScreen() {
 
         <SettingsSection title={labels.modify_title} card={false}>
           <View style={[settingsStyles.card, { backgroundColor: c.surface }]}>
-            <Text style={[settingsStyles.label, { color: c.text, fontSize: fs(15) }]}>{labels.settings_optional_fields}</Text>
+            <Text style={[settingsStyles.label, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>{labels.settings_optional_fields}</Text>
             <CheckboxRow
               checked={config.modifyShowLabels}
               onToggle={() => updateConfig({ modifyShowLabels: !config.modifyShowLabels })}
@@ -149,7 +150,7 @@ export default function PersonalizationScreen() {
             icon="wallet-outline"
           />
           <View style={[settingsStyles.card, { backgroundColor: c.surface }]}>
-            <Text style={[settingsStyles.label, { color: c.text, fontSize: fs(15) }]}>{labels.settings_optional_fields}</Text>
+            <Text style={[settingsStyles.label, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>{labels.settings_optional_fields}</Text>
             <CheckboxRow
               checked={config.createRecurringShowLabels}
               onToggle={() => updateConfig({ createRecurringShowLabels: !config.createRecurringShowLabels })}
@@ -165,7 +166,7 @@ export default function PersonalizationScreen() {
 
         <SettingsSection title={labels.recurring_edit_title} card={false}>
           <View style={[settingsStyles.card, { backgroundColor: c.surface }]}>
-            <Text style={[settingsStyles.label, { color: c.text, fontSize: fs(15) }]}>{labels.settings_optional_fields}</Text>
+            <Text style={[settingsStyles.label, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>{labels.settings_optional_fields}</Text>
             <CheckboxRow
               checked={config.editRecurringShowLabels}
               onToggle={() => updateConfig({ editRecurringShowLabels: !config.editRecurringShowLabels })}

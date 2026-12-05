@@ -11,6 +11,7 @@ import ListItemRow from './ListItemRow';
 import SelectionCheckbox from './SelectionCheckbox';
 import DateIcon from './DateIcon';
 import TagChip from './TagChip';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface TransactionRowProps {
   tx: Transaction;
@@ -43,7 +44,7 @@ export const TransactionRow = memo(function TransactionRow({ tx, category, tags,
       meta={showDate ? (
         <View style={styles.dateMeta}>
           <DateIcon kind="calendar" size={12} />
-          <Text style={[styles.rowDate, { color: c.textSecondary, fontSize: fs(11) }]}>
+          <Text style={[styles.rowDate, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]}>
             {formatDateHeader(tx.date)}
           </Text>
         </View>
@@ -69,7 +70,7 @@ export const TransactionRow = memo(function TransactionRow({ tx, category, tags,
             <View style={styles.recurringBadge}>
               <Ionicons name="repeat-outline" size={14} color={c.primary} />
               {recurringName ? (
-                <Text style={[styles.recurringName, { color: c.textSecondary, fontSize: fs(11) }]} numberOfLines={1}>
+                <Text style={[styles.recurringName, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]} numberOfLines={1}>
                   {recurringName}
                 </Text>
               ) : null}
@@ -78,7 +79,7 @@ export const TransactionRow = memo(function TransactionRow({ tx, category, tags,
         </>
       ) : undefined}
       right={
-        <Text style={[styles.amount, { color: tx.type === TRANSACTION_TYPES.income ? c.green : c.red, fontSize: fs(15) }]}>
+        <Text style={[styles.amount, { color: tx.type === TRANSACTION_TYPES.income ? c.green : c.red, fontSize: fs(FONT_SIZES.label) }]}>
           {tx.type === TRANSACTION_TYPES.income ? AMOUNT_SIGNS.positive : AMOUNT_SIGNS.negative}{formatAmount(tx.amount, config)}
         </Text>
       }
@@ -96,7 +97,7 @@ export const TransactionDateHeader = memo(function TransactionDateHeader({ date 
   return (
     <View style={styles.dateHeaderRow}>
       <DateIcon kind="calendar" size={13} />
-      <Text style={[styles.dateHeader, { color: c.textSecondary, fontSize: fs(13) }]}>
+      <Text style={[styles.dateHeader, { color: c.textSecondary, fontSize: fs(FONT_SIZES.compact) }]}>
         {formatDateHeader(date)}
       </Text>
     </View>

@@ -47,6 +47,7 @@ import { isAndroid, isWeb } from '../utils/platform';
 import DrawerMenuButton from '../components/DrawerMenuButton';
 import HeaderSpacer from '../components/HeaderSpacer';
 import { openDrawerScreen, type DrawerScreenName } from './drawerNavigation';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Drawer = createDrawerNavigator();
@@ -87,7 +88,7 @@ const HeaderTitle = memo(function HeaderTitle({
         styles.headerTitleText,
         {
           color: c.text,
-          fontSize: fs(17),
+          fontSize: fs(FONT_SIZES.navTitle),
           lineHeight: fs(isWeb ? HEADER_TITLE_WEB_LINE_HEIGHT : HEADER_TITLE_LINE_HEIGHT),
           maxWidth,
           textAlign: 'center',
@@ -118,7 +119,7 @@ function DrawerNavItem({
   return (
     <DrawerItem
       label={() => (
-        <Text numberOfLines={2} style={[styles.drawerItemLabel, { color: c.text, fontSize: fs(14) }]}>
+        <Text numberOfLines={2} style={[styles.drawerItemLabel, { color: c.text, fontSize: fs(FONT_SIZES.body) }]}>
           {label}
         </Text>
       )}
@@ -151,7 +152,7 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
       <DrawerContentScrollView {...props} style={{ backgroundColor: c.surface }}>
         <View style={[styles.drawerHeader, { borderBottomColor: c.border }]}>
           <Image source={require('../../assets/icon.png')} style={styles.drawerLogo} />
-          <Text style={[styles.drawerTitle, { color: c.primary, fontSize: fs(24) }]}>Finly</Text>
+          <Text style={[styles.drawerTitle, { color: c.primary, fontSize: fs(FONT_SIZES.amount) }]}>Finly</Text>
         </View>
         {drawerItems.map((item, index) =>
           'separator' in item ? (
@@ -166,7 +167,7 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
           ),
         )}
       </DrawerContentScrollView>
-      <Text style={[styles.drawerVersion, { color: c.textSecondary, fontSize: fs(11) }]}>
+      <Text style={[styles.drawerVersion, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]}>
         v{Constants.expoConfig?.version}
       </Text>
     </View>
@@ -251,7 +252,7 @@ function AppDrawer() {
       drawerContent={(props) => <CustomDrawerContent {...props} />}
       screenOptions={{
         drawerStyle: { backgroundColor: c.surface, width: 260 },
-        drawerLabelStyle: { color: c.text, fontSize: fs(16) },
+        drawerLabelStyle: { color: c.text, fontSize: fs(FONT_SIZES.title) },
         drawerActiveTintColor: c.primary,
         drawerInactiveTintColor: c.textSecondary,
       }}

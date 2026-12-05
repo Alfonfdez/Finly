@@ -18,6 +18,7 @@ import { MIN_DATE } from './calendars/calendarStyles';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalTitle from './ModalTitle';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface Props {
   visible: boolean;
@@ -133,10 +134,10 @@ export default function CalendarModal({
       <View style={styles.header}>
         <ModalTitle title={labels[TITLE_KEYS[period]]} icon="calendar-outline" align="left" style={styles.title} />
         <View style={styles.info}>
-          <Text style={[styles.infoLine, { color: c.textSecondary, fontSize: fs(13) }]} numberOfLines={1}>
+          <Text style={[styles.infoLine, { color: c.textSecondary, fontSize: fs(FONT_SIZES.compact) }]} numberOfLines={1}>
             {infoLines[0]}
           </Text>
-          <Text style={[styles.infoLine, { color: c.textSecondary, fontSize: fs(13) }]} numberOfLines={1}>
+          <Text style={[styles.infoLine, { color: c.textSecondary, fontSize: fs(FONT_SIZES.compact) }]} numberOfLines={1}>
             {infoLines[1] || ' '}
           </Text>
         </View>

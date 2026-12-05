@@ -3,6 +3,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { TRANSACTION_TYPES, type TransactionType } from '../constants/types';
 import { CARD_BORDER_RADIUS, BUTTON_BORDER_RADIUS } from './componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface TypeTab {
   key: TransactionType;
@@ -52,7 +53,7 @@ export default function TabBar<T extends string>({ tabs, active, onChange }: Pro
           <Text
             style={[
               styles.text,
-              { color: active === tab.key ? c.text : c.textSecondary, fontSize: fs(15) },
+              { color: active === tab.key ? c.text : c.textSecondary, fontSize: fs(FONT_SIZES.label) },
             ]}
           >
             {tab.label}

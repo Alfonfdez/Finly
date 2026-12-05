@@ -12,6 +12,7 @@ import FormSectionHeader from './form/FormSectionHeader';
 import { CONTROL_BORDER_RADIUS } from './componentStyles';
 import { isWeb } from '../utils/platform';
 import { ERROR_PREFIXES, logError, showErrorAlert } from '../utils/errors';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface Props {
   comment: string;
@@ -141,10 +142,10 @@ const CommentInput = forwardRef<TextInput, Props>(({ comment, onChange, onFocus,
         <View style={[styles.suggestionsPanel, { backgroundColor: c.surface, borderColor: c.border }]}>
           <View style={[styles.suggestionsHeader, { borderBottomColor: c.border }]}>
             <Ionicons name="bulb-outline" size={14} color={c.textSecondary} accessible={false} />
-            <Text accessibilityRole="header" style={[styles.suggestionsTitle, { color: c.textSecondary, fontSize: fs(12) }]}>
+            <Text accessibilityRole="header" style={[styles.suggestionsTitle, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
               {labels.add_comment_suggestions}
             </Text>
-            <Text style={[styles.suggestionsHint, { color: c.textSecondary, fontSize: fs(11) }]}>
+            <Text style={[styles.suggestionsHint, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]}>
               {labels.add_comment_suggestions_hint}
             </Text>
           </View>
@@ -164,7 +165,7 @@ const CommentInput = forwardRef<TextInput, Props>(({ comment, onChange, onFocus,
               onPressOut={() => { isPressingSuggestion.current = false; }}
               onPress={() => handleSelectSuggestion(item)}
             >
-              <Text style={[styles.suggestionText, { color: c.text, fontSize: fs(13) }]} numberOfLines={1}>
+              <Text style={[styles.suggestionText, { color: c.text, fontSize: fs(FONT_SIZES.compact) }]} numberOfLines={1}>
                 {item}
               </Text>
             </TouchableOpacity>
@@ -173,7 +174,7 @@ const CommentInput = forwardRef<TextInput, Props>(({ comment, onChange, onFocus,
       )}
       <TextInput
         ref={setInputRef}
-        style={[styles.input, { backgroundColor: c.surface, color: c.text, fontSize: fs(14) }]}
+        style={[styles.input, { backgroundColor: c.surface, color: c.text, fontSize: fs(FONT_SIZES.body) }]}
         placeholder={labels.add_comment}
         placeholderTextColor={c.textSecondary}
         value={comment}

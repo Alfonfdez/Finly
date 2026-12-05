@@ -12,6 +12,7 @@ import { useToday } from '../hooks/useToday';
 import { t } from '../i18n';
 import DateIcon from './DateIcon';
 import { BUTTON_BORDER_RADIUS } from './componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 const PERIOD_ARROW_SIZE = 22;
 /** Both side slots share this width, so the date stays centred and the arrows never shift it. */
@@ -94,11 +95,11 @@ export default function CalendarPicker({
             <DateIcon kind="calendar" size={14} color={c.primary} />
             {rangeLines ? (
               <View style={styles.rangeText}>
-                <Text style={[styles.text, { color: c.primary, fontSize: fs(14) }]}>{rangeLines.start}</Text>
-                <Text style={[styles.text, { color: c.primary, fontSize: fs(14) }]}>{rangeLines.end}</Text>
+                <Text style={[styles.text, { color: c.primary, fontSize: fs(FONT_SIZES.body) }]}>{rangeLines.start}</Text>
+                <Text style={[styles.text, { color: c.primary, fontSize: fs(FONT_SIZES.body) }]}>{rangeLines.end}</Text>
               </View>
             ) : (
-              <Text style={[styles.text, { color: c.primary, fontSize: fs(14) }]}>{dateText}</Text>
+              <Text style={[styles.text, { color: c.primary, fontSize: fs(FONT_SIZES.body) }]}>{dateText}</Text>
             )}
           </TouchableOpacity>
         </View>

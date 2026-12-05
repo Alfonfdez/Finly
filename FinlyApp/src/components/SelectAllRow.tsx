@@ -3,6 +3,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { DISABLED_CONTROL_OPACITY } from './componentStyles';
 import SelectionCheckbox from './SelectionCheckbox';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface Props {
   allSelected: boolean;
@@ -33,10 +34,10 @@ export default function SelectAllRow({
       accessibilityState={{ checked: allSelected, disabled }}
     >
       <SelectionCheckbox selected={allSelected} />
-      <Text style={[styles.label, { color: c.text, fontSize: fs(15) }]} numberOfLines={1}>
+      <Text style={[styles.label, { color: c.text, fontSize: fs(FONT_SIZES.label) }]} numberOfLines={1}>
         {allSelected ? deselectAllLabel : selectAllLabel}
       </Text>
-      <Text style={[styles.count, { color: c.textSecondary, fontSize: fs(13) }]}>{countLabel}</Text>
+      <Text style={[styles.count, { color: c.textSecondary, fontSize: fs(FONT_SIZES.compact) }]}>{countLabel}</Text>
     </TouchableOpacity>
   );
 }

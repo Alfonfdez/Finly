@@ -38,6 +38,7 @@ import CalendarPicker from '../components/CalendarPicker';
 import SelectSearchHeader from '../components/SelectSearchHeader';
 import TransactionListBody from '../components/TransactionListBody';
 import LoadErrorState from '../components/LoadErrorState';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 type CategoryIdsByTab = Record<TransactionTypeFilter, number[]>;
 
@@ -239,7 +240,7 @@ export default function AllTransactionsScreen() {
               onPress={filters.openAccountModal}
             />
             <View style={styles.balanceRow}>
-              <Text style={[styles.accountBalance, { color: isBalanceHidden ? c.textSecondary : accountBalance >= 0 ? c.green : c.red, fontSize: fs(22) }]}>
+              <Text style={[styles.accountBalance, { color: isBalanceHidden ? c.textSecondary : accountBalance >= 0 ? c.green : c.red, fontSize: fs(FONT_SIZES.balance) }]}>
                 {isBalanceHidden ? HIDDEN_BALANCE : formatSignedCurrency(accountBalance, config.currency, config.decimalSeparator)}
               </Text>
               <EyeToggle isHidden={isBalanceHidden} onToggle={toggleReveal} color={c.textSecondary} />
@@ -257,7 +258,7 @@ export default function AllTransactionsScreen() {
                 testID={TEST_IDS.allTransactionsCategoryFilter}
               >
                 <Ionicons name="grid-outline" size={14} color={c.primary} />
-                <Text style={[styles.categoryButtonText, { color: c.text, fontSize: fs(13) }]} numberOfLines={1}>
+                <Text style={[styles.categoryButtonText, { color: c.text, fontSize: fs(FONT_SIZES.compact) }]} numberOfLines={1}>
                   {categoryButtonLabel}
                 </Text>
                 <Ionicons name="chevron-down" size={14} color={c.textSecondary} />

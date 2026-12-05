@@ -18,6 +18,7 @@ import FormActions from '../components/form/FormActions';
 import FormScrollView from '../components/form/FormScrollView';
 import { CARD_BORDER_RADIUS } from '../components/componentStyles';
 import { ERROR_PREFIXES, runWithErrorAlert, showErrorAlert } from '../utils/errors';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 type ModifyCommentRouteProp = RouteProp<RootStackParamList, 'ModifyComment'>;
 
@@ -109,7 +110,7 @@ export default function ModifyCommentScreen() {
           />
         </FormActions>
 
-        <Text style={[styles.mergeHint, { color: c.textSecondary, fontSize: fs(12) }]}>
+        <Text style={[styles.mergeHint, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
           {labels.comments_merge_hint}
         </Text>
       </FormScrollView>

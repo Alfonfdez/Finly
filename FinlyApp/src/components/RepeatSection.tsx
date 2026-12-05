@@ -16,6 +16,7 @@ import CheckboxRow from './settings/CheckboxRow';
 import RecurrenceInfo from './RecurrenceInfo';
 import CharCounter from './form/CharCounter';
 import FormSectionHeader from './form/FormSectionHeader';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface Props {
   frequency: RecurrenceFrequency;
@@ -145,7 +146,7 @@ export default function RepeatSection({
         ]}
       >
         <View style={styles.nameLabelRow}>
-          <Text style={[styles.firstLabel, { color: c.textSecondary, fontSize: fs(12) }]}>
+          <Text style={[styles.firstLabel, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
             {labels.repeat_name}
           </Text>
           <CharCounter value={name.length} maxLength={REPEAT_NAME_MAX_LENGTH} />
@@ -154,7 +155,7 @@ export default function RepeatSection({
           testID={TEST_IDS.repeatName}
           style={[
             styles.nameInput,
-            { backgroundColor: c.background, borderColor: nameError ? c.red : c.border, color: c.text, fontSize: fs(14) },
+            { backgroundColor: c.background, borderColor: nameError ? c.red : c.border, color: c.text, fontSize: fs(FONT_SIZES.body) },
           ]}
           placeholder={namePlaceholder ?? labels.repeat_name_placeholder_expense}
           placeholderTextColor={c.textSecondary}
@@ -167,7 +168,7 @@ export default function RepeatSection({
           maxLength={Math.max(REPEAT_NAME_MAX_LENGTH, name.length)}
           accessibilityLabel={labels.repeat_name}
         />
-        <Text style={[styles.label, { color: c.textSecondary, fontSize: fs(12) }]}>
+        <Text style={[styles.label, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
           {labels.repeat_frequency}
         </Text>
         <View style={styles.chips}>
@@ -187,7 +188,7 @@ export default function RepeatSection({
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
               >
-                <Text style={[styles.chipText, { color: active ? c.background : c.text, fontSize: fs(13) }]}>
+                <Text style={[styles.chipText, { color: active ? c.background : c.text, fontSize: fs(FONT_SIZES.compact) }]}>
                   {frequencyLabels[value]}
                 </Text>
               </TouchableOpacity>
@@ -196,7 +197,7 @@ export default function RepeatSection({
         </View>
 
         <View style={styles.intervalRow}>
-          <Text style={[styles.label, { color: c.textSecondary, fontSize: fs(12) }]}>
+          <Text style={[styles.label, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
             {labels.repeat_interval}
           </Text>
           <View style={styles.stepper}>
@@ -210,7 +211,7 @@ export default function RepeatSection({
             >
               <Ionicons name="remove" size={18} color={c.text} accessible={false} />
             </TouchableOpacity>
-            <Text style={[styles.stepperValue, { color: c.text, fontSize: fs(15) }]}>{interval}</Text>
+            <Text style={[styles.stepperValue, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>{interval}</Text>
             <TouchableOpacity
               style={[styles.stepperButton, { borderColor: c.border, opacity: interval >= REPEAT_MAX_INTERVAL ? DISABLED_CONTROL_OPACITY : 1 }]}
               onPress={() => onChangeInterval(Math.min(REPEAT_MAX_INTERVAL, interval + 1))}
@@ -236,7 +237,7 @@ export default function RepeatSection({
           </View>
         )}
 
-        <Text style={[styles.label, { color: c.textSecondary, fontSize: fs(12), marginTop: 12 }]}>
+        <Text style={[styles.label, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small), marginTop: 12 }]}>
           {labels.repeat_end_date}
         </Text>
         <View style={styles.endRow}>
@@ -248,7 +249,7 @@ export default function RepeatSection({
             accessibilityLabel={labels.repeat_end_date}
           >
             <Text
-              style={[styles.endText, { color: endDate ? c.text : c.textSecondary, fontSize: fs(14) }]}
+              style={[styles.endText, { color: endDate ? c.text : c.textSecondary, fontSize: fs(FONT_SIZES.body) }]}
               numberOfLines={1}
             >
               {endDate ? formatDateLong(endDate, config.language) : labels.repeat_no_end}
@@ -260,7 +261,7 @@ export default function RepeatSection({
 
         {showScope && (
           <View style={styles.scopeBlock}>
-            <Text style={[styles.label, { color: c.textSecondary, fontSize: fs(12) }]}>
+            <Text style={[styles.label, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
               {labels.recurring_scope_title}
             </Text>
             <View style={[styles.segmented, { backgroundColor: c.background }]}>
@@ -279,14 +280,14 @@ export default function RepeatSection({
                     accessibilityRole="button"
                     accessibilityState={{ disabled, selected: active }}
                   >
-                    <Text style={[styles.segmentText, { color: active ? c.background : c.textSecondary, fontSize: fs(13), fontWeight: active ? '700' : '600' }]}>
+                    <Text style={[styles.segmentText, { color: active ? c.background : c.textSecondary, fontSize: fs(FONT_SIZES.compact), fontWeight: active ? '700' : '600' }]}>
                       {label}
                     </Text>
                   </TouchableOpacity>
                 );
               })}
             </View>
-            <Text style={[styles.scopeHint, { color: c.textSecondary, fontSize: fs(11) }]}>
+            <Text style={[styles.scopeHint, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]}>
               {labels.recurring_scope_past_hint}
             </Text>
           </View>
@@ -295,7 +296,7 @@ export default function RepeatSection({
         <RecurrenceInfo summary={info.summary} firstLine={info.firstLine} detailLines={info.detailLines} />
 
         {ruleStartMovedEarlier && (
-          <Text style={[styles.startHint, { color: c.textSecondary, fontSize: fs(11) }]}>
+          <Text style={[styles.startHint, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]}>
             {labels.repeat_start_earlier_hint}
           </Text>
         )}

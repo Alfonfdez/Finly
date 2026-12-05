@@ -8,6 +8,7 @@ import type { Tag } from '../database/types';
 import { UNTAGGED_ID } from '../database/helpers';
 import { withAlpha } from '../utils/color';
 import { TRANSPARENT } from '../constants/themes';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface Props {
   tags: Tag[];
@@ -44,7 +45,7 @@ function TagFilterBarInner({ tags, activeTagIds, onToggle, onClear, style }: Pro
           styles.chipText,
           {
             color: isSelected && isSpecial ? withAlpha(c.background, 80) : isSelected ? c.background : isSpecial ? c.textSecondary : c.primary,
-            fontSize: fs(13),
+            fontSize: fs(FONT_SIZES.compact),
           },
         ]}
       >

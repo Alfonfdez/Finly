@@ -178,3 +178,4 @@ FinlyApp/
 - **Limits are constants, never literals at the call site**: max lengths/counts live in `src/constants/types.ts` (`MAX_*`, `REPEAT_NAME_MAX_LENGTH`) and are passed down as props.
 - **Formatting is machine-enforced**: 2-space indentation (`case` one level deeper), single quotes, semicolons, trailing commas in multiline literals, a final newline and no trailing whitespace. `npm run lint:fix` applies it; `npm run lint` must report 0 errors and 0 warnings (`--max-warnings 0`).
 - Design tokens (spacing, radii, opacity, counter font size) live in `src/components/componentStyles.ts` or the component that owns them — no duplicated magic numbers.
+- **UI text sizes go through `FONT_SIZES`**: `src/constants/fontSizes.ts` holds the scale and every call is `fs(FONT_SIZES.body)` — no raw `fs(14)` literals. `tests/tooling/fontSizes.test.ts` fails on raw sizes, duplicate/unsorted values and unused tokens.

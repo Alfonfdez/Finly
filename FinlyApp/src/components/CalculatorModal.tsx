@@ -19,6 +19,7 @@ import { WHITE } from '../constants/themes';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import FullScreenModalHeader from './FullScreenModalHeader';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface Props {
   visible: boolean;
@@ -58,7 +59,7 @@ export default function CalculatorModal({ visible, onAccept, onCancel }: Props) 
   }, []);
   useResetOnOpen(visible, resetCalculator);
 
-  const displayHeight = fs(16) * 1.4 * 2 + fs(28) * 1.4 + 32;
+  const displayHeight = fs(FONT_SIZES.title) * 1.4 * 2 + fs(FONT_SIZES.display) * 1.4 + 32;
 
   const resultDisplay = useMemo(() => {
     if (!expression) return null;
@@ -153,7 +154,7 @@ export default function CalculatorModal({ visible, onAccept, onCancel }: Props) 
         activeOpacity={0.7}
         accessibilityLabel={btn}
       >
-        <Text style={[styles.buttonText, { color: getButtonFg(btn), fontSize: fs(20) }]}>
+        <Text style={[styles.buttonText, { color: getButtonFg(btn), fontSize: fs(FONT_SIZES.button) }]}>
           {label}
         </Text>
       </TouchableOpacity>
@@ -171,7 +172,7 @@ export default function CalculatorModal({ visible, onAccept, onCancel }: Props) 
         ]}
       >
         <Text
-          style={[styles.expression, { color: c.textSecondary, fontSize: fs(16) }]}
+          style={[styles.expression, { color: c.textSecondary, fontSize: fs(FONT_SIZES.title) }]}
           numberOfLines={2}
         >
           {expression || ' '}
@@ -181,7 +182,7 @@ export default function CalculatorModal({ visible, onAccept, onCancel }: Props) 
             styles.result,
             {
               color: hasError ? c.red : c.text,
-              fontSize: fs(28),
+              fontSize: fs(FONT_SIZES.display),
             },
           ]}
           numberOfLines={1}
