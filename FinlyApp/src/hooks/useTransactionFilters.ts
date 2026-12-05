@@ -7,6 +7,7 @@ import { formatDateForDB } from '../utils/formatters';
 import { buildTagsByTransactionMap, type TagsByTransaction } from '../utils/transactionTags';
 import { matchesTransactionSearch } from '../utils/transactionSearch';
 import { matchesTagFilter } from '../utils/tagFilter';
+import { buildTransactionSections } from '../utils/transactionSections';
 
 export interface UseTransactionFiltersOptions {
   transactions: Transaction[];
@@ -141,19 +142,7 @@ export function useTransactionFilters({
     return sorted;
   }, [transactions, selectedAccountId, isTotal, typeTab, selectedCategoryIdSet, periodDates, recurringView, sortBy, sortDirection, localTagIds, tagIdsByTransaction, tagsByTransaction, trimmedSearch, categoriesById, accountsById, recurringNames]);
 
-  const sections = useMemo(() => {
-    const grouped = new Map<string, Transaction[]>();
-    for (const tx of filtered) {
-      const dateKey = tx.date.split(' ')[0];
-      const existing = grouped.get(dateKey);
-      if (existing) {
-        existing.push(tx);
-      } else {
-        grouped.set(dateKey, [tx]);
-      }
-    }
-    return Array.from(grouped.entries()).map(([date, data]) => ({ date, data }));
-  }, [filtered]);
+  const sections = useMemo(() => buildTransactionSections(filtered), [filtered]);
 
   return {
     ...query,

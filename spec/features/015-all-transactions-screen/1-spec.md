@@ -37,6 +37,7 @@
   - Formatted with `formatCurrency()`.
   - Green color with "+" prefix if positive, red with "-" prefix if negative.
   - Balance reflects **all active filters** (type, category, period, tags).
+  - The figure is the SQL aggregate of the whole filtered set, independent of how many list pages are loaded.
   - The total follows the privacy setting ("Hide balances and totals", spec 003 §5.6): when it is on the figure is masked and an eye icon next to it reveals it temporarily (reset when the screen regains focus). Individual transaction amounts stay visible.
 
 ### 4. Category filter
@@ -91,7 +92,8 @@
   - The **tag names** attached to the transaction.
   - The **account name**.
 - Search composes with all other filters (account, type tab, categories, period, tags, sort) — it filters the already-filtered set.
-- Closing the search bar restores the full filtered list.
+- While a search term is active the screen loads the **complete filtered set** (pagination is paused) and matches it client-side, so category/tag/account names keep matching.
+- Closing the search bar restores the full filtered (paginated) list.
 - When a search yields no results, the empty state shows "No results found" (multilingual) with a search icon.
 
 ### 9. Transaction list
@@ -105,6 +107,10 @@
   - Search text (from the SearchBar).
 - **Grouping by date:** same as 014 (section 4).
 - If there are no transactions matching the filters, an empty state is shown: "No transactions" (multilingual).
+- **Paged loading:** the list loads 50 transactions at a time (`TRANSACTION_PAGE_SIZE`). The account, type, category, period, tag and recurring-view filters plus the sort run in SQL, so every page belongs to the full filtered set. Reaching the end appends the next page and shows a footer spinner while it loads.
+- **Balance:** the header balance is the SQL aggregate of the whole filtered set, so it is correct before every page has loaded.
+- **Reset:** changing any filter, sort or search returns to the first page; returning to the screen reloads the rows already displayed.
+- **Selection scope:** Select all and bulk delete operate on the currently loaded rows.
 
 ### 10. Floating "+" button
 
@@ -189,4 +195,10 @@
 - [x] Changing a filter/search prunes hidden selections; bulk delete only deletes currently visible selected transactions.
 - [x] A failed load shows the shared error state with a retry action instead of an empty list.
 - [x] A Select all / Deselect all row above the list selects every currently visible transaction in one tap.
+- [x] The first page shows at most 50 transactions; scrolling to the end appends the next page with a footer indicator.
+- [x] Filters and sorting are applied by the query, so every page belongs to the full filtered set.
+- [x] The header balance covers the whole filtered set even before every page has loaded.
+- [x] Changing a filter, sort or search returns the list to the first page.
+- [x] With an active search the complete filtered set is matched (pagination paused), so no match is hidden.
+- [x] Select all and bulk delete apply to the loaded rows only.
 - [x] After returning from AddTransaction, the type tab matches the added transaction's type (except when "All" was selected, which stays "All").

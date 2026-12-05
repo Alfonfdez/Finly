@@ -1858,3 +1858,17 @@ Applied 2026-12-05:
 - `npm run test:all` green (206 files / 1753 tests).
 
 Spec: none (internal refactor; UI behaviour unchanged).
+
+## All Transactions pagination
+Status: completed.
+
+Applied 2026-12-05:
+- The screen now pages the database instead of loading the whole history: `useTransactionPage` requests one `TRANSACTION_PAGE_SIZE` (50) page with every filter and the sort in SQL, appends the next page at the end of the list, and guards against stale responses.
+- The header balance comes from `transactionRepo.netByFilters`, so it covers the whole filtered set before all pages are loaded; it sums the matched rows only while searching (SQL cannot match localized names).
+- Search keeps its exact semantics: an active term loads the full filtered set and reuses the client matcher for description, category, tag, account and rule names.
+- `useTransactionQueryState` (15b) provides the account/sort/recurring/tag state; `usePaginatedTransactionListScreen` composes it with `useBulkDelete` and keeps the controller shape `TransactionListBody` already understands. Select all and bulk delete cover the loaded rows.
+- `TransactionListBody` gained an optional `pagination` footer (SectionList and FlatList); Home and Transactions are unchanged.
+- Tests: paging/append/search/balance/stale responses for the new hook, the shared section builder, and the screen suite now uses a query-aware fake (plus a 60-row case proving a 50-row page with a full-set balance).
+- `npm run test:all` green (208 files / 1766 tests).
+
+Spec: `spec/features/015-all-transactions-screen/1-spec.md` (§3 balance, §8 search, §9 paging + acceptance criteria).
