@@ -4887,3 +4887,9 @@
 - Extend the 4px `SPACING` grid to `src/screens`, `src/navigation`, `App.tsx` and `src/constants/layout.ts`: 73 padding/margin/gap values in 20 files now use the tokens; values are unchanged.
 - Widen `tests/tooling/spacingTokens.test.ts` to scan all of `src/` plus `App.tsx`, so a raw grid value fails the gate anywhere in the UI.
 - Half-steps (2/6/10/14), layout insets (20/80/112/128) and 0 stay literal, as in the components pass.
+
+[2026-12-05] style | FinlyApp/src/components/WebTabBlocked.tsx, FinlyApp/src/components/CategoryFilterModal.tsx, FinlyApp/src/components/componentStyles.ts, FinlyApp/src/components/ModalShell.tsx, FinlyApp/src/components/ConfirmationModal.tsx, FinlyApp/tests/component/componentStyles.test.ts, spec/constitution/3-roadmap.md
+- Replace the last hardcoded colours in components (`WebTabBlocked`: white and #94A3B8) with `WHITE`/`darkColors.textSecondary`, and its font sizes/radius with `FONT_SIZES`/`BUTTON_BORDER_RADIUS`.
+- Move the category-filter preset identifiers into a colocated `PRESET_KEYS` vocabulary instead of raw all/expenses/income strings.
+- Add `MODAL_SIZING` and `modalBoxHeight()` to componentStyles: ModalShell defaults and the ConfirmationModal scroll/footer math now share one source, with the header budget named; all computed values are unchanged.
+- Cover the helper with `tests/component/componentStyles.test.ts` (default 70%, rounding, custom percentage).

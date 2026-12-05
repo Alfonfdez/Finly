@@ -1768,3 +1768,15 @@ Applied 2026-12-05:
 - `npm run test:all` green (197 files / 1718 tests).
 
 Spec: none (internal refactor; the 4px grid now covers the whole UI).
+
+## Literal colours and modal metrics
+Status: completed.
+
+Applied 2026-12-05:
+- `WebTabBlocked` (the pre-config fallback) now uses `WHITE`, `darkColors.textSecondary`, `FONT_SIZES` and `BUTTON_BORDER_RADIUS`; it was the last component with hardcoded colours (`'white'`, `#94A3B8`). The flag drawings and the DB `DEFAULT` colours stay as intentional exceptions.
+- `CategoryFilterModal`'s one-tap preset identifiers (`all`/`expenses`/`income`) moved into a colocated `PRESET_KEYS` vocabulary.
+- New `MODAL_SIZING` (`componentStyles.ts`): modal width 360, box padding 24, overlay padding 32, 70% max height and the 12px footer gap, plus `modalBoxHeight(windowHeight, percent)`. `ModalShell` takes its defaults from there and `ConfirmationModal` derives its scroll height/footer clearance from it, with the header budget named (`HEADER_LINE_RATIO`, `HEADER_LINES`, `HEADER_CHROME`, `SCROLL_SLACK`). Every computed value is unchanged, so no modal changes size.
+- Tests: `tests/component/componentStyles.test.ts` covers the helper (default 70%, rounding, custom percentage).
+- `npm run test:all` green (198 files / 1721 tests).
+
+Spec: none (no visual change; the documented colour exceptions stay).

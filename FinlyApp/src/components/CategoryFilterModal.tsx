@@ -31,6 +31,13 @@ interface Props {
   onClose: () => void;
 }
 
+/** One-tap preset identifiers (React keys and testIDs); local to this modal. */
+const PRESET_KEYS = {
+  all: 'all',
+  expenses: 'expenses',
+  income: 'income',
+} as const;
+
 export default function CategoryFilterModal({ visible, categories, selectedIds, type, onApply, onClose }: Props) {
   const { activeColors: c, config } = useConfig();
   const fs = useFontSize();
@@ -61,13 +68,13 @@ export default function CategoryFilterModal({ visible, categories, selectedIds, 
     const expenseIds = categoriesOfType(categories, TRANSACTION_TYPES.expense).map(cat => cat.id);
     const incomeIds = categoriesOfType(categories, TRANSACTION_TYPES.income).map(cat => cat.id);
     const list = type === TRANSACTION_TYPES.expense
-      ? [{ key: 'expenses', label: labels.filter_all_expense_categories, ids: expenseIds }]
+      ? [{ key: PRESET_KEYS.expenses, label: labels.filter_all_expense_categories, ids: expenseIds }]
       : type === TRANSACTION_TYPES.income
-        ? [{ key: 'income', label: labels.filter_all_income_categories, ids: incomeIds }]
+        ? [{ key: PRESET_KEYS.income, label: labels.filter_all_income_categories, ids: incomeIds }]
         : [
-          { key: 'all', label: labels.filter_all_categories, ids: categories.map(cat => cat.id) },
-          { key: 'expenses', label: labels.filter_all_expense_categories, ids: expenseIds },
-          { key: 'income', label: labels.filter_all_income_categories, ids: incomeIds },
+          { key: PRESET_KEYS.all, label: labels.filter_all_categories, ids: categories.map(cat => cat.id) },
+          { key: PRESET_KEYS.expenses, label: labels.filter_all_expense_categories, ids: expenseIds },
+          { key: PRESET_KEYS.income, label: labels.filter_all_income_categories, ids: incomeIds },
         ];
     return list.filter(preset => preset.ids.length > 0);
   }, [categories, type, labels]);
