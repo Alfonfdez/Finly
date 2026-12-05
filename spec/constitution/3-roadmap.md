@@ -1820,3 +1820,15 @@ Applied 2026-12-05:
 - `npm run test:all` green (202 files / 1735 tests).
 
 Spec: none (internal refactor; the context contract and behaviour are unchanged).
+
+## SQL batches for large id lists
+Status: completed.
+
+Applied 2026-12-05:
+- New `chunkArray` helper plus `MAX_SQL_PARAM_BATCH` (500) and `MAX_SQL_INSERT_ROWS` (200) limits.
+- Batched the four places that built one host parameter per transaction id: `getTagsByTransactionIds` (long histories), `deleteMany` ("Select all" on a long history), `selectPhotoRows` (photo collection, which silently returned no URIs when the `IN` failed) and the recurring rule's tag-link rewrite (delete + multi-row insert).
+- On SQLite builds whose host-parameter ceiling is 999 (minSdk 24), a 1 000+ row list no longer throws `too many SQL variables`, and a delete of that size no longer skips photo cleanup and leaks files.
+- Tests: the `chunkArray` batching contract and a 1 200-id end-to-end case (tag lookup, photo collection, bulk delete) on the sql.js engine.
+- `npm run test:all` green (204 files / 1740 tests).
+
+Spec: none (internal limit fix; no UI change).

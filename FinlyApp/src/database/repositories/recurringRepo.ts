@@ -7,7 +7,8 @@ import type { RecurringRule } from '../types';
 import { recurringRuleSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
-import { RULE_ACTIVE, RULE_INACTIVE } from '../../constants/types';
+import { chunkArray } from '../../utils/chunks';
+import { MAX_SQL_INSERT_ROWS, MAX_SQL_PARAM_BATCH, RULE_ACTIVE, RULE_INACTIVE } from '../../constants/types';
 import { serializeWrites } from '../transactionQueue';
 import { pickDefined } from './repoHelpers';
 
@@ -299,13 +300,16 @@ const recurringRepoBase = {
           .all();
         const ids = rows.map(r => r.id);
         if (ids.length > 0) {
-          await db.delete(transactionTags).where(inArray(transactionTags.transaction_id, ids)).run();
+          for (const batch of chunkArray(ids, MAX_SQL_PARAM_BATCH)) {
+            await db.delete(transactionTags).where(inArray(transactionTags.transaction_id, batch)).run();
+          }
           const tagIds = patch.tagIds;
           if (tagIds.length > 0) {
-            await db
-              .insert(transactionTags)
-              .values(ids.flatMap(transactionId => tagIds.map(tagId => ({ transaction_id: transactionId, tag_id: tagId }))))
-              .run();
+            const links = ids.flatMap(transactionId =>
+              tagIds.map(tagId => ({ transaction_id: transactionId, tag_id: tagId })));
+            for (const batch of chunkArray(links, MAX_SQL_INSERT_ROWS)) {
+              await db.insert(transactionTags).values(batch).run();
+            }
           }
         }
       }
