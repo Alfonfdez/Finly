@@ -49,6 +49,7 @@
 
 - Reading the backup: `buildBackup()` runs `SELECT *` on the **9 tables** (`users`, `accounts`, `categories`, `transactions`, `tags`, `transaction_tags`, `recurring_rules`, `recurring_rule_tags`, `config`) via the `DatabaseHandle`, **inside one read transaction**, so a catch-up or rule edit committing between the queries cannot produce a mixed snapshot.
 - The file is named `finly-backup-YYYY-MM-DD.json`.
+- The date component is the **local** date, never UTC: a backup exported at 00:30 is named with that same day on every device.
 - Exporting with zero rows is valid (produces a snapshot with empty collections).
 - The user is informed of success or failure with an alert.
 - **Feedback by platform:** On Android the export writes the file to Downloads and shows the alert "Backup saved — Your backup has been saved to the Downloads folder." with **[Share]** and **[Done]** actions; sharing is a separate on-demand step (`saveBackupFile`, fire-and-forget) whose outcome (complete vs cancel) is never reported, because Android share targets return no reliable result — so no modal can ever be false. On iOS the feedback reflects the real share-sheet outcome (`saved`/`dismissed` from `finly-share`): a completed share shows the success alert and cancelling shows none. On web the file downloads and the feedback is shown as a browser dialog (react-native-web's `Alert` is a no-op, so the shared `alertInfo`/`alertError` helpers fall back to `window.alert`). A failure shows the error alert on all platforms.

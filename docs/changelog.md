@@ -4861,3 +4861,8 @@
 - Remove the unused `formatDate` helper and its test; drop the write-only `hasItems` option and the `setSelectedIds` return from `useSelectAndSearch` and call it argument-free from the seven list screens.
 - Use stable keys for comment suggestions (the suggestion text, unique via `selectDistinct`) and week rows (the week start) instead of the array index.
 - Keep `isAndroidPlatform()` documented as intentional: it is a call-time platform check used by the Android export flow and its tests, not a dead duplicate.
+
+[2026-12-05] fix | FinlyApp/src/utils/formatters.ts, FinlyApp/tests/utils/formatters.test.ts, spec/features/025-data-backup/1-spec.md, spec/constitution/3-roadmap.md
+- Build the backup file name from the local date instead of `new Date().toISOString()` (UTC), so an export at 00:30 is no longer labelled with the previous day (or the next day late at night west of UTC).
+- `backupFileName(now = new Date())` accepts an injected date for tests; callers are unchanged.
+- Tests: a local date with a stubbed ISO string (fails on any host with the old implementation), a late-night case and the no-argument shape; 025 documents the local-date rule.

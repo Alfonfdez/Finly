@@ -318,7 +318,9 @@ export function escapeLikePattern(term: string): string {
   return term.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
 }
 
-export function backupFileName(): string {
-  const stamp = datePart(new Date().toISOString());
+export function backupFileName(now: Date = new Date()): string {
+  // Local date: `toISOString()` is UTC and would name an early-morning export with
+  // the previous day (and a late-night one with the next day west of UTC).
+  const stamp = datePart(formatDateForDB(now));
   return `${BACKUP_FILE_PREFIX}${stamp}${BACKUP_FILE_EXTENSION}`;
 }
