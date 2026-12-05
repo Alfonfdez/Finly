@@ -111,7 +111,7 @@ export default function WeekPicker({ date, onSelect, minDate, maxDate }: Props) 
           const isSelected = sameWeek(week.start, date, firstDay);
           return (
             <TouchableOpacity
-              key={i}
+              key={week.start.getTime()}
               testID={TEST_IDS.weekPickerRow}
               style={[styles.weekRow, { backgroundColor: c.surface }, isSelected && { backgroundColor: c.primary }, isOutOfBounds && { opacity: DISABLED_OPACITY }]}
               onPress={() => {

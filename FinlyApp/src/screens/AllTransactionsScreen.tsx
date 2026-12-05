@@ -114,7 +114,7 @@ export default function AllTransactionsScreen() {
 
   const selectedCategoryIds = categoryIdsByTab[typeTab];
 
-  const select = useSelectAndSearch<number>({ hasItems: allTransactions.length > 0 });
+  const select = useSelectAndSearch<number>();
 
   const {
     searchText,

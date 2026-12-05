@@ -60,7 +60,7 @@ export default function AccountsScreen() {
     [accounts],
   );
 
-  const select = useSelectAndSearch({ hasItems: nonTotalCount > 1 });
+  const select = useSelectAndSearch<number>();
 
   const {
     searchActive, searchText, setSearchText,

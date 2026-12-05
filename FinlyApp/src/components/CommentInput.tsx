@@ -150,7 +150,7 @@ const CommentInput = forwardRef<TextInput, Props>(({ comment, onChange, onFocus,
           </View>
           {suggestions.map((item, i) => (
             <TouchableOpacity
-              key={i}
+              key={item}
               accessibilityRole="button"
               accessibilityLabel={item}
               accessibilityHint={labels.add_comment_suggestions_hint}

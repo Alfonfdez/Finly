@@ -57,13 +57,6 @@ export function fitFontSize(
   return Math.max(minSize, Math.floor(available / (text.length * factor)));
 }
 
-export function formatDate(date: Date): string {
-  const day = date.getDate().toString().padStart(2, '0');
-  const month = (date.getMonth() + 1).toString().padStart(2, '0');
-  const year = date.getFullYear();
-  return `${day}/${month}/${year}`;
-}
-
 export function formatDayShort(date: Date, shortMonths: string[]): string {
   return `${date.getDate()} ${shortMonths[date.getMonth()]} ${date.getFullYear()}`;
 }

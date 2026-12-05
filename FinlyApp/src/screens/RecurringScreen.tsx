@@ -109,7 +109,7 @@ export default function RecurringScreen() {
     onChange: next => updateConfig({ recurringSortBy: next.by, recurringSortDirection: next.direction }),
   });
 
-  const select = useSelectAndSearch({ hasItems: rules.length > 0 });
+  const select = useSelectAndSearch<number>();
   const {
     searchActive, searchText, setSearchText,
     selectMode, selectedIds,

@@ -1697,3 +1697,16 @@ Applied 2026-12-05:
 - Test: the account list loading empty, the filtered account being deleted and only Total remaining all resolve to a valid selection with the matching rows visible.
 
 Spec: spec/features/014-transactions-screen-from-home/, spec/features/015-all-transactions-screen/.
+
+## Hooks and dead-code cleanup
+Status: completed.
+
+Applied 2026-12-05:
+- `useFontSize` now returns a `useCallback` keyed on `config.textSize`, so `fs` keeps a stable identity between renders (it feeds dependency lists in 83 places) and only changes when the text size does.
+- Removed `formatDate` from `utils/formatters` (no production caller) together with its test.
+- Removed the write-only `hasItems` option and the `setSelectedIds` return from `useSelectAndSearch`; the seven list screens now call it argument-free with an explicit id type.
+- Stable React keys: comment suggestions key by their text (`searchComments` is a `selectDistinct` query) and week rows key by the week start.
+- Deliberately kept: `isAndroidPlatform()` is a call-time check used by the Android export flow and its platform-switching tests, not a pure duplicate of the `isAndroid` constant.
+- `npm run test:all` green (195 files / 1706 tests).
+
+Spec: none (internal cleanup; `isAndroidPlatform` documented as intentional).

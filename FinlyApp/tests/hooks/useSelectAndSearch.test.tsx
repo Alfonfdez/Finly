@@ -2,19 +2,18 @@ import { describe, it, expect } from 'vitest';
 import { renderHook, act } from '@testing-library/react-native';
 import { useSelectAndSearch } from '../../src/hooks/useSelectAndSearch';
 
-async function setup(overrides: { hasItems?: boolean } = {}) {
-  const { result } = await renderHook(() => useSelectAndSearch({ hasItems: overrides.hasItems ?? true }));
+async function setup() {
+  const { result } = await renderHook(() => useSelectAndSearch<number>());
   return { result };
 }
 
 describe('useSelectAndSearch', () => {
   it('starts in the default state', async () => {
-    const { result } = await setup({ hasItems: false });
+    const { result } = await setup();
     expect(result.current.searchActive).toBe(false);
     expect(result.current.searchText).toBe('');
     expect(result.current.selectMode).toBe(false);
     expect(result.current.selectedIds.size).toBe(0);
-    expect(result.current.hasItems).toBe(false);
   });
 
   it('toggles a selected id on and off', async () => {
