@@ -617,7 +617,7 @@ await db.getAllAsync('SELECT * FROM transactions WHERE date >= ?', startDate);
 
 ## PRAGMA user_version
 **Definition:** Integer metadata that SQLite stores in the database header to control which migrations have been executed.
-**Explanation:** Used as a schema version counter. Each migration checks if `user_version` is less than its number, runs the necessary SQL changes, and then increments the value with `PRAGMA user_version = N`. This way, the app knows at each startup which migrations are missing without needing additional control tables. In Finly, `src/database/database.ts` reads the version and applies each pending step inside one transaction; `SCHEMA_VERSION` is 4 (`001_initial` schema, `002_seed` data, `003_config` defaults, `004_recurring` recurring rules). New features append migrations instead of editing the first one, so already-installed databases are upgraded in place (feature 028 added `004_recurring` and raised the version to 4).
+**Explanation:** Used as a schema version counter. Each migration checks if `user_version` is less than its number, runs the necessary SQL changes, and then increments the value with `PRAGMA user_version = N`. This way, the app knows at each startup which migrations are missing without needing additional control tables. In Finly, `src/database/database.ts` reads the version and applies each pending step inside one transaction; `SCHEMA_VERSION` is 5 (`001_initial` schema, `002_seed` data, `003_config` defaults, `004_recurring` recurring rules, `005_transaction_date_index` date index). New features append migrations instead of editing the first one, so already-installed databases are upgraded in place (feature 028 added `004_recurring` and raised the version to 4; the paged lists added `005_transaction_date_index` and raised it to 5).
 **Example:**
 ```tsx
 let { user_version: v } = await db.getFirstAsync('PRAGMA user_version');
@@ -678,7 +678,7 @@ if (row.user_version < 1) {
 
 ## Additive schema migration (backward-safe)
 **Definition:** A migration that only adds new structures (tables, nullable columns, indexes) so a database created by an older app version is upgraded without rewriting or deleting existing rows.
-**Explanation:** Once an app is released, users already hold data, so a migration must never assume it can recreate the schema. Editing the very first migration (`001_initial`) only affects brand-new installs; existing databases never re-run it. The safe pattern is to append a new migration whose branch runs once for databases that are behind, and to keep the changes additive. In Finly, `004_recurring` (feature 028) adds two tables, two **nullable** `transactions` columns and an index; users on `user_version = 3` run only that new branch, so their rows are untouched.
+**Explanation:** Once an app is released, users already hold data, so a migration must never assume it can recreate the schema. Editing the very first migration (`001_initial`) only affects brand-new installs; existing databases never re-run it. The safe pattern is to append a new migration whose branch runs once for databases that are behind, and to keep the changes additive. In Finly, `004_recurring` (feature 028) adds two tables, two **nullable** `transactions` columns and an index; users on `user_version = 3` run only that new branch, so their rows are untouched. The lightest form is an index-only migration: `005_transaction_date_index` adds `idx_transactions_date` for the paged lists without touching any table or row.
 **Example:**
 ```tsx
 // migrations/004_recurring.ts — additive only
@@ -690,6 +690,12 @@ await db.execAsync(`
 if (currentVersion < 4) {
   await createRecurringSchema(database);
   await database.execAsync('PRAGMA user_version = 4');
+}
+// migrations/005_transaction_date_index.ts — index only, no data change
+await db.execAsync('CREATE INDEX IF NOT EXISTS idx_transactions_date ON transactions(date)');
+if (currentVersion < 5) {
+  await createTransactionDateIndex(database);
+  await database.execAsync('PRAGMA user_version = 5');
 }
 ```
 

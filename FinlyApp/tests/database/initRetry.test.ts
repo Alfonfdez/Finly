@@ -12,7 +12,7 @@ function fakeHandle() {
   return {
     execAsync: vi.fn(async () => {}),
     getFirstAsync: vi.fn(async (sql: string) => (
-      sql.includes('user_version') ? { user_version: 4 } : { count: 1 }
+      sql.includes('user_version') ? { user_version: 5 } : { count: 1 }
     )),
     withTransactionAsync: vi.fn(async (task: () => Promise<void>) => { await task(); }),
   };
