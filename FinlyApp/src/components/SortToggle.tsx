@@ -7,6 +7,7 @@ import {
   SORT_BY, SORT_DIRECTIONS, RECURRING_SORT_BY, TAG_SORT_BY, COMMENT_SORT_BY, ACCOUNT_SORT_BY, CATEGORY_SORT_BY,
   type SortBy, type SortDirection, type RecurringSortBy, type TagSortBy, type CommentSortBy, type AccountSortBy, type CategorySortBy, type IconName,
 } from '../constants/types';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 export interface SortField<T extends string> {
   key: T;
@@ -112,7 +113,7 @@ export default function SortToggle<T extends string>({
             >
               <Text style={[
                 styles.label,
-                { color: active ? c.primary : c.textSecondary, fontSize: fs(13) },
+                { color: active ? c.primary : c.textSecondary, fontSize: fs(FONT_SIZES.compact) },
               ]}>
                 {field.label}
               </Text>

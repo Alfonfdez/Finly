@@ -7,6 +7,7 @@ import type { IconName } from '../../constants/types';
 import FormSectionHeader from './FormSectionHeader';
 import CharCounter from './CharCounter';
 import { formStyles } from './formStyles';
+import { FONT_SIZES } from '../../constants/fontSizes';
 
 interface Props extends TextInputProps {
   label?: string;
@@ -55,7 +56,7 @@ export default function LabeledTextField({
           backgroundColor: c.surface,
           color: c.text,
           borderColor: error && touched ? c.red : c.border,
-          fontSize: fs(14),
+          fontSize: fs(FONT_SIZES.body),
         },
         multiline && formStyles.textArea,
         inputStyle,

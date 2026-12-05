@@ -10,6 +10,7 @@ import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import ModalFooter from './ModalFooter';
 import CheckboxRow from './settings/CheckboxRow';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface Props {
   /** Selected statuses; an empty list means "All". */
@@ -71,7 +72,7 @@ export default function RecurringStatusChip({ selected, onChange }: Props) {
         accessibilityLabel={chipLabel}
       >
         <Ionicons name="funnel-outline" size={14} color={c.primary} />
-        <Text style={[styles.chipText, { color: c.text, fontSize: fs(13) }]} numberOfLines={1}>
+        <Text style={[styles.chipText, { color: c.text, fontSize: fs(FONT_SIZES.compact) }]} numberOfLines={1}>
           {chipLabel}
         </Text>
         <Ionicons name="chevron-down" size={14} color={c.textSecondary} />

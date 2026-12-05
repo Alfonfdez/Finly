@@ -33,6 +33,7 @@ import { countAtLimit } from '../utils/limits';
 import { useCategoryBulkDelete } from '../hooks/useCategoryBulkDelete';
 import SelectSearchHeader from '../components/SelectSearchHeader';
 import GuardModal from '../components/GuardModal';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 export default function CategoriesScreen() {
   const { activeColors: c, config, updateConfig } = useConfig();
@@ -195,7 +196,7 @@ export default function CategoriesScreen() {
               hideTitle
             />
             {atCategoryLimit && !selectMode && (
-              <Text style={[LIMIT_TEXT_STYLE, { color: c.textSecondary, fontSize: fs(13) }]}>
+              <Text style={[LIMIT_TEXT_STYLE, { color: c.textSecondary, fontSize: fs(FONT_SIZES.compact) }]}>
                 {labels.create_cat_error_limit(MAX_CATEGORIES_PER_TYPE)}
               </Text>
             )}

@@ -5,6 +5,7 @@ import type { CategoryWithTotal } from '../constants/types';
 import { formatAmount, formatPercentage, fitFontSize, HIDDEN_BALANCE } from '../utils/formatters';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface Props {
   data: CategoryWithTotal[];
@@ -33,7 +34,7 @@ function DonutChartInner({ data, total, hidden = false }: Props) {
   const fs = useFontSize();
 
   const formatted = hidden ? HIDDEN_BALANCE : formatAmount(total, config);
-  const totalFontSize = fitFontSize(formatted, fs(18), HOLE_SIZE);
+  const totalFontSize = fitFontSize(formatted, fs(FONT_SIZES.heading), HOLE_SIZE);
 
   const segments = useMemo(() => {
     let startAngle = 0;

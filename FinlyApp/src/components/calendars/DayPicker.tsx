@@ -13,6 +13,7 @@ import { useToday } from '../../hooks/useToday';
 import { calendarStyles, DISABLED_OPACITY } from './calendarStyles';
 import { FIRST_DAYS } from '../../constants/types';
 import { CALENDAR_GRID_CELLS, DAY_WIDTH_PERCENT } from '../../constants/calendar';
+import { FONT_SIZES } from '../../constants/fontSizes';
 
 interface Props extends CalendarBaseProps {
   rangeStart?: Date | null;
@@ -70,7 +71,7 @@ export default function DayPicker({ date, onSelect, rangeStart, rangeEnd, initia
 
       <View style={styles.weekDays}>
         {headers.map(d => (
-          <Text key={d} style={[styles.weekDayText, { color: c.textSecondary, fontSize: fs(12) }]}>{d}</Text>
+          <Text key={d} style={[styles.weekDayText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>{d}</Text>
         ))}
       </View>
 
@@ -107,7 +108,7 @@ export default function DayPicker({ date, onSelect, rangeStart, rangeEnd, initia
                 <View style={styles.dayCenter}>
                   <Text style={[
                     styles.dayText,
-                    { color: c.text, fontSize: fs(14) },
+                    { color: c.text, fontSize: fs(FONT_SIZES.body) },
                     isSelected && { color: c.background, fontWeight: '700' },
                     isDisabled && { color: c.textSecondary },
                     withinRange && !isSelected && { fontWeight: '600' },

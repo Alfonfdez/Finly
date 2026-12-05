@@ -6,6 +6,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
 import { RECURRING_VIEWS, type RecurringView } from '../constants/types';
 import OptionPickerModal from './OptionPickerModal';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface Props {
   value: RecurringView;
@@ -34,7 +35,7 @@ export default function RecurringViewChip({ value, onChange }: Props) {
         accessibilityLabel={currentLabel}
       >
         <Ionicons name="repeat-outline" size={14} color={c.primary} />
-        <Text style={[styles.chipText, { color: c.text, fontSize: fs(13) }]} numberOfLines={1}>
+        <Text style={[styles.chipText, { color: c.text, fontSize: fs(FONT_SIZES.compact) }]} numberOfLines={1}>
           {currentLabel}
         </Text>
         <Ionicons name="chevron-down" size={14} color={c.textSecondary} />

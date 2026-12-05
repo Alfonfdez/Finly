@@ -26,6 +26,7 @@ import DataRow from '../components/DataRow';
 import DateIcon from '../components/DateIcon';
 import PhotoViewer from '../components/PhotoViewer';
 import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, CONTROL_BORDER_RADIUS } from '../components/componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 type DetailsRouteProp = RouteProp<RootStackParamList, 'TransactionDetails'>;
 
@@ -152,7 +153,7 @@ export default function TransactionDetailsScreen() {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.dataSection}>
           <DataRow label={labels.details_amount} icon="cash-outline">
-            <Text style={[styles.dataValue, { color: typeColor, fontSize: fs(15) }]}>
+            <Text style={[styles.dataValue, { color: typeColor, fontSize: fs(FONT_SIZES.label) }]}>
               {`${isExpense ? AMOUNT_SIGNS.negative : AMOUNT_SIGNS.positive}${formatAmount(transaction.amount, config)}`}
             </Text>
           </DataRow>
@@ -184,13 +185,13 @@ export default function TransactionDetailsScreen() {
           </DataRow>
 
           <DataRow label={labels.details_date} icon="calendar-outline">
-            <Text style={[styles.dataValue, { color: c.text, fontSize: fs(15) }]}>
+            <Text style={[styles.dataValue, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>
               {transactionDate ? formatDateLong(transactionDate, config.language) : ''}
             </Text>
           </DataRow>
 
           <DataRow label={labels.details_comment} icon="chatbubble-ellipses-outline">
-            <Text style={[styles.dataValue, { color: transaction.description ? c.text : c.textSecondary, fontSize: fs(15) }]}>
+            <Text style={[styles.dataValue, { color: transaction.description ? c.text : c.textSecondary, fontSize: fs(FONT_SIZES.label) }]}>
               {transaction.description || labels.details_none}
             </Text>
           </DataRow>
@@ -203,7 +204,7 @@ export default function TransactionDetailsScreen() {
                 ))}
               </View>
             ) : (
-              <Text style={[styles.dataValue, { color: c.textSecondary, fontSize: fs(15) }]}>
+              <Text style={[styles.dataValue, { color: c.textSecondary, fontSize: fs(FONT_SIZES.label) }]}>
                 {labels.details_none}
               </Text>
             )}
@@ -217,7 +218,7 @@ export default function TransactionDetailsScreen() {
           >
             <View style={styles.iconRow}>
               <Text
-                style={[styles.nameValue, { color: ruleName ? c.text : c.textSecondary, fontSize: fs(15) }]}
+                style={[styles.nameValue, { color: ruleName ? c.text : c.textSecondary, fontSize: fs(FONT_SIZES.label) }]}
               >
                 {ruleName ?? labels.details_none}
               </Text>
@@ -240,7 +241,7 @@ export default function TransactionDetailsScreen() {
                 ))}
               </View>
             ) : (
-              <Text style={[styles.dataValue, { color: c.textSecondary, fontSize: fs(15) }]}>
+              <Text style={[styles.dataValue, { color: c.textSecondary, fontSize: fs(FONT_SIZES.label) }]}>
                 {labels.details_none}
               </Text>
             )}
@@ -253,7 +254,7 @@ export default function TransactionDetailsScreen() {
             onPress={openDeleteModal}
           >
             <Ionicons name="trash-outline" size={18} color={c.red} />
-            <Text style={[styles.actionButtonText, { color: c.red, fontSize: fs(15) }]}>
+            <Text style={[styles.actionButtonText, { color: c.red, fontSize: fs(FONT_SIZES.label) }]}>
               {labels.details_delete}
             </Text>
           </TouchableOpacity>
@@ -263,7 +264,7 @@ export default function TransactionDetailsScreen() {
             onPress={() => navigation.navigate('ModifyTransaction', { transactionId })}
           >
             <Ionicons name="create-outline" size={18} color={c.primary} />
-            <Text style={[styles.actionButtonText, { color: c.primary, fontSize: fs(15) }]}>
+            <Text style={[styles.actionButtonText, { color: c.primary, fontSize: fs(FONT_SIZES.label) }]}>
               {labels.details_edit}
             </Text>
           </TouchableOpacity>
@@ -273,7 +274,7 @@ export default function TransactionDetailsScreen() {
           {createdDate && (
             <View style={styles.timestampRow}>
               <DateIcon kind="time" size={11} />
-              <Text style={[styles.timestampText, { color: c.textSecondary, fontSize: fs(11) }]}>
+              <Text style={[styles.timestampText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]}>
                 {createdDate}
               </Text>
             </View>
@@ -281,7 +282,7 @@ export default function TransactionDetailsScreen() {
           {updatedDate && (
             <View style={styles.timestampRow}>
               <DateIcon kind="updated" size={11} />
-              <Text style={[styles.timestampText, { color: c.textSecondary, fontSize: fs(11) }]}>
+              <Text style={[styles.timestampText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]}>
                 {updatedDate}
               </Text>
             </View>
@@ -382,7 +383,7 @@ function NamedEntityBadge({ icon, color, shape, name, c, fs }: NamedEntityBadgeP
   return (
     <View style={styles.iconRow}>
       <IconBadge icon={icon} color={color} shape={shape} size={28} iconSize={18} roundedRadius={4} />
-      <Text style={[styles.nameValue, { color: c.text, fontSize: fs(15) }]}>{name}</Text>
+      <Text style={[styles.nameValue, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>{name}</Text>
     </View>
   );
 }

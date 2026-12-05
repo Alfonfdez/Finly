@@ -2,6 +2,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface Props {
   /** Human-readable recurrence summary (frequency + end date). */
@@ -20,13 +21,13 @@ export default function RecurrenceInfo({ summary, firstLine, detailLines }: Prop
 
   return (
     <View style={[styles.container, { borderTopColor: c.border }]}>
-      <Text style={[styles.title, { color: c.textSecondary, fontSize: fs(12) }]}>
+      <Text style={[styles.title, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
         {labels.recurring_info_title}
       </Text>
-      <Text style={[styles.summary, { color: c.primary, fontSize: fs(13) }]}>{summary}</Text>
-      <Text style={[styles.line, { color: c.text, fontSize: fs(12) }]}>{firstLine}</Text>
+      <Text style={[styles.summary, { color: c.primary, fontSize: fs(FONT_SIZES.compact) }]}>{summary}</Text>
+      <Text style={[styles.line, { color: c.text, fontSize: fs(FONT_SIZES.small) }]}>{firstLine}</Text>
       {detailLines.map((line, index) => (
-        <Text key={index} style={[styles.detail, { color: c.textSecondary, fontSize: fs(12) }]}>
+        <Text key={index} style={[styles.detail, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
           {line}
         </Text>
       ))}

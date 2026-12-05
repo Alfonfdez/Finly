@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { settingsStyles } from './settingsStyles';
+import { FONT_SIZES } from '../../constants/fontSizes';
 
 interface SettingsSectionProps {
   title: string;
@@ -15,7 +16,7 @@ export default function SettingsSection({ title, card = true, children }: Settin
   const fs = useFontSize();
   return (
     <>
-      <Text style={[settingsStyles.section, { color: c.textSecondary, fontSize: fs(12) }]}>{title}</Text>
+      <Text style={[settingsStyles.section, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>{title}</Text>
       {card ? (
         <View style={[settingsStyles.card, { backgroundColor: c.surface }]}>{children}</View>
       ) : (

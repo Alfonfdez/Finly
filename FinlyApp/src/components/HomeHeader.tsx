@@ -8,6 +8,7 @@ import { t, getDisplayAccountName } from '../i18n';
 import type { Account } from '../database/types';
 import EyeToggle from './EyeToggle';
 import IconBadge from './IconBadge';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface HomeHeaderProps {
   activeAccount: Account;
@@ -45,11 +46,11 @@ export default function HomeHeader({
           iconSize={18}
           roundedRadius={4}
         />
-        <Text style={[{ color: c.textSecondary, fontSize: fs(14) }]}>{getDisplayAccountName(activeAccount)}</Text>
+        <Text style={[{ color: c.textSecondary, fontSize: fs(FONT_SIZES.body) }]}>{getDisplayAccountName(activeAccount)}</Text>
         <Ionicons name="chevron-down-outline" size={14} color={c.textSecondary} />
       </TouchableOpacity>
       <View style={styles.balanceRow}>
-        <Text style={[styles.totalText, { color: isBalanceHidden ? c.textSecondary : totalColor, fontSize: fs(28) }]}>
+        <Text style={[styles.totalText, { color: isBalanceHidden ? c.textSecondary : totalColor, fontSize: fs(FONT_SIZES.display) }]}>
           {isBalanceHidden ? HIDDEN_BALANCE : formatSignedCurrency(total, config.currency, config.decimalSeparator)}
         </Text>
         <EyeToggle isHidden={isBalanceHidden} onToggle={onToggleReveal} color={c.textSecondary} />
@@ -57,24 +58,24 @@ export default function HomeHeader({
       <View style={styles.summaryRow}>
         {isBalanceHidden ? (
           <>
-            <Text style={{ fontSize: fs(14) }}>
+            <Text style={{ fontSize: fs(FONT_SIZES.body) }}>
               <Text style={{ color: c.textSecondary, fontWeight: '700' }}>{HIDDEN_BALANCE}</Text>
-              <Text style={{ color: c.textSecondary, fontSize: fs(12) }}> {labels.home_income}</Text>
+              <Text style={{ color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }}> {labels.home_income}</Text>
             </Text>
-            <Text style={{ fontSize: fs(14) }}>
+            <Text style={{ fontSize: fs(FONT_SIZES.body) }}>
               <Text style={{ color: c.textSecondary, fontWeight: '700' }}>{HIDDEN_BALANCE}</Text>
-              <Text style={{ color: c.textSecondary, fontSize: fs(12) }}> {labels.home_expenses}</Text>
+              <Text style={{ color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }}> {labels.home_expenses}</Text>
             </Text>
           </>
         ) : (
           <>
-            <Text style={{ fontSize: fs(14) }}>
+            <Text style={{ fontSize: fs(FONT_SIZES.body) }}>
               <Text style={{ color: c.green, fontWeight: '700' }}>+{formatAmount(totalIncomeAll, config)}</Text>
-              <Text style={{ color: c.textSecondary, fontSize: fs(12) }}> {labels.home_income}</Text>
+              <Text style={{ color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }}> {labels.home_income}</Text>
             </Text>
-            <Text style={{ fontSize: fs(14) }}>
+            <Text style={{ fontSize: fs(FONT_SIZES.body) }}>
               <Text style={{ color: c.red, fontWeight: '700' }}>-{formatAmount(totalExpensesAll, config)}</Text>
-              <Text style={{ color: c.textSecondary, fontSize: fs(12) }}> {labels.home_expenses}</Text>
+              <Text style={{ color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }}> {labels.home_expenses}</Text>
             </Text>
           </>
         )}

@@ -10,6 +10,7 @@ import { withAlpha } from '../utils/color';
 import { TRANSPARENT } from '../constants/themes';
 import IconBadge from './IconBadge';
 import { PILL_RADIUS } from './componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface Props {
   icon: string;
@@ -78,7 +79,7 @@ function CategoryTile({
         )}
         {count != null && count > 0 && (
           <View style={[styles.countBadge, { backgroundColor: c.background, borderColor: c.border }]}>
-            <Text style={{ color: c.textSecondary, fontSize: fs(9), fontWeight: '700' }}>{count}</Text>
+            <Text style={{ color: c.textSecondary, fontSize: fs(FONT_SIZES.micro), fontWeight: '700' }}>{count}</Text>
           </View>
         )}
       </View>
@@ -87,8 +88,8 @@ function CategoryTile({
           styles.name,
           {
             color: dashed ? c.textSecondary : c.text,
-            fontSize: fs(11),
-            lineHeight: fs(11) * 1.2,
+            fontSize: fs(FONT_SIZES.tiny),
+            lineHeight: fs(FONT_SIZES.tiny) * 1.2,
           },
         ]}
         numberOfLines={1}

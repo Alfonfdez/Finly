@@ -12,6 +12,7 @@ import ModalFooter from './ModalFooter';
 import RadioButton from './RadioButton';
 import type { Option } from './SelectorInline';
 import type { IconName } from '../constants/types';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface Props<T extends string> {
   visible: boolean;
@@ -92,7 +93,7 @@ export default function OptionPickerModal<T extends string>({
         />
       )}
       {filtered.length === 0 ? (
-        <Text style={[styles.empty, { color: c.textSecondary, fontSize: fs(14) }]}>
+        <Text style={[styles.empty, { color: c.textSecondary, fontSize: fs(FONT_SIZES.body) }]}>
           {labels.settings_picker_no_results}
         </Text>
       ) : (

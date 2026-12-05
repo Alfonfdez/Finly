@@ -12,6 +12,7 @@ import FormSectionHeader from './form/FormSectionHeader';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import { CARD_BORDER_RADIUS, BUTTON_BORDER_RADIUS, CONTROL_BORDER_RADIUS } from './componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface Props {
   photos: string[];
@@ -98,7 +99,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
             accessibilityRole="button"
           >
             <Ionicons name="camera-outline" size={24} color={c.primary} accessible={false} />
-            <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(15) }]}>
+            <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>
               {labels.add_photo_camera}
             </Text>
           </TouchableOpacity>
@@ -109,7 +110,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
           accessibilityRole="button"
         >
           <Ionicons name="images-outline" size={24} color={c.primary} accessible={false} />
-          <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(15) }]}>
+          <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>
             {labels.add_photo_gallery}
           </Text>
         </TouchableOpacity>
@@ -119,7 +120,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
           accessibilityRole="button"
           accessibilityLabel={labels.cancel}
         >
-          <Text style={[styles.modalCancelText, { color: c.text, fontSize: fs(14) }]}>
+          <Text style={[styles.modalCancelText, { color: c.text, fontSize: fs(FONT_SIZES.body) }]}>
             {labels.cancel}
           </Text>
         </TouchableOpacity>

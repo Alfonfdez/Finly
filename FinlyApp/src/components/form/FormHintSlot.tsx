@@ -3,6 +3,7 @@ import type { StyleProp, ViewStyle } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { TEST_IDS } from '../../constants/testIds';
+import { FONT_SIZES } from '../../constants/fontSizes';
 
 /** Line height factor of the 12px hint text; used to size the reserved band. */
 const LINE_HEIGHT = 1.4;
@@ -36,13 +37,13 @@ export default function FormHintSlot({ message, tone = HINT_TONES.error, style }
   return (
     <View
       testID={muted ? TEST_IDS.formMutedSlot : TEST_IDS.formHintSlot}
-      style={[styles.slot, { minHeight: Math.round(fs(12) * LINE_HEIGHT * HINT_SLOT_LINES) }, style]}
+      style={[styles.slot, { minHeight: Math.round(fs(FONT_SIZES.small) * LINE_HEIGHT * HINT_SLOT_LINES) }, style]}
     >
       {text !== '' && (
         <Text
           accessibilityLiveRegion="polite"
           accessibilityRole="alert"
-          style={[styles.text, { color: muted ? c.textSecondary : c.red, fontSize: fs(12) }]}
+          style={[styles.text, { color: muted ? c.textSecondary : c.red, fontSize: fs(FONT_SIZES.small) }]}
         >
           {text}
         </Text>

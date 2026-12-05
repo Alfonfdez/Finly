@@ -31,6 +31,7 @@ import Fab from '../components/Fab';
 import SelectSearchHeader from '../components/SelectSearchHeader';
 import TransactionListBody from '../components/TransactionListBody';
 import LoadErrorState from '../components/LoadErrorState';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 type TransactionsRouteProp = RouteProp<RootStackParamList, 'Transactions'>;
 
@@ -170,18 +171,18 @@ export default function TransactionsScreen() {
               <View style={[styles.categoryIcon, { backgroundColor: withAlpha(category.color, 19) }]}>
                 <Ionicons name={category.icon as IconName} size={22} color={category.color} />
               </View>
-              <Text style={[styles.categoryName, { color: c.text, fontSize: fs(16) }]} numberOfLines={2}>
+              <Text style={[styles.categoryName, { color: c.text, fontSize: fs(FONT_SIZES.title) }]} numberOfLines={2}>
                 {getDisplayCategoryName(category)}
               </Text>
             </View>
             <View style={styles.categoryTotalRow}>
-              <Text style={[styles.categoryTotal, { color: isBalanceHidden ? c.textSecondary : categoryTotal >= 0 ? c.green : c.red, fontSize: fs(22) }]}>
+              <Text style={[styles.categoryTotal, { color: isBalanceHidden ? c.textSecondary : categoryTotal >= 0 ? c.green : c.red, fontSize: fs(FONT_SIZES.balance) }]}>
                 {isBalanceHidden ? HIDDEN_BALANCE : formatSignedCurrency(categoryTotal, config.currency, config.decimalSeparator)}
               </Text>
               <EyeToggle isHidden={isBalanceHidden} onToggle={toggleReveal} color={c.textSecondary} />
             </View>
             {periodLabel ? (
-              <Text style={[styles.categoryPeriod, { color: c.textSecondary, fontSize: fs(13) }]}>
+              <Text style={[styles.categoryPeriod, { color: c.textSecondary, fontSize: fs(FONT_SIZES.compact) }]}>
                 {periodLabel}
               </Text>
             ) : null}

@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import type { IconName } from '../constants/types';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 export default function DataRow({
   label, icon, children, noBorder, onPress, accessibilityLabel,
@@ -31,7 +32,7 @@ export default function DataRow({
             importantForAccessibility="no-hide-descendants"
           />
         )}
-        <Text style={[styles.dataLabel, { color: c.textSecondary, fontSize: fs(13) }]}>{label}</Text>
+        <Text style={[styles.dataLabel, { color: c.textSecondary, fontSize: fs(FONT_SIZES.compact) }]}>{label}</Text>
       </View>
       {children}
     </>

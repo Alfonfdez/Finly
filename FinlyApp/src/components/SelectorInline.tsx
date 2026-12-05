@@ -4,6 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { withAlpha } from '../utils/color';
 import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 export type Option<T extends string = string> = { label: string; value: T; icon?: ReactNode };
 
@@ -36,7 +37,7 @@ export default function SelectorInline<T extends string>({ options, selected, on
             accessibilityState={{ selected: isSelected }}
           >
             {op.icon && <View style={styles.iconWrap}>{op.icon}</View>}
-            <Text style={[styles.optionText, { color: isSelected ? c.primary : c.text, fontSize: fs(14) }]} numberOfLines={1}>
+            <Text style={[styles.optionText, { color: isSelected ? c.primary : c.text, fontSize: fs(FONT_SIZES.body) }]} numberOfLines={1}>
               {op.label}
             </Text>
           </TouchableOpacity>

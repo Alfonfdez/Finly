@@ -12,6 +12,7 @@ import { formatAmount, formatDateLong, parseDbDate } from '../utils/formatters';
 import { fromDateOnly, recurringStatus } from '../utils/recurrence';
 import { recurrenceSummary } from '../utils/recurrenceSummary';
 import type { Category, RecurringRule } from '../database/types';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface Props {
   rule: RecurringRule;
@@ -65,11 +66,11 @@ function RecurringRow({ rule, category, count, today, onPress, onToggleActive, b
           />
         )}
         <View style={styles.info}>
-          <Text style={[styles.title, { color: c.text, fontSize: fs(15) }]} numberOfLines={2}>
+          <Text style={[styles.title, { color: c.text, fontSize: fs(FONT_SIZES.label) }]} numberOfLines={2}>
             {rule.name}
           </Text>
           <Text
-            style={[styles.subtitle, { color: c.primary, fontSize: fs(12) }]}
+            style={[styles.subtitle, { color: c.primary, fontSize: fs(FONT_SIZES.small) }]}
             numberOfLines={2}
             ellipsizeMode="tail"
           >
@@ -78,7 +79,7 @@ function RecurringRow({ rule, category, count, today, onPress, onToggleActive, b
           <View style={styles.dateRow}>
             <DateIcon kind="calendar" size={12} />
             <Text
-              style={[styles.dateText, { color: ended ? c.textSecondary : c.text, fontSize: fs(11) }]}
+              style={[styles.dateText, { color: ended ? c.textSecondary : c.text, fontSize: fs(FONT_SIZES.tiny) }]}
               numberOfLines={1}
             >
               {ended
@@ -86,24 +87,24 @@ function RecurringRow({ rule, category, count, today, onPress, onToggleActive, b
                 : labels.recurring_next_due(formatDateLong(fromDateOnly(rule.next_due), config.language))}
             </Text>
           </View>
-          <Text style={[styles.meta, { color: c.textSecondary, fontSize: fs(11) }]} numberOfLines={1}>
+          <Text style={[styles.meta, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]} numberOfLines={1}>
             {category ? `${getDisplayCategoryName(category)} · ` : ''}
             {labels.recurring_transactions_count(count)}
           </Text>
           <View style={styles.dateRow}>
             <DateIcon kind="time" size={11} />
-            <Text style={[styles.dateText, { color: c.textSecondary, fontSize: fs(11) }]} numberOfLines={1}>
+            <Text style={[styles.dateText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]} numberOfLines={1}>
               {labels.recurring_created_on(createdText)}
             </Text>
           </View>
         </View>
       </TouchableOpacity>
       <View style={styles.right}>
-        <Text style={[styles.amount, { color: isIncome ? c.green : c.red, fontSize: fs(15) }]}>
+        <Text style={[styles.amount, { color: isIncome ? c.green : c.red, fontSize: fs(FONT_SIZES.label) }]}>
           {isIncome ? '+' : '-'}{formatAmount(rule.amount, config)}
         </Text>
         <View style={styles.activeRow}>
-          <Text style={[styles.activeLabel, { color: c.textSecondary, fontSize: fs(11) }]}>
+          <Text style={[styles.activeLabel, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]}>
             {ended ? labels.recurring_ended : active ? labels.recurring_active : labels.recurring_paused}
           </Text>
           {!selectMode && (

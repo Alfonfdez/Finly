@@ -15,6 +15,7 @@ import { CONTROL_BORDER_RADIUS } from './componentStyles';
 import ClearButton from './ClearButton';
 import FormSectionHeader from './form/FormSectionHeader';
 import CharCounter from './form/CharCounter';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface Props {
   tags: Tag[];
@@ -98,7 +99,7 @@ export default function TagSection({ tags, selectedTags, onToggle, onCreate }: P
       {showSearch && (
         <View style={styles.searchContainer}>
           <TextInput
-            style={[styles.searchInput, { backgroundColor: c.surface, color: c.text, fontSize: fs(14) }]}
+            style={[styles.searchInput, { backgroundColor: c.surface, color: c.text, fontSize: fs(FONT_SIZES.body) }]}
             placeholder={labels.add_tag_search}
             placeholderTextColor={c.textSecondary}
             value={search}
@@ -129,7 +130,7 @@ export default function TagSection({ tags, selectedTags, onToggle, onCreate }: P
             <Text
               style={[
                 styles.tagText,
-                { color: selectedTags.includes(tag.id) ? c.background : c.text, fontSize: fs(13) },
+                { color: selectedTags.includes(tag.id) ? c.background : c.text, fontSize: fs(FONT_SIZES.compact) },
               ]}
             >
               {tag.name}
@@ -142,7 +143,7 @@ export default function TagSection({ tags, selectedTags, onToggle, onCreate }: P
             onPress={() => setModalVisible(true)}
             accessibilityRole="button"
           >
-            <Text style={[styles.tagText, { color: c.primary, fontSize: fs(13) }]}>
+            <Text style={[styles.tagText, { color: c.primary, fontSize: fs(FONT_SIZES.compact) }]}>
               + {labels.add_tag_new}
             </Text>
           </TouchableOpacity>
@@ -163,7 +164,7 @@ export default function TagSection({ tags, selectedTags, onToggle, onCreate }: P
           right={<CharCounter value={newTag.length} maxLength={MAX_TAG_NAME_LENGTH} />}
         />
         <TextInput
-          style={[styles.modalInput, { backgroundColor: c.surface, color: c.text, fontSize: fs(14), borderColor: error ? c.red : c.border }]}
+          style={[styles.modalInput, { backgroundColor: c.surface, color: c.text, fontSize: fs(FONT_SIZES.body), borderColor: error ? c.red : c.border }]}
           placeholder={labels.add_tag_name_placeholder}
           placeholderTextColor={c.textSecondary}
           value={newTag}
@@ -171,12 +172,12 @@ export default function TagSection({ tags, selectedTags, onToggle, onCreate }: P
           maxLength={MAX_TAG_NAME_LENGTH}
           accessibilityLabel={labels.add_tag_name_placeholder}
         />
-        <View style={[styles.modalErrorSlot, { minHeight: fs(34) }]}>
+        <View style={[styles.modalErrorSlot, { minHeight: fs(FONT_SIZES.hero) }]}>
           {error ? (
             <Text
               accessibilityLiveRegion="polite"
               accessibilityRole="alert"
-              style={[styles.modalErrorText, { color: c.red, fontSize: fs(13) }]}
+              style={[styles.modalErrorText, { color: c.red, fontSize: fs(FONT_SIZES.compact) }]}
             >
               {error}
             </Text>

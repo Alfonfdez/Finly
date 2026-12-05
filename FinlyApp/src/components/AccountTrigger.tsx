@@ -6,6 +6,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { getDisplayAccountName } from '../i18n';
 import { badgeShapeFor } from '../utils/badgeShape';
 import IconBadge from './IconBadge';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface Props {
   accountId: number | undefined;
@@ -34,7 +35,7 @@ export default function AccountTrigger({ accountId, accounts, onPress }: Props) 
           roundedRadius={6}
         />
       )}
-      <Text style={[styles.accountTriggerName, { color: c.text, fontSize: fs(14) }]} numberOfLines={1}>
+      <Text style={[styles.accountTriggerName, { color: c.text, fontSize: fs(FONT_SIZES.body) }]} numberOfLines={1}>
         {account ? getDisplayAccountName(account) : ''}
       </Text>
       <Ionicons name="chevron-down" size={16} color={c.textSecondary} />

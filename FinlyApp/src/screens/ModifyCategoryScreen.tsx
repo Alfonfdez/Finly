@@ -31,6 +31,7 @@ import FormActions from '../components/form/FormActions';
 import CharCounter from '../components/form/CharCounter';
 import FormScrollView from '../components/form/FormScrollView';
 import { formStyles } from '../components/form/formStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 type ModifyCategoryRouteProp = RouteProp<RootStackParamList, 'ModifyCategory'>;
 
@@ -206,7 +207,7 @@ export default function ModifyCategoryScreen() {
     return (
       <ScreenShell>
         <View style={[styles.content, { justifyContent: 'center', alignItems: 'center' }]}>
-          <Text style={{ color: c.textSecondary, fontSize: fs(16) }}>
+          <Text style={{ color: c.textSecondary, fontSize: fs(FONT_SIZES.title) }}>
             {labels.add_cat_no_results}
           </Text>
         </View>
@@ -231,7 +232,7 @@ export default function ModifyCategoryScreen() {
                 backgroundColor: c.surface,
                 color: c.text,
                 borderColor: nameTouched && validationError ? c.red : c.border,
-                fontSize: fs(14),
+                fontSize: fs(FONT_SIZES.body),
               },
             ]}
             placeholder={labels.create_cat_name_placeholder}
@@ -245,7 +246,7 @@ export default function ModifyCategoryScreen() {
           />
 
           <FormSectionHeader title={labels.modify_cat_type} icon="swap-horizontal-outline" />
-          <Text style={[styles.typeText, { color: c.textSecondary, fontSize: fs(14) }]}>
+          <Text style={[styles.typeText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.body) }]}>
             {category.type === TRANSACTION_TYPES.expense ? labels.tab_expenses : labels.tab_income}
           </Text>
 

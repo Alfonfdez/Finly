@@ -8,6 +8,7 @@ import { getCurrencySymbol } from '../constants/currencies';
 import { t } from '../i18n';
 import { parseAmountInput, formatAmountDisplay, parseAmountValue } from '../utils/amountInput';
 import { CARD_BORDER_RADIUS } from './componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface Props {
   raw: string;
@@ -46,7 +47,7 @@ export default function AmountInput({ raw, onChangeRaw, onOpenCalculator, label,
     <>
       {header}
       {label && (
-        <Text style={[styles.label, { color: c.textSecondary, fontSize: fs(12) }]}>
+        <Text style={[styles.label, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
           {label}
         </Text>
       )}
@@ -57,7 +58,7 @@ export default function AmountInput({ raw, onChangeRaw, onOpenCalculator, label,
             {
               backgroundColor: c.surface,
               color: showError ? c.red : raw ? c.text : c.textSecondary,
-              fontSize: fs(24),
+              fontSize: fs(FONT_SIZES.amount),
               borderColor: invalid ? c.red : focused ? c.primary : TRANSPARENT,
             },
           ]}
@@ -80,7 +81,7 @@ export default function AmountInput({ raw, onChangeRaw, onOpenCalculator, label,
           keyboardType="decimal-pad"
           accessibilityLabel={accessibilityLabel ?? labels.a11y_amount}
         />
-        <Text accessible={false} style={[styles.currencySymbol, { color: c.textSecondary, fontSize: fs(18) }]}>
+        <Text accessible={false} style={[styles.currencySymbol, { color: c.textSecondary, fontSize: fs(FONT_SIZES.heading) }]}>
           {getCurrencySymbol(config.currency)}
         </Text>
         {allowNegative && (
@@ -96,7 +97,7 @@ export default function AmountInput({ raw, onChangeRaw, onOpenCalculator, label,
             accessibilityLabel={labels.a11y_toggle_sign}
             accessibilityState={{ selected: isNegative, disabled: !canToggleSign }}
           >
-            <Text style={[styles.signText, { color: c.primary, fontSize: fs(18) }]}>
+            <Text style={[styles.signText, { color: c.primary, fontSize: fs(FONT_SIZES.heading) }]}>
               {isNegative ? '+' : '-'}
             </Text>
           </TouchableOpacity>
@@ -113,7 +114,7 @@ export default function AmountInput({ raw, onChangeRaw, onOpenCalculator, label,
         )}
       </View>
       {showError && (
-        <Text style={[styles.errorText, { color: c.red, fontSize: fs(12) }]}>
+        <Text style={[styles.errorText, { color: c.red, fontSize: fs(FONT_SIZES.small) }]}>
           {labels.add_amount_error}
         </Text>
       )}

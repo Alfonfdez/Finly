@@ -24,6 +24,7 @@ import TagFilterBar from '../components/TagFilterBar';
 import Fab from '../components/Fab';
 import HomeHeader from '../components/HomeHeader';
 import ScreenShell from '../components/ScreenShell';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 export default function HomeScreen() {
   const navigation = useNavigation<NavigationProp<'Home'>>();
@@ -135,15 +136,15 @@ export default function HomeScreen() {
     return (
       <ScreenShell>
         <View style={[styles.errorContainer, { backgroundColor: c.background }]}>
-          <Text style={[styles.errorTitle, { color: c.text, fontSize: fs(18) }]}>{labels.error_title}</Text>
-          <Text style={[styles.errorMessage, { color: c.textSecondary, fontSize: fs(14) }]}>{labels.error_generic}</Text>
+          <Text style={[styles.errorTitle, { color: c.text, fontSize: fs(FONT_SIZES.heading) }]}>{labels.error_title}</Text>
+          <Text style={[styles.errorMessage, { color: c.textSecondary, fontSize: fs(FONT_SIZES.body) }]}>{labels.error_generic}</Text>
           <TouchableOpacity
             style={[styles.retryButton, { backgroundColor: c.primary }]}
             onPress={retryInitialLoad}
             accessibilityRole="button"
             accessibilityLabel={labels.error_boundary_retry}
           >
-            <Text style={[styles.retryText, { color: c.background, fontSize: fs(15) }]}>{labels.error_boundary_retry}</Text>
+            <Text style={[styles.retryText, { color: c.background, fontSize: fs(FONT_SIZES.label) }]}>{labels.error_boundary_retry}</Text>
           </TouchableOpacity>
         </View>
       </ScreenShell>

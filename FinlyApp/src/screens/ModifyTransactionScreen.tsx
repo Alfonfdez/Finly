@@ -17,6 +17,7 @@ import TransactionForm from '../components/TransactionForm';
 import EmptyState from '../components/EmptyState';
 import LoadErrorState from '../components/LoadErrorState';
 import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, SECTION_GAP, recurringCardColors } from '../components/componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 type ModifyRouteProp = RouteProp<RootStackParamList, 'ModifyTransaction'>;
 
@@ -102,16 +103,16 @@ export default function ModifyTransactionScreen() {
           <View style={[styles.notice, recurringCardColors(c)]}>
             <View style={styles.noticeTitleRow}>
               <Ionicons name="repeat-outline" size={16} color={c.primary} />
-              <Text style={[styles.noticeTitle, { color: c.text, fontSize: fs(15) }]}>
+              <Text style={[styles.noticeTitle, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>
                 {labels.recurring_chip}
               </Text>
             </View>
             {updated && (
-              <Text style={[styles.noticeText, { color: c.text, fontSize: fs(12) }]}>
+              <Text style={[styles.noticeText, { color: c.text, fontSize: fs(FONT_SIZES.small) }]}>
                 {labels.recurring_updated_notice}
               </Text>
             )}
-            <Text style={[styles.noticeText, { color: c.textSecondary, fontSize: fs(12) }]}>
+            <Text style={[styles.noticeText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
               {labels.recurring_edit_notice}
             </Text>
             {updated && (
@@ -121,7 +122,7 @@ export default function ModifyTransactionScreen() {
                 accessibilityRole="button"
               >
                 <Ionicons name="refresh-outline" size={16} color={c.primary} />
-                <Text style={[styles.noticeButtonText, { color: c.primary, fontSize: fs(14) }]}>
+                <Text style={[styles.noticeButtonText, { color: c.primary, fontSize: fs(FONT_SIZES.body) }]}>
                   {labels.recurring_use_rule_values}
                 </Text>
               </TouchableOpacity>
@@ -134,7 +135,7 @@ export default function ModifyTransactionScreen() {
               accessibilityRole="button"
             >
               <Ionicons name="create-outline" size={16} color={c.primary} />
-              <Text style={[styles.noticeButtonText, { color: c.primary, fontSize: fs(14) }]}>
+              <Text style={[styles.noticeButtonText, { color: c.primary, fontSize: fs(FONT_SIZES.body) }]}>
                 {labels.recurring_edit_rule}
               </Text>
             </TouchableOpacity>

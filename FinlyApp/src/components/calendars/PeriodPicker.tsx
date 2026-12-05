@@ -10,6 +10,7 @@ import { calendarStyles } from './calendarStyles';
 import { isSameDay } from '../../utils/formatters';
 import { shiftPeriod } from '../../utils/periodNavigation';
 import { PERIODS } from '../../constants/types';
+import { FONT_SIZES } from '../../constants/fontSizes';
 
 const PICKING_PHASE = {
   start: 'start',
@@ -117,7 +118,7 @@ export default function PeriodPicker({ tempStart, tempEnd, onTempRangeChange, on
         ))}
       </View>
 
-      <Text style={[styles.hint, { color: c.textSecondary, fontSize: fs(12) }]}>
+      <Text style={[styles.hint, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
         {selecting === PICKING_PHASE.start ? labels.cal_select_start : labels.cal_select_end}
       </Text>
     </View>

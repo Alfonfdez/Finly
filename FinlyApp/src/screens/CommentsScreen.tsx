@@ -32,6 +32,7 @@ import SortRow from '../components/SortRow';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
 import SelectSearchHeader from '../components/SelectSearchHeader';
 import ScreenSearchBar from '../components/ScreenSearchBar';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 export default function CommentsScreen() {
   const { activeColors: c, config, updateConfig } = useConfig();
@@ -139,7 +140,7 @@ export default function CommentsScreen() {
         middle={
           <View style={styles.dateRow}>
             <DateIcon kind="time" size={12} />
-            <Text style={[styles.dateText, { color: c.textSecondary, fontSize: fs(12) }]}>
+            <Text style={[styles.dateText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
               {labels.comments_last_used(lastUsedText)}
             </Text>
           </View>

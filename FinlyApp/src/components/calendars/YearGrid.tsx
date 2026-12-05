@@ -9,6 +9,7 @@ import CalendarNavRow from './CalendarNavRow';
 import { calendarStyles, DISABLED_OPACITY } from './calendarStyles';
 import { resolveDateBounds } from '../../utils/calendarBounds';
 import { CALENDAR_MIN_YEAR, YEARS_PER_PAGE } from '../../constants/calendar';
+import { FONT_SIZES } from '../../constants/fontSizes';
 
 interface Props extends CalendarBaseProps {
   minDate?: Date | null;
@@ -42,7 +43,7 @@ export default function YearGrid({ date, onSelect, minDate, maxDate }: Props) {
     <View style={calendarStyles.container}>
       <CalendarNavRow
         title={`${startYear} - ${startYear + YEARS_PER_PAGE - 1}`}
-        titleSize={fs(18)}
+        titleSize={fs(FONT_SIZES.heading)}
         color={c.text}
         onPrev={() => setStartYear(a => a - YEARS_PER_PAGE)}
         onNext={() => setStartYear(a => a + YEARS_PER_PAGE)}
@@ -68,7 +69,7 @@ export default function YearGrid({ date, onSelect, minDate, maxDate }: Props) {
               accessibilityState={{ selected: isActive, disabled: isOutOfBounds }}
             >
               <View style={[calendarStyles.gridItemInner, { backgroundColor: c.surface }, isActive && { backgroundColor: c.primary }]}>
-                <Text style={[calendarStyles.gridItemText, { color: c.text, fontSize: fs(14) }, isActive && { color: c.background, fontWeight: '700' }, isOutOfBounds && { color: c.textSecondary }]}>
+                <Text style={[calendarStyles.gridItemText, { color: c.text, fontSize: fs(FONT_SIZES.body) }, isActive && { color: c.background, fontWeight: '700' }, isOutOfBounds && { color: c.textSecondary }]}>
                   {y}
                 </Text>
               </View>

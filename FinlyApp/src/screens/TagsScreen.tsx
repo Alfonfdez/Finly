@@ -36,6 +36,7 @@ import SortRow from '../components/SortRow';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
 import SelectSearchHeader from '../components/SelectSearchHeader';
 import ScreenSearchBar from '../components/ScreenSearchBar';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 export default function TagsScreen() {
   const { activeColors: c, config, updateConfig } = useConfig();
@@ -126,7 +127,7 @@ export default function TagsScreen() {
         middle={
           <View style={styles.dateRow}>
             <DateIcon kind="time" size={12} />
-            <Text style={[styles.dateText, { color: c.textSecondary, fontSize: fs(12) }]}>
+            <Text style={[styles.dateText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
               {labels.tags_created_on(createdText)}
             </Text>
           </View>
@@ -201,7 +202,7 @@ export default function TagsScreen() {
         />
       ) : atTagLimit ? (
         <View style={styles.limitWrap}>
-          <Text style={[styles.limitText, { color: c.textSecondary, fontSize: fs(13) }]}>
+          <Text style={[styles.limitText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.compact) }]}>
             {labels.create_tag_error_limit(MAX_TAGS)}
           </Text>
         </View>

@@ -5,6 +5,7 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { useToday } from '../../hooks/useToday';
 import CalendarNavRow from './CalendarNavRow';
 import { MONTHS_PER_YEAR } from '../../constants/calendar';
+import { FONT_SIZES } from '../../constants/fontSizes';
 
 interface Props {
   year: number;
@@ -41,7 +42,7 @@ export default function MonthNav({ year, month, onChange, minDate, maxDate }: Pr
   return (
     <CalendarNavRow
       title={`${getMonthName(month)} ${year}`}
-      titleSize={fs(15)}
+      titleSize={fs(FONT_SIZES.label)}
       color={c.text}
       onPrev={() => goToMonth(-1)}
       onNext={() => goToMonth(1)}

@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { BUTTON_BORDER_RADIUS, DISABLED_CONTROL_OPACITY } from './componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface Props {
   selectedCount: number;
@@ -30,7 +31,7 @@ export default function SelectionActionBar({
         style={[styles.cancelButton, { borderColor: c.border }]}
         accessibilityRole="button"
       >
-        <Text style={[styles.cancelText, { color: c.text, fontSize: fs(15) }]}>{cancelLabel}</Text>
+        <Text style={[styles.cancelText, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>{cancelLabel}</Text>
       </TouchableOpacity>
       <TouchableOpacity
         onPress={onDelete}
@@ -40,7 +41,7 @@ export default function SelectionActionBar({
         accessibilityState={{ disabled }}
       >
         <Ionicons name="trash-outline" size={18} color={disabled ? c.textSecondary : c.red} />
-        <Text style={[styles.deleteText, { color: disabled ? c.textSecondary : c.red, fontSize: fs(15) }]}>
+        <Text style={[styles.deleteText, { color: disabled ? c.textSecondary : c.red, fontSize: fs(FONT_SIZES.label) }]}>
           {deleteLabel}
         </Text>
       </TouchableOpacity>

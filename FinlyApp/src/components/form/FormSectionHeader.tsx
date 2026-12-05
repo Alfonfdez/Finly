@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { SECTION_GAP } from '../componentStyles';
+import { FONT_SIZES } from '../../constants/fontSizes';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -28,7 +29,7 @@ export default function FormSectionHeader({ title, icon, right, style }: Props) 
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       />
-      <Text accessibilityRole="header" style={[styles.title, { color: c.text, fontSize: fs(15) }]}>{title}</Text>
+      <Text accessibilityRole="header" style={[styles.title, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>{title}</Text>
       {right}
     </View>
   );

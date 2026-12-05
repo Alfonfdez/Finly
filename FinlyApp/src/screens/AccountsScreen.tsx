@@ -40,6 +40,7 @@ import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
 import GuardModal from '../components/GuardModal';
 import { CARD_BORDER_RADIUS } from '../components/componentStyles';
 import { defaultAccountSortDirection, sortAccounts, type AccountWithBalance } from '../utils/accountSort';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 export default function AccountsScreen() {
   const { activeColors: c, config, updateConfig } = useConfig();
@@ -207,7 +208,7 @@ export default function AccountsScreen() {
                 styles.accountBalance,
                 {
                   color: isBalanceHidden ? c.textSecondary : (item.balance >= 0 ? c.green : c.red),
-                  fontSize: fs(15),
+                  fontSize: fs(FONT_SIZES.label),
                 },
               ]}
             >
@@ -250,7 +251,7 @@ export default function AccountsScreen() {
       {/* Stays visible while selecting: the Select-all row is inserted below it,
           like every other list screen keeps its header block. */}
       <View style={[styles.totalSection, { backgroundColor: c.surface, borderBottomColor: c.border }]}>
-        <Text style={[styles.totalLabel, { color: c.textSecondary, fontSize: fs(14) }]}>
+        <Text style={[styles.totalLabel, { color: c.textSecondary, fontSize: fs(FONT_SIZES.body) }]}>
           {labels.accounts_total}:
         </Text>
         <View style={styles.totalRow}>
@@ -259,7 +260,7 @@ export default function AccountsScreen() {
               styles.totalValue,
               {
                 color: isBalanceHidden ? c.textSecondary : (total >= 0 ? c.green : c.red),
-                fontSize: fs(22),
+                fontSize: fs(FONT_SIZES.balance),
               },
             ]}
           >

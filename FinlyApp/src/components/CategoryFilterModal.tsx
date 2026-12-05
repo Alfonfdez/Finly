@@ -19,6 +19,7 @@ import type { Category } from '../database/types';
 import { badgeShapeFor } from '../utils/badgeShape';
 import CategoryTile from './CategoryTile';
 import { TEST_IDS } from '../constants/testIds';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface Props {
   visible: boolean;
@@ -143,7 +144,7 @@ export default function CategoryFilterModal({ visible, categories, selectedIds, 
         <Text
           style={{
             color: active ? c.background : c.text,
-            fontSize: fs(14),
+            fontSize: fs(FONT_SIZES.body),
             fontWeight: '600',
           }}
         >
@@ -188,7 +189,7 @@ export default function CategoryFilterModal({ visible, categories, selectedIds, 
               {sections.map((section, sIdx) => (
                 <View key={sIdx}>
                   {section.label && (
-                    <Text style={[styles.sectionHeader, { color: c.textSecondary, fontSize: fs(13) }]}>
+                    <Text style={[styles.sectionHeader, { color: c.textSecondary, fontSize: fs(FONT_SIZES.compact) }]}>
                       {section.label}
                     </Text>
                   )}
@@ -230,7 +231,7 @@ export default function CategoryFilterModal({ visible, categories, selectedIds, 
           accessibilityState={{ disabled: noneSelected }}
           testID={TEST_IDS.categoryFilterApply}
         >
-          <Text style={[styles.applyText, { color: c.background, fontSize: fs(16) }]}>
+          <Text style={[styles.applyText, { color: c.background, fontSize: fs(FONT_SIZES.title) }]}>
             {applyLabel}
           </Text>
         </TouchableOpacity>

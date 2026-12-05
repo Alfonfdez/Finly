@@ -1734,3 +1734,15 @@ Applied 2026-12-05:
 - `npm run test:all` green (195 files / 1712 tests).
 
 Spec: spec/features/017-modify-transaction-screen/.
+
+## Font size tokens
+Status: completed.
+
+Applied 2026-12-05:
+- New `src/constants/fontSizes.ts` with `FONT_SIZES` (14 values, 1:1 with the sizes in use: `micro` 9 … `hero` 34). A one-off codemod replaced all 182 `fs(<number>)` call sites across 71 files with `fs(FONT_SIZES.<name>)` and their relative import; no pixels changed.
+- New `tests/tooling/fontSizes.test.ts` enforces the convention: no raw `fs(<number>)` anywhere in `src/`, unique ascending values and every token referenced at least once.
+- Out of scope on purpose: the 7 raw `fontSize:` literals in `ErrorBoundary`, `WebTabBlocked` and the `AppearanceScreen` previews (they render without `useFontSize`), and icon sizes (`Ionicons size`).
+- Collapsing the dense 13/14/15 and 16/17/18 steps is a design task for a later PR, not a mechanical refactor.
+- `npm run test:all` green (196 files / 1715 tests).
+
+Spec: none (internal refactor; the scale collapse is documented as a follow-up).

@@ -14,6 +14,7 @@ import { type FirstDay } from '../../constants/types';
 import { CONTROL_BORDER_RADIUS } from '../componentStyles';
 import { DAYS_PER_WEEK, CALENDAR_GRID_CELLS } from '../../constants/calendar';
 import { TEST_IDS } from '../../constants/testIds';
+import { FONT_SIZES } from '../../constants/fontSizes';
 
 interface Props extends CalendarBaseProps {
   minDate?: Date | null;
@@ -103,7 +104,7 @@ export default function WeekPicker({ date, onSelect, minDate, maxDate }: Props) 
                 accessibilityElementsHidden
                 importantForAccessibility="no-hide-descendants"
               >
-                <Text style={{ fontSize: fs(14), opacity: 0 }}>{'\u00A0'}</Text>
+                <Text style={{ fontSize: fs(FONT_SIZES.body), opacity: 0 }}>{'\u00A0'}</Text>
               </View>
             );
           }
@@ -124,7 +125,7 @@ export default function WeekPicker({ date, onSelect, minDate, maxDate }: Props) 
               accessibilityLabel={formatWeekRange(week.start, labels.months_short, firstDay)}
               accessibilityState={{ selected: isSelected, disabled: isOutOfBounds }}
             >
-              <Text style={{ color: isSelected ? c.background : c.text, fontWeight: isSelected ? '700' : '400', fontSize: fs(14) }}>
+              <Text style={{ color: isSelected ? c.background : c.text, fontWeight: isSelected ? '700' : '400', fontSize: fs(FONT_SIZES.body) }}>
                 {formatWeekRange(week.start, labels.months_short, firstDay)}
               </Text>
             </TouchableOpacity>

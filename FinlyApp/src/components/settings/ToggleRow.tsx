@@ -2,6 +2,7 @@ import { Text, TouchableOpacity, Switch, StyleSheet } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { switchColors } from '../componentStyles';
+import { FONT_SIZES } from '../../constants/fontSizes';
 
 interface Props {
   checked: boolean;
@@ -21,7 +22,7 @@ export default function ToggleRow({ checked, onToggle, label }: Props) {
       accessibilityState={{ checked }}
       accessibilityLabel={label}
     >
-      <Text style={[styles.label, { color: c.text, fontSize: fs(14) }]}>{label}</Text>
+      <Text style={[styles.label, { color: c.text, fontSize: fs(FONT_SIZES.body) }]}>{label}</Text>
       <Switch
         value={checked}
         onValueChange={onToggle}

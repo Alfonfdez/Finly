@@ -31,6 +31,7 @@ import { formFieldVisibility, FORM_MODES, type FormMode } from '../utils/formFie
 import { isWeb } from '../utils/platform';
 import { showErrorAlert } from '../utils/errors';
 import { getTransactionFormHintText } from '../utils/formHints';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface TransactionFormProps {
   initialType: TransactionType;
@@ -297,7 +298,7 @@ export default function TransactionForm(props: TransactionFormProps) {
               : labels.add_account}
           >
             <View style={styles.accountRow}>
-              <Text style={[styles.accountName, { color: c.text, fontSize: fs(15) }]}>
+              <Text style={[styles.accountName, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>
                 {selectedAccount ? getDisplayAccountName(selectedAccount) : ''}
               </Text>
               <Ionicons
@@ -413,7 +414,7 @@ export default function TransactionForm(props: TransactionFormProps) {
               accessibilityLabel={props.submitLabel}
               accessibilityState={{ disabled: saveDisabled, busy: submitting }}
             >
-              <Text style={[styles.submitButtonText, { color: saveDisabled ? c.text : c.background, fontSize: fs(15) }]}>
+              <Text style={[styles.submitButtonText, { color: saveDisabled ? c.text : c.background, fontSize: fs(FONT_SIZES.label) }]}>
                 {submitting ? '...' : props.submitLabel}
               </Text>
             </TouchableOpacity>

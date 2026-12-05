@@ -5,6 +5,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { TEST_IDS } from '../constants/testIds';
 import type { BadgeShape, IconName } from '../constants/types';
 import IconBadge from './IconBadge';
+import { FONT_SIZES } from '../constants/fontSizes';
 
 interface Props {
   name: string;
@@ -36,11 +37,11 @@ export default function ModalEntitySubject({ name, icon, color, shape, subtitle 
         </View>
       )}
       <View style={styles.info}>
-        <Text style={[styles.name, { color: c.text, fontSize: fs(15) }]} numberOfLines={2}>
+        <Text style={[styles.name, { color: c.text, fontSize: fs(FONT_SIZES.label) }]} numberOfLines={2}>
           {name}
         </Text>
         {subtitle ? (
-          <Text style={[styles.subtitle, { color: c.textSecondary, fontSize: fs(12) }]} numberOfLines={1}>
+          <Text style={[styles.subtitle, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]} numberOfLines={1}>
             {subtitle}
           </Text>
         ) : null}
