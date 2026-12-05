@@ -4906,3 +4906,9 @@
 - Apply the hook to Accounts, Categories, Comments, Recurring, Tags, Transactions and All Transactions; bulk-delete wiring stays per screen because the flows differ.
 - The hook receives the header node from the screen instead of importing the component, keeping the boundaries layering intact.
 - Tests: header installation, pruning on filter change and the `ready` guard.
+
+[2026-12-05] refactor | FinlyApp/src/context/AppContext.tsx, FinlyApp/src/context/useTransactionWindow.ts, FinlyApp/src/context/useAppFilters.ts, FinlyApp/src/context/useRecurringMaterialization.ts, FinlyApp/tests/context/useTransactionWindow.test.tsx, FinlyApp/tests/context/useAppFilters.test.tsx, FinlyApp/tests/context/useRecurringMaterialization.test.tsx, spec/constitution/3-roadmap.md
+- Split the 479-line `AppContext` into three context-layer hooks: `useTransactionWindow` (Home window query, tag links, totals, balances, refresh effect, clear), `useAppFilters` (filtered transactions, totals, category breakdown) and `useRecurringMaterialization` (foreground listener + midnight timer).
+- The provider keeps reference-data loading, home defaults, active-account validity, tag filters, `resetAll` and the unchanged `AppContextType` contract; the hooks live in `src/context` because the boundaries rule forbids context -> hooks.
+- `resetAll` clears the window through the hook instead of reaching into its state.
+- Tests: focused suites for the window (load, refetch, failure keeps data, clear), the filters (type/tag/untagged/percentages) and the recurring listener (active/background, cleanup).
