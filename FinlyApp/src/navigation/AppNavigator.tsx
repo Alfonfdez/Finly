@@ -48,6 +48,7 @@ import DrawerMenuButton from '../components/DrawerMenuButton';
 import HeaderSpacer from '../components/HeaderSpacer';
 import { openDrawerScreen, type DrawerScreenName } from './drawerNavigation';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Drawer = createDrawerNavigator();
@@ -288,10 +289,10 @@ const styles = StyleSheet.create({
   drawerHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: SPACING.md,
     padding: 20,
     borderBottomWidth: 1,
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
   },
   drawerLogo: {
     width: 36,
@@ -303,13 +304,13 @@ const styles = StyleSheet.create({
   },
   separator: {
     height: 1,
-    marginVertical: 12,
-    marginHorizontal: 16,
+    marginVertical: SPACING.md,
+    marginHorizontal: SPACING.lg,
   },
   drawerVersion: {
     textAlign: 'right',
-    paddingVertical: 12,
-    paddingRight: 16,
+    paddingVertical: SPACING.md,
+    paddingRight: SPACING.lg,
   },
   headerTitleText: {
     fontWeight: '600',

@@ -32,6 +32,7 @@ import SelectSearchHeader from '../components/SelectSearchHeader';
 import TransactionListBody from '../components/TransactionListBody';
 import LoadErrorState from '../components/LoadErrorState';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 type TransactionsRouteProp = RouteProp<RootStackParamList, 'Transactions'>;
 
@@ -228,14 +229,14 @@ export default function TransactionsScreen() {
 const styles = StyleSheet.create({
   categoryInfo: {
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    paddingVertical: SPACING.md,
+    paddingHorizontal: SPACING.lg,
     borderBottomWidth: 1,
   },
   categoryRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 4,
+    marginBottom: SPACING.xs,
   },
   categoryIcon: {
     width: 28,
@@ -243,13 +244,13 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 8,
+    marginRight: SPACING.sm,
   },
   categoryName: { fontWeight: '600' },
   categoryTotalRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: SPACING.sm,
   },
   categoryTotal: { fontWeight: '700' },
   categoryPeriod: { marginTop: 2, textAlign: 'center' },
@@ -260,9 +261,9 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 8,
+    gap: SPACING.sm,
   },
   controlsRowWebContent: {
-    paddingBottom: 8,
+    paddingBottom: SPACING.sm,
   },
 });

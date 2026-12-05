@@ -18,6 +18,7 @@ import PrimaryButton from '../components/form/PrimaryButton';
 import FormActions from '../components/form/FormActions';
 import { CARD_BORDER_RADIUS } from '../components/componentStyles';
 import { ERROR_PREFIXES, runWithErrorAlert } from '../utils/errors';
+import { SPACING } from '../constants/spacing';
 
 export default function CreateTagScreen() {
   const { activeColors: c } = useConfig();
@@ -98,8 +99,8 @@ export default function CreateTagScreen() {
 const styles = StyleSheet.create({
   content: {
     flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.lg,
   },
   input: {
     borderRadius: CARD_BORDER_RADIUS,

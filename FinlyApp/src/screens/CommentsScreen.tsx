@@ -33,6 +33,7 @@ import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
 import SelectSearchHeader from '../components/SelectSearchHeader';
 import ScreenSearchBar from '../components/ScreenSearchBar';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 export default function CommentsScreen() {
   const { activeColors: c, config, updateConfig } = useConfig();
@@ -237,12 +238,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   list: {
-    padding: 16,
-    paddingBottom: 24,
+    padding: SPACING.lg,
+    paddingBottom: SPACING.xl,
   },
   row: {
     padding: 14,
   },
-  dateRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+  dateRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, marginTop: 2 },
   dateText: { flexShrink: 1 },
 });

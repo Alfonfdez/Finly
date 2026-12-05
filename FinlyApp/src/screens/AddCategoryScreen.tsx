@@ -26,6 +26,7 @@ import { countAtLimit } from '../utils/limits';
 import { isAndroid } from '../utils/platform';
 import { setPendingCategory } from '../utils/pendingCategory';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 type AddCategoryRouteProp = RouteProp<RootStackParamList, 'AddCategory'>;
 
@@ -140,13 +141,13 @@ export default function AddCategoryScreen() {
 
 const styles = StyleSheet.create({
   header: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.lg,
   },
   content: {
     flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.lg,
   },
   searchBarWrap: {
     paddingHorizontal: 0,
@@ -156,6 +157,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 16,
+    paddingBottom: SPACING.lg,
   },
 });

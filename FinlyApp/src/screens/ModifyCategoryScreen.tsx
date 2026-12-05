@@ -32,6 +32,7 @@ import CharCounter from '../components/form/CharCounter';
 import FormScrollView from '../components/form/FormScrollView';
 import { formStyles } from '../components/form/formStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 type ModifyCategoryRouteProp = RouteProp<RootStackParamList, 'ModifyCategory'>;
 
@@ -327,9 +328,9 @@ const styles = StyleSheet.create({
   input: {
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-    padding: 12,
+    padding: SPACING.md,
   },
   typeText: {
-    marginLeft: 4,
+    marginLeft: SPACING.xs,
   },
 });
