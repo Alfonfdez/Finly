@@ -4855,3 +4855,9 @@
 [2026-12-05] fix | FinlyApp/src/hooks/useTransactionFilters.ts, FinlyApp/tests/hooks/useTransactionFilters.test.tsx, spec/features/014-transactions-screen-from-home/1-spec.md, spec/features/015-all-transactions-screen/1-spec.md, spec/constitution/3-roadmap.md
 - Reconcile the transaction account filter with the account list: when the filtered account is deleted, fall back to the active account, the first regular account or Total instead of filtering by a missing id (which silently emptied the list).
 - Do not reconcile while the account list is still loading, and cover the empty-list, deleted-account and only-Total cases in the hook test.
+
+[2026-12-05] refactor | FinlyApp/src/hooks/useFontSize.ts, FinlyApp/src/hooks/useSelectAndSearch.tsx, FinlyApp/src/utils/formatters.ts, FinlyApp/src/components/CommentInput.tsx, FinlyApp/src/components/calendars/WeekPicker.tsx, FinlyApp/src/screens, FinlyApp/tests/hooks/useFontSize.test.tsx, FinlyApp/tests/hooks/useSelectAndSearch.test.tsx, FinlyApp/tests/utils/formatters.test.ts, spec/constitution/3-roadmap.md
+- Memoize `useFontSize` with `useCallback([config.textSize])`: `fs` now keeps a stable identity between renders, so the memos that list it as a dependency stop recomputing for no reason (83 call sites).
+- Remove the unused `formatDate` helper and its test; drop the write-only `hasItems` option and the `setSelectedIds` return from `useSelectAndSearch` and call it argument-free from the seven list screens.
+- Use stable keys for comment suggestions (the suggestion text, unique via `selectDistinct`) and week rows (the week start) instead of the array index.
+- Keep `isAndroidPlatform()` documented as intentional: it is a call-time platform check used by the Android export flow and its tests, not a dead duplicate.

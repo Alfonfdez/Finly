@@ -42,7 +42,7 @@ export default function CommentsScreen() {
   const [comments, setComments] = useState<CommentUsage[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const select = useSelectAndSearch<string>({ hasItems: comments.length > 0 });
+  const select = useSelectAndSearch<string>();
 
   const {
     searchActive, searchText, setSearchText,

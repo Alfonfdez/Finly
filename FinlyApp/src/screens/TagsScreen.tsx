@@ -44,7 +44,7 @@ export default function TagsScreen() {
   const navigation = useNavigation<NavigationProp<'Tags'>>();
   const { tags, refreshTags } = useApp();
 
-  const select = useSelectAndSearch({ hasItems: tags.length > 0 });
+  const select = useSelectAndSearch<number>();
 
   const {
     searchActive, searchText, setSearchText,

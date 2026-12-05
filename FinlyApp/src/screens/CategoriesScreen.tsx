@@ -58,7 +58,7 @@ export default function CategoriesScreen() {
     onChange: next => updateConfig({ categoriesSortBy: next.by, categoriesSortDirection: next.direction }),
   });
 
-  const select = useSelectAndSearch({ hasItems: categoriesByType.length > 1 });
+  const select = useSelectAndSearch<number>();
 
   const {
     searchActive, searchText, setSearchText,

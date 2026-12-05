@@ -8,7 +8,6 @@ import {
   formatAmount,
   formatPercentage,
   fitFontSize,
-  formatDate,
   formatDayShort,
   getMonthName,
   startOfDay,
@@ -127,10 +126,6 @@ describe('fitFontSize', () => {
 describe('date helpers', () => {
   it('exposes the hidden balance marker', () => {
     expect(HIDDEN_BALANCE).toBe('•••••');
-  });
-
-  it('formats a date as dd/mm/yyyy', () => {
-    expect(formatDate(new Date(2026, 7, 3))).toBe('03/08/2026');
   });
 
   it('formats the day period compactly', () => {

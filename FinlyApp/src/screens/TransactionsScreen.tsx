@@ -61,7 +61,7 @@ export default function TransactionsScreen() {
     data: allTransactions, setData, loading, error, retry,
   } = useFocusLoad(loadTransactions, [] as Transaction[]);
 
-  const select = useSelectAndSearch<number>({ hasItems: allTransactions.length > 0 });
+  const select = useSelectAndSearch<number>();
 
   const {
     searchText,
