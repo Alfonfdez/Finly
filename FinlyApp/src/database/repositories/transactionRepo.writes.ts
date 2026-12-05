@@ -1,4 +1,5 @@
 import { eq, inArray, sql } from 'drizzle-orm';
+import { DB_NOW } from '../drizzle/timestamps';
 import { getDrizzle, withTransaction } from '../drizzle/engine';
 import { transactionTags, transactions } from '../drizzle/schema';
 import { runResultOf } from '../drizzle/proxy';
@@ -40,7 +41,7 @@ const transactionWritesBase = {
     if (Object.keys(set).length === 0) return;
     await db
       .update(transactions)
-      .set({ ...set, updated_at: sql`datetime('now', 'localtime')` })
+      .set({ ...set, updated_at: DB_NOW })
       .where(eq(transactions.id, id))
       .run();
   },
@@ -74,7 +75,7 @@ const transactionWritesBase = {
     const db = await getDrizzle();
     const result = await db
       .update(transactions)
-      .set({ description: newComment.trim(), updated_at: sql`datetime('now', 'localtime')` })
+      .set({ description: newComment.trim(), updated_at: DB_NOW })
       .where(sql`TRIM(${transactions.description}) = ${oldComment.trim()}`)
       .run();
     return runResultOf(result).changes;
@@ -84,7 +85,7 @@ const transactionWritesBase = {
     const db = await getDrizzle();
     const result = await db
       .update(transactions)
-      .set({ description: null, updated_at: sql`datetime('now', 'localtime')` })
+      .set({ description: null, updated_at: DB_NOW })
       .where(sql`TRIM(${transactions.description}) = ${comment.trim()}`)
       .run();
     return runResultOf(result).changes;
@@ -95,7 +96,7 @@ const transactionWritesBase = {
     const db = await getDrizzle();
     const result = await db
       .update(transactions)
-      .set({ description: null, updated_at: sql`datetime('now', 'localtime')` })
+      .set({ description: null, updated_at: DB_NOW })
       .where(sql`TRIM(${transactions.description}) IN ${comments.map(c => c.trim())}`)
       .run();
     return runResultOf(result).changes;

@@ -49,4 +49,31 @@ describe('transactions.created_at', () => {
     expect(stored!.created_at <= dbTimestamp(after)).toBe(true);
     expect(stored?.updated_at).toBeNull();
   });
+
+  it('stamps updated_at with milliseconds so a same-second rewrite is visible', async () => {
+    const { transactionRepo } = await boot();
+    const created = await transactionRepo.createWithTags(
+      {
+        account_id: 1,
+        category_id: 3,
+        type: 'expense',
+        amount: 10,
+        description: null,
+        date: '2026-07-15 00:00:00',
+        photo: null,
+      },
+      [],
+    );
+
+    await transactionRepo.update(created.id, { amount: 11 });
+    const first = (await transactionRepo.getById(created.id))?.updated_at;
+    expect(first).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}$/);
+
+    // A later write in the same second must still change the stamp (open forms
+    // compare `updated_at` by value to notice the rewrite).
+    await new Promise(resolve => setTimeout(resolve, 5));
+    await transactionRepo.update(created.id, { amount: 12 });
+    const second = (await transactionRepo.getById(created.id))?.updated_at;
+    expect(second).not.toBe(first);
+  });
 });
