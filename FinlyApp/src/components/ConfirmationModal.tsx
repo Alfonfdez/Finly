@@ -2,13 +2,21 @@ import { View, Text, ScrollView, StyleSheet, useWindowDimensions } from 'react-n
 import type { ReactNode } from 'react';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { ACTION_BUTTON_HEIGHT } from './componentStyles';
+import { ACTION_BUTTON_HEIGHT, MODAL_SIZING, modalBoxHeight } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import ModalFooter from './ModalFooter';
 import { FOOTER_LAYOUTS, type IconName } from '../constants/types';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+
+/** Line-height ratio of the title when the header budget is measured. */
+const HEADER_LINE_RATIO = 1.6;
+const HEADER_LINES = 3;
+/** Title offset (12) plus breathing room (8) above and below the header block. */
+const HEADER_CHROME = 20;
+/** Room left under the scroll area so the last row does not touch the footer. */
+const SCROLL_SLACK = 4;
 
 export interface ConfirmationModalProps {
   visible: boolean;
@@ -39,14 +47,14 @@ export default function ConfirmationModal({
   const { height: windowHeight } = useWindowDimensions();
   const hasMove = !!moveLabel && !!onMove;
 
-  const headerBudget = Math.round(fs(FONT_SIZES.heading) * 1.6) * 3 + 12 + 8;
+  const headerBudget = Math.round(fs(FONT_SIZES.heading) * HEADER_LINE_RATIO) * HEADER_LINES + HEADER_CHROME;
   const footerHeight = hasMove
     ? ACTION_BUTTON_HEIGHT + 12 + ACTION_BUTTON_HEIGHT
     : ACTION_BUTTON_HEIGHT;
-  const footerClearance = footerHeight + 12;
+  const footerClearance = footerHeight + MODAL_SIZING.footerGap;
   const scrollMaxHeight = Math.max(
     0,
-    Math.round(windowHeight * 0.7) - 24 - headerBudget - 4,
+    modalBoxHeight(windowHeight) - MODAL_SIZING.boxPadding - headerBudget - SCROLL_SLACK,
   );
 
   return (

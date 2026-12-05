@@ -3,7 +3,7 @@ import { Keyboard, Modal, View, StyleSheet, useWindowDimensions, type DimensionV
 import { useConfig } from '../context/ConfigContext';
 import { useKeyboardLift } from '../hooks/useKeyboardInset';
 import { isWeb } from '../utils/platform';
-import { OVERLAY_BG, MODAL_BORDER_RADIUS } from './componentStyles';
+import { OVERLAY_BG, MODAL_BORDER_RADIUS, MODAL_SIZING, modalBoxHeight } from './componentStyles';
 
 interface Props {
   visible: boolean;
@@ -21,10 +21,10 @@ export default function ModalShell({
   visible,
   onClose,
   children,
-  maxWidth = 360,
-  padding = 24,
-  overlayPadding = 32,
-  maxHeight = '70%',
+  maxWidth = MODAL_SIZING.maxWidth,
+  padding = MODAL_SIZING.boxPadding,
+  overlayPadding = MODAL_SIZING.overlayPadding,
+  maxHeight = `${MODAL_SIZING.maxHeightPercent}%` as DimensionValue,
   backgroundColor,
   shadow = false,
 }: Props) {
@@ -43,7 +43,7 @@ export default function ModalShell({
   const boundedMaxHeight =
     typeof maxHeight === 'number'
       ? maxHeight
-      : Math.round(windowHeight * (parseFloat(String(maxHeight)) / 100));
+      : modalBoxHeight(windowHeight, parseFloat(String(maxHeight)));
   const availableHeight = Math.max(0, windowHeight - liftedInset - overlayPadding * 2);
   const effectiveMaxHeight = liftedInset > 0
     ? Math.min(boundedMaxHeight, availableHeight)

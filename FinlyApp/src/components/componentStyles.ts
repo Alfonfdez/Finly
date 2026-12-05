@@ -9,6 +9,20 @@ export const PRESSED_OPACITY = 0.7;
 export const DISABLED_CONTROL_OPACITY = 0.5;
 export const OVERLAY_BG = 'rgba(0,0,0,0.6)';
 export const MODAL_BORDER_RADIUS = 16;
+/** Shared modal box geometry (ModalShell + ConfirmationModal). */
+export const MODAL_SIZING = {
+  maxWidth: 360,
+  boxPadding: 24,
+  overlayPadding: 32,
+  maxHeightPercent: 70,
+  footerGap: 12,
+} as const;
+
+/** Rounded max height of a modal box at `percent` of the window height. */
+export function modalBoxHeight(windowHeight: number, percent: number = MODAL_SIZING.maxHeightPercent): number {
+  return Math.round(windowHeight * (percent / 100));
+}
+
 export const BUTTON_BORDER_RADIUS = 10;
 export const CONTROL_BORDER_RADIUS = 8;
 export const ACTION_BUTTON_HEIGHT = 56;
