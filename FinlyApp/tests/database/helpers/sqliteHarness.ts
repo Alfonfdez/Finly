@@ -8,7 +8,7 @@ export function initSqliteHarness(): Promise<unknown> {
 }
 
 /**
- * A fresh sql.js database with the full schema (migrations 001-004) and seed data,
+ * A fresh sql.js database with the full schema (migrations 001-005) and seed data,
  * plus the repositories and the recurring service. Shared by the database tests so
  * the boot/migration setup lives in one place.
  *
@@ -25,11 +25,13 @@ export async function bootSqliteDb() {
   const { seedDataInner } = await import('../../../src/database/migrations/002_seed');
   const { seedConfigInner } = await import('../../../src/database/migrations/003_config');
   const { createRecurringSchema } = await import('../../../src/database/migrations/004_recurring');
+  const { createTransactionDateIndex } = await import('../../../src/database/migrations/005_transaction_date_index');
   const { SCHEMA_VERSION } = await import('../../../src/database/database');
   await createSchema(db);
   await seedDataInner(db);
   await seedConfigInner(db);
   await createRecurringSchema(db);
+  await createTransactionDateIndex(db);
   // Mark the harness DB as migrated: `initDatabase()` (used by the data screens and
   // backupService) must not replay the ALTER TABLE migrations on it.
   await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);

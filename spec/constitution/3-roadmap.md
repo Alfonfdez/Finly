@@ -1872,3 +1872,15 @@ Applied 2026-12-05:
 - `npm run test:all` green (208 files / 1766 tests).
 
 Spec: `spec/features/015-all-transactions-screen/1-spec.md` (§3 balance, §8 search, §9 paging + acceptance criteria).
+
+## Transaction date index (schema 5)
+Status: completed.
+
+Applied 2026-12-05:
+- New additive migration `005_transaction_date_index` creates `idx_transactions_date` (`CREATE INDEX IF NOT EXISTS`), and `SCHEMA_VERSION` goes 4 → 5 with its own branch inside the existing migration transaction. No table, column or row changes.
+- The index lets the paged lists walk `ORDER BY date DESC, id DESC LIMIT n` backwards (rowid = `id`, so the index also supplies the tiebreak) instead of scanning and sorting the whole `transactions` table — the case the All Transactions screen hits when the Total account is selected and no type/category filter narrows the composite indexes.
+- Existing installs run only the new branch on their next launch; fresh installs run 001→005. The web (sql.js/IndexedDB) database migrates identically.
+- Tests: the harness applies 001-005, `dbDrift` asserts `user_version` 5 plus the index on a fresh DB, `upgrade` asserts a schema-3 v2.1.0 database reaches 5 with the index and stays byte-identical row-wise, and the version literals in the backup/retry tests are 5.
+- `npm run test:all` green (208 files / 1766 tests).
+
+Spec: `spec/features/002-db-design/1-spec.md` (versioned migrations + index acceptance criterion); constitution docs and AGENTS updated to schema 5.

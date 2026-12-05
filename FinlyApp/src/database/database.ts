@@ -4,11 +4,12 @@ import { createSchema } from './migrations/001_initial';
 import { seedDataInner } from './migrations/002_seed';
 import { seedConfigInner } from './migrations/003_config';
 import { createRecurringSchema } from './migrations/004_recurring';
+import { createTransactionDateIndex } from './migrations/005_transaction_date_index';
 import { sanitizeDefaultAccountConfig } from './configDefaults';
 import { wipeUserData } from './wipe';
 import { DATABASE_NAME } from '../constants/storage';
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 let dbPromise: Promise<DatabaseHandle> | null = null;
 
@@ -51,6 +52,10 @@ async function migrate(database: DatabaseHandle): Promise<void> {
     if (currentVersion < 4) {
       await createRecurringSchema(database);
       await database.execAsync('PRAGMA user_version = 4');
+    }
+    if (currentVersion < 5) {
+      await createTransactionDateIndex(database);
+      await database.execAsync('PRAGMA user_version = 5');
     }
   });
 }

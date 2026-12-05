@@ -127,7 +127,7 @@ async function upgrade(): Promise<void> {
   await initDatabase();
 }
 
-describe('upgrade from a v2.1.0 database (schema 3 -> 4)', () => {
+describe('upgrade from a v2.1.0 database (schema 3 -> 5)', () => {
   let db: DatabaseHandle;
 
   beforeEach(async () => {
@@ -148,11 +148,11 @@ describe('upgrade from a v2.1.0 database (schema 3 -> 4)', () => {
     expect(Object.keys(await rawConfig(db))).toHaveLength(15);
   });
 
-  it('migrates to schema 4 and adds the recurring tables, columns and index', async () => {
+  it('migrates to schema 5, adding the recurring tables, columns and indexes', async () => {
     await upgrade();
 
     const version = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
-    expect(version?.user_version).toBe(4);
+    expect(version?.user_version).toBe(5);
     expect(await tableExists(db, 'recurring_rules')).toBe(true);
     expect(await tableExists(db, 'recurring_rule_tags')).toBe(true);
 
@@ -164,6 +164,11 @@ describe('upgrade from a v2.1.0 database (schema 3 -> 4)', () => {
       'SELECT COUNT(*) AS n FROM sqlite_master WHERE type = \'index\' AND name = \'ux_transactions_recurrence\'',
     );
     expect(index?.n).toBe(1);
+
+    const dateIndex = await db.getFirstAsync<{ n: number }>(
+      'SELECT COUNT(*) AS n FROM sqlite_master WHERE type = \'index\' AND name = \'idx_transactions_date\'',
+    );
+    expect(dateIndex?.n).toBe(1);
 
     // The added columns are NULL on every existing row.
     const legacyRows = await db.getFirstAsync<{ n: number }>(
@@ -252,8 +257,8 @@ describe('upgrade from a v2.1.0 database (schema 3 -> 4)', () => {
     await upgrade();
     const { buildBackup, serializeBackup, parseBackup } = await import('../../src/database/backup');
 
-    const snapshot = await buildBackup(db, 4);
-    expect(snapshot.schema).toBe(4);
+    const snapshot = await buildBackup(db, 5);
+    expect(snapshot.schema).toBe(5);
     expect(snapshot.data.transactions).toHaveLength(4);
     expect(snapshot.data.recurring_rules).toEqual([]);
     expect(snapshot.data.recurring_rule_tags).toEqual([]);
@@ -272,7 +277,7 @@ describe('upgrade from a v2.1.0 database (schema 3 -> 4)', () => {
     await upgrade();
 
     const version = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
-    expect(version?.user_version).toBe(4);
+    expect(version?.user_version).toBe(5);
     expect(await dumpLegacy(db)).toEqual(after);
   });
 

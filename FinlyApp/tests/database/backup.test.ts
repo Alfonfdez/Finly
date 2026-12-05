@@ -30,14 +30,14 @@ vi.mock('expo-sqlite', async () => {
 vi.mock('../../src/database/database', () => ({
   getDatabase: async () => dbHolder.db,
   initDatabase: async () => dbHolder.db,
-  SCHEMA_VERSION: 4,
+  SCHEMA_VERSION: 5,
 }));
 
 // Evaluate the expo-sqlite mock factory now (registry intact) so its dynamic
 // import of sqliteMock resolves to the same module instance the test file uses.
 await import('expo-sqlite');
 
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 const TABLES = [
   'users',
   'accounts',

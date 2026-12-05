@@ -4937,3 +4937,9 @@
 - Search keeps its semantics by loading the full filtered set and reusing the matcher (description, localized category, tags, account and rule names).
 - Add usePaginatedTransactionListScreen (query state + page + bulk delete, same controller shape) and a shared buildTransactionSections utility; TransactionListBody gains an optional pagination footer on both lists.
 - Tests: paging, append, search, balance and stale responses for the new hook, the section builder, and a query-aware screen fake with a 60-row/50-row-page case.
+
+[2026-12-05] feat | FinlyApp/src/database/migrations/005_transaction_date_index.ts, FinlyApp/src/database/database.ts, FinlyApp/tests/database/helpers/sqliteHarness.ts, FinlyApp/tests/database/dbDrift.test.ts, FinlyApp/tests/database/upgrade.test.ts, FinlyApp/tests/database/initRetry.test.ts, FinlyApp/tests/database/backup.test.ts, FinlyApp/tests/database/backupCleanup.test.ts, AGENTS.md, spec/constitution/2-tech-stack.md, spec/constitution/3-roadmap.md, spec/features/002-db-design/1-spec.md, docs/harnesses.md, docs/programming-concepts.md
+- Add additive migration 005_transaction_date_index creating idx_transactions_date, and raise SCHEMA_VERSION to 5 with its own migration branch; no table, column or row changes.
+- The paged lists can now walk ORDER BY date DESC, id DESC backwards instead of scanning and sorting the whole transactions table (Total account with no type/category filter).
+- Harness applies 001-005; dbDrift asserts user_version 5 plus the index; the v2.1.0 upgrade test reaches 5 with the index and keeps every row intact; backup/retry version literals updated.
+- Docs: schema 5 in AGENTS, tech stack, DB spec, programming concepts and harness baseline.
