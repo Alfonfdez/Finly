@@ -5,6 +5,7 @@ import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { BUTTON_BORDER_RADIUS, DISABLED_CONTROL_OPACITY } from '../componentStyles';
 import { TEST_IDS } from '../../constants/testIds';
+import { SPACING } from '../../constants/spacing';
 
 interface Props {
   label: string;
@@ -51,7 +52,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: SPACING.sm,
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
     paddingVertical: 14,

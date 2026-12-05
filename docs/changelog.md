@@ -4877,3 +4877,8 @@
 - Add `FONT_SIZES` (14 values matching the existing scale) and migrate all 182 `fs(<number>)` call sites in 71 files to `fs(FONT_SIZES.<name>)` with their relative import; values are unchanged, so there is no visual diff.
 - Add `tests/tooling/fontSizes.test.ts`: it fails on raw `fs(<number>)` literals in `src/`, on duplicate or unsorted token values and on tokens nobody uses.
 - Document the convention in AGENTS.md; the 7 raw `fontSize:` literals that render without `useFontSize` and the icon sizes stay out of scope, and collapsing the dense steps is a later design task.
+
+[2026-12-05] refactor | FinlyApp/src/constants/spacing.ts, FinlyApp/src/components (254 spacing values in 66 files), FinlyApp/tests/tooling/spacingTokens.test.ts, AGENTS.md, spec/constitution/3-roadmap.md
+- Add the 4px `SPACING` grid (4/8/12/16/24/32) and migrate every matching `padding`/`margin`/`gap` value in `src/components` (254 replacements, 66 files); `componentStyles.ts` now derives `SECTION_GAP`/`SECTION_GAP_SM` from the tokens.
+- Keep half-steps (2/6/10/14), layout insets (44/112) and 0 literal: they are optical adjustments, not scale steps. Radii keep their existing semantic tokens.
+- Add `tests/tooling/spacingTokens.test.ts` (scoped to components): fails on raw grid values on spacing properties, on duplicate/unsorted values and on unused tokens; the screens pass widens the scan.

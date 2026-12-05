@@ -3,6 +3,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   /** Human-readable recurrence summary (frequency + end date). */
@@ -38,11 +39,11 @@ export default function RecurrenceInfo({ summary, firstLine, detailLines }: Prop
 const styles = StyleSheet.create({
   container: {
     marginTop: 14,
-    paddingTop: 12,
+    paddingTop: SPACING.md,
     borderTopWidth: 1,
   },
   title: { fontWeight: '500' },
-  summary: { fontWeight: '600', marginTop: 4 },
-  line: { marginTop: 4, fontWeight: '500' },
+  summary: { fontWeight: '600', marginTop: SPACING.xs },
+  line: { marginTop: SPACING.xs, fontWeight: '500' },
   detail: { marginTop: 2 },
 });

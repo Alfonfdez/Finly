@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, DrawerActions } from '@react-navigation/native';
 import { useConfig } from '../context/ConfigContext';
 import type { StyleProp, ViewStyle } from 'react-native';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   size?: number;
@@ -31,7 +32,7 @@ export default memo(function DrawerMenuButton({ size = 24, accessibilityLabel, h
 
 const styles = StyleSheet.create({
   button: {
-    marginLeft: 8,
-    padding: 4,
+    marginLeft: SPACING.sm,
+    padding: SPACING.xs,
   },
 });

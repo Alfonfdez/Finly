@@ -6,6 +6,7 @@ import { formatAmount, formatPercentage, fitFontSize, HIDDEN_BALANCE } from '../
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   data: CategoryWithTotal[];
@@ -90,7 +91,7 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: 16,
+    marginVertical: SPACING.lg,
   },
   totalContainer: {
     position: 'absolute',

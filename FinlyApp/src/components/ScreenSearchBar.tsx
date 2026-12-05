@@ -1,5 +1,6 @@
 import { View, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import SearchBar from './SearchBar';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   visible: boolean;
@@ -31,7 +32,7 @@ export default function ScreenSearchBar({
 
 const styles = StyleSheet.create({
   wrap: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.lg,
   },
 });

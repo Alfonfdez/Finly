@@ -9,6 +9,7 @@ import { settingsStyles } from './settingsStyles';
 import { CONTROL_BORDER_RADIUS } from '../componentStyles';
 import type { IconName } from '../../constants/types';
 import { FONT_SIZES } from '../../constants/fontSizes';
+import { SPACING } from '../../constants/spacing';
 
 interface SettingsPickerRowProps<T extends string> {
   label: string;
@@ -73,7 +74,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     borderWidth: 1,
     borderRadius: CONTROL_BORDER_RADIUS,
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 10,
   },
   triggerText: { fontWeight: '500' },

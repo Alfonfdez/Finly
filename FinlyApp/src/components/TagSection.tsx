@@ -16,6 +16,7 @@ import ClearButton from './ClearButton';
 import FormSectionHeader from './form/FormSectionHeader';
 import CharCounter from './form/CharCounter';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   tags: Tag[];
@@ -205,22 +206,22 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: SPACING.sm,
     marginBottom: 10,
   },
   searchInput: {
     flex: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
     borderRadius: CONTROL_BORDER_RADIUS,
   },
   tagsContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: SPACING.sm,
   },
   tag: {
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 6,
     borderRadius: 16,
   },
@@ -229,13 +230,13 @@ const styles = StyleSheet.create({
   },
   modalInput: {
     borderWidth: 1,
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 10,
     borderRadius: CONTROL_BORDER_RADIUS,
   },
   modalErrorSlot: {
     justifyContent: 'center',
-    paddingVertical: 8,
+    paddingVertical: SPACING.sm,
   },
   modalErrorText: {
     fontWeight: '500',

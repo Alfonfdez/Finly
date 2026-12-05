@@ -32,6 +32,7 @@ import { isWeb } from '../utils/platform';
 import { showErrorAlert } from '../utils/errors';
 import { getTransactionFormHintText } from '../utils/formHints';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface TransactionFormProps {
   initialType: TransactionType;
@@ -461,19 +462,19 @@ export default function TransactionForm(props: TransactionFormProps) {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   keyboardAvoid: { flex: 1 },
-  container: { flex: 1, paddingHorizontal: 16 },
+  container: { flex: 1, paddingHorizontal: SPACING.lg },
   scrollContent: { paddingBottom: 112 },
-  amountHeader: { marginTop: 8 },
+  amountHeader: { marginTop: SPACING.sm },
   accountContainer: {
     borderRadius: CARD_BORDER_RADIUS,
-    padding: 16,
+    padding: SPACING.lg,
     marginTop: 0,
     marginBottom: 0,
   },
   accountRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: SPACING.sm,
   },
   accountName: {
     flex: 1,

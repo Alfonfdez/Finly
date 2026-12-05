@@ -9,6 +9,7 @@ import { UNTAGGED_ID } from '../database/helpers';
 import { withAlpha } from '../utils/color';
 import { TRANSPARENT } from '../constants/themes';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   tags: Tag[];
@@ -73,14 +74,14 @@ function TagFilterBarInner({ tags, activeTagIds, onToggle, onClear, style }: Pro
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
   },
   scrollContent: {
-    paddingHorizontal: 16,
-    gap: 8,
+    paddingHorizontal: SPACING.lg,
+    gap: SPACING.sm,
   },
   webScrollContent: {
-    paddingBottom: 16,
+    paddingBottom: SPACING.lg,
   },
   chip: {
     paddingHorizontal: 14,

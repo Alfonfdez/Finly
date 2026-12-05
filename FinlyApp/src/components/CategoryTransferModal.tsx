@@ -15,6 +15,7 @@ import { WHITE, TRANSPARENT } from '../constants/themes';
 import { CATEGORY_TRANSFER_TARGETS, type IconName, type TransferTargetId } from '../constants/types';
 import { CONTROL_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface BodyProps {
   categories: Category[];
@@ -156,24 +157,24 @@ export default function CategoryTransferModal({
 
 const styles = StyleSheet.create({
   subject: {
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
   },
   list: {
     maxHeight: 300,
-    marginBottom: 16,
+    marginBottom: SPACING.lg,
   },
   item: {
-    paddingVertical: 12,
-    paddingHorizontal: 8,
+    paddingVertical: SPACING.md,
+    paddingHorizontal: SPACING.sm,
     borderRadius: CONTROL_BORDER_RADIUS,
-    marginBottom: 4,
+    marginBottom: SPACING.xs,
   },
   divider: {
     height: 1,
-    marginVertical: 8,
+    marginVertical: SPACING.sm,
   },
   deleteItem: {
-    gap: 12,
+    gap: SPACING.md,
     alignItems: 'center',
   },
   deleteIcon: {
@@ -189,6 +190,6 @@ const styles = StyleSheet.create({
   },
   empty: {
     textAlign: 'center',
-    paddingVertical: 24,
+    paddingVertical: SPACING.xl,
   },
 });

@@ -7,6 +7,7 @@ import { t } from '../i18n';
 import { RECURRING_VIEWS, type RecurringView } from '../constants/types';
 import OptionPickerModal from './OptionPickerModal';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   value: RecurringView;
@@ -59,7 +60,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 6,
     borderRadius: 16,
   },

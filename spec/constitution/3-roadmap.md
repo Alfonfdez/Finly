@@ -1746,3 +1746,14 @@ Applied 2026-12-05:
 - `npm run test:all` green (196 files / 1715 tests).
 
 Spec: none (internal refactor; the scale collapse is documented as a follow-up).
+
+## Spacing tokens in components
+Status: completed.
+
+Applied 2026-12-05:
+- New `src/constants/spacing.ts` with the 4px grid (`SPACING.xs/sm/md/lg/xl/xxl` = 4/8/12/16/24/32). A codemod replaced 254 spacing values in 66 files under `src/components`, and `componentStyles.ts` now derives `SECTION_GAP`/`SECTION_GAP_SM` from the tokens.
+- Half-steps (2/6/10/14), layout insets (44/112) and `0` stay literal: they are optical adjustments, not scale steps. Radii keep their existing semantic tokens; the raw radii and border widths are a later micro-pass.
+- New `tests/tooling/spacingTokens.test.ts` (scoped to components): no raw grid value on a spacing property, unique ascending values and every token used. The screens pass widens it.
+- `npm run test:all` green (197 files / 1718 tests).
+
+Spec: none (internal refactor; the 4px grid and the half-step exceptions are documented here).

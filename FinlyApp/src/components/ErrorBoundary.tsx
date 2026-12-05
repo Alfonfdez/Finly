@@ -4,6 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { BUTTON_BORDER_RADIUS } from './componentStyles';
 import { t } from '../i18n';
 import { ERROR_PREFIXES, logError } from '../utils/errors';
+import { SPACING } from '../constants/spacing';
 
 interface ThemeColors {
   background: string;
@@ -83,21 +84,21 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 32,
+    padding: SPACING.xxl,
   },
   title: {
     fontSize: 20,
     fontWeight: '700',
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
   },
   message: {
     fontSize: 15,
     textAlign: 'center',
-    marginBottom: 24,
+    marginBottom: SPACING.xl,
   },
   button: {
-    paddingHorizontal: 24,
-    paddingVertical: 12,
+    paddingHorizontal: SPACING.xl,
+    paddingVertical: SPACING.md,
     borderRadius: BUTTON_BORDER_RADIUS,
   },
   buttonText: {

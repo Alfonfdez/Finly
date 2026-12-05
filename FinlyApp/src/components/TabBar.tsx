@@ -4,6 +4,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { TRANSACTION_TYPES, type TransactionType } from '../constants/types';
 import { CARD_BORDER_RADIUS, BUTTON_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface TypeTab {
   key: TransactionType;
@@ -68,9 +69,9 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     borderRadius: CARD_BORDER_RADIUS,
-    padding: 4,
-    marginHorizontal: 16,
-    marginVertical: 8,
+    padding: SPACING.xs,
+    marginHorizontal: SPACING.lg,
+    marginVertical: SPACING.sm,
   },
   tab: {
     flex: 1,

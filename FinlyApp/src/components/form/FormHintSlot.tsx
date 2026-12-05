@@ -4,6 +4,7 @@ import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { TEST_IDS } from '../../constants/testIds';
 import { FONT_SIZES } from '../../constants/fontSizes';
+import { SPACING } from '../../constants/spacing';
 
 /** Line height factor of the 12px hint text; used to size the reserved band. */
 const LINE_HEIGHT = 1.4;
@@ -56,8 +57,8 @@ const styles = StyleSheet.create({
   slot: {
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 8,
-    marginBottom: 8,
+    marginTop: SPACING.sm,
+    marginBottom: SPACING.sm,
   },
   text: {
     textAlign: 'center',

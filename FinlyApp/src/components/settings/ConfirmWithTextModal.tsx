@@ -7,6 +7,7 @@ import { DELETE_ALL_CONFIRMATION, type IconName } from '../../constants/types';
 import { isWeb } from '../../utils/platform';
 import { BUTTON_BORDER_RADIUS } from '../componentStyles';
 import { FONT_SIZES } from '../../constants/fontSizes';
+import { SPACING } from '../../constants/spacing';
 
 export interface ConfirmWithTextModalProps {
   visible: boolean;
@@ -72,7 +73,7 @@ const styles = StyleSheet.create({
   input: {
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-    padding: 12,
-    marginBottom: 16,
+    padding: SPACING.md,
+    marginBottom: SPACING.lg,
   },
 });

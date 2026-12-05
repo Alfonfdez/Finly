@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { isWeb } from '../utils/platform';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   children: ReactNode;
@@ -38,16 +39,16 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 8,
+    gap: SPACING.sm,
     paddingVertical: 10,
   },
   webContent: {
-    paddingBottom: 8,
+    paddingBottom: SPACING.sm,
   },
   bordered: {
     alignSelf: 'stretch',
     borderBottomWidth: 1,
-    paddingTop: 12,
-    paddingBottom: 12,
+    paddingTop: SPACING.md,
+    paddingBottom: SPACING.md,
   },
 });

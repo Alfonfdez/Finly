@@ -2,6 +2,7 @@ import { View, TouchableOpacity, Image, StyleSheet, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { WHITE } from '../constants/themes';
 import { t } from '../i18n';
+import { SPACING } from '../constants/spacing';
 
 export default function PhotoViewer({
   photos, visible, selectedIndex, onClose,
@@ -38,7 +39,7 @@ const styles = StyleSheet.create({
     top: 48,
     right: 24,
     zIndex: 1,
-    padding: 8,
+    padding: SPACING.sm,
   },
   viewerImage: {
     width: '90%',

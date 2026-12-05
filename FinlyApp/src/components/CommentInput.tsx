@@ -13,6 +13,7 @@ import { CONTROL_BORDER_RADIUS } from './componentStyles';
 import { isWeb } from '../utils/platform';
 import { ERROR_PREFIXES, logError, showErrorAlert } from '../utils/errors';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   comment: string;
@@ -203,7 +204,7 @@ CommentInput.displayName = 'CommentInput';
 const styles = StyleSheet.create({
   container: {},
   input: {
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingTop: 10,
     borderRadius: CONTROL_BORDER_RADIUS,
     minHeight: 80,
@@ -218,8 +219,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
     borderBottomWidth: 1,
   },
   suggestionsTitle: {
@@ -232,7 +233,7 @@ const styles = StyleSheet.create({
   suggestionItem: {
     minHeight: 44,
     justifyContent: 'center',
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 10,
     borderBottomWidth: 1,
     cursor: 'pointer',

@@ -2,6 +2,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { DISABLED_OPACITY } from './calendarStyles';
 import { t } from '../../i18n';
+import { SPACING } from '../../constants/spacing';
 
 interface Props {
   title: string;
@@ -104,7 +105,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 44,
-    marginBottom: 12,
+    marginBottom: SPACING.md,
   },
   side: {
     width: LEFT_SLOT,
@@ -114,7 +115,7 @@ const styles = StyleSheet.create({
   sideRight: {
     width: RIGHT_SLOT,
     justifyContent: 'flex-end',
-    gap: 8,
+    gap: SPACING.sm,
   },
   button: {
     width: 30,

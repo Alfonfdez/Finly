@@ -3,6 +3,7 @@ import { View, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import type { IconName } from '../constants/types';
 import ModalTitle from './ModalTitle';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   title: string;
@@ -31,8 +32,8 @@ const styles = StyleSheet.create({
     minHeight: 52,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
     borderBottomWidth: 1,
   },
   titleWithRight: {

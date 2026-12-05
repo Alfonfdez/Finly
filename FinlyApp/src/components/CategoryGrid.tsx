@@ -7,6 +7,7 @@ import { BADGE_SHAPES } from '../constants/types';
 import { badgeShapeFor } from '../utils/badgeShape';
 import CategoryTile from './CategoryTile';
 import FormSectionHeader from './form/FormSectionHeader';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   categories: Category[];
@@ -74,13 +75,13 @@ function CategoryGridInner({ categories, selectedCategory, onSelect, onAddMore, 
 const styles = StyleSheet.create({
   container: {},
   containerWithBottom: {
-    marginBottom: 16,
+    marginBottom: SPACING.lg,
   },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
-    gap: 8,
+    gap: SPACING.sm,
   },
 });
 

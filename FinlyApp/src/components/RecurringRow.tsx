@@ -13,6 +13,7 @@ import { fromDateOnly, recurringStatus } from '../utils/recurrence';
 import { recurrenceSummary } from '../utils/recurrenceSummary';
 import type { Category, RecurringRule } from '../database/types';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   rule: RecurringRule;
@@ -130,8 +131,8 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    paddingVertical: SPACING.md,
+    paddingHorizontal: SPACING.lg,
     borderBottomWidth: 1,
   },
   left: {
@@ -140,7 +141,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   badge: {
-    marginRight: 12,
+    marginRight: SPACING.md,
   },
   checkbox: {
     marginRight: 10,
@@ -158,7 +159,7 @@ const styles = StyleSheet.create({
   dateRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: SPACING.xs,
     marginTop: 2,
   },
   dateText: {
@@ -169,8 +170,8 @@ const styles = StyleSheet.create({
   },
   right: {
     alignItems: 'flex-end',
-    gap: 4,
-    marginLeft: 8,
+    gap: SPACING.xs,
+    marginLeft: SPACING.sm,
   },
   activeRow: {
     flexDirection: 'row',

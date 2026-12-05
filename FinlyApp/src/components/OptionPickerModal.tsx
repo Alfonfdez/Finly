@@ -13,6 +13,7 @@ import RadioButton from './RadioButton';
 import type { Option } from './SelectorInline';
 import type { IconName } from '../constants/types';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props<T extends string> {
   visible: boolean;
@@ -115,7 +116,7 @@ export default function OptionPickerModal<T extends string>({
 
 const styles = StyleSheet.create({
   row: { paddingHorizontal: 0 },
-  leadingRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  leadingRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
   iconWrap: { justifyContent: 'center', alignItems: 'center' },
-  empty: { textAlign: 'center', paddingVertical: 24 },
+  empty: { textAlign: 'center', paddingVertical: SPACING.xl },
 });

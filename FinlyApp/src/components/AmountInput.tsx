@@ -9,6 +9,7 @@ import { t } from '../i18n';
 import { parseAmountInput, formatAmountDisplay, parseAmountValue } from '../utils/amountInput';
 import { CARD_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   raw: string;
@@ -124,8 +125,8 @@ export default function AmountInput({ raw, onChangeRaw, onOpenCalculator, label,
 
 const styles = StyleSheet.create({
   label: {
-    marginTop: 16,
-    marginBottom: 4,
+    marginTop: SPACING.lg,
+    marginBottom: SPACING.xs,
     fontWeight: '600',
   },
   amountRowAfterHeader: {
@@ -135,21 +136,21 @@ const styles = StyleSheet.create({
   amountRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 16,
-    marginBottom: 4,
-    gap: 8,
+    marginTop: SPACING.lg,
+    marginBottom: SPACING.xs,
+    gap: SPACING.sm,
   },
   amountInput: {
     flex: 1,
     minWidth: 0,
-    paddingVertical: 16,
-    paddingHorizontal: 16,
+    paddingVertical: SPACING.lg,
+    paddingHorizontal: SPACING.lg,
     borderRadius: CARD_BORDER_RADIUS,
     borderWidth: 1,
     fontWeight: '700',
   },
   currencySymbol: {
-    marginRight: 8,
+    marginRight: SPACING.sm,
     fontWeight: '600',
   },
   signButton: {
@@ -167,9 +168,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   calculatorButton: {
-    padding: 8,
+    padding: SPACING.sm,
   },
   errorText: {
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
   },
 });

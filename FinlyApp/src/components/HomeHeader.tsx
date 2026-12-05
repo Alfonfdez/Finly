@@ -9,6 +9,7 @@ import type { Account } from '../database/types';
 import EyeToggle from './EyeToggle';
 import IconBadge from './IconBadge';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface HomeHeaderProps {
   activeAccount: Account;
@@ -87,11 +88,11 @@ export default function HomeHeader({
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
   },
   accountRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   balanceRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  summaryRow: { flexDirection: 'row', gap: 12 },
+  summaryRow: { flexDirection: 'row', gap: SPACING.md },
   totalText: { fontWeight: '700', marginVertical: 2 },
 });

@@ -2,6 +2,7 @@ import type { ViewStyle } from 'react-native';
 import { isWeb } from '../utils/platform';
 import { withAlpha } from '../utils/color';
 import type { ColorPalette } from '../constants/themes';
+import { SPACING } from '../constants/spacing';
 
 export const PRESSED_OPACITY = 0.7;
 /** Opacity for a disabled control (button, switch, selectable segment). */
@@ -20,22 +21,22 @@ export const MODAL_CLOSE_ICON_SIZE = 24;
 export const LIMIT_TEXT_STYLE = {
   fontWeight: '500' as const,
   textAlign: 'center' as const,
-  marginTop: 16,
-  paddingHorizontal: 16,
+  marginTop: SPACING.lg,
+  paddingHorizontal: SPACING.lg,
 };
 export const COUNTER_STYLE = {
   fontWeight: '500' as const,
   textAlign: 'center' as const,
-  paddingTop: 12,
+  paddingTop: SPACING.md,
 };
 export const HEADER_BUTTONS = {
   flexDirection: 'row' as const,
   alignItems: 'center' as const,
-  gap: 8,
+  gap: SPACING.sm,
   paddingRight: isWeb ? 16 : 0,
 };
-export const SECTION_GAP = 16;
-export const SECTION_GAP_SM = 8;
+export const SECTION_GAP = SPACING.lg;
+export const SECTION_GAP_SM = SPACING.sm;
 /** Extra top margin that, on top of the 8px controls stack gap, separates a new
  *  control group (filters vs account/balance header) by the standard 16px. */
 export const CONTROLS_GROUP_TOP_GAP: ViewStyle = { marginTop: SECTION_GAP_SM };
