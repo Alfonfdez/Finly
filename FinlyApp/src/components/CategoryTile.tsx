@@ -6,6 +6,7 @@ import type { BadgeShape } from '../constants/types';
 import { BADGE_SHAPES } from '../constants/types';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { ariaPressed } from '../utils/accessibility';
 import { withAlpha } from '../utils/color';
 import { TRANSPARENT } from '../constants/themes';
 import IconBadge from './IconBadge';
@@ -61,6 +62,7 @@ function CategoryTile({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}
+      {...ariaPressed(selected)}
       accessibilityLabel={accessibilityLabel ?? label}
     >
       <View style={styles.iconWrap}>

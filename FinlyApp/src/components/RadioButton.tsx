@@ -1,5 +1,6 @@
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
+import { ariaStateFrom } from '../utils/accessibility';
 
 interface RadioButtonProps {
   selected: boolean;
@@ -55,7 +56,8 @@ export default function RadioButton({
     <TouchableOpacity
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ selected }}
+      accessibilityState={{ selected, checked: selected }}
+      {...ariaStateFrom({ checked: selected })}
       accessibilityLabel={accessibilityLabel}
     >
       {circle}

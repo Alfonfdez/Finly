@@ -6,6 +6,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { ariaStateFrom } from '../utils/accessibility';
 import { useTransactionForm, type TransactionDraft, type RecurrenceDraft } from '../hooks/useTransactionForm';
 import { useKeyboardReveal, type RevealAction } from '../hooks/useKeyboardReveal';
 import { t, getDisplayAccountName } from '../i18n';
@@ -414,6 +415,7 @@ export default function TransactionForm(props: TransactionFormProps) {
               accessibilityRole="button"
               accessibilityLabel={props.submitLabel}
               accessibilityState={{ disabled: saveDisabled, busy: submitting }}
+              {...ariaStateFrom({ disabled: saveDisabled, busy: submitting })}
             >
               <Text style={[styles.submitButtonText, { color: saveDisabled ? c.text : c.background, fontSize: fs(FONT_SIZES.label) }]}>
                 {submitting ? '...' : props.submitLabel}

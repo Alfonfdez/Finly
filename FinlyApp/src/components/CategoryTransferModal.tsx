@@ -4,6 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { t, getDisplayCategoryName } from '../i18n';
 import { badgeShapeFor } from '../utils/badgeShape';
+import { ariaPressed } from '../utils/accessibility';
 import type { Category } from '../database/types';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
@@ -63,6 +64,7 @@ export function CategoryTransferBody({
               onPress={() => onSelect(cat.id)}
               accessibilityLabel={getDisplayCategoryName(cat)}
               accessibilityState={{ selected: isSelected }}
+              {...ariaPressed(isSelected)}
             />
           );
         })
@@ -74,8 +76,10 @@ export function CategoryTransferBody({
         <TouchableOpacity
           style={[styles.item, styles.deleteItem, { backgroundColor: isDeleteSelected ? c.background : TRANSPARENT }]}
           onPress={() => onSelect(CATEGORY_TRANSFER_TARGETS.delete)}
+          accessibilityRole="button"
           accessibilityLabel={deleteOptionLabel}
           accessibilityState={{ selected: isDeleteSelected }}
+          {...ariaPressed(isDeleteSelected)}
         >
           <RadioButton selected={isDeleteSelected} color={c.red} />
           <View style={[styles.deleteIcon, { backgroundColor: c.red }]}>

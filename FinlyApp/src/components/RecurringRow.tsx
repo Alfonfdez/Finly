@@ -7,6 +7,7 @@ import IconBadge from './IconBadge';
 import SelectionCheckbox from './SelectionCheckbox';
 import DateIcon from './DateIcon';
 import { DISABLED_CONTROL_OPACITY, switchColors } from './componentStyles';
+import { ariaPressed, ariaStateFrom } from '../utils/accessibility';
 import { BADGE_SHAPES, RECURRING_STATUSES, TRANSACTION_TYPES } from '../constants/types';
 import { formatAmount, formatDateLong, parseDbDate } from '../utils/formatters';
 import { fromDateOnly, recurringStatus } from '../utils/recurrence';
@@ -49,6 +50,7 @@ function RecurringRow({ rule, category, count, today, onPress, onToggleActive, b
         accessibilityRole="button"
         accessibilityLabel={rule.name}
         accessibilityState={selectMode ? { selected } : undefined}
+        {...ariaPressed(selectMode ? selected : undefined)}
       >
         {selectMode && (
           <View style={styles.checkbox}>
@@ -114,7 +116,8 @@ function RecurringRow({ rule, category, count, today, onPress, onToggleActive, b
               onValueChange={onToggleActive}
               disabled={ended || busy}
               accessibilityLabel={ended ? labels.recurring_ended : active ? labels.recurring_active : labels.recurring_paused}
-              accessibilityState={{ disabled: ended || busy }}
+              accessibilityState={{ checked: ended ? false : active, disabled: ended || busy }}
+              {...ariaStateFrom({ checked: ended ? false : active, disabled: ended || busy })}
               style={ended || busy ? styles.switchDisabled : undefined}
               {...switchColors(c)}
             />

@@ -1106,3 +1106,20 @@ if (method === 'run') {
   return { rows: [{ lastInsertRowId: result.lastInsertRowId, changes: result.changes }] };
 }
 ```
+
+## ARIA state parity (aria-* + accessibilityState)
+**Definition:** Sending a control's selected/checked/disabled state to both React Native (via `accessibilityState`) and the web DOM (via the matching `aria-*` aliases).
+**Explanation:** `react-native-web`'s DOM props mapper forwards explicit `aria-*` props but **ignores `accessibilityState`**, so a `<TouchableOpacity accessibilityState={{ selected }}>` announced "selected" on VoiceOver/TalkBack yet reached the browser with no `aria-selected` — screen readers on web could not tell the active tab, checked switch or pressed filter. React Native 0.71+ supports the `aria-*` props on native too (it maps them back onto the accessibility state), so Finly passes both: the `accessibilityState` for RNTL role queries and older native behaviour, and the alias for the DOM. `src/utils/accessibility.ts` centralizes the mapping: `ariaStateFrom()` for `aria-selected`/`aria-checked`/`aria-disabled`/`aria-busy`/`aria-expanded`, and `ariaPressed()` for selectable `role="button"` controls (where `aria-selected` is not valid and RN does not type `aria-pressed`, so it is emitted on web only).
+**Example:**
+```tsx
+<TouchableOpacity
+  accessibilityRole="tab"
+  accessibilityState={{ selected }}
+  {...ariaStateFrom({ selected })}
+/>
+<TouchableOpacity
+  accessibilityRole="button"
+  accessibilityState={{ selected: pressed }}
+  {...ariaPressed(pressed)}
+/>
+```
