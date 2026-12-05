@@ -1832,3 +1832,17 @@ Applied 2026-12-05:
 - `npm run test:all` green (204 files / 1740 tests).
 
 Spec: none (internal limit fix; no UI change).
+
+## Transaction query paging (data layer)
+Status: completed.
+
+Applied 2026-12-05:
+- `transactionRepo.list` accepts `limit`/`offset`, a server-side sort (`sortBy` date/amount + `sortDirection`) with an `id` tiebreaker so pages never overlap or skip a row, and a `recurring_view` filter (all / recurring / one-time).
+- New `transactionRepo.netByFilters(filters)` returns the signed total (income positive, expenses negative) of the filtered set, so a paginated screen can show the balance without loading every row.
+- The filters are built once (`buildTransactionConditions`) and shared by `list` and `netByFilters`, so the aggregate can never drift from the list.
+- New `TRANSACTION_PAGE_SIZE = 50`; the contract test types carry the new filter fields.
+- No UI change in this pass: existing callers keep their client-side filters. The paginated All Transactions screen is the follow-up.
+- Tests: stable paging without overlap, amount sorting in both directions, the signed aggregate, and recurring-view filtering.
+- `npm run test:all` green (205 files / 1744 tests).
+
+Spec: none yet (data layer; 015 gets the pagination requirements in the UI pass).

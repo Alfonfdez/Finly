@@ -44,6 +44,8 @@ export const MAX_COMMENT_LENGTH = 4096;
 export const MIN_COMMENT_SUGGESTION_LENGTH = 2;
 export const MAX_VISIBLE_TAGS = 3;
 export const MAX_SUGGESTIONS = 5;
+/** Rows fetched per "load more" page on the transaction lists. */
+export const TRANSACTION_PAGE_SIZE = 50;
 export const DECIMAL_PLACES = 2;
 
 export const MAX_AMOUNT = 999999999.99;

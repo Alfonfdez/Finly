@@ -4918,3 +4918,9 @@
 - Batch `getTagsByTransactionIds`, `deleteMany`, the photo lookup in `selectPhotoRows` and the recurring tag-link rewrite (delete + multi-row insert).
 - On SQLite builds with a 999-parameter ceiling (minSdk 24) a 1 000+ row history no longer throws `too many SQL variables`, and a delete of that size no longer skips photo cleanup and leaks files.
 - Tests: the batching helper and a 1 200-id end-to-end case covering tag lookup, photo collection and bulk delete.
+
+[2026-12-05] feat | FinlyApp/src/database/repositories/transactionRepo.reads.ts, FinlyApp/src/constants/types.ts, FinlyApp/tests/database/contractTypes.ts, FinlyApp/tests/database/transactionPaging.test.ts, spec/constitution/3-roadmap.md
+- `transactionRepo.list` gains `limit`/`offset`, a server-side sort (`sortBy` date/amount plus direction) with an `id` tiebreaker for stable pages, and a `recurring_view` filter (all / recurring / one-time).
+- Add `transactionRepo.netByFilters` for the signed total of the filtered set, sharing one condition builder with the list so the aggregate cannot drift.
+- Add `TRANSACTION_PAGE_SIZE = 50`; no UI change yet (the paginated All Transactions screen is the follow-up).
+- Tests: paging without overlap, amount sorting both ways, the signed aggregate and recurring-view filtering.
