@@ -16,7 +16,7 @@ export default function SettingsSection({ title, card = true, children }: Settin
   const fs = useFontSize();
   return (
     <>
-      <Text style={[settingsStyles.section, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>{title}</Text>
+      <Text accessibilityRole="header" style={[settingsStyles.section, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>{title}</Text>
       {card ? (
         <View style={[settingsStyles.card, { backgroundColor: c.surface }]}>{children}</View>
       ) : (

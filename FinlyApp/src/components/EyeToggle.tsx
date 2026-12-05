@@ -1,6 +1,7 @@
 import { TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { t } from '../i18n';
+import { TOUCH_TARGET_STYLE } from './componentStyles';
 
 interface Props {
   isHidden: boolean;
@@ -11,7 +12,7 @@ interface Props {
 export default function EyeToggle({ isHidden, onToggle, color }: Props) {
   const labels = t();
   return (
-    <TouchableOpacity onPress={onToggle} hitSlop={8} accessibilityRole="button" accessibilityLabel={isHidden ? labels.a11y_show_balances : labels.a11y_hide_balances}>
+    <TouchableOpacity style={TOUCH_TARGET_STYLE} onPress={onToggle} hitSlop={8} accessibilityRole="button" accessibilityLabel={isHidden ? labels.a11y_show_balances : labels.a11y_hide_balances}>
       <Ionicons
         name={isHidden ? 'eye-outline' : 'eye-off-outline'}
         size={18}

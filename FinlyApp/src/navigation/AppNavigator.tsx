@@ -96,7 +96,7 @@ const HeaderTitle = memo(function HeaderTitle({
         },
       ]}
     >
-      <Ionicons name={icon} size={20} color={c.text} accessible={false} /> {label}
+      <Ionicons name={icon} size={20} color={c.text} accessible={false} aria-hidden /> {label}
     </Text>
   );
 });
@@ -125,7 +125,7 @@ function DrawerNavItem({
         </Text>
       )}
       onPress={onPress}
-      icon={({ color, size }) => <Ionicons name={icon} size={size} color={color} accessible={false} />}
+      icon={({ color, size }) => <Ionicons name={icon} size={size} color={color} accessible={false} aria-hidden />}
       inactiveTintColor={c.textSecondary}
     />
   );

@@ -7,6 +7,15 @@ import { SPACING } from '../constants/spacing';
 export const PRESSED_OPACITY = 0.7;
 /** Opacity for a disabled control (button, switch, selectable segment). */
 export const DISABLED_CONTROL_OPACITY = 0.5;
+/** Smallest comfortable hit area for an icon-only control (44 dp/pt). */
+export const MIN_TOUCH_TARGET = 44;
+/** Visual size is unchanged; the box around the icon grows to the minimum target. */
+export const TOUCH_TARGET_STYLE = {
+  minWidth: MIN_TOUCH_TARGET,
+  minHeight: MIN_TOUCH_TARGET,
+  alignItems: 'center' as const,
+  justifyContent: 'center' as const,
+};
 export const OVERLAY_BG = 'rgba(0,0,0,0.6)';
 export const MODAL_BORDER_RADIUS = 16;
 /** Shared modal box geometry (ModalShell + ConfirmationModal). */

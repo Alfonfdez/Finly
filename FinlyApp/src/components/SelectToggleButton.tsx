@@ -1,6 +1,7 @@
 import { TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { t } from '../i18n';
+import { TOUCH_TARGET_STYLE } from './componentStyles';
 
 interface Props {
   active: boolean;
@@ -11,7 +12,7 @@ interface Props {
 export default function SelectToggleButton({ active, onToggle, color }: Props) {
   const labels = t();
   return (
-    <TouchableOpacity onPress={onToggle} hitSlop={8} accessibilityRole="button" accessibilityLabel={active ? labels.a11y_exit_select_mode : labels.a11y_select_mode}>
+    <TouchableOpacity style={TOUCH_TARGET_STYLE} onPress={onToggle} hitSlop={8} accessibilityRole="button" accessibilityLabel={active ? labels.a11y_exit_select_mode : labels.a11y_select_mode}>
       <Ionicons
         name={active ? 'close-outline' : 'checkbox-outline'}
         size={22}

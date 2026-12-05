@@ -59,7 +59,7 @@ function DonutChartInner({ data, total, hidden = false }: Props) {
     : `${formatted}: ${data.map(item => `${item.name} ${formatPercentage(item.percentage, config.decimalSeparator)}%`).join(', ')}`;
 
   return (
-    <View style={styles.container} accessible accessibilityLabel={accessibleLabel}>
+    <View style={styles.container} accessible accessibilityRole="image" accessibilityLabel={accessibleLabel}>
       <Svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`}>
         <G transform={`rotate(-90, ${CENTER}, ${CENTER})`}>
           <Circle cx={CENTER} cy={CENTER} r={RADIUS} stroke={c.surface} strokeWidth={STROKE_WIDTH} fill="none" />

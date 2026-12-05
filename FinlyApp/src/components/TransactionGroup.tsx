@@ -36,6 +36,16 @@ export const TransactionRow = memo(function TransactionRow({ tx, category, tags,
 
   const hasRecurring = tx.recurring_rule_id != null;
   const hasTags = !!tags && tags.length > 0;
+  const signedAmount = `${tx.type === TRANSACTION_TYPES.income ? AMOUNT_SIGNS.positive : AMOUNT_SIGNS.negative}${formatAmount(tx.amount, config)}`;
+  // One readable sentence: badge/chevron glyphs stay out and the parts are separated.
+  const accessibilityLabel = [
+    category ? getDisplayCategoryName(category) : '',
+    showDate ? formatDateHeader(tx.date) : '',
+    tx.description ?? '',
+    ...(tags?.map(tag => tag.name) ?? []),
+    hasRecurring ? recurringName ?? '' : '',
+    signedAmount,
+  ].filter(Boolean).join(', ');
 
   return (
     <ListItemRow
@@ -57,6 +67,7 @@ export const TransactionRow = memo(function TransactionRow({ tx, category, tags,
       badgeIconSize={18}
       badgeAlpha={19}
       accessibilityState={selectMode ? { selected } : undefined}
+      accessibilityLabel={accessibilityLabel}
       leading={checkbox}
       middle={(hasRecurring || hasTags) ? (
         <>

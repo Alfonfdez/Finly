@@ -1,7 +1,7 @@
 import { TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
-import { MODAL_CLOSE_ICON_SIZE } from './componentStyles';
+import { MODAL_CLOSE_ICON_SIZE, TOUCH_TARGET_STYLE } from './componentStyles';
 
 interface Props {
   onPress: () => void;
@@ -14,7 +14,7 @@ export default function HeaderCloseButton({ onPress, accessibilityLabel }: Props
 
   return (
     <TouchableOpacity
-      style={styles.button}
+      style={[styles.button, TOUCH_TARGET_STYLE]}
       onPress={onPress}
       hitSlop={10}
       accessibilityRole="button"

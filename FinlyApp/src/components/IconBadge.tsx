@@ -35,6 +35,9 @@ export default function IconBadge({
 }: Props) {
   return (
     <View
+      accessible={false}
+      importantForAccessibility="no-hide-descendants"
+      aria-hidden
       style={[
         styles.badge,
         style,

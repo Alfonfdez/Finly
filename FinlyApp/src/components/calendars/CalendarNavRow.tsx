@@ -128,6 +128,9 @@ const styles = StyleSheet.create({
   },
   jumpButton: {
     width: 28,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   title: {
     flex: 1,
