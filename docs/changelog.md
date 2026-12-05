@@ -4955,3 +4955,7 @@
 - SettingsSection titles are headings; DonutChart/BarChart expose the image role with their summary label.
 - Add MIN_TOUCH_TARGET/TOUCH_TARGET_STYLE (44) and apply it to icon-only controls (eye, drawer menu, sort direction, calendar arrows, header close/search/select, clear); sort field buttons are at least 24 high.
 - Tests: TransactionRow label composition and a new SettingsRow suite. Browser scan at 375 px: 0 unnamed, 0 glyph names, 0 targets below 24, clean row names, settings headings, unchanged layout, 0 console errors.
+
+[2026-12-06] fix | FinlyApp/src/navigation/AppNavigator.tsx, FinlyApp/src/components/ModalTitle.tsx, FinlyApp/tests/component/ModalTitle.test.tsx
+- Device testing on Android 17 showed the native navigation and modal titles still included the icon glyph in their text, so TalkBack (and Maestro) could not read the title. HeaderTitle and ModalTitle now set an explicit accessibilityLabel; the visible layout is unchanged.
+- New ModalTitle test for the clean heading label with and without an icon.
