@@ -8,6 +8,7 @@ import ModalHeader from './ModalHeader';
 import ModalFooter from './ModalFooter';
 import { FOOTER_LAYOUTS, type IconName } from '../constants/types';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 export interface ConfirmationModalProps {
   visible: boolean;
@@ -90,7 +91,7 @@ export default function ConfirmationModal({
 
 const styles = StyleSheet.create({
   subject: {
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
   },
   message: {
     marginBottom: 20,
@@ -109,7 +110,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    paddingHorizontal: 24,
-    paddingBottom: 24,
+    paddingHorizontal: SPACING.xl,
+    paddingBottom: SPACING.xl,
   },
 });

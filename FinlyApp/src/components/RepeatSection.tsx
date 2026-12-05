@@ -17,6 +17,7 @@ import RecurrenceInfo from './RecurrenceInfo';
 import CharCounter from './form/CharCounter';
 import FormSectionHeader from './form/FormSectionHeader';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   frequency: RecurrenceFrequency;
@@ -237,7 +238,7 @@ export default function RepeatSection({
           </View>
         )}
 
-        <Text style={[styles.label, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small), marginTop: 12 }]}>
+        <Text style={[styles.label, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small), marginTop: SPACING.md }]}>
           {labels.repeat_end_date}
         </Text>
         <View style={styles.endRow}>
@@ -323,28 +324,28 @@ const styles = StyleSheet.create({
   nameInput: {
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 10,
-    marginTop: 8,
+    marginTop: SPACING.sm,
     fontWeight: '500',
   },
   checkboxRow: {
-    marginTop: 12,
+    marginTop: SPACING.md,
   },
   scopeBlock: {
-    marginTop: 12,
+    marginTop: SPACING.md,
   },
   segmented: {
     flexDirection: 'row',
-    gap: 4,
+    gap: SPACING.xs,
     borderRadius: BUTTON_BORDER_RADIUS,
     padding: 3,
-    marginTop: 8,
+    marginTop: SPACING.sm,
   },
   segment: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: 8,
+    paddingVertical: SPACING.sm,
     borderRadius: CONTROL_BORDER_RADIUS,
   },
   segmentDisabled: {
@@ -354,40 +355,40 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   scopeHint: {
-    marginTop: 8,
+    marginTop: SPACING.sm,
     fontWeight: '500',
   },
   startHint: {
-    marginTop: 8,
+    marginTop: SPACING.sm,
     fontWeight: '500',
   },
   label: {
     fontWeight: '500',
-    marginTop: 12,
+    marginTop: SPACING.md,
   },
   chips: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
-    marginTop: 8,
+    gap: SPACING.sm,
+    marginTop: SPACING.sm,
   },
   chip: {
     borderRadius: PILL_RADIUS,
     borderWidth: 1,
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 6,
   },
   chipText: {
     fontWeight: '600',
   },
   intervalRow: {
-    marginTop: 4,
+    marginTop: SPACING.xs,
   },
   stepper: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 16,
-    marginTop: 8,
+    gap: SPACING.lg,
+    marginTop: SPACING.sm,
   },
   stepperButton: {
     width: 36,
@@ -405,17 +406,17 @@ const styles = StyleSheet.create({
   endRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    marginTop: 8,
+    gap: SPACING.md,
+    marginTop: SPACING.sm,
   },
   endField: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: SPACING.sm,
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 10,
   },
   endText: {

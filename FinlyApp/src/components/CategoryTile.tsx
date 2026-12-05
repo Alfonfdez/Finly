@@ -11,6 +11,7 @@ import { TRANSPARENT } from '../constants/themes';
 import IconBadge from './IconBadge';
 import { PILL_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   icon: string;
@@ -109,7 +110,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 6,
-    paddingVertical: 8,
+    paddingVertical: SPACING.sm,
     // Reserve the selected border so selecting a tile never changes its size.
     borderWidth: 2,
     borderColor: TRANSPARENT,
@@ -121,7 +122,7 @@ const styles = StyleSheet.create({
   },
   iconWrap: {
     position: 'relative',
-    marginBottom: 4,
+    marginBottom: SPACING.xs,
   },
   checkmark: {
     position: 'absolute',
@@ -139,7 +140,7 @@ const styles = StyleSheet.create({
     left: -8,
     minWidth: 16,
     height: 16,
-    paddingHorizontal: 4,
+    paddingHorizontal: SPACING.xs,
     borderRadius: 8,
     borderWidth: 1,
     alignItems: 'center',

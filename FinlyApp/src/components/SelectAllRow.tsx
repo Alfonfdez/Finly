@@ -4,6 +4,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { DISABLED_CONTROL_OPACITY } from './componentStyles';
 import SelectionCheckbox from './SelectionCheckbox';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   allSelected: boolean;
@@ -46,9 +47,9 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    gap: SPACING.md,
+    paddingVertical: SPACING.md,
+    paddingHorizontal: SPACING.lg,
     borderBottomWidth: 1,
   },
   label: {

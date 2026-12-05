@@ -15,6 +15,7 @@ import { CONTROL_BORDER_RADIUS } from '../componentStyles';
 import { DAYS_PER_WEEK, CALENDAR_GRID_CELLS } from '../../constants/calendar';
 import { TEST_IDS } from '../../constants/testIds';
 import { FONT_SIZES } from '../../constants/fontSizes';
+import { SPACING } from '../../constants/spacing';
 
 interface Props extends CalendarBaseProps {
   minDate?: Date | null;
@@ -137,6 +138,6 @@ export default function WeekPicker({ date, onSelect, minDate, maxDate }: Props) 
 }
 
 const styles = StyleSheet.create({
-  weekRow: { paddingVertical: 10, paddingHorizontal: 12, borderRadius: CONTROL_BORDER_RADIUS, marginBottom: 4 },
+  weekRow: { paddingVertical: 10, paddingHorizontal: SPACING.md, borderRadius: CONTROL_BORDER_RADIUS, marginBottom: SPACING.xs },
   weekRowEmpty: { backgroundColor: 'transparent' },
 });

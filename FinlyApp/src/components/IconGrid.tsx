@@ -7,6 +7,7 @@ import { withAlpha } from '../utils/color';
 import { TRANSPARENT } from '../constants/themes';
 import { TEST_IDS } from '../constants/testIds';
 import { PILL_RADIUS } from './componentStyles';
+import { SPACING } from '../constants/spacing';
 
 export const CATEGORY_ICONS: IconName[] = [
   'wallet-outline', 'cart-outline', 'bus-outline', 'home-outline',
@@ -80,6 +81,6 @@ const styles = StyleSheet.create({
   item: {
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 8,
+    padding: SPACING.sm,
   },
 });

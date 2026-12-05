@@ -6,6 +6,7 @@ import { t } from '../i18n';
 import { BUTTON_BORDER_RADIUS } from './componentStyles';
 import ClearButton from './ClearButton';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   placeholder: string;
@@ -43,11 +44,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 12,
-    marginBottom: 16,
+    paddingHorizontal: SPACING.md,
+    marginBottom: SPACING.lg,
   },
   icon: {
-    marginRight: 8,
+    marginRight: SPACING.sm,
   },
   input: {
     flex: 1,

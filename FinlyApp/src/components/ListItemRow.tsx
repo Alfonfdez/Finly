@@ -6,6 +6,7 @@ import type { BadgeShape } from '../constants/types';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import IconBadge from './IconBadge';
+import { SPACING } from '../constants/spacing';
 
 interface HitSlopLike {
   top?: number;
@@ -130,8 +131,8 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    paddingVertical: SPACING.md,
+    paddingHorizontal: SPACING.lg,
   },
   leading: {
     alignSelf: 'center',

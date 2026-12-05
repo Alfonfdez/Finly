@@ -13,6 +13,7 @@ import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import { CARD_BORDER_RADIUS, BUTTON_BORDER_RADIUS, CONTROL_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   photos: string[];
@@ -139,7 +140,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 16,
+    marginBottom: SPACING.lg,
   },
   photoRow: {
     flexDirection: 'row',
@@ -179,19 +180,19 @@ const styles = StyleSheet.create({
   modalOption: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 12,
+    padding: SPACING.md,
     borderRadius: CONTROL_BORDER_RADIUS,
-    marginBottom: 8,
-    gap: 12,
+    marginBottom: SPACING.sm,
+    gap: SPACING.md,
   },
   modalOptionText: {
     fontWeight: '500',
   },
   modalCancelButton: {
-    padding: 12,
+    padding: SPACING.md,
     borderRadius: CONTROL_BORDER_RADIUS,
     alignItems: 'center',
-    marginTop: 8,
+    marginTop: SPACING.sm,
     width: '100%',
   },
   modalCancelText: {

@@ -18,6 +18,7 @@ import ListOrEmpty from './ListOrEmpty';
 import SelectionActionBar from './SelectionActionBar';
 import DeleteConfirmationModal from './DeleteConfirmationModal';
 import { TransactionRow, TransactionDateHeader } from './TransactionGroup';
+import { SPACING } from '../constants/spacing';
 
 type ListController = ReturnType<typeof useTransactionListScreen>;
 type SelectController = ReturnType<typeof useSelectAndSearch<number>>;
@@ -187,10 +188,10 @@ export default function TransactionListBody({
 const styles = StyleSheet.create({
   controls: {
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
     borderBottomWidth: 1,
-    gap: 8,
+    gap: SPACING.sm,
   },
   loading: {
     flex: 1,
@@ -198,5 +199,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   listContent: { ...LIST_BOTTOM_FAB_PADDING },
-  tagFilter: { marginTop: 12 },
+  tagFilter: { marginTop: SPACING.md },
 });

@@ -19,6 +19,7 @@ import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalTitle from './ModalTitle';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   visible: boolean;
@@ -184,14 +185,14 @@ export default function CalendarModal({
 }
 
 const styles = StyleSheet.create({
-  header: { marginBottom: 8, alignItems: 'flex-start' },
+  header: { marginBottom: SPACING.sm, alignItems: 'flex-start' },
   info: { width: '100%' },
   body: { flexShrink: 1 },
   bodyContent: { flexGrow: 1 },
   title: { marginBottom: 2 },
   infoLine: { textAlign: 'left' },
   buttons: {
-    marginTop: 12,
-    paddingTop: 12,
+    marginTop: SPACING.md,
+    paddingTop: SPACING.md,
   },
 });

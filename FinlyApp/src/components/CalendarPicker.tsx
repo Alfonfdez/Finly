@@ -13,6 +13,7 @@ import { t } from '../i18n';
 import DateIcon from './DateIcon';
 import { BUTTON_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 const PERIOD_ARROW_SIZE = 22;
 /** Both side slots share this width, so the date stays centred and the arrows never shift it. */
@@ -155,8 +156,8 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    marginVertical: 4,
+    paddingHorizontal: SPACING.lg,
+    marginVertical: SPACING.xs,
   },
   slot: {
     width: ARROW_SLOT,
@@ -166,7 +167,7 @@ const styles = StyleSheet.create({
   },
   slotRight: {
     justifyContent: 'flex-end',
-    gap: 12,
+    gap: SPACING.md,
   },
   center: {
     flex: 1,
@@ -177,7 +178,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 10,
     borderRadius: BUTTON_BORDER_RADIUS,
   },

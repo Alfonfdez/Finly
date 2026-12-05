@@ -5,6 +5,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
 import { BUTTON_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 const LOAD_ERROR_ICON = 'cloud-offline-outline' as const;
 
@@ -43,8 +44,8 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 32,
-    gap: 12,
+    padding: SPACING.xxl,
+    gap: SPACING.md,
   },
   title: {
     fontWeight: '700',
@@ -52,11 +53,11 @@ const styles = StyleSheet.create({
   },
   message: {
     textAlign: 'center',
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
   },
   button: {
-    paddingHorizontal: 24,
-    paddingVertical: 12,
+    paddingHorizontal: SPACING.xl,
+    paddingVertical: SPACING.md,
     borderRadius: BUTTON_BORDER_RADIUS,
   },
   buttonText: {

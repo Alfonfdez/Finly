@@ -11,6 +11,7 @@ import ModalHeader from './ModalHeader';
 import ModalFooter from './ModalFooter';
 import CheckboxRow from './settings/CheckboxRow';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   /** Selected statuses; an empty list means "All". */
@@ -107,7 +108,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 6,
     borderRadius: 16,
   },
@@ -116,6 +117,6 @@ const styles = StyleSheet.create({
     maxWidth: 160,
   },
   options: {
-    marginTop: 4,
+    marginTop: SPACING.xs,
   },
 });

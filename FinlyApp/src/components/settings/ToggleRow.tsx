@@ -3,6 +3,7 @@ import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { switchColors } from '../componentStyles';
 import { FONT_SIZES } from '../../constants/fontSizes';
+import { SPACING } from '../../constants/spacing';
 
 interface Props {
   checked: boolean;
@@ -38,5 +39,5 @@ export default function ToggleRow({ checked, onToggle, label }: Props) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  label: { fontWeight: '500', flex: 1, paddingRight: 12 },
+  label: { fontWeight: '500', flex: 1, paddingRight: SPACING.md },
 });

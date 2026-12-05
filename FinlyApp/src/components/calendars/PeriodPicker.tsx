@@ -11,6 +11,7 @@ import { isSameDay } from '../../utils/formatters';
 import { shiftPeriod } from '../../utils/periodNavigation';
 import { PERIODS } from '../../constants/types';
 import { FONT_SIZES } from '../../constants/fontSizes';
+import { SPACING } from '../../constants/spacing';
 
 const PICKING_PHASE = {
   start: 'start',
@@ -126,7 +127,7 @@ export default function PeriodPicker({ tempStart, tempEnd, onTempRangeChange, on
 }
 
 const styles = StyleSheet.create({
-  presetGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 12, marginTop: 12, marginBottom: 12 },
+  presetGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: SPACING.md, marginTop: SPACING.md, marginBottom: SPACING.md },
   presetCell: { width: '45%', paddingVertical: 2 },
-  hint: { marginTop: 8, marginBottom: 8, paddingHorizontal: 8, fontWeight: '500', textAlign: 'left' },
+  hint: { marginTop: SPACING.sm, marginBottom: SPACING.sm, paddingHorizontal: SPACING.sm, fontWeight: '500', textAlign: 'left' },
 });

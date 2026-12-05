@@ -14,6 +14,7 @@ import { calendarStyles, DISABLED_OPACITY } from './calendarStyles';
 import { FIRST_DAYS } from '../../constants/types';
 import { CALENDAR_GRID_CELLS, DAY_WIDTH_PERCENT } from '../../constants/calendar';
 import { FONT_SIZES } from '../../constants/fontSizes';
+import { SPACING } from '../../constants/spacing';
 
 interface Props extends CalendarBaseProps {
   rangeStart?: Date | null;
@@ -129,7 +130,7 @@ export default function DayPicker({ date, onSelect, rangeStart, rangeEnd, initia
 }
 
 const styles = StyleSheet.create({
-  weekDays: { flexDirection: 'row', marginBottom: 8 },
+  weekDays: { flexDirection: 'row', marginBottom: SPACING.sm },
   weekDayText: { flex: 1, textAlign: 'center', fontWeight: '600' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   day: { width: DAY_WIDTH_PERCENT, aspectRatio: 1 },

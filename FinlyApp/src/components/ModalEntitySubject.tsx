@@ -6,6 +6,7 @@ import { TEST_IDS } from '../constants/testIds';
 import type { BadgeShape, IconName } from '../constants/types';
 import IconBadge from './IconBadge';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   name: string;
@@ -55,8 +56,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 12,
-    paddingVertical: 8,
+    gap: SPACING.md,
+    paddingVertical: SPACING.sm,
   },
   plainBadge: {
     width: 36,

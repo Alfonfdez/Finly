@@ -20,6 +20,7 @@ import { badgeShapeFor } from '../utils/badgeShape';
 import CategoryTile from './CategoryTile';
 import { TEST_IDS } from '../constants/testIds';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   visible: boolean;
@@ -246,43 +247,43 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 12,
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.md,
   },
   presetsContainer: {
-    gap: 8,
-    marginBottom: 12,
+    gap: SPACING.sm,
+    marginBottom: SPACING.md,
   },
   presetsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: SPACING.sm,
   },
   presetChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
     borderRadius: 16,
   },
   scrollView: {
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 16,
+    paddingBottom: SPACING.lg,
   },
   sectionHeader: {
     fontWeight: '600',
-    marginTop: 16,
-    marginBottom: 8,
+    marginTop: SPACING.lg,
+    marginBottom: SPACING.sm,
   },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
-    gap: 12,
+    gap: SPACING.md,
   },
   applyButton: {
-    marginHorizontal: 16,
-    marginVertical: 12,
+    marginHorizontal: SPACING.lg,
+    marginVertical: SPACING.md,
     paddingVertical: 14,
     borderRadius: CARD_BORDER_RADIUS,
     alignItems: 'center',

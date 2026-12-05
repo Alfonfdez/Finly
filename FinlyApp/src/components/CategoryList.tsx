@@ -11,6 +11,7 @@ import { t, getDisplayCategoryName } from '../i18n';
 import ListItemRow from './ListItemRow';
 import TagChip from './TagChip';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface TagBreakdown {
   tag_id: number;
@@ -123,12 +124,12 @@ const styles = StyleSheet.create({
   },
   barBackground: { height: 4, borderRadius: 2, overflow: 'hidden', marginTop: 6 },
   barFill: { height: '100%', borderRadius: 2 },
-  amounts: { alignItems: 'flex-end', marginLeft: 12 },
+  amounts: { alignItems: 'flex-end', marginLeft: SPACING.md },
   total: { fontWeight: '600' },
   percentage: { marginTop: 2 },
   tagSection: {
-    paddingHorizontal: 16,
-    paddingBottom: 12,
+    paddingHorizontal: SPACING.lg,
+    paddingBottom: SPACING.md,
   },
   tagChips: {
     flexDirection: 'row',

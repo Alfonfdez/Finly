@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { View, StyleSheet } from 'react-native';
 import type { IconName } from '../constants/types';
 import ModalTitle from './ModalTitle';
+import { SPACING } from '../constants/spacing';
 
 interface ModalHeaderProps {
   title: string;
@@ -22,7 +23,7 @@ const styles = StyleSheet.create({
   row: {
     position: 'relative',
     minHeight: 24,
-    marginBottom: 12,
+    marginBottom: SPACING.md,
     justifyContent: 'center',
   },
   right: {

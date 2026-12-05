@@ -7,6 +7,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { CARD_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   data: CategoryWithTotal[];
@@ -66,23 +67,23 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
     paddingHorizontal: H_PADDING,
-    paddingVertical: 12,
+    paddingVertical: SPACING.md,
   },
   total: {
     fontWeight: '700',
     textAlign: 'center',
-    marginBottom: 12,
+    marginBottom: SPACING.md,
   },
   barBackground: {
     height: 24,
     borderRadius: CARD_BORDER_RADIUS,
     overflow: 'hidden',
     flexDirection: 'row',
-    marginBottom: 12,
+    marginBottom: SPACING.md,
   },
   segment: { height: '100%' },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs },
   legendColor: { width: 10, height: 10, borderRadius: 5 },
 });
 

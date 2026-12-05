@@ -1,6 +1,7 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { t } from '../i18n';
 import { darkColors } from '../constants/themes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   onRetry: () => void;
@@ -30,7 +31,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: SPACING.xl,
     gap: 10,
     backgroundColor: darkColors.background,
   },
@@ -46,9 +47,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   button: {
-    marginTop: 8,
-    paddingHorizontal: 24,
-    paddingVertical: 12,
+    marginTop: SPACING.sm,
+    paddingHorizontal: SPACING.xl,
+    paddingVertical: SPACING.md,
     borderRadius: 10,
     backgroundColor: darkColors.primary,
   },

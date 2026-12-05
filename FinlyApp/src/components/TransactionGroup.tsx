@@ -12,6 +12,7 @@ import SelectionCheckbox from './SelectionCheckbox';
 import DateIcon from './DateIcon';
 import TagChip from './TagChip';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface TransactionRowProps {
   tx: Transaction;
@@ -121,8 +122,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.lg,
   },
   dateHeader: {
     fontWeight: '600',
@@ -132,17 +133,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    gap: 4,
-    marginTop: 4,
+    gap: SPACING.xs,
+    marginTop: SPACING.xs,
   },
   recurringBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginTop: 4,
+    gap: SPACING.xs,
+    marginTop: SPACING.xs,
     maxWidth: '100%',
   },
-  dateMeta: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+  dateMeta: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, marginTop: 2 },
   rowDate: { fontWeight: '600' },
   recurringName: {
     fontWeight: '500',

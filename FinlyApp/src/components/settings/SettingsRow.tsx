@@ -7,6 +7,7 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { settingsStyles } from './settingsStyles';
 import type { IconName } from '../../constants/types';
 import { FONT_SIZES } from '../../constants/fontSizes';
+import { SPACING } from '../../constants/spacing';
 
 interface Props {
   label: string;
@@ -56,8 +57,8 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
-    gap: 12,
+    marginBottom: SPACING.md,
+    gap: SPACING.md,
   },
   text: {
     flex: 1,

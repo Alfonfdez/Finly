@@ -8,6 +8,7 @@ import { CARD_BORDER_RADIUS } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import ModalFooter from './ModalFooter';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   visible: boolean;
@@ -70,7 +71,7 @@ export default function ColorPickerModal({ visible, selectedColor, onSelect, onC
 const styles = StyleSheet.create({
   pickerContainer: {
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: SPACING.lg,
   },
   picker: {
     width: '100%',
@@ -80,12 +81,12 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 200,
     borderRadius: CARD_BORDER_RADIUS,
-    marginBottom: 12,
+    marginBottom: SPACING.md,
   },
   slider: {
     width: '100%',
     height: 30,
     borderRadius: 15,
-    marginBottom: 12,
+    marginBottom: SPACING.md,
   },
 });

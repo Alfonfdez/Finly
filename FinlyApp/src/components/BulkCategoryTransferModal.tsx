@@ -16,6 +16,7 @@ import { CATEGORY_TRANSFER_TARGETS, type IconName, type TransferTargetId } from 
 import type { BulkCategoryItem } from '../hooks/useCategoryBulkDelete';
 import { WHITE } from '../constants/themes';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   visible: boolean;
@@ -159,17 +160,17 @@ export default function BulkCategoryTransferModal({
 
 const styles = StyleSheet.create({
   subject: {
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
   },
   list: {
     maxHeight: 300,
-    marginBottom: 16,
+    marginBottom: SPACING.lg,
   },
   decision: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginLeft: 12,
+    gap: SPACING.xs,
+    marginLeft: SPACING.md,
     maxWidth: 140,
   },
   decisionText: {
@@ -177,8 +178,8 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   note: {
-    paddingVertical: 12,
-    paddingHorizontal: 8,
+    paddingVertical: SPACING.md,
+    paddingHorizontal: SPACING.sm,
     lineHeight: 18,
   },
 });

@@ -10,6 +10,7 @@ import { withAlpha } from '../utils/color';
 import FormSectionHeader from './form/FormSectionHeader';
 import { CARD_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   selectedDate: Date;
@@ -107,17 +108,17 @@ export default function DaySelector({ selectedDate, onSelect, onOpenCalendar, ti
 const styles = StyleSheet.create({
   container: {},
   calendarButton: {
-    padding: 4,
+    padding: SPACING.xs,
   },
   grid: {
     flexDirection: 'row',
-    gap: 8,
+    gap: SPACING.sm,
   },
   option: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 12,
+    paddingVertical: SPACING.md,
     borderRadius: CARD_BORDER_RADIUS,
   },
   date: {

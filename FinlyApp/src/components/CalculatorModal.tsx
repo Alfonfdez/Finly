@@ -20,6 +20,7 @@ import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import FullScreenModalHeader from './FullScreenModalHeader';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   visible: boolean;
@@ -241,12 +242,12 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     alignItems: 'flex-end',
     paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 12,
+    paddingTop: SPACING.lg,
+    paddingBottom: SPACING.md,
   },
   expression: {
     textAlign: 'right',
-    marginBottom: 4,
+    marginBottom: SPACING.xs,
   },
   result: {
     fontWeight: '700',
@@ -263,12 +264,12 @@ const styles = StyleSheet.create({
 const mobileStyles = StyleSheet.create({
   container: { flex: 1 },
   keyboard: {
-    paddingHorizontal: 12,
-    paddingBottom: 8,
+    paddingHorizontal: SPACING.md,
+    paddingBottom: SPACING.sm,
   },
   row: {
     flexDirection: 'row',
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
   },
   button: {
     flex: 1,
@@ -276,22 +277,22 @@ const mobileStyles = StyleSheet.create({
     borderRadius: BUTTON_BORDER_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
-    marginHorizontal: 4,
+    marginHorizontal: SPACING.xs,
   },
   emptyCell: {
     flex: 1,
-    marginHorizontal: 4,
+    marginHorizontal: SPACING.xs,
   },
 });
 
 const webStyles = StyleSheet.create({
   keyboard: {
-    paddingHorizontal: 16,
-    paddingBottom: 8,
+    paddingHorizontal: SPACING.lg,
+    paddingBottom: SPACING.sm,
   },
   row: {
     flexDirection: 'row',
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
     justifyContent: 'center',
   },
   button: {
@@ -300,11 +301,11 @@ const webStyles = StyleSheet.create({
     borderRadius: BUTTON_BORDER_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
-    marginHorizontal: 4,
+    marginHorizontal: SPACING.xs,
   },
   emptyCell: {
     width: 72,
     height: 52,
-    marginHorizontal: 4,
+    marginHorizontal: SPACING.xs,
   },
 });
