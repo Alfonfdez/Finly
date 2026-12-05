@@ -4924,3 +4924,9 @@
 - Add `transactionRepo.netByFilters` for the signed total of the filtered set, sharing one condition builder with the list so the aggregate cannot drift.
 - Add `TRANSACTION_PAGE_SIZE = 50`; no UI change yet (the paginated All Transactions screen is the follow-up).
 - Tests: paging without overlap, amount sorting both ways, the signed aggregate and recurring-view filtering.
+
+[2026-12-05] refactor | FinlyApp/src/hooks/useTransactionQueryState.ts, FinlyApp/src/hooks/useTransactionFilters.ts, FinlyApp/tests/hooks/useTransactionQueryState.test.tsx, spec/constitution/3-roadmap.md
+- Extract `useTransactionQueryState` with the query half of a transaction list (account, sort, recurring view, tags) and its handlers/effects.
+- `useTransactionFilters` becomes a composition over it and keeps only the row-dependent work (`tagsByTransaction`, client filtering, sections); its public shape is unchanged.
+- Prerequisite for the paginated All Transactions screen, which can now build SQL filters without loading the whole history.
+- Tests: existing filter cases unchanged plus a direct suite for the moved state.
