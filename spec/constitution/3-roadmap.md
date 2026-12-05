@@ -1757,3 +1757,14 @@ Applied 2026-12-05:
 - `npm run test:all` green (197 files / 1718 tests).
 
 Spec: none (internal refactor; the 4px grid and the half-step exceptions are documented here).
+
+## Spacing tokens in screens and app shell
+Status: completed.
+
+Applied 2026-12-05:
+- Extended the 4px grid to `src/screens`, `src/navigation`, `App.tsx` and `src/constants/layout.ts`: 73 spacing values in 20 files now use `SPACING` (one-off codemod).
+- Widened `tests/tooling/spacingTokens.test.ts` to scan all of `src/` plus `App.tsx`, so a raw grid value fails the gate anywhere in the UI.
+- Half-steps (2/6/10/14), layout insets (20/80/112/128) and 0 stay literal.
+- `npm run test:all` green (197 files / 1718 tests).
+
+Spec: none (internal refactor; the 4px grid now covers the whole UI).

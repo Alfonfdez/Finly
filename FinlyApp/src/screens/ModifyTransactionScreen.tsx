@@ -18,6 +18,7 @@ import EmptyState from '../components/EmptyState';
 import LoadErrorState from '../components/LoadErrorState';
 import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, SECTION_GAP, recurringCardColors } from '../components/componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 type ModifyRouteProp = RouteProp<RootStackParamList, 'ModifyTransaction'>;
 
@@ -152,12 +153,12 @@ export default function ModifyTransactionScreen() {
 
 const styles = StyleSheet.create({
   notice: {
-    gap: 8,
+    gap: SPACING.sm,
     borderWidth: 1,
     borderRadius: CARD_BORDER_RADIUS,
-    padding: 12,
+    padding: SPACING.md,
     marginTop: SECTION_GAP,
-    marginBottom: 16,
+    marginBottom: SPACING.lg,
   },
   noticeTitleRow: {
     flexDirection: 'row',
@@ -174,8 +175,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 12,
+    gap: SPACING.sm,
+    paddingVertical: SPACING.md,
     borderRadius: BUTTON_BORDER_RADIUS,
     borderWidth: 1,
   },

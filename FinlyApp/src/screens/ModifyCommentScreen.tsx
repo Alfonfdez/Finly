@@ -19,6 +19,7 @@ import FormScrollView from '../components/form/FormScrollView';
 import { CARD_BORDER_RADIUS } from '../components/componentStyles';
 import { ERROR_PREFIXES, runWithErrorAlert, showErrorAlert } from '../utils/errors';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 type ModifyCommentRouteProp = RouteProp<RootStackParamList, 'ModifyComment'>;
 
@@ -135,7 +136,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   mergeHint: {
-    marginTop: 12,
+    marginTop: SPACING.md,
     textAlign: 'center',
   },
 });

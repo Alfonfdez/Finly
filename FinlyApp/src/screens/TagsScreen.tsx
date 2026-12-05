@@ -37,6 +37,7 @@ import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
 import SelectSearchHeader from '../components/SelectSearchHeader';
 import ScreenSearchBar from '../components/ScreenSearchBar';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 export default function TagsScreen() {
   const { activeColors: c, config, updateConfig } = useConfig();
@@ -227,19 +228,19 @@ export default function TagsScreen() {
 
 const styles = StyleSheet.create({
   list: {
-    padding: 16,
+    padding: SPACING.lg,
     ...LIST_BOTTOM_FAB_PADDING,
   },
   row: {
     padding: 14,
   },
-  dateRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+  dateRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, marginTop: 2 },
   dateText: { flexShrink: 1 },
   limitWrap: {
     position: 'absolute',
     bottom: 56,
     alignSelf: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: SPACING.lg,
   },
   limitText: {
     fontWeight: '500',

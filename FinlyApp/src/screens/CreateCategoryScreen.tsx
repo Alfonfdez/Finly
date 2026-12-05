@@ -26,6 +26,7 @@ import PrimaryButton from '../components/form/PrimaryButton';
 import FormActions from '../components/form/FormActions';
 import FormScrollView from '../components/form/FormScrollView';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 type CreateCategoryRouteProp = RouteProp<RootStackParamList, 'CreateCategory'>;
 
@@ -147,6 +148,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   typeText: {
-    marginLeft: 4,
+    marginLeft: SPACING.xs,
   },
 });

@@ -27,6 +27,7 @@ import DateIcon from '../components/DateIcon';
 import PhotoViewer from '../components/PhotoViewer';
 import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, CONTROL_BORDER_RADIUS } from '../components/componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 type DetailsRouteProp = RouteProp<RootStackParamList, 'TransactionDetails'>;
 
@@ -310,28 +311,28 @@ export default function TransactionDetailsScreen() {
 
 const styles = StyleSheet.create({
   content: { flex: 1 },
-  scrollContent: { paddingBottom: 32 },
+  scrollContent: { paddingBottom: SPACING.xxl },
   dataSection: {
-    marginHorizontal: 16,
-    marginTop: 16,
+    marginHorizontal: SPACING.lg,
+    marginTop: SPACING.lg,
     borderRadius: CARD_BORDER_RADIUS,
     overflow: 'hidden',
   },
   dataValue: { fontWeight: '600', flex: 2, textAlign: 'right' },
   nameValue: { fontWeight: '600', flexShrink: 1, textAlign: 'right' },
-  iconRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 2, justifyContent: 'flex-end' },
+  iconRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, flex: 2, justifyContent: 'flex-end' },
   actionSection: {
     flexDirection: 'row',
-    gap: 12,
-    marginHorizontal: 16,
-    marginTop: 24,
+    gap: SPACING.md,
+    marginHorizontal: SPACING.lg,
+    marginTop: SPACING.xl,
   },
   actionButton: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: SPACING.sm,
     paddingVertical: 14,
     borderRadius: BUTTON_BORDER_RADIUS,
     borderWidth: 1,
@@ -348,7 +349,7 @@ const styles = StyleSheet.create({
   },
   photoGrid: {
     flexDirection: 'row',
-    gap: 8,
+    gap: SPACING.sm,
   },
   photoThumbnail: {
     width: 48,
@@ -356,14 +357,14 @@ const styles = StyleSheet.create({
     borderRadius: CONTROL_BORDER_RADIUS,
   },
   timestamps: {
-    marginHorizontal: 16,
-    marginTop: 24,
+    marginHorizontal: SPACING.lg,
+    marginTop: SPACING.xl,
     gap: 2,
   },
   timestampRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: SPACING.xs,
   },
   timestampText: {
     flexShrink: 1,

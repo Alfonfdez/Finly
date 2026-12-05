@@ -34,6 +34,7 @@ import { useCategoryBulkDelete } from '../hooks/useCategoryBulkDelete';
 import SelectSearchHeader from '../components/SelectSearchHeader';
 import GuardModal from '../components/GuardModal';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 export default function CategoriesScreen() {
   const { activeColors: c, config, updateConfig } = useConfig();
@@ -250,11 +251,11 @@ export default function CategoriesScreen() {
 
 const styles = StyleSheet.create({
   header: {
-    paddingHorizontal: 16,
+    paddingHorizontal: SPACING.lg,
   },
   listArea: {
     flex: 1,
-    paddingHorizontal: 16,
+    paddingHorizontal: SPACING.lg,
   },
   searchBarWrap: {
     paddingHorizontal: 0,

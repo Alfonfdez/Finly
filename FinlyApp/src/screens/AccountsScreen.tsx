@@ -41,6 +41,7 @@ import GuardModal from '../components/GuardModal';
 import { CARD_BORDER_RADIUS } from '../components/componentStyles';
 import { defaultAccountSortDirection, sortAccounts, type AccountWithBalance } from '../utils/accountSort';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 export default function AccountsScreen() {
   const { activeColors: c, config, updateConfig } = useConfig();
@@ -348,7 +349,7 @@ export default function AccountsScreen() {
 const styles = StyleSheet.create({
   totalSection: {
     paddingHorizontal: 20,
-    paddingVertical: 16,
+    paddingVertical: SPACING.lg,
     borderBottomWidth: 1,
     alignItems: 'center',
   },
@@ -359,13 +360,13 @@ const styles = StyleSheet.create({
   totalRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: SPACING.sm,
   },
   totalValue: {
     fontWeight: '700',
   },
   list: {
-    padding: 16,
+    padding: SPACING.lg,
     ...LIST_BOTTOM_FAB_PADDING,
   },
   accountRow: {
@@ -375,7 +376,7 @@ const styles = StyleSheet.create({
   },
   separator: {
     height: 1,
-    marginHorizontal: 16,
+    marginHorizontal: SPACING.lg,
     marginBottom: 10,
   },
   accountBalance: {

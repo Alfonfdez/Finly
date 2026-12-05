@@ -4882,3 +4882,8 @@
 - Add the 4px `SPACING` grid (4/8/12/16/24/32) and migrate every matching `padding`/`margin`/`gap` value in `src/components` (254 replacements, 66 files); `componentStyles.ts` now derives `SECTION_GAP`/`SECTION_GAP_SM` from the tokens.
 - Keep half-steps (2/6/10/14), layout insets (44/112) and 0 literal: they are optical adjustments, not scale steps. Radii keep their existing semantic tokens.
 - Add `tests/tooling/spacingTokens.test.ts` (scoped to components): fails on raw grid values on spacing properties, on duplicate/unsorted values and on unused tokens; the screens pass widens the scan.
+
+[2026-12-05] refactor | FinlyApp/src/screens (spacing values in 18 files), FinlyApp/src/navigation/AppNavigator.tsx, FinlyApp/App.tsx, FinlyApp/src/constants/layout.ts, FinlyApp/tests/tooling/spacingTokens.test.ts, AGENTS.md, spec/constitution/3-roadmap.md
+- Extend the 4px `SPACING` grid to `src/screens`, `src/navigation`, `App.tsx` and `src/constants/layout.ts`: 73 padding/margin/gap values in 20 files now use the tokens; values are unchanged.
+- Widen `tests/tooling/spacingTokens.test.ts` to scan all of `src/` plus `App.tsx`, so a raw grid value fails the gate anywhere in the UI.
+- Half-steps (2/6/10/14), layout insets (20/80/112/128) and 0 stay literal, as in the components pass.

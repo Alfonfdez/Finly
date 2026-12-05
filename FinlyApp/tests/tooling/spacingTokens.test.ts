@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { SPACING } from '../../src/constants/spacing';
 
 // vitest runs with cwd = FinlyApp/ (see package.json scripts).
 const APP_ROOT = process.env.FINLY_APP_ROOT ?? process.cwd();
-// Scoped to components; the screens pass widens this to src/screens + navigation.
-const COMPONENTS_DIR = path.resolve(APP_ROOT, 'src/components');
+const SRC_DIR = path.resolve(APP_ROOT, 'src');
+const APP_ENTRY = path.resolve(APP_ROOT, 'App.tsx');
 
 function sourceFiles(dir: string): string[] {
   const files: string[] = [];
@@ -18,7 +18,7 @@ function sourceFiles(dir: string): string[] {
   return files;
 }
 
-const files = sourceFiles(COMPONENTS_DIR);
+const files = [...sourceFiles(SRC_DIR), ...(existsSync(APP_ENTRY) ? [APP_ENTRY] : [])];
 const GRID_VALUES: number[] = Object.values(SPACING);
 const SPACING_PROP = /(?:padding|margin|gap|rowGap|columnGap)(?:Top|Bottom|Left|Right|Horizontal|Vertical|Start|End)?:\s*(\d+)/;
 
@@ -29,7 +29,7 @@ describe('spacing tokens', () => {
     expect([...values].sort((a, b) => a - b)).toEqual(values);
   });
 
-  it('has no raw grid value on a spacing property in components', () => {
+  it('has no raw grid value on a spacing property anywhere in the UI', () => {
     const offenders: string[] = [];
     for (const file of files) {
       for (const line of readFileSync(file, 'utf8').split('\n')) {
@@ -37,7 +37,7 @@ describe('spacing tokens', () => {
         if (trimmed.startsWith('//') || trimmed.startsWith('*')) continue;
         const match = SPACING_PROP.exec(line);
         if (match && GRID_VALUES.includes(Number(match[1]))) {
-          offenders.push(`${path.relative(COMPONENTS_DIR, file)}: ${trimmed}`);
+          offenders.push(`${path.relative(APP_ROOT, file)}: ${trimmed}`);
         }
       }
     }

@@ -19,6 +19,7 @@ import { recurringRepository } from '../database';
 import { saveRecurringRuleEdit } from '../database/recurringService';
 import type { TransactionDraft, RecurrenceDraft } from '../hooks/useTransactionForm';
 import type { RecurringRule } from '../database/types';
+import { SPACING } from '../constants/spacing';
 
 type ModifyRecurringRouteProp = RouteProp<RootStackParamList, 'ModifyRecurring'>;
 
@@ -251,6 +252,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 16,
+    gap: SPACING.lg,
   },
 });

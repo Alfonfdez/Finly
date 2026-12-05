@@ -39,6 +39,7 @@ import SelectSearchHeader from '../components/SelectSearchHeader';
 import TransactionListBody from '../components/TransactionListBody';
 import LoadErrorState from '../components/LoadErrorState';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 type CategoryIdsByTab = Record<TransactionTypeFilter, number[]>;
 
@@ -316,7 +317,7 @@ const styles = StyleSheet.create({
   balanceRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: SPACING.sm,
     alignSelf: 'center',
   },
   accountBalance: { fontWeight: '700' },
@@ -327,16 +328,16 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 8,
+    gap: SPACING.sm,
   },
   controlsRowWebContent: {
-    paddingBottom: 8,
+    paddingBottom: SPACING.sm,
   },
   categoryButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 6,
     borderRadius: 16,
   },

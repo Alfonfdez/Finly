@@ -40,6 +40,7 @@ import { recurringRepository } from '../database';
 import { setRecurringRuleActive } from '../database/recurringService';
 import { ERROR_PREFIXES, runWithErrorAlert } from '../utils/errors';
 import type { RecurringRule } from '../database/types';
+import { SPACING } from '../constants/spacing';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Recurring'>;
 
@@ -335,16 +336,16 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 16,
+    gap: SPACING.lg,
   },
   listContent: {
     paddingBottom: 128,
   },
   controls: {
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
     borderBottomWidth: 1,
-    gap: 8,
+    gap: SPACING.sm,
   },
 });
