@@ -1687,3 +1687,13 @@ Applied 2026-12-04:
 - `npm run test:all` green (195 files / 1705 tests).
 
 Spec: none (database concurrency fix).
+
+## Transaction filter: prune a deleted account
+Status: completed.
+
+Applied 2026-12-05:
+- `useTransactionFilters` reconciles the selected account with the account list: when the filtered account disappears (deleted), it falls back to the active account, the first regular account or Total, so the list never goes silently empty.
+- The reconciliation waits for the account list to load: an empty list during boot keeps the current selection.
+- Test: the account list loading empty, the filtered account being deleted and only Total remaining all resolve to a valid selection with the matching rows visible.
+
+Spec: spec/features/014-transactions-screen-from-home/, spec/features/015-all-transactions-screen/.

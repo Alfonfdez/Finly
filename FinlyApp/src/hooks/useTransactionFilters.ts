@@ -58,6 +58,21 @@ export function useTransactionFilters({
       setSelectedAccountId(activeAccountId);
     }
   }, [activeAccountId]);
+
+  // A deleted account must not leave an invisible account filter behind: no
+  // transaction can match a missing id, so the list would silently go empty.
+  // Wait for the account list to load, then fall back to the active account, the
+  // first regular one or Total.
+  useEffect(() => {
+    if (accounts.length === 0) return;
+    setSelectedAccountId((previous) => {
+      if (previous !== undefined && accounts.some(account => account.id === previous)) return previous;
+      const fallback = accounts.find(account => account.id === activeAccountId)
+        ?? accounts.find(account => !isTotalAccount(account))
+        ?? accounts[0];
+      return fallback?.id;
+    });
+  }, [accounts, activeAccountId]);
   const [accountModalVisible, setAccountModalVisible] = useState(false);
   const usesOwnPreferences = sortScope === TRANSACTION_SORT_SCOPES.transactions;
   const sortBy = usesOwnPreferences ? config.transactionsSortBy : config.allTransactionsSortBy;

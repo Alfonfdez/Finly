@@ -404,6 +404,38 @@ describe('useTransactionFilters', () => {
     expect(result.current.localTagIds).toEqual([]);
   });
 
+  it('falls back to a valid account when the selected account disappears', async () => {
+    const transactions = [
+      tx(1, { id: 1, account_id: 1 }),
+      tx(2, { id: 2, account_id: 2 }),
+    ];
+    const { result, rerender } = await renderHook(
+      (props: { accounts: Account[] }) => useTransactionFilters({
+        ...baseOptions(transactions),
+        accounts: props.accounts,
+      }),
+      { initialProps: { accounts: [account1, account2, totalAccount] } },
+    );
+    await act(async () => {});
+    expect(result.current.selectedAccountId).toBe(1);
+    expect(result.current.filtered.map(t => t.id)).toEqual([1]);
+
+    // The account list is still loading: keep the current selection.
+    await act(async () => { rerender({ accounts: [] }); });
+    expect(result.current.selectedAccountId).toBe(1);
+
+    // The filtered account is gone: fall back to the first regular account.
+    await act(async () => { rerender({ accounts: [account2, totalAccount] }); });
+    expect(result.current.selectedAccountId).toBe(2);
+    expect(result.current.filtered.map(t => t.id)).toEqual([2]);
+
+    // Only Total remains: show every account instead of an empty list.
+    await act(async () => { rerender({ accounts: [totalAccount] }); });
+    expect(result.current.selectedAccountId).toBe(3);
+    expect(result.current.isTotal).toBe(true);
+    expect(result.current.filtered.map(t => t.id).sort()).toEqual([1, 2]);
+  });
+
   it('groups filtered transactions into sections by date', async () => {
     const transactions = [
       tx(1, { id: 1, date: '2026-01-10 10:00:00', account_id: 3 }),

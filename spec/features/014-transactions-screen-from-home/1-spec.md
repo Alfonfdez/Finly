@@ -28,6 +28,7 @@
 - Horizontal row at the top, left side.
 - Shows: account icon (with background color) + account name + chevron-down icon.
 - Default account is the one selected on the HomeScreen (`activeAccount` from `AppContext`), including Total.
+- If the selected account is deleted, the filter falls back to the active account, the first regular account or Total, instead of hiding every row.
 - On tap, opens an account selection modal:
 
 **"Select an account" modal**
