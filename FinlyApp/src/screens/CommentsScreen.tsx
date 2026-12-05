@@ -139,6 +139,7 @@ export default function CommentsScreen() {
         right={!selectMode ? <Ionicons name="chevron-forward" size={18} color={c.textSecondary} /> : undefined}
         divider
         accessibilityState={selectMode ? { selected } : undefined}
+        accessibilityLabel={`${item.description}, ${labels.comments_used_in(item.count)}, ${labels.comments_last_used(lastUsedText)}`}
         style={[styles.row, { backgroundColor: c.surface }]}
         onPress={() => (selectMode ? toggleItem(item.description) : navigation.navigate('ModifyComment', { comment: item.description }))}
       />

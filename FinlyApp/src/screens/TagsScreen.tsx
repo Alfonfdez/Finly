@@ -126,6 +126,7 @@ export default function TagsScreen() {
         right={!selectMode ? <Ionicons name="chevron-forward" size={18} color={c.textSecondary} /> : undefined}
         divider
         accessibilityState={selectMode ? { selected } : undefined}
+        accessibilityLabel={`${item.name}, ${labels.tags_used_in(usage.get(item.id) ?? 0)}, ${labels.tags_created_on(createdText)}`}
         style={[styles.row, { backgroundColor: c.surface }]}
         onPress={() => (selectMode ? toggleItem(item.id) : navigation.navigate('ModifyTag', { tagId: item.id }))}
       />

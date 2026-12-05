@@ -33,7 +33,7 @@ function BarChartInner({ data, total = 0, hidden = false }: Props) {
     : `${formatted}: ${data.map(item => `${getDisplayCategoryName(item)} ${formatPercentage(item.percentage, config.decimalSeparator)}%`).join(', ')}`;
 
   return (
-    <View style={styles.container} onLayout={handleLayout} accessible accessibilityLabel={accessibleLabel}>
+    <View style={styles.container} onLayout={handleLayout} accessible accessibilityRole="image" accessibilityLabel={accessibleLabel}>
       <Text style={[styles.total, { color: hidden ? c.textSecondary : c.text, fontSize: totalFontSize }]} numberOfLines={1}>
         {formatted}
       </Text>

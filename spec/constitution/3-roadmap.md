@@ -1898,3 +1898,16 @@ Applied 2026-12-05:
 - `npm run test:all` green (209 files / 1771 tests).
 
 Spec: none (accessibility attributes only; no visual or behavioural change). Next: 17b (accessible names for composite rows, icon-only target sizes, full-screen verification).
+
+## Accessibility names, targets and headings
+Status: completed.
+
+Applied 2026-12-05:
+- **Names:** `SettingsRow` labels itself (label + description), `TransactionRow` composes one readable label (`category, description, tags, rule, signed amount`), and the Tags/Comments rows include their usage and dates. `IconBadge` is hidden from the accessibility tree, and the drawer/navigation-title icons carry `aria-hidden`, so no accessible name leaks an Ionicons glyph or runs the parts together.
+- **Headings:** `SettingsSection` titles are `accessibilityRole="header"`, so Settings screens expose a heading outline on web (`Tema`, `Tamaño del texto`, …).
+- **Targets:** `MIN_TOUCH_TARGET = 44` + `TOUCH_TARGET_STYLE` in `componentStyles`; applied to the icon-only controls (eye toggle, drawer menu, sort direction, calendar arrows/jump, header close/search/select, clear button). `SortToggle` field buttons are at least 24 high; the two-button calendar nav row stays 30×44 so it does not overlap the title.
+- **Charts:** `DonutChart`/`BarChart` expose `accessibilityRole="image"` with their existing summary label.
+- **Verification (375 px, Home / All Transactions / Settings / Appearance):** 0 unnamed interactives, 0 glyph names, 0 targets below 24×24, icon-only controls 44×44 where the layout allows, settings headings present, clean row names (`Alimentación, Weekly groceries, food, -125,00 €`), layouts unchanged, 0 console errors. Native VoiceOver/TalkBack is not checkable in this environment.
+- Tests: `TransactionRow` label composition, new `SettingsRow` suite; `npm run test:all` green (210 files / 1776 tests).
+
+Spec: none (accessibility attributes only). The staged audit queue is complete; next step is a release (version bump + EAS build) when requested.

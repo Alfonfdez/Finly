@@ -39,6 +39,7 @@ export default function SettingsRow({
       style={[settingsStyles.card, styles.row, { backgroundColor: c.surface }, style]}
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={description ? `${label}. ${description}` : label}
     >
       {icon && <Ionicons name={icon} size={22} color={iconColor ?? c.primary} />}
       <View style={styles.text}>

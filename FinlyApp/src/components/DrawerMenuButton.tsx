@@ -5,6 +5,7 @@ import { useNavigation, DrawerActions } from '@react-navigation/native';
 import { useConfig } from '../context/ConfigContext';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { SPACING } from '../constants/spacing';
+import { TOUCH_TARGET_STYLE } from './componentStyles';
 
 interface Props {
   size?: number;
@@ -20,7 +21,7 @@ export default memo(function DrawerMenuButton({ size = 24, accessibilityLabel, h
   return (
     <TouchableOpacity
       onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
-      style={[styles.button, style]}
+      style={[styles.button, TOUCH_TARGET_STYLE, style]}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       hitSlop={hitSlop}

@@ -11,7 +11,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useToday } from '../hooks/useToday';
 import { t } from '../i18n';
 import DateIcon from './DateIcon';
-import { BUTTON_BORDER_RADIUS } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, TOUCH_TARGET_STYLE } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 
@@ -79,6 +79,7 @@ export default function CalendarPicker({
             <TouchableOpacity
               onPress={goBack}
               hitSlop={8}
+              style={TOUCH_TARGET_STYLE}
               accessibilityRole="button"
               accessibilityLabel={labels.a11y_previous_period}
             >
@@ -110,7 +111,7 @@ export default function CalendarPicker({
             {showJump && (
               <TouchableOpacity
                 onPress={goToCurrent}
-                style={styles.jumpButton}
+                style={[styles.jumpButton, TOUCH_TARGET_STYLE]}
                 hitSlop={6}
                 accessibilityRole="button"
                 accessibilityLabel={labels.a11y_go_to_current_period}
@@ -128,6 +129,7 @@ export default function CalendarPicker({
               <TouchableOpacity
                 onPress={goForward}
                 hitSlop={8}
+                style={TOUCH_TARGET_STYLE}
                 accessibilityRole="button"
                 accessibilityLabel={labels.a11y_next_period}
               >

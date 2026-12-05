@@ -16,7 +16,7 @@ export default function PhotoViewer({
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.viewerOverlay}>
-        <TouchableOpacity style={styles.viewerClose} onPress={onClose} accessibilityLabel={labels.common_close}>
+        <TouchableOpacity style={styles.viewerClose} onPress={onClose} accessibilityRole="button" accessibilityLabel={labels.common_close}>
           <Ionicons name="close" size={28} color={WHITE} />
         </TouchableOpacity>
         {photos.length > 0 && (
