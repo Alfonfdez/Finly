@@ -8,18 +8,15 @@ import { useApp } from '../context/AppContext';
 import { useConfig, type Config } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useBalanceVisibility } from '../hooks/useBalanceVisibility';
-import { useFocusLoad } from '../hooks/useFocusLoad';
 import { useRecurringRuleNames } from '../hooks/useRecurringRuleNames';
 import { useSelectAndSearch } from '../hooks/useSelectAndSearch';
 import { useSelectableList } from '../hooks/useSelectableList';
-import { useTransactionListScreen } from '../hooks/useTransactionListScreen';
+import { usePaginatedTransactionListScreen } from '../hooks/usePaginatedTransactionListScreen';
 import { usePeriodNavigation } from '../hooks/usePeriodNavigation';
 import { TRANSACTION_TYPES, TYPE_FILTERS, TRANSACTION_SORT_SCOPES, type NavigationProp, type TransactionTypeFilter } from '../constants/types';
 import { TEST_IDS } from '../constants/testIds';
-import type { Transaction } from '../database/types';
 import { transactionRepository } from '../database';
 import { formatSignedCurrency, HIDDEN_BALANCE, resolvePeriodRange } from '../utils/formatters';
-import { netTransactionTotal } from '../utils/calculator';
 import { showErrorAlert } from '../utils/errors';
 import { isWeb } from '../utils/platform';
 import { CATEGORY_SELECTION_KINDS, classifyCategorySelection, normalizeCategorySelectionForTab } from '../utils/categoryFilterSelection';
@@ -90,14 +87,6 @@ export default function AllTransactionsScreen() {
     [activePeriod, selectedDate, customDate, config.firstDayOfWeek],
   );
 
-  const loadTransactions = useCallback(async () => {
-    return await transactionRepository.list({});
-  }, []);
-
-  const {
-    data: allTransactions, setData: setAllTransactions, loading, error, retry,
-  } = useFocusLoad(loadTransactions, [] as Transaction[]);
-
   useEffect(() => {
     if (configLoading || appLoading || dataRefreshing || categories.length === 0) return;
     const updates: Partial<Config> = {};
@@ -118,50 +107,39 @@ export default function AllTransactionsScreen() {
 
   const select = useSelectAndSearch<number>();
 
-  const {
-    searchText,
-    selectMode, selectedIds,
-    toggleItem, exitSelectMode,
-  } = select;
+  const accountsById = useMemo(() => new Map(accounts.map(account => [account.id, account])), [accounts]);
 
-  const list = useTransactionListScreen({
+  const list = usePaginatedTransactionListScreen({
     navigation,
-    selectMode,
-    toggleItem,
-    selectedIds,
-    exitSelectMode,
-    searchText,
-    loadTransactions,
-    setTransactions: setAllTransactions,
-    filters: {
-      transactions: allTransactions,
+    select,
+    query: {
       accounts,
       activeAccount,
-      categoriesById,
-      recurringNames,
       tags,
       tagsLoaded: !appLoading,
-      typeTab,
-      selectedCategoryIds,
-      periodDates,
       sortScope: TRANSACTION_SORT_SCOPES.allTransactions,
-      onError: () => showErrorAlert(),
     },
+    typeTab,
+    selectedCategoryIds,
+    periodDates,
+    categoriesById,
+    accountsById,
+    recurringNames,
+    enabled: !configLoading && !appLoading,
     deleteFn: (ids) => transactionRepository.deleteMany(ids),
     onAfterDelete: refresh,
+    onError: () => showErrorAlert(),
   });
-  const { filters, visibleIds } = list;
+  const { filters, loading, error, retry } = list;
 
   useSelectableList({
-    navigation, select, visibleIds,
+    navigation, select, visibleIds: list.visibleIds,
     showHeader: !loading && filters.sections.length > 0,
     ready: !loading && !appLoading,
     headerRight: () => <SelectSearchHeader select={select} />,
   });
 
-  const accountBalance = useMemo(() => {
-    return netTransactionTotal(filters.filtered);
-  }, [filters.filtered]);
+  const accountBalance = list.balance;
 
   const categoryButtonLabel = useMemo(() => {
     // The pill names the applied filter: a full type set reads as "All expenses/income"
@@ -211,6 +189,7 @@ export default function AllTransactionsScreen() {
         }}
         emptyIcon="receipt-outline"
         emptyMessage={labels.transactions_empty}
+        pagination={list.pagination}
         header={
           <TabBar
             tabs={[

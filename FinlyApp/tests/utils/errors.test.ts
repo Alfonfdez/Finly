@@ -150,6 +150,7 @@ describe('errors helpers', () => {
         'webPersist',
         'errorBoundary',
         'statementRetry',
+        'transactionPage',
       ]);
     });
   });

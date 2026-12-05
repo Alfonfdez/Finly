@@ -1,12 +1,13 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { fireEvent, render, waitFor, userEvent, within } from '@testing-library/react-native';
+import { fireEvent, render, waitFor, userEvent, within, cleanup } from '@testing-library/react-native';
 import { useState, type ReactNode } from 'react';
 import AllTransactionsScreen from '../../src/screens/AllTransactionsScreen';
 import { buildAppMock, setAppData, resetAppStub } from '../component/helpers/appStub';
 import { setConfig, getConfigStub, resetStub } from '../component/helpers/configStub';
 import { formatSignedCurrency, HIDDEN_BALANCE } from '../../src/utils/formatters';
 import type { Account, Category, Transaction } from '../../src/database/types';
-import { PERIODS } from '../../src/constants/types';
+import type { TransactionFilters } from '../../src/database/repositories/transactionRepo';
+import { PERIODS, RECURRING_VIEWS, SORT_BY, SORT_DIRECTIONS } from '../../src/constants/types';
 import { TEST_IDS } from '../../src/constants/testIds';
 
 function flattenStyle(style: unknown): Record<string, unknown> {
@@ -19,7 +20,36 @@ function flattenStyle(style: unknown): Record<string, unknown> {
   return out;
 }
 
-const list = vi.fn(async (_q: unknown) => [] as Transaction[]);
+// The screen pages SQL, so the fake repository has to honour the query itself.
+let store: Transaction[] = [];
+
+function matchesQuery(tx: Transaction, q: TransactionFilters): boolean {
+  if (q.account_id !== undefined && tx.account_id !== q.account_id) return false;
+  if (q.type !== undefined && tx.type !== q.type) return false;
+  if (q.category_ids && !q.category_ids.includes(tx.category_id)) return false;
+  if (q.start_date !== undefined && tx.date < q.start_date) return false;
+  if (q.end_date !== undefined && tx.date > q.end_date) return false;
+  if (q.recurring_view === RECURRING_VIEWS.recurring && tx.recurring_rule_id == null) return false;
+  if (q.recurring_view === RECURRING_VIEWS.oneTime && tx.recurring_rule_id != null) return false;
+  return true;
+}
+
+function signedTotal(tx: Transaction): number {
+  return tx.type === 'income' ? tx.amount : -tx.amount;
+}
+
+const list = vi.fn(async (q: TransactionFilters = {}) => {
+  const direction = q.sortDirection === SORT_DIRECTIONS.asc ? 1 : -1;
+  const matched = store.filter(item => matchesQuery(item, q)).sort((a, b) => {
+    const diff = q.sortBy === SORT_BY.amount ? a.amount - b.amount : a.date.localeCompare(b.date);
+    return diff !== 0 ? diff * direction : (a.id - b.id) * direction;
+  });
+  const offset = q.offset ?? 0;
+  return q.limit === undefined ? matched.slice(offset) : matched.slice(offset, offset + q.limit);
+});
+const netByFilters = vi.fn(async (q: TransactionFilters = {}) => (
+  store.filter(item => matchesQuery(item, q)).reduce((total, item) => total + signedTotal(item), 0)
+));
 const deleteMany = vi.fn(async (_ids: number[]) => undefined);
 const getTagsByTransactionIds = vi.fn(
   async () => [] as { transaction_id: number; tag_id: number; name: string }[],
@@ -27,7 +57,8 @@ const getTagsByTransactionIds = vi.fn(
 
 vi.mock('../../src/database', () => ({
   transactionRepository: {
-    list: (q: unknown) => list(q),
+    list: (q: TransactionFilters = {}) => list(q),
+    netByFilters: (q: TransactionFilters = {}) => netByFilters(q),
     deleteMany: (ids: number[]) => deleteMany(ids),
     getTagsByTransactionIds: () => getTagsByTransactionIds(),
   },
@@ -91,7 +122,9 @@ const category: Category = { id: 1, user_id: 1, name: 'Food', type: 'expense' } 
 describe('AllTransactionsScreen', () => {
   beforeEach(() => {
     resetStub();
-    list.mockReset().mockResolvedValue([]);
+    store = [];
+    list.mockClear();
+    netByFilters.mockClear();
     deleteMany.mockReset().mockResolvedValue(undefined);
     getTagsByTransactionIds.mockReset().mockResolvedValue([]);
     nav.setOptions.mockClear();
@@ -105,14 +138,15 @@ describe('AllTransactionsScreen', () => {
     });
   });
 
-  afterEach(() => {
+  afterEach(async () => {
+    await cleanup();
     setHeaderNode = null;
     resetAppStub();
   });
 
   it('masks the header total when hide balances is on, and the eye reveals it', async () => {
     setConfig({ hideBalances: true });
-    list.mockResolvedValue([tx(1, { description: 'Rent', amount: 1200 })]);
+    store = [tx(1, { description: 'Rent', amount: 1200 })];
     setAppData({
       activePeriod: PERIODS.custom,
       customDate: { start: new Date(2026, 0, 1), end: new Date(2026, 0, 31) },
@@ -302,13 +336,13 @@ describe('AllTransactionsScreen', () => {
   });
 
   it('loads transactions through the repository on focus', async () => {
-    list.mockResolvedValue([tx(1, { description: 'Rent' })]);
+    store = [tx(1, { description: 'Rent' })];
     await render(<AllTransactionsScreen />);
     expect(list).toHaveBeenCalled();
   });
 
   it('renders a transaction row when transactions are loaded', async () => {
-    list.mockResolvedValue([tx(1, { description: 'Rent', amount: 1200 })]);
+    store = [tx(1, { description: 'Rent', amount: 1200 })];
     setAppData({
       categoriesById: new Map([[1, category]]),
       activePeriod: PERIODS.custom,
@@ -318,8 +352,34 @@ describe('AllTransactionsScreen', () => {
     expect(view.getByText('Rent')).toBeTruthy();
   });
 
+  it('requests one 50-row page and balances the whole filtered set', async () => {
+    store = Array.from({ length: 60 }, (_, index) => tx(index + 1, {
+      description: `Row ${index + 1}`,
+      date: '2026-01-15 10:00:00',
+      amount: 10,
+    }));
+    setAppData({
+      categoriesById: new Map([[1, category]]),
+      activePeriod: PERIODS.custom,
+      customDate: { start: new Date(2026, 0, 1), end: new Date(2026, 0, 31) },
+    });
+    const view = await render(<AllTransactionsScreen />);
+    await waitFor(() => expect(view.getByText('Row 60')).toBeTruthy());
+
+    const [firstQuery] = list.mock.calls[0] as [TransactionFilters];
+    expect(firstQuery).toMatchObject({ limit: 50, offset: 0, account_id: 1 });
+    expect(firstQuery.start_date).toBe('2026-01-01 00:00:00');
+    expect(firstQuery.end_date).toBe('2026-01-31 00:00:00');
+
+    // The balance covers all 60 rows even though the second page is not loaded.
+    const cfg = getConfigStub().config;
+    const total = formatSignedCurrency(-600, cfg.currency, cfg.decimalSeparator);
+    await waitFor(() => expect(view.getAllByText(total).length).toBeGreaterThan(0));
+    expect(view.queryByText('Row 1')).toBeNull();
+  });
+
   it('hides the header search/select actions when no transaction matches the filters', async () => {
-    list.mockResolvedValue([tx(1, { date: '2026-01-15 10:00:00' })]);
+    store = [tx(1, { date: '2026-01-15 10:00:00' })];
     setAppData({ categoriesById: new Map([[1, category]]) });
     const view = await render(<AllTransactionsScreen />);
     expect(view.getByText('No transactions')).toBeTruthy();
@@ -327,7 +387,7 @@ describe('AllTransactionsScreen', () => {
   });
 
   it('shows the header search/select actions when transactions are visible', async () => {
-    list.mockResolvedValue([tx(1, { description: 'Rent' })]);
+    store = [tx(1, { description: 'Rent' })];
     setAppData({
       categoriesById: new Map([[1, category]]),
       activePeriod: PERIODS.custom,
@@ -339,10 +399,10 @@ describe('AllTransactionsScreen', () => {
   });
 
   it('filters the list through the recurring view chip', async () => {
-    list.mockResolvedValue([
+    store = [
       tx(1, { description: 'Rent', recurring_rule_id: 5 }),
       tx(2, { description: 'Coffee' }),
-    ]);
+    ];
     setAppData({
       categoriesById: new Map([[1, category]]),
       activePeriod: PERIODS.custom,
@@ -363,7 +423,7 @@ describe('AllTransactionsScreen', () => {
   });
 
   it('always shows the recurring view chip, defaulting to All', async () => {
-    list.mockResolvedValue([tx(1, { description: 'Coffee' })]);
+    store = [tx(1, { description: 'Coffee' })];
     setAppData({
       categoriesById: new Map([[1, category]]),
       activePeriod: PERIODS.custom,
@@ -374,10 +434,10 @@ describe('AllTransactionsScreen', () => {
   });
 
   it('deletes only selections still visible after changing type tab', async () => {
-    list.mockResolvedValue([
+    store = [
       tx(1, { description: 'Rent', type: 'expense' }),
       tx(2, { description: 'Salary', type: 'income' }),
-    ]);
+    ];
     setAppData({
       categoriesById: new Map([[1, category]]),
       activePeriod: PERIODS.custom,
@@ -401,10 +461,10 @@ describe('AllTransactionsScreen', () => {
   });
 
   it('deletes only selections still visible after searching', async () => {
-    list.mockResolvedValue([
+    store = [
       tx(1, { description: 'Rent' }),
       tx(2, { description: 'Coffee' }),
-    ]);
+    ];
     setAppData({
       categoriesById: new Map([[1, category]]),
       activePeriod: PERIODS.custom,

@@ -36,7 +36,7 @@ import { escapeLikePattern } from '../../utils/formatters';
 import { chunkArray } from '../../utils/chunks';
 import type { AnySQLiteColumn } from 'drizzle-orm/sqlite-core';
 
-interface TransactionFilters {
+export interface TransactionFilters {
   account_id?: number;
   category_id?: number;
   category_ids?: number[];

@@ -4930,3 +4930,10 @@
 - `useTransactionFilters` becomes a composition over it and keeps only the row-dependent work (`tagsByTransaction`, client filtering, sections); its public shape is unchanged.
 - Prerequisite for the paginated All Transactions screen, which can now build SQL filters without loading the whole history.
 - Tests: existing filter cases unchanged plus a direct suite for the moved state.
+
+[2026-12-05] feat | FinlyApp/src/hooks/useTransactionPage.ts, FinlyApp/src/hooks/usePaginatedTransactionListScreen.ts, FinlyApp/src/hooks/useTransactionFilters.ts, FinlyApp/src/utils/transactionSections.ts, FinlyApp/src/components/TransactionListBody.tsx, FinlyApp/src/screens/AllTransactionsScreen.tsx, FinlyApp/src/database/repositories/transactionRepo.reads.ts, FinlyApp/src/database/repositories/transactionRepo.ts, FinlyApp/src/utils/errors.ts, FinlyApp/src/constants/testIds.ts, FinlyApp/tests/hooks/useTransactionPage.test.tsx, FinlyApp/tests/utils/transactionSections.test.ts, FinlyApp/tests/screens/AllTransactionsScreen.test.tsx, FinlyApp/tests/utils/errors.test.ts, spec/features/015-all-transactions-screen/1-spec.md, spec/constitution/3-roadmap.md
+- All Transactions now pages the database: useTransactionPage loads one 50-row page with the filters and sort in SQL, appends the next page at the end of the list and ignores stale responses.
+- The header balance comes from netByFilters and covers the whole filtered set; while searching it sums the client-matched rows.
+- Search keeps its semantics by loading the full filtered set and reusing the matcher (description, localized category, tags, account and rule names).
+- Add usePaginatedTransactionListScreen (query state + page + bulk delete, same controller shape) and a shared buildTransactionSections utility; TransactionListBody gains an optional pagination footer on both lists.
+- Tests: paging, append, search, balance and stale responses for the new hook, the section builder, and a query-aware screen fake with a 60-row/50-row-page case.
