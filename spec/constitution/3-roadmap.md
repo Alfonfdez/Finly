@@ -1846,3 +1846,15 @@ Applied 2026-12-05:
 - `npm run test:all` green (205 files / 1744 tests).
 
 Spec: none yet (data layer; 015 gets the pagination requirements in the UI pass).
+
+## Transaction query state extraction
+Status: completed.
+
+Applied 2026-12-05:
+- New `useTransactionQueryState` owns the query half of a transaction list (selected account + modal, sort field/direction per scope, recurring view, tag selection) with its handlers and effects (active-account sync, deleted-account fallback, route tag sync, deleted-tag pruning).
+- `useTransactionFilters` is now a composition: it spreads the query state and keeps only the row-dependent work (`tagsByTransaction`, client filtering, sections). Its public shape is unchanged, so `TransactionListBody` and both list screens need no edits.
+- The split is the prerequisite for the paginated All Transactions screen: that screen can build SQL filters from the query state without loading the whole history.
+- Tests: the 26 existing `useTransactionFilters` cases stay unchanged and green, plus a direct suite for the moved state (account fallback, scoped sort and recurring view, tag param sync and pruning).
+- `npm run test:all` green (206 files / 1753 tests).
+
+Spec: none (internal refactor; UI behaviour unchanged).
