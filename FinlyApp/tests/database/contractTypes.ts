@@ -1,5 +1,5 @@
 import type { Account, Category, Tag, Transaction } from '../../src/database/types';
-import type { TransactionType } from '../../src/constants/types';
+import type { RecurringView, SortBy, SortDirection, TransactionType } from '../../src/constants/types';
 import type { Config } from '../../src/context/ConfigContext';
 import type { CommentUsage } from '../../src/database/repositories/transactionRepo';
 
@@ -20,6 +20,11 @@ export interface TransactionFilters {
   start_date?: string;
   end_date?: string;
   tagIds?: number[];
+  recurring_view?: RecurringView;
+  sortBy?: SortBy;
+  sortDirection?: SortDirection;
+  limit?: number;
+  offset?: number;
 }
 
 export interface CategoryUsageCount {
@@ -81,6 +86,7 @@ export interface ContractTagRepo {
 
 export interface ContractTransactionRepo {
   list(filters?: TransactionFilters): Promise<Transaction[]>;
+  netByFilters(filters?: TransactionFilters): Promise<number>;
   getById(id: number): Promise<Transaction | null>;
   create(data: NewTransaction): Promise<Transaction>;
   update(id: number, data: UpdateTransaction): Promise<void>;
