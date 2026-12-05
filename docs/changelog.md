@@ -4893,3 +4893,9 @@
 - Move the category-filter preset identifiers into a colocated `PRESET_KEYS` vocabulary instead of raw all/expenses/income strings.
 - Add `MODAL_SIZING` and `modalBoxHeight()` to componentStyles: ModalShell defaults and the ConfirmationModal scroll/footer math now share one source, with the header budget named; all computed values are unchanged.
 - Cover the helper with `tests/component/componentStyles.test.ts` (default 70%, rounding, custom percentage).
+
+[2026-12-05] refactor | FinlyApp/src/screens/AccountsScreen.tsx, FinlyApp/tests/screens/AccountsScreen.test.tsx, spec/features/011-accounts-screen/1-spec.md, spec/constitution/3-roadmap.md
+- Move `AccountsScreen` to `useFocusLoad`: one `{ accounts, total }` snapshot plus the shared loading/error/retry instead of two states and an ad-hoc focus effect.
+- First load shows the shared loading indicator (`TEST_IDS.listLoading`) instead of the empty state/0,00 flash; a failed load shows `LoadErrorState` instead of a blocking alert, and retry reloads the list.
+- Bulk delete updates the snapshot through `setData`, keeping the hook comparison baseline in sync.
+- Tests: loading until the first result resolves, and the error state plus a successful retry.
