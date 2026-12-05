@@ -4846,3 +4846,8 @@
 [2026-12-04] docs | AGENTS.md, docs/git-commands.md
 - Document the commit workflow: after every implementation the agent inspects `git status --short`, `git diff --stat` and `git diff --cached --stat` and replies with a branch name plus a Conventional Commit whose body lists the real changes.
 - AGENTS.md gains an After every implementation subsection; `docs/git-commands.md` now runs on every change (not only on request), names untracked paths, warns about staged files and requires repo-relative paths, mirroring the Listly convention.
+
+[2026-12-05] chore | FinlyApp/package.json, FinlyApp/package-lock.json, FinlyApp/tests/types/vitest-matchers.d.ts, AGENTS.md
+- Upgrade the test runner from vitest 4.1.12 to 5.1.2 and add the `vite` 8.4.1 dev dependency that Vitest 5 now requires as a peer; 5.1.2 carries the upstream guard that swallows `EnvironmentTeardownError` for console-log RPCs, ending the intermittent `Closing rpc while onUserConsoleLog was pending` failure that turned a fully green suite red (vitest-dev/vitest#11153).
+- Add `tests/types/vitest-matchers.d.ts`: RNTL augments `@jest/expect`, which Vitest 5 no longer merges, so the UI test matchers (`toBeDisabled`, `toBeEnabled`, `toHaveTextContent`, ...) are mirrored onto vitest `Matchers<R, T>`.
+- Document the teardown flake and the matcher shim in AGENTS.md VERIFICATION; the suite was re-run five times on Vitest 5.1.2 with 195 files / 1705 tests and no unhandled errors.

@@ -103,6 +103,8 @@ npm run lint:fix   # the same with --fix: indent, quotes, trailing commas, EOF n
 - Changes to `src/utils/` or `src/database/` logic must include or update tests (Phase A/B harnesses).
 - A feature's "verification" task is done only via the `verification-loop` skill: run `test:all`, boot `npx expo start --web`, then check the spec's acceptance criteria in a real browser (viewport 375px for mobile criteria).
 - Criteria that cannot be checked on web (e.g. camera capture) are reported as "not checkable on web", never marked done. Web photo *gallery* picking IS checkable (file picker → base64 data URI in the sql.js/IndexedDB DB); only camera capture stays native-only.
+- A CI run that fails **only** with `EnvironmentTeardownError: [vitest-worker]: Closing rpc while "onUserConsoleLog" was pending` while every test passes is the Vitest worker teardown race (guarded upstream in Vitest >= 5.1.2, which swallows it for console logs). The file it names is arbitrary: re-run the job instead of debugging that test.
+- React Native Testing Library only augments `@jest/expect`, which Vitest 5 no longer merges into its assertions; `FinlyApp/tests/types/vitest-matchers.d.ts` mirrors the RNTL matchers onto `Matchers<R, T>`. Keep it when the runner or RNTL is upgraded.
 - Spec-docs convention: a code change updates only `spec/features/<NNN>/1-spec.md` (requirement bullets) + `spec/constitution/3-roadmap.md` (entry + Status), and flips the feature's acceptance criteria `[ ]` → `[x]` after verification. Never edit `2-plan.md` or `3-tasks.md` for feature updates.
 
 ## DATABASE
