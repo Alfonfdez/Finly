@@ -1806,3 +1806,17 @@ Applied 2026-12-05:
 - `npm run test:all` green (199 files / 1726 tests).
 
 Spec: none (internal refactor; selection behaviour unchanged).
+
+## App context split
+Status: completed.
+
+Applied 2026-12-05:
+- `AppContext` (479 lines) now composes three context-layer hooks:
+  - `useTransactionWindow`: the Home window query, tag links, lifetime totals and account balances, the refresh effect and a `clear()` used by `resetAll`;
+  - `useAppFilters`: the filtered transactions, income/expense totals and the category breakdown;
+  - `useRecurringMaterialization`: the foreground listener and the midnight timer, notifying through the stable `refresh` callback.
+- The modules live in `src/context/` because the boundaries rule forbids `context → hooks`. The provider keeps reference-data loading, home defaults, active-account validity, tag filters, `resetAll` and the unchanged `AppContextType` contract.
+- Tests: focused suites for the window, the filters and the recurring listener, on top of the 15 existing provider tests.
+- `npm run test:all` green (202 files / 1735 tests).
+
+Spec: none (internal refactor; the context contract and behaviour are unchanged).
