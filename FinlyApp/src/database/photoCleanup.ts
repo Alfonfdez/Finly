@@ -3,6 +3,8 @@ import { getDrizzle } from './drizzle/engine';
 import { transactions } from './drizzle/schema';
 import { parsePhotos } from '../utils/photoData';
 import { ERROR_PREFIXES, logError } from '../utils/errors';
+import { chunkArray } from '../utils/chunks';
+import { MAX_SQL_PARAM_BATCH } from '../constants/types';
 
 const COLUMN_MAP: Record<string, Column> = {
   id: transactions.id,
@@ -24,12 +26,18 @@ async function selectPhotoRows(column: string, values: (string | number)[]): Pro
   const db = await getDrizzle();
   const col = COLUMN_MAP[column];
   if (!col) throw new Error(`Unknown column: ${column}`);
-  const rows = await db
-    .select({ photo: transactions.photo })
-    .from(transactions)
-    .where(sql`${col} IN (${sql.join(values.map(v => sql`${v}`), sql`, `)})`)
-    .all();
-  return photoUrisOf(rows);
+  const uris: string[] = [];
+  // One host parameter per value: batch long id lists (and never lose a batch to
+  // the parameter ceiling, which the caller would swallow as "no photos").
+  for (const batch of chunkArray(values, MAX_SQL_PARAM_BATCH)) {
+    const rows = await db
+      .select({ photo: transactions.photo })
+      .from(transactions)
+      .where(sql`${col} IN (${sql.join(batch.map(v => sql`${v}`), sql`, `)})`)
+      .all();
+    uris.push(...photoUrisOf(rows));
+  }
+  return uris;
 }
 
 export async function collectTransactionPhotos(column: string, ...values: (string | number)[]): Promise<string[]> {

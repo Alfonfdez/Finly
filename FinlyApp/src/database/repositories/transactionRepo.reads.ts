@@ -14,11 +14,12 @@ import {
 import { getDrizzle } from '../drizzle/engine';
 import { categories, tags, transactionTags, transactions } from '../drizzle/schema';
 import type { Transaction } from '../types';
-import { type TransactionType, MAX_SUGGESTIONS, UNTAGGED_LABEL } from '../../constants/types';
+import { type TransactionType, MAX_SUGGESTIONS, MAX_SQL_PARAM_BATCH, UNTAGGED_LABEL } from '../../constants/types';
 import { UNTAGGED_ID } from '../helpers';
 import { transactionSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { escapeLikePattern } from '../../utils/formatters';
+import { chunkArray } from '../../utils/chunks';
 import type { AnySQLiteColumn } from 'drizzle-orm/sqlite-core';
 
 interface TransactionFilters {
@@ -349,16 +350,22 @@ export const transactionReads = {
   async getTagsByTransactionIds(transactionIds: number[]): Promise<{ transaction_id: number; tag_id: number; name: string }[]> {
     if (transactionIds.length === 0) return [];
     const db = await getDrizzle();
-    return await db
-      .select({
-        transaction_id: transactionTags.transaction_id,
-        tag_id: transactionTags.tag_id,
-        name: tags.name,
-      })
-      .from(transactionTags)
-      .innerJoin(tags, eq(tags.id, transactionTags.tag_id))
-      .where(inArray(transactionTags.transaction_id, transactionIds))
-      .all();
+    const links: { transaction_id: number; tag_id: number; name: string }[] = [];
+    // SQLite caps host parameters, so a long history must be looked up in batches.
+    for (const batch of chunkArray(transactionIds, MAX_SQL_PARAM_BATCH)) {
+      const rows = await db
+        .select({
+          transaction_id: transactionTags.transaction_id,
+          tag_id: transactionTags.tag_id,
+          name: tags.name,
+        })
+        .from(transactionTags)
+        .innerJoin(tags, eq(tags.id, transactionTags.tag_id))
+        .where(inArray(transactionTags.transaction_id, batch))
+        .all();
+      links.push(...rows);
+    }
+    return links;
   },
 
   async getCategoryUsageCounts(

@@ -4912,3 +4912,9 @@
 - The provider keeps reference-data loading, home defaults, active-account validity, tag filters, `resetAll` and the unchanged `AppContextType` contract; the hooks live in `src/context` because the boundaries rule forbids context -> hooks.
 - `resetAll` clears the window through the hook instead of reaching into its state.
 - Tests: focused suites for the window (load, refetch, failure keeps data, clear), the filters (type/tag/untagged/percentages) and the recurring listener (active/background, cleanup).
+
+[2026-12-05] fix | FinlyApp/src/utils/chunks.ts, FinlyApp/src/constants/types.ts, FinlyApp/src/database/repositories/transactionRepo.reads.ts, FinlyApp/src/database/repositories/transactionRepo.writes.ts, FinlyApp/src/database/photoCleanup.ts, FinlyApp/src/database/repositories/recurringRepo.ts, FinlyApp/tests/utils/chunks.test.ts, FinlyApp/tests/database/largeIdLists.test.ts, spec/constitution/3-roadmap.md
+- Add `chunkArray` with `MAX_SQL_PARAM_BATCH` (500) and `MAX_SQL_INSERT_ROWS` (200), and batch the four places that built one host parameter per transaction id.
+- Batch `getTagsByTransactionIds`, `deleteMany`, the photo lookup in `selectPhotoRows` and the recurring tag-link rewrite (delete + multi-row insert).
+- On SQLite builds with a 999-parameter ceiling (minSdk 24) a 1 000+ row history no longer throws `too many SQL variables`, and a delete of that size no longer skips photo cleanup and leaks files.
+- Tests: the batching helper and a 1 200-id end-to-end case covering tag lookup, photo collection and bulk delete.
