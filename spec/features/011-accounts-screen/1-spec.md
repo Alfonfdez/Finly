@@ -28,6 +28,7 @@
   - **Second row** (only if the account has a note): note text below the name, in `textoSuave` color and reduced size, spanning the available width; it shows up to **3 lines** and then ellipsizes.
 - The full row is a `TouchableOpacity` that navigates to `ModifyAccountScreen` (012) with `accountId` as a parameter when pressed.
 - If there are no accounts (except the Total account), an empty state is shown with an icon and message. The Total account is always present in the seed data.
+- While the first load runs, the screen shows the shared loading indicator instead of the empty state (no `0,00 €` flash). A failed load shows the shared retry state (`LoadErrorState`), which reloads the list on retry.
 
 ### 4. Default account name (multilingual)
 

@@ -1780,3 +1780,15 @@ Applied 2026-12-05:
 - `npm run test:all` green (198 files / 1721 tests).
 
 Spec: none (no visual change; the documented colour exceptions stay).
+
+## Accounts screen: shared focus load
+Status: completed.
+
+Applied 2026-12-05:
+- `AccountsScreen` now uses `useFocusLoad` instead of an ad-hoc focus effect plus two states: it gets the shared `loading`/`error`/`retry` and one `{ accounts, total }` snapshot (`AccountListData`).
+- The first load renders the shared `ActivityIndicator` (`TEST_IDS.listLoading`) instead of the empty state and the `0,00 €` flash; a failed load renders `LoadErrorState` instead of a blocking alert.
+- Bulk delete writes the fresh snapshot through `setData`, which also keeps the hook's comparison baseline in sync.
+- Tests: the loading indicator shows until the first result resolves; a failed load shows the retry state and retrying loads the accounts.
+- `npm run test:all` green (198 files / 1723 tests).
+
+Spec: spec/features/011-accounts-screen/.

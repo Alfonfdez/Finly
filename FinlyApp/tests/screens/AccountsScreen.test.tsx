@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, fireEvent, waitFor, userEvent } from '@testing-library/react-native';
+import { render, fireEvent, waitFor, userEvent, act } from '@testing-library/react-native';
 import { useState, type ReactNode } from 'react';
 import AccountsScreen from '../../src/screens/AccountsScreen';
 import { buildAppMock, resetAppStub } from '../component/helpers/appStub';
@@ -90,6 +90,31 @@ describe('AccountsScreen', () => {
     expect(await view.findByText('No accounts')).toBeTruthy();
     // The list must be unmounted when empty so no stale scroll area remains.
     expect(view.queryByTestId(TEST_IDS.accountsList)).toBeNull();
+  });
+
+  it('shows a loading indicator until the first load resolves', async () => {
+    let resolveList!: (accounts: Account[]) => void;
+    list.mockReturnValueOnce(new Promise<Account[]>(resolve => { resolveList = resolve; }));
+
+    const view = await render(<AccountsScreen />);
+    expect(view.getByTestId(TEST_IDS.listLoading)).toBeTruthy();
+
+    await act(async () => { resolveList([]); });
+    expect(await view.findByText('No accounts')).toBeTruthy();
+    expect(view.queryByTestId(TEST_IDS.listLoading)).toBeNull();
+  });
+
+  it('shows the retry state when the load fails, and reloads on retry', async () => {
+    list.mockRejectedValueOnce(new Error('boom'));
+    const view = await render(<AccountsScreen />);
+
+    expect(await view.findByText('Try again')).toBeTruthy();
+    expect(view.getByText('Error')).toBeTruthy();
+
+    list.mockResolvedValueOnce([account(1, 'Cash')]);
+    await fireEvent.press(view.getByText('Try again'));
+
+    expect(await view.findByText('Cash')).toBeTruthy();
   });
 
   it('lists accounts with their computed balances', async () => {
