@@ -1721,3 +1721,16 @@ Applied 2026-12-05:
 - `npm run test:all` green (195 files / 1709 tests).
 
 Spec: spec/features/025-data-backup/.
+
+## `updated_at` with millisecond precision
+Status: completed.
+
+Applied 2026-12-05:
+- New `DB_NOW` (`src/database/drizzle/timestamps.ts`) writes the local timestamp with milliseconds (`strftime('%Y-%m-%d %H:%M:%f', 'now', 'localtime')`) and replaces the seven duplicated `datetime('now', 'localtime')` literals in `recurringRepo` and `transactionRepo.writes`.
+- `useExternalRowRefresh` compares `updated_at` by value: a rewrite in the same second now changes the stamp, so an open modify form notices the "Future + past" rule edit instead of keeping a stale draft. `recurringService`'s bump test stops being timing-dependent.
+- `parseDbDate` accepts the optional `.SSS` (the transaction-details "Updated" line would otherwise fall back to 1970 for rows written after this change).
+- `created_at` and the migration defaults stay at second precision on purpose: changing the SQL default needs a table rebuild, and no code compares the two columns.
+- Tests: transaction update stamps `.SSS` (contract suite, runs on the sql.js engine too), a second write in the same second changes the value, the hook detects a millisecond-only change and `parseDbDate` keeps the milliseconds.
+- `npm run test:all` green (195 files / 1712 tests).
+
+Spec: spec/features/017-modify-transaction-screen/.

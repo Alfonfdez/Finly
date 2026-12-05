@@ -273,6 +273,17 @@ describe('DB date conversion', () => {
     expect(parsed.getMinutes()).toBe(5);
   });
 
+  it('parses a DB timestamp with milliseconds', () => {
+    const parsed = parseDbDate('2026-08-03 09:05:07.123');
+    expect(parsed.getFullYear()).toBe(2026);
+    expect(parsed.getMonth()).toBe(7);
+    expect(parsed.getDate()).toBe(3);
+    expect(parsed.getHours()).toBe(9);
+    expect(parsed.getMinutes()).toBe(5);
+    expect(parsed.getSeconds()).toBe(7);
+    expect(parsed.getMilliseconds()).toBe(123);
+  });
+
   it('parses a DB date without time as local midnight', () => {
     const parsed = parseDbDate('2026-08-03');
     expect(parsed.getFullYear()).toBe(2026);

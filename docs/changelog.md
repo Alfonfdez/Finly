@@ -4866,3 +4866,9 @@
 - Build the backup file name from the local date instead of `new Date().toISOString()` (UTC), so an export at 00:30 is no longer labelled with the previous day (or the next day late at night west of UTC).
 - `backupFileName(now = new Date())` accepts an injected date for tests; callers are unchanged.
 - Tests: a local date with a stubbed ISO string (fails on any host with the old implementation), a late-night case and the no-argument shape; 025 documents the local-date rule.
+
+[2026-12-05] fix | FinlyApp/src/database/drizzle/timestamps.ts, FinlyApp/src/database/repositories/recurringRepo.ts, FinlyApp/src/database/repositories/transactionRepo.writes.ts, FinlyApp/src/utils/formatters.ts, FinlyApp/tests/database/contractSuite.ts, FinlyApp/tests/database/transactionCreatedAt.test.ts, FinlyApp/tests/hooks/useExternalRowRefresh.test.tsx, FinlyApp/tests/utils/formatters.test.ts, spec/features/017-modify-transaction-screen/1-spec.md, spec/constitution/3-roadmap.md
+- Stamp `updated_at` with milliseconds through the new `DB_NOW` SQL constant (strftime with %f and localtime), replacing the seven duplicated second-precision datetime literals in `recurringRepo` and `transactionRepo.writes`.
+- An open modify form compares `updated_at` by value, so a rewrite inside the same second (for example a Future + past rule edit) is now detected instead of leaving a stale draft.
+- `parseDbDate` accepts the optional millisecond suffix, keeping the transaction-details Updated line correct; `created_at` and the migration defaults stay at second precision on purpose.
+- Tests: the contract update asserts the millisecond shape, a second same-second write changes the value, the hook detects a millisecond-only change and the parser keeps the milliseconds.

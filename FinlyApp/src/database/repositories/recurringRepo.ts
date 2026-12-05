@@ -1,4 +1,5 @@
 import { and, asc, eq, gte, inArray, isNotNull, isNull, lte, or, sql } from 'drizzle-orm';
+import { DB_NOW } from '../drizzle/timestamps';
 import { getDrizzle, withTransaction, type DrizzleDb } from '../drizzle/engine';
 import { recurringRules, recurringRuleTags, transactionTags, transactions } from '../drizzle/schema';
 import { runResultOf } from '../drizzle/proxy';
@@ -61,7 +62,7 @@ async function writeRuleFields(
   const db = await getDrizzle();
   await db
     .update(recurringRules)
-    .set({ ...patch, updated_at: sql`datetime('now', 'localtime')` })
+    .set({ ...patch, updated_at: DB_NOW })
     .where(eq(recurringRules.id, id))
     .run();
 }
@@ -164,7 +165,7 @@ const recurringRepoBase = {
       if (Object.keys(set).length > 0) {
         await db
           .update(recurringRules)
-          .set({ ...set, updated_at: sql`datetime('now', 'localtime')` })
+          .set({ ...set, updated_at: DB_NOW })
           .where(eq(recurringRules.id, id))
           .run();
       }
@@ -284,7 +285,7 @@ const recurringRepoBase = {
       if (Object.keys(set).length > 0 || patch.tagIds) {
         const result = await db
           .update(transactions)
-          .set({ ...set, updated_at: sql`datetime('now', 'localtime')` })
+          .set({ ...set, updated_at: DB_NOW })
           .where(where)
           .run();
         changes = runResultOf(result).changes;
