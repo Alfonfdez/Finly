@@ -2,6 +2,7 @@ import { Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { DISABLED_CONTROL_OPACITY } from './componentStyles';
+import { ariaStateFrom } from '../utils/accessibility';
 import SelectionCheckbox from './SelectionCheckbox';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
@@ -33,6 +34,7 @@ export default function SelectAllRow({
       disabled={disabled}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: allSelected, disabled }}
+      {...ariaStateFrom({ checked: allSelected, disabled })}
     >
       <SelectionCheckbox selected={allSelected} />
       <Text style={[styles.label, { color: c.text, fontSize: fs(FONT_SIZES.label) }]} numberOfLines={1}>

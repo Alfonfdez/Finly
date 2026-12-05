@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { WHITE, TRANSPARENT } from '../constants/themes';
 import { QUICK_COLORS } from '../constants/colors';
 import { useConfig } from '../context/ConfigContext';
+import { ariaPressed } from '../utils/accessibility';
 import { t } from '../i18n';
 
 interface Props {
@@ -32,6 +33,7 @@ export default function ColorGrid({ selectedColor, customColor, onSelect, onOpen
             accessibilityRole="button"
             accessibilityLabel={color}
             accessibilityState={{ selected: isSelected }}
+            {...ariaPressed(isSelected)}
           >
             {isSelected && (
               <Ionicons name="checkmark" size={14} color={WHITE} />
@@ -50,6 +52,7 @@ export default function ColorGrid({ selectedColor, customColor, onSelect, onOpen
           accessibilityRole="button"
           accessibilityLabel={customColor}
           accessibilityState={{ selected: selectedColor === customColor }}
+          {...ariaPressed(selectedColor === customColor)}
         >
           {selectedColor === customColor && (
             <Ionicons name="checkmark" size={14} color={WHITE} />

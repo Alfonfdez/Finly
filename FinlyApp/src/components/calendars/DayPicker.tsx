@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { getDaysInMonth, isSameDay, isDateWithinBounds, dayOffset } from '../../utils/formatters';
 import { resolveDateBounds } from '../../utils/calendarBounds';
+import { ariaPressed, ariaStateFrom } from '../../utils/accessibility';
 import { withAlpha } from '../../utils/color';
 import type { CalendarBaseProps } from './types';
 import MonthNav from './MonthNav';
@@ -95,7 +96,10 @@ export default function DayPicker({ date, onSelect, rangeStart, rangeEnd, initia
               style={[styles.day, isDisabled && { opacity: DISABLED_OPACITY }]}
               onPress={() => !isDisabled && onSelect(dayDate)}
               disabled={isDisabled}
+              accessibilityRole="button"
               accessibilityLabel={`${day} ${labels.months[month - 1]}${isToday ? `, ${labels.a11y_today}` : ''}${isSelected ? `, ${labels.a11y_selected}` : ''}`}
+              {...ariaPressed(isSelected)}
+              {...ariaStateFrom({ disabled: isDisabled })}
             >
               <View style={styles.dayWrap}>
                 <View style={[

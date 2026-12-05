@@ -2,6 +2,7 @@ import { Text, TouchableOpacity, Switch, StyleSheet } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { switchColors } from '../componentStyles';
+import { ariaStateFrom } from '../../utils/accessibility';
 import { FONT_SIZES } from '../../constants/fontSizes';
 import { SPACING } from '../../constants/spacing';
 
@@ -21,6 +22,7 @@ export default function ToggleRow({ checked, onToggle, label }: Props) {
       activeOpacity={0.8}
       accessibilityRole="switch"
       accessibilityState={{ checked }}
+      {...ariaStateFrom({ checked })}
       accessibilityLabel={label}
     >
       <Text style={[styles.label, { color: c.text, fontSize: fs(FONT_SIZES.body) }]}>{label}</Text>
@@ -31,6 +33,7 @@ export default function ToggleRow({ checked, onToggle, label }: Props) {
         accessible={false}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
+        aria-hidden
         {...switchColors(c)}
       />
     </TouchableOpacity>

@@ -1884,3 +1884,17 @@ Applied 2026-12-05:
 - `npm run test:all` green (208 files / 1766 tests).
 
 Spec: `spec/features/002-db-design/1-spec.md` (versioned migrations + index acceptance criterion); constitution docs and AGENTS updated to schema 5.
+
+## Accessibility state parity (ARIA)
+Status: completed.
+
+Applied 2026-12-05:
+- New `src/utils/accessibility.ts`: `ariaStateFrom()` maps `accessibilityState` onto `aria-selected`/`aria-checked`/`aria-disabled`/`aria-busy`/`aria-expanded`, and `ariaPressed()` emits the web-only `aria-pressed` for selectable `role="button"` controls.
+- Reason: `react-native-web` forwards `aria-*` but ignores `accessibilityState`, so the active tab, checked switch, radio and selected chip were announced on native but not exposed in the browser. React Native 0.71+ maps `aria-*` back onto the native state, so both props are passed: `accessibilityState` keeps native behaviour and RNTL role queries, the aliases reach the DOM.
+- Applied to the tabs, segmented selectors, checkbox/switch/radio rows, selectable chips/tiles/grids, calendar grids, disabled/busy buttons and expand/collapse controls (~30 components); `ListItemRow` derives the aliases from its generic state so every row built on it is covered.
+- `ToggleRow` now hides the inner native `Switch` from the accessibility tree (the labeled wrapper is the only announced switch) and `CheckboxRow` has an explicit label, removing the icon glyph from its accessible name.
+- Tests: helper unit tests; the existing component suites (role/state assertions) stay green.
+- Browser verification at 375 px: every tab exposes `aria-selected`, filter chips `aria-pressed`, checkboxes/switches `aria-checked`; 0 unnamed interactive elements and 0 console errors.
+- `npm run test:all` green (209 files / 1771 tests).
+
+Spec: none (accessibility attributes only; no visual or behavioural change). Next: 17b (accessible names for composite rows, icon-only target sizes, full-screen verification).

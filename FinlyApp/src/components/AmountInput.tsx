@@ -7,6 +7,7 @@ import { TRANSPARENT } from '../constants/themes';
 import { getCurrencySymbol } from '../constants/currencies';
 import { t } from '../i18n';
 import { parseAmountInput, formatAmountDisplay, parseAmountValue } from '../utils/amountInput';
+import { ariaPressed, ariaStateFrom } from '../utils/accessibility';
 import { CARD_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
@@ -97,6 +98,8 @@ export default function AmountInput({ raw, onChangeRaw, onOpenCalculator, label,
             accessibilityRole="button"
             accessibilityLabel={labels.a11y_toggle_sign}
             accessibilityState={{ selected: isNegative, disabled: !canToggleSign }}
+            {...ariaPressed(isNegative)}
+            {...ariaStateFrom({ disabled: !canToggleSign })}
           >
             <Text style={[styles.signText, { color: c.primary, fontSize: fs(FONT_SIZES.heading) }]}>
               {isNegative ? '+' : '-'}

@@ -1,6 +1,7 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { ariaStateFrom } from '../utils/accessibility';
 import { TRANSACTION_TYPES, type TransactionType } from '../constants/types';
 import { CARD_BORDER_RADIUS, BUTTON_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
@@ -49,6 +50,7 @@ export default function TabBar<T extends string>({ tabs, active, onChange }: Pro
           onPress={() => onChange(tab.key)}
           accessibilityRole="tab"
           accessibilityState={{ selected: active === tab.key }}
+          {...ariaStateFrom({ selected: active === tab.key })}
           accessibilityLabel={tab.accessibilityLabel}
         >
           <Text

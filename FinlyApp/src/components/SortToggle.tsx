@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { t } from '../i18n';
 import { useFontSize } from '../hooks/useFontSize';
+import { ariaPressed } from '../utils/accessibility';
 import {
   SORT_BY, SORT_DIRECTIONS, RECURRING_SORT_BY, TAG_SORT_BY, COMMENT_SORT_BY, ACCOUNT_SORT_BY, CATEGORY_SORT_BY,
   type SortBy, type SortDirection, type RecurringSortBy, type TagSortBy, type CommentSortBy, type AccountSortBy, type CategorySortBy, type IconName,
@@ -110,6 +111,7 @@ export default function SortToggle<T extends string>({
               onPress={() => onToggleSort(field.key)}
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
+              {...ariaPressed(active)}
               accessibilityLabel={field.label}
             >
               <Text style={[

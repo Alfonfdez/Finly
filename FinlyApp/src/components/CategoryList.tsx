@@ -7,6 +7,7 @@ import { badgeShapeFor } from '../utils/badgeShape';
 import { LIST_BOTTOM_FAB_PADDING } from '../constants/layout';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { ariaStateFrom } from '../utils/accessibility';
 import { t, getDisplayCategoryName } from '../i18n';
 import ListItemRow from './ListItemRow';
 import TagChip from './TagChip';
@@ -62,7 +63,12 @@ function CategoryListInner({
           })}
         </View>
         {hasMore && (
-          <TouchableOpacity onPress={() => onToggleExpand(categoryId)}>
+          <TouchableOpacity
+            onPress={() => onToggleExpand(categoryId)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: isExpanded }}
+            {...ariaStateFrom({ expanded: isExpanded })}
+          >
             <Text style={[styles.viewAll, { color: c.primary, fontSize: fs(FONT_SIZES.tiny) }]}>
               {isExpanded ? labels.home_tag_show_less : labels.home_tag_view_all(tags.length)}
             </Text>

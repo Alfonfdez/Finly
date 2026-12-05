@@ -10,6 +10,7 @@ import { useToday } from '../../hooks/useToday';
 import { t } from '../../i18n';
 import { calendarStyles, DISABLED_OPACITY } from './calendarStyles';
 import { resolveDateBounds } from '../../utils/calendarBounds';
+import { ariaPressed, ariaStateFrom } from '../../utils/accessibility';
 import { type FirstDay } from '../../constants/types';
 import { CONTROL_BORDER_RADIUS } from '../componentStyles';
 import { DAYS_PER_WEEK, CALENDAR_GRID_CELLS } from '../../constants/calendar';
@@ -125,6 +126,8 @@ export default function WeekPicker({ date, onSelect, minDate, maxDate }: Props) 
               accessibilityRole="button"
               accessibilityLabel={formatWeekRange(week.start, labels.months_short, firstDay)}
               accessibilityState={{ selected: isSelected, disabled: isOutOfBounds }}
+              {...ariaPressed(isSelected)}
+              {...ariaStateFrom({ disabled: isOutOfBounds })}
             >
               <Text style={{ color: isSelected ? c.background : c.text, fontWeight: isSelected ? '700' : '400', fontSize: fs(FONT_SIZES.body) }}>
                 {formatWeekRange(week.start, labels.months_short, firstDay)}

@@ -2,6 +2,7 @@ import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'rea
 import type { StyleProp, ViewStyle } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { ariaStateFrom } from '../utils/accessibility';
 import {
   BUTTON_BORDER_RADIUS,
   ACTION_BUTTON_HEIGHT,
@@ -70,6 +71,7 @@ function FooterButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled, busy: loading }}
+      {...ariaStateFrom({ disabled, busy: loading })}
     >
       <View style={styles.confirmContent}>
         {loading ? <ActivityIndicator size="small" color={textColor} /> : null}

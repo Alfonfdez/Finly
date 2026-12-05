@@ -9,6 +9,7 @@ import { formatDateLong } from '../utils/formatters';
 import { buildRecurrenceSchedule, lastDayAnchorUseful, ruleEditCursorFrom, todayDateOnly, type RecurrenceSchedule } from '../utils/recurrence';
 import { recurrenceFrequencyLabels } from '../utils/recurrenceSummary';
 import { recurrenceInfoLines } from '../utils/recurrenceInfo';
+import { ariaPressed, ariaStateFrom } from '../utils/accessibility';
 import { CARD_BORDER_RADIUS, BUTTON_BORDER_RADIUS, CONTROL_BORDER_RADIUS, DISABLED_CONTROL_OPACITY, PILL_RADIUS, recurringCardColors, recurringCardErrorColors } from './componentStyles';
 import { TEST_IDS } from '../constants/testIds';
 import ClearButton from './ClearButton';
@@ -188,6 +189,7 @@ export default function RepeatSection({
                 onPress={() => onChangeFrequency(value)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
+                {...ariaPressed(active)}
               >
                 <Text style={[styles.chipText, { color: active ? c.background : c.text, fontSize: fs(FONT_SIZES.compact) }]}>
                   {frequencyLabels[value]}
@@ -209,6 +211,7 @@ export default function RepeatSection({
               accessibilityRole="button"
               accessibilityLabel={labels.a11y_decrease}
               accessibilityState={{ disabled: interval <= REPEAT_MIN_INTERVAL }}
+              {...ariaStateFrom({ disabled: interval <= REPEAT_MIN_INTERVAL })}
             >
               <Ionicons name="remove" size={18} color={c.text} accessible={false} />
             </TouchableOpacity>
@@ -220,6 +223,7 @@ export default function RepeatSection({
               accessibilityRole="button"
               accessibilityLabel={labels.a11y_increase}
               accessibilityState={{ disabled: interval >= REPEAT_MAX_INTERVAL }}
+              {...ariaStateFrom({ disabled: interval >= REPEAT_MAX_INTERVAL })}
             >
               <Ionicons name="add" size={18} color={c.text} accessible={false} />
             </TouchableOpacity>
@@ -280,6 +284,8 @@ export default function RepeatSection({
                     disabled={disabled}
                     accessibilityRole="button"
                     accessibilityState={{ disabled, selected: active }}
+                    {...ariaPressed(active)}
+                    {...ariaStateFrom({ disabled })}
                   >
                     <Text style={[styles.segmentText, { color: active ? c.background : c.textSecondary, fontSize: fs(FONT_SIZES.compact), fontWeight: active ? '700' : '600' }]}>
                       {label}

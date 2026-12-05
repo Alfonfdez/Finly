@@ -10,6 +10,7 @@ import EmptyState from './EmptyState';
 import HeaderCloseButton from './HeaderCloseButton';
 import FullScreenModalHeader from './FullScreenModalHeader';
 import FormHintSlot from './form/FormHintSlot';
+import { ariaPressed, ariaStateFrom } from '../utils/accessibility';
 import { CARD_BORDER_RADIUS, DISABLED_CONTROL_OPACITY } from './componentStyles';
 import { TRANSACTION_TYPES, TYPE_FILTERS, type TransactionTypeFilter } from '../constants/types';
 import { sortCategoriesWithOthersLast, categoriesOfType } from '../utils/categoryUtils';
@@ -148,6 +149,7 @@ export default function CategoryFilterModal({ visible, categories, selectedIds, 
         testID={`${TEST_IDS.categoryFilterPresetPrefix}-${preset.key}`}
         accessibilityRole="button"
         accessibilityState={{ selected: active }}
+        {...ariaPressed(active)}
       >
         <Text
           style={{
@@ -237,6 +239,7 @@ export default function CategoryFilterModal({ visible, categories, selectedIds, 
           disabled={noneSelected}
           accessibilityRole="button"
           accessibilityState={{ disabled: noneSelected }}
+          {...ariaStateFrom({ disabled: noneSelected })}
           testID={TEST_IDS.categoryFilterApply}
         >
           <Text style={[styles.applyText, { color: c.background, fontSize: fs(FONT_SIZES.title) }]}>

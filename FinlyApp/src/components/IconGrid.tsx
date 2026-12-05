@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { CONFIG_ICON_SHAPES, type ConfigIconShape, type IconName } from '../constants/types';
 import { withAlpha } from '../utils/color';
+import { ariaPressed } from '../utils/accessibility';
 import { TRANSPARENT } from '../constants/themes';
 import { TEST_IDS } from '../constants/testIds';
 import { PILL_RADIUS } from './componentStyles';
@@ -63,6 +64,7 @@ export default function IconGrid({ icons, selectedIcon, selectedColor = null, sh
             accessibilityRole="button"
             accessibilityLabel={icon}
             accessibilityState={{ selected: isSelected }}
+            {...ariaPressed(isSelected)}
           >
             <Ionicons name={icon} size={24} color={iconColor} />
           </TouchableOpacity>

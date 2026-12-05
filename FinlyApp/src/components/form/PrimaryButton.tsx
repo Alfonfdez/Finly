@@ -2,6 +2,7 @@ import { Text, TouchableOpacity } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
+import { ariaStateFrom } from '../../utils/accessibility';
 import { WHITE } from '../../constants/themes';
 import { formStyles } from './formStyles';
 
@@ -40,6 +41,7 @@ export default function PrimaryButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
+      {...ariaStateFrom({ disabled })}
     >
       <Text style={[formStyles.buttonText, { color: textColor, fontSize: fs(textSize) }]}>
         {label}

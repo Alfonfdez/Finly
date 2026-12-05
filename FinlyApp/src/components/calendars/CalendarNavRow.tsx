@@ -2,6 +2,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { DISABLED_OPACITY } from './calendarStyles';
 import { t } from '../../i18n';
+import { ariaStateFrom } from '../../utils/accessibility';
 import { SPACING } from '../../constants/spacing';
 
 interface Props {
@@ -49,6 +50,7 @@ export default function CalendarNavRow({
           hitSlop={8}
           accessibilityRole="button"
           accessibilityState={{ disabled: prevDisabled }}
+          {...ariaStateFrom({ disabled: prevDisabled })}
           accessibilityLabel={prevLabel ?? labels.a11y_previous_month}
         >
           <Ionicons name="chevron-back-outline" size={ICON_SIZE} color={color} />
@@ -91,6 +93,7 @@ export default function CalendarNavRow({
           hitSlop={8}
           accessibilityRole="button"
           accessibilityState={{ disabled: nextDisabled }}
+          {...ariaStateFrom({ disabled: nextDisabled })}
           accessibilityLabel={nextLabel ?? labels.a11y_next_month}
         >
           <Ionicons name="chevron-forward-outline" size={ICON_SIZE} color={color} />

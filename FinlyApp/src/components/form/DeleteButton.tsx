@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
+import { ariaStateFrom } from '../../utils/accessibility';
 import { BUTTON_BORDER_RADIUS, DISABLED_CONTROL_OPACITY } from '../componentStyles';
 import { TEST_IDS } from '../../constants/testIds';
 import { SPACING } from '../../constants/spacing';
@@ -40,6 +41,7 @@ export default function DeleteButton({
       onPress={onPress}
       disabled={disabled}
       accessibilityState={{ disabled }}
+      {...ariaStateFrom({ disabled })}
     >
       <Ionicons name="trash-outline" size={iconSize} color={color} />
       <Text style={[styles.text, { color, fontSize: fs(textSize) }]}>{label}</Text>

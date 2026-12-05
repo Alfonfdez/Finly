@@ -31,6 +31,12 @@ describe('SelectAllRow', () => {
     expect(props.onToggle).toHaveBeenCalledTimes(1);
   });
 
+  it('exposes the checkbox state to assistive tech', async () => {
+    const view = await render(<SelectAllRow {...makeProps({ allSelected: true })} />);
+    const row = view.getByRole('checkbox');
+    expect(row.props.accessibilityState).toEqual({ checked: true, disabled: false });
+  });
+
   it('shows Deselect all when everything is selected', async () => {
     const view = await render(<SelectAllRow {...makeProps({ allSelected: true })} />);
     expect(view.getByText('Deselect all')).toBeTruthy();

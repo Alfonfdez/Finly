@@ -7,6 +7,7 @@ import { t } from '../i18n';
 import type { Tag } from '../database/types';
 import { UNTAGGED_ID } from '../database/helpers';
 import { withAlpha } from '../utils/color';
+import { ariaPressed } from '../utils/accessibility';
 import { TRANSPARENT } from '../constants/themes';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
@@ -40,6 +41,7 @@ function TagFilterBarInner({ tags, activeTagIds, onToggle, onClear, style }: Pro
       onPress={onPress ?? (() => onToggle(id))}
       accessibilityRole="button"
       accessibilityState={{ selected: isSelected }}
+      {...ariaPressed(isSelected)}
     >
       <Text
         style={[

@@ -5,6 +5,7 @@ import type { AccessibilityState, StyleProp, ViewStyle } from 'react-native';
 import type { BadgeShape } from '../constants/types';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { ariaPressed, ariaStateFrom } from '../utils/accessibility';
 import IconBadge from './IconBadge';
 import { SPACING } from '../constants/spacing';
 
@@ -72,6 +73,10 @@ function ListItemRow({
 }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
+  const ariaProps = {
+    ...ariaStateFrom(accessibilityState ? { ...accessibilityState, selected: undefined } : undefined),
+    ...ariaPressed(accessibilityState?.selected),
+  };
 
   const content = (
     <>
@@ -119,6 +124,7 @@ function ListItemRow({
       hitSlop={hitSlop}
       accessibilityLabel={accessibilityLabel}
       accessibilityState={accessibilityState}
+      {...ariaProps}
     >
       {content}
     </TouchableOpacity>

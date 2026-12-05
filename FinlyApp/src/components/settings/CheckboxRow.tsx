@@ -2,6 +2,7 @@ import { TouchableOpacity, Text, StyleSheet, type StyleProp, type ViewStyle } fr
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
+import { ariaStateFrom } from '../../utils/accessibility';
 import { FONT_SIZES } from '../../constants/fontSizes';
 
 interface Props {
@@ -15,7 +16,14 @@ export default function CheckboxRow({ checked, onToggle, label, style }: Props) 
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   return (
-    <TouchableOpacity style={[styles.row, style]} onPress={onToggle} accessibilityRole="checkbox" accessibilityState={{ checked }}>
+    <TouchableOpacity
+      style={[styles.row, style]}
+      onPress={onToggle}
+      accessibilityRole="checkbox"
+      accessibilityLabel={label}
+      accessibilityState={{ checked }}
+      {...ariaStateFrom({ checked })}
+    >
       <Ionicons
         name={checked ? 'checkbox' : 'square-outline'}
         size={22}

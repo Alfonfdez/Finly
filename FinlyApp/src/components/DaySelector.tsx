@@ -7,6 +7,7 @@ import { useToday } from '../hooks/useToday';
 import { t } from '../i18n';
 import { isSameDay } from '../utils/formatters';
 import { withAlpha } from '../utils/color';
+import { ariaPressed } from '../utils/accessibility';
 import FormSectionHeader from './form/FormSectionHeader';
 import { CARD_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
@@ -64,6 +65,7 @@ export default function DaySelector({ selectedDate, onSelect, onOpenCalendar, ti
       onPress={() => onSelect(date)}
       accessibilityRole="button"
       accessibilityState={{ selected: isSelected }}
+      {...ariaPressed(isSelected)}
     >
       <Text style={[styles.date, { color: c.text, fontSize: fs(FONT_SIZES.body) }]}>
         {isDynamic ? formatLongDate(date) : formatShortDate(date)}
