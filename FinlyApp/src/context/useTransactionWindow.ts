@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { Account, Transaction } from '../database/types';
+import type { Account } from '../database/types';
 import { accountRepository as accountRepo, transactionRepository as transactionRepo } from '../database';
+import type { CategoryTotals } from '../database/repositories/transactionRepo';
 import { isTotalAccount } from '../database/helpers';
 import {
   TRANSACTION_TYPES,
@@ -12,35 +13,6 @@ import {
 import { formatDateForDB, resolvePeriodRange } from '../utils/formatters';
 import { ERROR_PREFIXES, logError } from '../utils/errors';
 
-async function fetchTransactionsAndTags(
-  account: Account,
-  period: Period,
-  date: Date,
-  customDateRange: { start: Date; end: Date },
-  firstDay: FirstDay,
-): Promise<{ data: Transaction[]; tagMap: Map<number, number[]> }> {
-  const dates = resolvePeriodRange(period, date, customDateRange, firstDay);
-  const isTotal = isTotalAccount(account);
-  const data = await transactionRepo.list({
-    account_id: isTotal ? undefined : account.id,
-    start_date: formatDateForDB(dates.start),
-    end_date: formatDateForDB(dates.end),
-  });
-
-  const txnIds = data.map(t => t.id);
-  const tagLinks = await transactionRepo.getTagsByTransactionIds(txnIds);
-  const tagMap = new Map<number, number[]>();
-  for (const t of data) {
-    tagMap.set(t.id, []);
-  }
-  for (const link of tagLinks) {
-    const existing = tagMap.get(link.transaction_id) ?? [];
-    existing.push(link.tag_id);
-    tagMap.set(link.transaction_id, existing);
-  }
-  return { data, tagMap };
-}
-
 interface UseTransactionWindowOptions {
   activeAccount: Account | null;
   accounts: Account[];
@@ -48,13 +20,16 @@ interface UseTransactionWindowOptions {
   selectedDate: Date;
   customDate: { start: Date; end: Date };
   firstDayOfWeek: FirstDay;
+  /** Active tag filter: the aggregate applies it in SQL. */
+  activeTagIds: number[];
   /** Bumped by `refresh()` / deletes to re-run the query. */
   version: number;
 }
 
 /**
- * The transactions visible for the Home window (account + period), their tag
- * links, the account balances and the lifetime totals per type.
+ * The Home window (account + period + tags): per-category aggregates for the
+ * chart, the account balances and the lifetime totals per type. The rows
+ * themselves are never loaded.
  */
 export function useTransactionWindow({
   activeAccount,
@@ -63,10 +38,10 @@ export function useTransactionWindow({
   selectedDate,
   customDate,
   firstDayOfWeek,
+  activeTagIds,
   version,
 }: UseTransactionWindowOptions) {
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [tagsByTransaction, setTagsByTransaction] = useState<Map<number, number[]>>(new Map());
+  const [categoryTotals, setCategoryTotals] = useState<CategoryTotals>(new Map());
   const [totalIncomeAll, setTotalIncomeAll] = useState(0);
   const [totalExpensesAll, setTotalExpensesAll] = useState(0);
   const [accountsWithBalance, setAccountsWithBalance] = useState<(Account & { balance: number })[]>([]);
@@ -80,9 +55,15 @@ export function useTransactionWindow({
         const isTotal = isTotalAccount(account);
         const accountId = isTotal ? null : account.id;
         const nonTotal = accounts.filter(a => !isTotalAccount(a));
+        const dates = resolvePeriodRange(activePeriod, selectedDate, customDate, firstDayOfWeek);
 
-        const [{ data, tagMap }, [income, expenses], balancesResult] = await Promise.all([
-          fetchTransactionsAndTags(account, activePeriod, selectedDate, customDate, firstDayOfWeek),
+        const [totals, [income, expenses], balancesResult] = await Promise.all([
+          transactionRepo.categoryTotals(
+            accountId,
+            formatDateForDB(dates.start),
+            formatDateForDB(dates.end),
+            activeTagIds.length > 0 ? activeTagIds : undefined,
+          ),
           Promise.all([
             transactionRepo.totalByPeriod(accountId, TRANSACTION_TYPES.income, DATE_MIN, DATE_MAX),
             transactionRepo.totalByPeriod(accountId, TRANSACTION_TYPES.expense, DATE_MIN, DATE_MAX),
@@ -91,8 +72,7 @@ export function useTransactionWindow({
         ]);
         if (!active) return;
 
-        setTransactions(data);
-        setTagsByTransaction(tagMap);
+        setCategoryTotals(totals);
         setTotalIncomeAll(income);
         setTotalExpensesAll(expenses);
 
@@ -114,16 +94,14 @@ export function useTransactionWindow({
     }
     refreshAll();
     return () => { active = false; };
-  }, [activeAccount, activePeriod, selectedDate, customDate, accounts, version, firstDayOfWeek]);
+  }, [activeAccount, activePeriod, selectedDate, customDate, accounts, activeTagIds, version, firstDayOfWeek]);
 
   const clear = useCallback(() => {
-    setTransactions([]);
-    setTagsByTransaction(new Map());
+    setCategoryTotals(new Map());
   }, []);
 
   return {
-    transactions,
-    tagsByTransaction,
+    categoryTotals,
     totalIncomeAll,
     totalExpensesAll,
     accountsWithBalance,

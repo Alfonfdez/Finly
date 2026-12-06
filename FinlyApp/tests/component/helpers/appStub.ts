@@ -114,8 +114,6 @@ g.__finlyAppStub__ = createStub();
 // infinite render loop in tests.
 const EMPTY_ACTIVE_CATEGORIES: CategoryWithTotal[] = [];
 const EMPTY_TAG_IDS: number[] = [];
-const EMPTY_FILTERED: Transaction[] = [];
-const EMPTY_TAGS_BY_TX = new Map<number, number[]>();
 
 // Returns the value of useApp(). Referenced lazily inside a vi.mock factory
 // (e.g. `useApp: () => buildAppMock()`) so the factory has no top-level
@@ -152,10 +150,8 @@ export function buildAppMock() {
     toggleTagId: s.toggleTagId,
     clearTagFilter: s.clearTagFilter,
     accountsWithBalance: accountsWithBalance as (Account & { balance: number })[],
-    tagsByTransaction: EMPTY_TAGS_BY_TX,
     activeCategories: EMPTY_ACTIVE_CATEGORIES,
     activeTagIds: EMPTY_TAG_IDS,
-    filteredTransactions: EMPTY_FILTERED,
     totalIncome: 0,
     totalExpenses: 0,
     totalIncomeAll: 0,

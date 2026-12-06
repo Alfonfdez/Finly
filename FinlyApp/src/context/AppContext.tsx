@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useMemo, useEffect, useCallback, useRef, type ReactNode } from 'react';
-import type { Account, Category, Transaction, Tag } from '../database/types';
+import type { Account, Category, Tag } from '../database/types';
 import { TRANSACTION_TYPES, UNTAGGED_ID, type Period, type TransactionType, type CategoryWithTotal, USER_ID } from '../constants/types';
 import { accountRepository as accountRepo, categoryRepository as categoryRepo, tagRepository as tagRepo } from '../database';
 import { materializeDueRecurring } from '../database/recurringService';
@@ -19,7 +19,6 @@ interface AppState {
   customDate: { start: Date; end: Date };
   accounts: Account[];
   categories: Category[];
-  transactions: Transaction[];
   tags: Tag[];
   loading: boolean;
   loadError: boolean;
@@ -37,7 +36,6 @@ interface AppContextType extends AppState {
   changePeriod: (period: Period) => void;
   setSelectedDate: (date: Date) => void;
   setCustomDate: (dates: { start: Date; end: Date }) => void;
-  filteredTransactions: Transaction[];
   activeCategories: CategoryWithTotal[];
   accountsWithBalance: (Account & { balance: number })[];
   totalIncome: number;
@@ -55,7 +53,6 @@ interface AppContextType extends AppState {
   activeTagIds: number[];
   toggleTagId: (id: number) => void;
   clearTagFilter: () => void;
-  tagsByTransaction: Map<number, number[]>;
 }
 
 const AppContext = createContext<AppContextType | null>(null);
@@ -182,7 +179,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const {
-    transactions, tagsByTransaction, totalIncomeAll, totalExpensesAll, accountsWithBalance, clear: clearTransactionWindow,
+    categoryTotals, totalIncomeAll, totalExpensesAll, accountsWithBalance, clear: clearTransactionWindow,
   } = useTransactionWindow({
     activeAccount,
     accounts,
@@ -190,14 +187,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     selectedDate,
     customDate,
     firstDayOfWeek: appConfig.firstDayOfWeek,
+    activeTagIds,
     version: transactionsVersion,
   });
 
-  const { filteredTransactions, totalIncome, totalExpenses, activeCategories } = useAppFilters({
-    transactions,
-    tagsByTransaction,
+  const { totalIncome, totalExpenses, activeCategories } = useAppFilters({
+    categoryTotals,
     activeType,
-    activeTagIds,
     categories,
   });
 
@@ -291,7 +287,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     customDate,
     accounts,
     categories,
-    transactions,
     tags,
     loading,
     loadError,
@@ -300,7 +295,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     changePeriod: setActivePeriod,
     setSelectedDate,
     setCustomDate: setCustomDateState,
-    filteredTransactions,
     activeCategories,
     accountsWithBalance,
     totalIncome,
@@ -318,16 +312,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     activeTagIds,
     toggleTagId,
     clearTagFilter,
-    tagsByTransaction,
     categoriesById,
   }), [
     activeAccount, activeType, activePeriod, selectedDate, customDate,
-    accounts, categories, transactions, tags, loading, dataRefreshing, categoriesById,
+    accounts, categories, tags, loading, dataRefreshing, categoriesById,
     loadError,
-    filteredTransactions, activeCategories, accountsWithBalance,
+    activeCategories, accountsWithBalance,
     totalIncome, totalExpenses, totalIncomeAll, totalExpensesAll,
     refresh, loadInitialData, refreshAccounts, refreshCategories, refreshTags, resetAll,
-    activeTagIds, toggleTagId, clearTagFilter, tagsByTransaction,
+    activeTagIds, toggleTagId, clearTagFilter,
   ]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

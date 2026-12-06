@@ -1,81 +1,53 @@
 import { useMemo } from 'react';
-import type { Category, Transaction } from '../database/types';
+import type { Category } from '../database/types';
+import type { CategoryTotals } from '../database/repositories/transactionRepo';
 import {
   TRANSACTION_TYPES,
   type CategoryWithTotal,
   type TransactionType,
 } from '../constants/types';
-import { matchesTagFilter } from '../utils/tagFilter';
 import { categoriesOfType } from '../utils/categoryUtils';
 
 interface UseAppFiltersOptions {
-  transactions: Transaction[];
-  tagsByTransaction: Map<number, number[]>;
+  /** Per-category aggregates for the active account/period/tags (SQL). */
+  categoryTotals: CategoryTotals;
   activeType: TransactionType;
-  activeTagIds: number[];
   categories: Category[];
 }
 
 /**
- * The Home filters derived from the loaded transactions: the active type tab,
- * the tag chips and the per-category breakdown shown by the chart.
+ * The Home chart data derived from the SQL category aggregates: the active
+ * type's categories with their totals/percentages and the matching total.
  */
 export function useAppFilters({
-  transactions,
-  tagsByTransaction,
+  categoryTotals,
   activeType,
-  activeTagIds,
   categories,
 }: UseAppFiltersOptions): {
-  filteredTransactions: Transaction[];
+  activeCategories: CategoryWithTotal[];
   totalIncome: number;
   totalExpenses: number;
-  activeCategories: CategoryWithTotal[];
 } {
-  const filteredTransactions = useMemo(() => {
-    let result = transactions.filter(t => {
-      if (activeType && t.type !== activeType) return false;
-      return true;
-    });
-    if (activeTagIds.length > 0) {
-      result = result.filter(t => matchesTagFilter(activeTagIds, tagsByTransaction.get(t.id) ?? []));
-    }
-    return result;
-  }, [transactions, activeType, activeTagIds, tagsByTransaction]);
-
-  const totalIncome = useMemo(
-    () => filteredTransactions
-      .filter(t => t.type === TRANSACTION_TYPES.income)
-      .reduce((sum, t) => sum + t.amount, 0),
-    [filteredTransactions],
-  );
-
-  const totalExpenses = useMemo(
-    () => filteredTransactions
-      .filter(t => t.type === TRANSACTION_TYPES.expense)
-      .reduce((sum, t) => sum + t.amount, 0),
-    [filteredTransactions],
-  );
-
-  const activeCategories = useMemo(() => {
-    const categoriesByType = categoriesOfType(categories, activeType);
-    const totalByType = filteredTransactions.reduce((sum, t) => sum + t.amount, 0);
-    const categoryTotals: Record<number, number> = {};
-    for (const t of filteredTransactions) {
-      categoryTotals[t.category_id] = (categoryTotals[t.category_id] ?? 0) + t.amount;
-    }
-    return categoriesByType
-      .filter(cat => categoryTotals[cat.id] > 0)
+  const { activeCategories, totalByType } = useMemo(() => {
+    const totals = categoryTotals.get(activeType) ?? new Map<number, number>();
+    const total = [...totals.values()].reduce((sum, value) => sum + value, 0);
+    const list = categoriesOfType(categories, activeType)
+      .filter(cat => (totals.get(cat.id) ?? 0) > 0)
       .map(cat => ({
         id: cat.id,
         name: cat.name,
         icon: cat.icon,
         color: cat.color,
         type: cat.type,
-        total: categoryTotals[cat.id],
-        percentage: totalByType > 0 ? (categoryTotals[cat.id] / totalByType) * 100 : 0,
+        total: totals.get(cat.id) ?? 0,
+        percentage: total > 0 ? ((totals.get(cat.id) ?? 0) / total) * 100 : 0,
       }));
-  }, [categories, activeType, filteredTransactions]);
+    return { activeCategories: list, totalByType: total };
+  }, [categoryTotals, activeType, categories]);
 
-  return { filteredTransactions, totalIncome, totalExpenses, activeCategories };
+  return {
+    activeCategories,
+    totalIncome: activeType === TRANSACTION_TYPES.income ? totalByType : 0,
+    totalExpenses: activeType === TRANSACTION_TYPES.expense ? totalByType : 0,
+  };
 }

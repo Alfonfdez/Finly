@@ -2,18 +2,17 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react-native';
 import { useTransactionWindow } from '../../src/context/useTransactionWindow';
 import { TRANSACTION_TYPES } from '../../src/constants/types';
-import type { Account, Transaction } from '../../src/database/types';
+import type { Account } from '../../src/database/types';
 
-const mockList = vi.fn();
-const mockGetTags = vi.fn();
+const mockCategoryTotals = vi.fn();
 const mockTotalByPeriod = vi.fn();
 const mockGetBalances = vi.fn();
 
 vi.mock('../../src/database', () => ({
   accountRepository: { getBalances: () => mockGetBalances() },
   transactionRepository: {
-    list: (opts: unknown) => mockList(opts),
-    getTagsByTransactionIds: (ids: number[]) => mockGetTags(ids),
+    categoryTotals: (accountId: number | null, start: string, end: string, tagIds?: number[]) =>
+      mockCategoryTotals(accountId, start, end, tagIds),
     totalByPeriod: (accountId: number | null, type: unknown, start: string, end: string) =>
       mockTotalByPeriod(accountId, type, start, end),
   },
@@ -23,11 +22,6 @@ const wallet: Account = {
   id: 1, user_id: 1, name: 'Wallet', initial_balance: 0, icon: 'wallet', color: '#22D3EE', is_total: 0, created_at: '2026-01-01',
 };
 const other: Account = { ...wallet, id: 2, name: 'Cash' };
-
-const transaction: Transaction = {
-  id: 1, account_id: 1, category_id: 1, type: TRANSACTION_TYPES.expense, amount: 10,
-  description: null, photo: null, date: '2026-12-05', created_at: '2026-12-05', updated_at: null,
-};
 
 // One stable object: a fresh `accounts`/`customDate` on every render would re-run the
 // effect forever (the hook compares them by reference).
@@ -39,6 +33,7 @@ function baseOptions() {
     selectedDate: new Date(2026, 11, 5),
     customDate: { start: new Date(2026, 0, 1), end: new Date(2026, 11, 31) },
     firstDayOfWeek: 1 as const,
+    activeTagIds: [] as number[],
     version: 0,
   };
 }
@@ -51,35 +46,57 @@ function useWindow(props: WindowOptions) {
 
 describe('useTransactionWindow', () => {
   beforeEach(() => {
-    mockList.mockReset().mockResolvedValue([transaction]);
-    mockGetTags.mockReset().mockResolvedValue([{ transaction_id: 1, tag_id: 9 }]);
+    mockCategoryTotals.mockReset().mockResolvedValue(new Map([
+      [TRANSACTION_TYPES.expense, new Map([[1, 10]])],
+    ]));
     mockTotalByPeriod.mockReset().mockResolvedValue(0).mockResolvedValueOnce(100).mockResolvedValueOnce(40);
     mockGetBalances.mockReset().mockResolvedValue([{ account_id: 1, balance: 100 }, { account_id: 2, balance: 50 }]);
   });
 
-  it('loads the window, tag links, totals and balances', async () => {
+  it('loads the category totals, lifetime totals and balances', async () => {
     const options = baseOptions();
     const { result } = await renderHook(() => useTransactionWindow(options));
     await act(async () => {});
 
-    expect(result.current.transactions.map(t => t.id)).toEqual([1]);
-    expect(result.current.tagsByTransaction.get(1)).toEqual([9]);
+    expect(result.current.categoryTotals.get(TRANSACTION_TYPES.expense)?.get(1)).toBe(10);
     expect(result.current.totalIncomeAll).toBe(100);
     expect(result.current.totalExpensesAll).toBe(40);
     expect(result.current.accountsWithBalance).toEqual([
       expect.objectContaining({ id: 1, balance: 100 }),
       expect.objectContaining({ id: 2, balance: 50 }),
     ]);
+    // One aggregate query for the window; the rows are never loaded.
+    expect(mockCategoryTotals).toHaveBeenCalledWith(
+      1,
+      '2026-12-01 00:00:00',
+      '2026-12-31 23:59:59',
+      undefined,
+    );
   });
 
   it('refetches when the version changes', async () => {
     const options = baseOptions();
     const { rerender } = await renderHook(useWindow, { initialProps: options });
     await act(async () => {});
-    expect(mockList).toHaveBeenCalledTimes(1);
+    expect(mockCategoryTotals).toHaveBeenCalledTimes(1);
 
     await act(async () => { rerender({ ...options, version: 1 }); });
-    expect(mockList).toHaveBeenCalledTimes(2);
+    expect(mockCategoryTotals).toHaveBeenCalledTimes(2);
+  });
+
+  it('refetches with the active tag filter', async () => {
+    const options = baseOptions();
+    const { rerender } = await renderHook(useWindow, { initialProps: options });
+    await act(async () => {});
+
+    await act(async () => { rerender({ ...options, activeTagIds: [9] }); });
+
+    expect(mockCategoryTotals).toHaveBeenLastCalledWith(
+      1,
+      '2026-12-01 00:00:00',
+      '2026-12-31 23:59:59',
+      [9],
+    );
   });
 
   it('keeps the last data when a refresh fails', async () => {
@@ -87,12 +104,12 @@ describe('useTransactionWindow', () => {
     const options = baseOptions();
     const { result, rerender } = await renderHook(useWindow, { initialProps: options });
     await act(async () => {});
-    expect(result.current.transactions).toHaveLength(1);
+    expect(result.current.categoryTotals.get(TRANSACTION_TYPES.expense)?.get(1)).toBe(10);
 
-    mockList.mockRejectedValueOnce(new Error('boom'));
+    mockCategoryTotals.mockRejectedValueOnce(new Error('boom'));
     await act(async () => { rerender({ ...options, version: 1 }); });
 
-    expect(result.current.transactions).toHaveLength(1);
+    expect(result.current.categoryTotals.get(TRANSACTION_TYPES.expense)?.get(1)).toBe(10);
     expect(errorSpy).toHaveBeenCalled();
     errorSpy.mockRestore();
   });
@@ -101,10 +118,9 @@ describe('useTransactionWindow', () => {
     const options = baseOptions();
     const { result } = await renderHook(() => useTransactionWindow(options));
     await act(async () => {});
-    expect(result.current.transactions).toHaveLength(1);
+    expect(result.current.categoryTotals.size).toBe(1);
 
     await act(async () => { result.current.clear(); });
-    expect(result.current.transactions).toEqual([]);
-    expect(result.current.tagsByTransaction.size).toBe(0);
+    expect(result.current.categoryTotals.size).toBe(0);
   });
 });
