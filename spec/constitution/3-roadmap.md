@@ -2028,3 +2028,14 @@ Applied 2026-12-06:
 - Tests: `dateOnlyToTimestamp` (date-only expands, timestamps unchanged). `npm run test:all` green (215 files / 1813 tests).
 
 Spec: `spec/constitution/4-design-system.md` (radius line now covers chips).
+
+## Named constants for the remaining string unions
+Status: completed.
+
+Applied 2026-12-06:
+- Replaced the last raw string unions with named constant maps and derived types: page-load modes (`useTransactionPage`), badge kinds, tag-chip variants, modal-title alignment, settings subsections, drawer screens, seeded tables and the SQLite proxy methods. The values are unchanged, so navigation and DB behaviour are identical.
+- The drawer and `AppNavigator` share `DRAWER_SCREENS`; `SettingsScreen` rows use `SETTINGS_SECTIONS`; `database.countRows` uses `SEEDED_TABLES`; the proxy switch uses `PROXY_METHODS`.
+- Left as-is: `Pick<>` key lists and the ARIA `'mixed'` value (not union declarations).
+- `npm run test:all` green (215 files / 1813 tests); web smoke of the drawer, Settings subsections and All transactions with 0 console errors.
+
+Spec: none (types/constants only).

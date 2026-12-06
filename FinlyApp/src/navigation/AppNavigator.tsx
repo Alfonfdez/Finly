@@ -46,7 +46,7 @@ import { t } from '../i18n';
 import { isAndroid, isWeb } from '../utils/platform';
 import HeaderMenuButton from '../components/HeaderMenuButton';
 import HeaderSpacer from '../components/HeaderSpacer';
-import { openDrawerScreen, type DrawerScreenName } from './drawerNavigation';
+import { openDrawerScreen, DRAWER_SCREENS, type DrawerScreenName } from './drawerNavigation';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 
@@ -133,15 +133,15 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
   const labels = t();
 
   const drawerItems: DrawerItemDef[] = [
-    { label: labels.nav_home, icon: 'home-outline', screen: 'Home' },
-    { label: labels.nav_all_transactions, icon: 'receipt-outline', screen: 'AllTransactions' },
-    { label: labels.nav_recurring, icon: 'repeat-outline', screen: 'Recurring' },
-    { label: labels.nav_accounts, icon: 'wallet-outline', screen: 'Accounts' },
-    { label: labels.nav_categories, icon: 'grid-outline', screen: 'Categories' },
-    { label: labels.nav_tags, icon: 'pricetag-outline', screen: 'Tags' },
-    { label: labels.nav_comments, icon: 'chatbubble-ellipses-outline', screen: 'Comments' },
+    { label: labels.nav_home, icon: 'home-outline', screen: DRAWER_SCREENS.home },
+    { label: labels.nav_all_transactions, icon: 'receipt-outline', screen: DRAWER_SCREENS.allTransactions },
+    { label: labels.nav_recurring, icon: 'repeat-outline', screen: DRAWER_SCREENS.recurring },
+    { label: labels.nav_accounts, icon: 'wallet-outline', screen: DRAWER_SCREENS.accounts },
+    { label: labels.nav_categories, icon: 'grid-outline', screen: DRAWER_SCREENS.categories },
+    { label: labels.nav_tags, icon: 'pricetag-outline', screen: DRAWER_SCREENS.tags },
+    { label: labels.nav_comments, icon: 'chatbubble-ellipses-outline', screen: DRAWER_SCREENS.comments },
     { separator: true },
-    { label: labels.nav_settings, icon: 'settings-outline', screen: 'Settings' },
+    { label: labels.nav_settings, icon: 'settings-outline', screen: DRAWER_SCREENS.settings },
   ];
 
   return (

@@ -3,24 +3,27 @@ import type { DrawerContentComponentProps } from '@react-navigation/drawer';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../constants/types';
 
-export type DrawerScreenName =
-  | 'Home'
-  | 'AllTransactions'
-  | 'Accounts'
-  | 'Categories'
-  | 'Tags'
-  | 'Comments'
-  | 'Recurring'
-  | 'Settings';
+export const DRAWER_SCREENS = {
+  home: 'Home',
+  allTransactions: 'AllTransactions',
+  accounts: 'Accounts',
+  categories: 'Categories',
+  tags: 'Tags',
+  comments: 'Comments',
+  recurring: 'Recurring',
+  settings: 'Settings',
+} as const;
+
+export type DrawerScreenName = (typeof DRAWER_SCREENS)[keyof typeof DRAWER_SCREENS];
 
 export const ROOT_DRAWER_SCREENS: readonly DrawerScreenName[] = [
-  'Home',
-  'AllTransactions',
-  'Accounts',
-  'Categories',
-  'Tags',
-  'Comments',
-  'Recurring',
+  DRAWER_SCREENS.home,
+  DRAWER_SCREENS.allTransactions,
+  DRAWER_SCREENS.accounts,
+  DRAWER_SCREENS.categories,
+  DRAWER_SCREENS.tags,
+  DRAWER_SCREENS.comments,
+  DRAWER_SCREENS.recurring,
 ];
 
 export function openDrawerScreen(

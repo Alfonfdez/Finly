@@ -34,10 +34,17 @@ export interface UseTransactionPageOptions {
   onError?: () => void;
 }
 
+const PAGE_LOAD_MODES = {
+  replace: 'replace',
+  append: 'append',
+} as const;
+
+type PageLoadMode = (typeof PAGE_LOAD_MODES)[keyof typeof PAGE_LOAD_MODES];
+
 interface PageLoad {
   offset: number;
   limit: number;
-  mode: 'replace' | 'append';
+  mode: PageLoadMode;
   /** Keep the current rows on screen instead of swapping in the full-page spinner. */
   silent: boolean;
 }
@@ -112,8 +119,8 @@ export function useTransactionPage({
 
   const loadPage = useCallback(async ({ offset, limit, mode, silent }: PageLoad) => {
     const token = ++requestId.current;
-    if (mode === 'replace') replacingRef.current = true;
-    if (mode === 'append') {
+    if (mode === PAGE_LOAD_MODES.replace) replacingRef.current = true;
+    if (mode === PAGE_LOAD_MODES.append) {
       loadingMoreRef.current = true;
       setLoadingMore(true);
     } else if (!silent) {
@@ -156,7 +163,7 @@ export function useTransactionPage({
       const lookAhead = limit + 1;
       let raw: Transaction[];
       let total: number | null = null;
-      if (mode === 'append') {
+      if (mode === PAGE_LOAD_MODES.append) {
         // The balance is the whole filtered set; it cannot change while paging it.
         raw = await transactionRepository.list({ ...current, limit: lookAhead, offset });
       } else {
@@ -171,14 +178,14 @@ export function useTransactionPage({
       const tagLinks = await fetchTagLinks(page.map(tx => tx.id));
       if (token !== requestId.current) return;
       const pageTags = buildTagsByTransactionMap(tagLinks);
-      const previousRows = mode === 'append' ? rowsRef.current : [];
+      const previousRows = mode === PAGE_LOAD_MODES.append ? rowsRef.current : [];
       const seen = new Set(previousRows.map(row => row.id));
-      const nextRows = mode === 'append'
+      const nextRows = mode === PAGE_LOAD_MODES.append
         ? [...previousRows, ...page.filter(row => !seen.has(row.id))]
         : page;
       setRows(nextRows);
       setTagsByTransaction(previous => (
-        mode === 'append' ? new Map([...previous, ...pageTags]) : pageTags
+        mode === PAGE_LOAD_MODES.append ? new Map([...previous, ...pageTags]) : pageTags
       ));
       if (total !== null) setBalance(total);
       loadedLimit.current = nextRows.length;
@@ -189,11 +196,11 @@ export function useTransactionPage({
       logError(ERROR_PREFIXES.transactionPage, loadError);
       // A silent refresh must keep the rows already on screen; only a page-0 or
       // filter load owns the fatal error state.
-      if (mode === 'replace' && !silent) setError(loadError);
+      if (mode === PAGE_LOAD_MODES.replace && !silent) setError(loadError);
       else onErrorRef.current?.();
     } finally {
-      if (mode === 'append') loadingMoreRef.current = false;
-      if (mode === 'replace' && token === requestId.current) replacingRef.current = false;
+      if (mode === PAGE_LOAD_MODES.append) loadingMoreRef.current = false;
+      if (mode === PAGE_LOAD_MODES.replace && token === requestId.current) replacingRef.current = false;
       if (token === requestId.current) {
         setLoading(false);
         setLoadingMore(false);
@@ -202,12 +209,12 @@ export function useTransactionPage({
   }, [fetchTagLinks]);
 
   const loadFromStart = useCallback((limit: number, silent: boolean) => {
-    void loadPage({ offset: 0, limit, mode: 'replace', silent });
+    void loadPage({ offset: 0, limit, mode: PAGE_LOAD_MODES.replace, silent });
   }, [loadPage]);
 
   const loadMore = useCallback(() => {
     if (loading || loadingMoreRef.current || replacingRef.current || !hasMore || rawTermRef.current) return;
-    void loadPage({ offset: rowsRef.current.length, limit: pageSize, mode: 'append', silent: false });
+    void loadPage({ offset: rowsRef.current.length, limit: pageSize, mode: PAGE_LOAD_MODES.append, silent: false });
   }, [loadPage, loading, hasMore, pageSize]);
 
   const refresh = useCallback(() => {

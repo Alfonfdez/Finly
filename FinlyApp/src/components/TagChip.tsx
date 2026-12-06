@@ -6,14 +6,21 @@ import { MODAL_BORDER_RADIUS } from './componentStyles';
 
 interface TagChipProps {
   label: string;
-  variant?: 'primary' | 'neutral';
+  variant?: TagChipVariant;
   size?: number;
 }
 
-export default function TagChip({ label, variant = 'primary', size = 11 }: TagChipProps) {
+export const TAG_CHIP_VARIANTS = {
+  primary: 'primary',
+  neutral: 'neutral',
+} as const;
+
+export type TagChipVariant = (typeof TAG_CHIP_VARIANTS)[keyof typeof TAG_CHIP_VARIANTS];
+
+export default function TagChip({ label, variant = TAG_CHIP_VARIANTS.primary, size = 11 }: TagChipProps) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
-  const isPrimary = variant === 'primary';
+  const isPrimary = variant === TAG_CHIP_VARIANTS.primary;
 
   return (
     <View style={[styles.chip, { backgroundColor: isPrimary ? withAlpha(c.primary, 13) : c.surface }]}>

@@ -5021,3 +5021,8 @@
 - New CHIP_BORDER_RADIUS shared by the six chip/tag styles; PRESSED_OPACITY used by the three activeOpacity 0.7 controls; MIN_TOUCH_TARGET replaces the 44s in CommentInput and CalendarNavRow.
 - useTransactionForm scroll delay is a named constant; useTransactionFilters uses stable EMPTY maps and its stale Home comment is fixed.
 - Tests: dateOnlyToTimestamp expansion. Design-system radius line, roadmap and harness baseline updated.
+
+[2026-12-06] refactor | FinlyApp/src/hooks/useTransactionPage.ts, FinlyApp/src/utils/badgeShape.ts, FinlyApp/src/components/TagChip.tsx, FinlyApp/src/components/ModalTitle.tsx, FinlyApp/src/screens/settings/SettingsScreen.tsx, FinlyApp/src/navigation/drawerNavigation.ts, FinlyApp/src/navigation/AppNavigator.tsx, FinlyApp/src/database/database.ts, FinlyApp/src/database/drizzle/proxy.ts, spec/constitution/3-roadmap.md
+- Replace the last raw string unions with named constant maps and derived types: page-load modes, badge kinds, tag-chip variants, modal-title alignment, settings subsections, drawer screens, seeded tables and proxy methods.
+- The drawer and AppNavigator share DRAWER_SCREENS, SettingsScreen rows use SETTINGS_SECTIONS, countRows uses SEEDED_TABLES and the proxy switch uses PROXY_METHODS. Values are unchanged.
+- Left as-is: Pick<> key lists and the ARIA mixed value (not union declarations). test:all green (215 files / 1813 tests) with a drawer/Settings/All transactions web smoke.

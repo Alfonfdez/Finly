@@ -1,6 +1,13 @@
 import type { DatabaseBindValue, DatabaseHandle } from '../types';
 
-type ProxyMethod = 'run' | 'all' | 'values' | 'get';
+const PROXY_METHODS = {
+  run: 'run',
+  all: 'all',
+  values: 'values',
+  get: 'get',
+} as const;
+
+export type ProxyMethod = (typeof PROXY_METHODS)[keyof typeof PROXY_METHODS];
 
 interface DrizzleRunResult {
   lastInsertRowId: number;
@@ -25,15 +32,15 @@ export function createSqliteProxyCallback(
     const values = params as DatabaseBindValue[];
 
     switch (method) {
-      case 'run': {
+      case PROXY_METHODS.run: {
         const result = await db.runAsync(sql, ...values);
         return { rows: [{ lastInsertRowId: result.lastInsertRowId, changes: result.changes }] };
       }
-      case 'get': {
+      case PROXY_METHODS.get: {
         const row = await db.getFirstAsync<Record<string, unknown>>(sql, ...values);
         return { rows: row ? toPositionalArray(row) : (null as unknown as unknown[]) };
       }
-      case 'values': {
+      case PROXY_METHODS.values: {
         const rows = await db.getAllAsync<Record<string, unknown>>(sql, ...values);
         return { rows: rows.map(toPositionalArray) };
       }
