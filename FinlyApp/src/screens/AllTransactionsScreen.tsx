@@ -125,6 +125,7 @@ export default function AllTransactionsScreen() {
     categoriesById,
     accountsById,
     recurringNames,
+    searchLanguage: config.language,
     enabled: !configLoading && !appLoading,
     deleteFn: (ids) => transactionRepository.deleteMany(ids),
     onAfterDelete: refresh,

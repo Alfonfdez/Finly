@@ -88,6 +88,7 @@ export default function TransactionsScreen() {
       recurringNames,
       tags,
       tagsLoaded: !appLoading,
+      searchLanguage: config.language,
       initialTagIds: tagIds ?? [],
       onError: () => showErrorAlert(),
       sortScope: TRANSACTION_SORT_SCOPES.transactions,

@@ -1,6 +1,7 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react-native';
 import { useTransactionPage } from '../../src/hooks/useTransactionPage';
+import { setLanguage } from '../../src/i18n';
 import type { Account, Category, Transaction } from '../../src/database/types';
 import type { TransactionFilters } from '../../src/database/repositories/transactionRepo';
 import { SORT_BY, SORT_DIRECTIONS, TRANSACTION_PAGE_SIZE } from '../../src/constants/types';
@@ -79,6 +80,8 @@ describe('useTransactionPage', () => {
     netByFilters.mockReset().mockResolvedValue(0);
     getTagsByTransactionIds.mockReset().mockResolvedValue([]);
   });
+
+  afterEach(() => setLanguage('en'));
 
   it('loads the first page with the SQL filters and exposes the aggregate balance', async () => {
     const all = rows(5);
@@ -195,6 +198,31 @@ describe('useTransactionPage', () => {
 
     rerender({ searchTerm: 'travel' });
     await waitFor(() => expect(result.current.rows.map(row => row.id)).toEqual([2]));
+  });
+
+  it('re-runs an active search when the language changes', async () => {
+    const all = [tx(1, { description: '', account_id: 1 })];
+    list.mockImplementation(async (q = {}) => pageOf(all, q));
+    const defaultAccounts = new Map<number, Account>([
+      [1, { id: 1, name: 'My Wallet' } as Account],
+    ]);
+
+    const { result, rerender } = await renderHook(
+      (props: { language: string }) => useTransactionPage({
+        filters: baseFilters,
+        searchTerm: 'cartera',
+        accountsById: defaultAccounts,
+        searchLanguage: props.language,
+        searchDebounceMs: 0,
+      }),
+      { initialProps: { language: 'en' } },
+    );
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.rows).toHaveLength(0);
+
+    setLanguage('es');
+    rerender({ language: 'es' });
+    await waitFor(() => expect(result.current.rows.map(row => row.id)).toEqual([1]));
   });
 
   it('re-runs an active search when the rule names arrive', async () => {

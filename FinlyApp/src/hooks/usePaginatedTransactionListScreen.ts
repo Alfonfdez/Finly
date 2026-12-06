@@ -21,6 +21,8 @@ interface UsePaginatedTransactionListScreenOptions {
   categoriesById: Map<number, Category>;
   accountsById: Map<number, Account>;
   recurringNames: Map<number, string>;
+  /** UI language: the displayed account/category names depend on it. */
+  searchLanguage?: string;
   enabled: boolean;
   deleteFn: (ids: number[]) => Promise<unknown>;
   onAfterDelete?: () => void | Promise<void>;
@@ -42,6 +44,7 @@ export function usePaginatedTransactionListScreen({
   categoriesById,
   accountsById,
   recurringNames,
+  searchLanguage,
   enabled,
   deleteFn,
   onAfterDelete,
@@ -69,6 +72,7 @@ export function usePaginatedTransactionListScreen({
     categoriesById,
     accountsById,
     recurringNames,
+    searchLanguage,
     pageSize: TRANSACTION_PAGE_SIZE,
     // No account chosen yet (accounts still loading): don't query unfiltered.
     enabled: enabled && selectedAccountId !== undefined,

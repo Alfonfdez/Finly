@@ -19,6 +19,8 @@ export interface UseTransactionFiltersOptions {
   tags?: Tag[];
   tagsLoaded?: boolean;
   searchTerm?: string;
+  /** UI language: the displayed account/category names depend on it. */
+  searchLanguage?: string;
   initialTagIds?: number[];
   typeTab?: TransactionTypeFilter;
   selectedCategoryIds?: number[];
@@ -43,6 +45,7 @@ export function useTransactionFilters({
   tags,
   tagsLoaded = true,
   searchTerm = '',
+  searchLanguage = '',
   initialTagIds = [],
   typeTab,
   selectedCategoryIds = [],
@@ -123,7 +126,7 @@ export function useTransactionFilters({
           {
             category: categoriesById.get(tx.category_id),
             tags: tagsByTransaction.get(tx.id),
-            accountName: accountsById.get(tx.account_id)?.name,
+            account: accountsById.get(tx.account_id),
             recurringName: tx.recurring_rule_id != null ? recurringNames.get(tx.recurring_rule_id) : undefined,
           },
           trimmedSearch,
@@ -141,7 +144,10 @@ export function useTransactionFilters({
       return sortDirection === SORT_DIRECTIONS.desc ? -diff : diff;
     });
     return sorted;
-  }, [transactions, selectedAccountId, isTotal, typeTab, selectedCategoryIdSet, periodDates, recurringView, sortBy, sortDirection, localTagIds, tagIdsByTransaction, tagsByTransaction, trimmedSearch, categoriesById, accountsById, recurringNames]);
+    // `searchLanguage` is not read here (the i18n helpers resolve the display
+    // names), but a language change must re-run the match against them.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-filter on language change
+  }, [transactions, selectedAccountId, isTotal, typeTab, selectedCategoryIdSet, periodDates, recurringView, sortBy, sortDirection, localTagIds, tagIdsByTransaction, tagsByTransaction, trimmedSearch, searchLanguage, categoriesById, accountsById, recurringNames]);
 
   const sections = useMemo(() => buildTransactionSections(filtered), [filtered]);
 

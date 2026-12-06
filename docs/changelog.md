@@ -4973,3 +4973,9 @@
 - Apply whole-day boundaries to list/netByFilters, totalByPeriod, the category/tag breakdown queries, category usage counts and the Home/Transactions client filter, without rewriting data or changing SCHEMA_VERSION.
 - The date index still serves the range; the v2.1.0 upgrade rows stay byte-identical.
 - Tests: helper cases, a date-only range suite (list/net/usage/breakdown), the client filter and the real upgrade path querying its date-only October rows.
+
+[2026-12-06] fix | FinlyApp/src/utils/transactionSearch.ts, FinlyApp/src/hooks/useTransactionPage.ts, FinlyApp/src/hooks/useTransactionFilters.ts, FinlyApp/src/hooks/usePaginatedTransactionListScreen.ts, FinlyApp/src/screens/AllTransactionsScreen.tsx, FinlyApp/src/screens/TransactionsScreen.tsx, FinlyApp/tests/utils/transactionSearch.test.ts, FinlyApp/tests/hooks/useTransactionPage.test.tsx, FinlyApp/tests/hooks/useTransactionFilters.test.tsx, FinlyApp/tests/screens/AllTransactionsScreen.test.tsx, spec/features/015-all-transactions-screen/1-spec.md, spec/features/014-transactions-screen-from-home/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Match the account name as stored and as displayed in the current language: searching the visible localized name (Mi Cartera) previously returned nothing because the matcher only saw the stored English My Wallet.
+- Pass the account object from useTransactionPage and useTransactionFilters; custom account names keep matching as stored.
+- Add a searchLanguage option fed from config.language so an active search re-runs when the UI language changes (accounts and categories).
+- Tests: search context (stored, localized, custom), the page hook re-running on a language change, the client filter and an All transactions search for Cartera. Specs 014/015 updated.

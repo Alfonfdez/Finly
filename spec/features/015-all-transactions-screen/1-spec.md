@@ -90,7 +90,8 @@
   - The transaction **comment/description** (`description` field).
   - The **category display name** (current language, via `getDisplayCategoryName`).
   - The **tag names** attached to the transaction.
-  - The **account name**.
+  - The **account name**, both as stored (the English default, e.g. `My Wallet`) and as displayed in the current language (`getDisplayAccountName`, e.g. `Mi Cartera`).
+- A language change re-runs an active search, so the rows keep matching the display names of the new language.
 - Search composes with all other filters (account, type tab, categories, period, tags, sort) — it filters the already-filtered set.
 - While a search term is active the screen loads the **complete filtered set** (pagination is paused) and matches it client-side, so category/tag/account names keep matching.
 - Closing the search bar restores the full filtered (paginated) list.
@@ -176,7 +177,7 @@
 - [x] A recurring view chip (All / One-time / Recurring) in the first controls row, next to the category button, filters the list by recurring-generated vs one-time; the balance reflects it, the control is always shown, and the choice is remembered independently from the Transactions screen.
 - [x] TagFilterBar is shown and works with local state.
 - [x] A search icon is shown in the header; pressing it toggles a SearchBar.
-- [x] The search matches comment/description, category display name, tag names and account name, case-insensitive.
+- [x] The search matches comment/description, category display name, tag names and account name (stored and current-language display name), case-insensitive; a language change re-runs an active search.
 - [x] Multi-term searches require all terms to match (AND).
 - [x] Search composes with the other filters (type, category, period, tags, account).
 - [x] Closing the search bar clears it and restores the full filtered list.

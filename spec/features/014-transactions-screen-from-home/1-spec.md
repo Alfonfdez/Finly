@@ -99,7 +99,8 @@
   - The transaction **comment/description** (`description` field).
   - The **category display name** (current language, via `getDisplayCategoryName`).
   - The **tag names** attached to the transaction.
-  - The **account name**.
+  - The **account name**, both as stored (the English default) and as displayed in the current language (`getDisplayAccountName`).
+- A language change re-runs an active search against the new display names.
 - Search composes with all other filters (account selector, tag filter, sort) — it filters the already-filtered set. The route-applied category and period filters are applied at load time.
 - Closing the search bar restores the full filtered list.
 - When a search yields no results, the empty state shows "No results found" (multilingual) with a search icon.
@@ -156,7 +157,7 @@
 - [x] All texts change when the language is changed.
 - [x] The screen respects the active theme and text size.
 - [x] The header shows a search icon; pressing it toggles a SearchBar.
-- [x] The search matches comment/description, category display name, tag names and account name, case-insensitive.
+- [x] The search matches comment/description, category display name, tag names and account name (stored and current-language display name), case-insensitive.
 - [x] Multi-term searches require all terms to match (AND).
 - [x] Search composes with the account selector and the tag filter.
 - [x] Closing the search bar clears it and restores the full filtered list.

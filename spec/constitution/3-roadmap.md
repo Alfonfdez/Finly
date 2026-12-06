@@ -1938,3 +1938,14 @@ Applied 2026-12-06:
 - `npm run test:all` green (214 files / 1799 tests).
 
 Spec: `spec/features/002-db-design/1-spec.md` (whole-day date-filter requirement + acceptance criterion).
+
+## Localized account-name search
+Status: completed.
+
+Applied 2026-12-06:
+- Transaction search matched the **stored** account name, while the UI renders the localized default (`My Wallet` -> `Mi Cartera` via `getDisplayAccountName`), so searching the visible name in any non-English language returned no rows. `matchesTransactionSearch` now takes the account and matches both the stored name and the current-language display name; custom names are unchanged.
+- `useTransactionPage` and `useTransactionFilters` pass the account object, and a new `searchLanguage` option (fed from `config.language` on All transactions and the Transactions drill-down) is part of the search context key / filter dependencies, so switching language re-runs an active search against the new display names (categories included).
+- Tests: search context (stored + localized + custom names), the page hook re-running on a language change, the client filter and an All transactions screen search for `Cartera`.
+- `npm run test:all` green (214 files / 1804 tests).
+
+Spec: `spec/features/015-all-transactions-screen/1-spec.md` and `spec/features/014-transactions-screen-from-home/1-spec.md` (account name stored + displayed, language change re-runs the search).
