@@ -24,6 +24,7 @@ import TagFilterBar from '../components/TagFilterBar';
 import Fab from '../components/Fab';
 import HomeHeader from '../components/HomeHeader';
 import ScreenShell from '../components/ScreenShell';
+import { PRESSED_OPACITY } from '../components/componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 
@@ -198,7 +199,7 @@ export default function HomeScreen() {
         onPress={handleToggleChart}
         accessibilityRole="button"
         accessibilityLabel={labels.a11y_chart_toggle}
-        activeOpacity={0.7}
+        activeOpacity={PRESSED_OPACITY}
       >
         {chartType === CHART_TYPES.donut ? (
           <DonutChart data={activeCategories} total={activeTotal} hidden={isBalanceHidden} />

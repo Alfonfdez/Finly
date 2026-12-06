@@ -5015,3 +5015,9 @@
 - Remove the dead .maestro/flow-debug.yaml legacy debug flow.
 - Test: a rejected load shows the retry state and Retry reloads the comments.
 - Spec 027 loader/failure requirement and criterion, roadmap and harness baseline updated.
+
+[2026-12-06] refactor | FinlyApp/src/utils/dbDates.ts, FinlyApp/src/utils/formatters.ts, FinlyApp/src/database/backup.ts, FinlyApp/src/database/repositories/recurringRepo.ts, FinlyApp/src/components/componentStyles.ts, FinlyApp/src/screens/AllTransactionsScreen.tsx, FinlyApp/src/components/CategoryFilterModal.tsx, FinlyApp/src/components/RecurringStatusChip.tsx, FinlyApp/src/components/RecurringViewChip.tsx, FinlyApp/src/components/TagFilterBar.tsx, FinlyApp/src/components/TagSection.tsx, FinlyApp/src/screens/HomeScreen.tsx, FinlyApp/src/components/CalculatorModal.tsx, FinlyApp/src/components/settings/SettingsPickerRow.tsx, FinlyApp/src/components/CommentInput.tsx, FinlyApp/src/components/calendars/CalendarNavRow.tsx, FinlyApp/src/hooks/useTransactionForm.ts, FinlyApp/src/hooks/useTransactionFilters.ts, FinlyApp/tests/utils/dbDates.test.ts, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- One date implementation: datePart moved to dbDates (re-exported from formatters), dbDayStart delegates to it, and dateOnlyToTimestamp replaces the duplicated date-only padding in backup import and recurring occurrences.
+- New CHIP_BORDER_RADIUS shared by the six chip/tag styles; PRESSED_OPACITY used by the three activeOpacity 0.7 controls; MIN_TOUCH_TARGET replaces the 44s in CommentInput and CalendarNavRow.
+- useTransactionForm scroll delay is a named constant; useTransactionFilters uses stable EMPTY maps and its stale Home comment is fixed.
+- Tests: dateOnlyToTimestamp expansion. Design-system radius line, roadmap and harness baseline updated.

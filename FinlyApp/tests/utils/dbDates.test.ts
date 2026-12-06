@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dbDayEnd, dbDayStart } from '../../src/utils/dbDates';
+import { dateOnlyToTimestamp, dbDayEnd, dbDayStart } from '../../src/utils/dbDates';
 
 describe('dbDayStart', () => {
   it('keeps only the date part of a full timestamp', () => {
@@ -19,5 +19,16 @@ describe('dbDayEnd', () => {
 
   it('expands a date-only value to the last second of the day', () => {
     expect(dbDayEnd('2026-10-31')).toBe('2026-10-31 23:59:59');
+  });
+});
+
+describe('dateOnlyToTimestamp', () => {
+  it('expands a date-only value to midnight', () => {
+    expect(dateOnlyToTimestamp('2026-10-31')).toBe('2026-10-31 00:00:00');
+  });
+
+  it('leaves a full timestamp unchanged', () => {
+    expect(dateOnlyToTimestamp('2026-10-31 14:30:00')).toBe('2026-10-31 14:30:00');
+    expect(dateOnlyToTimestamp('2026-10-31 23:59:59')).toBe('2026-10-31 23:59:59');
   });
 });

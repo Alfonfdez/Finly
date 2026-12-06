@@ -10,6 +10,7 @@ import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import ModalFooter from './ModalFooter';
 import CheckboxRow from './settings/CheckboxRow';
+import { CHIP_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 
@@ -110,7 +111,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: SPACING.md,
     paddingVertical: 6,
-    borderRadius: 16,
+    borderRadius: CHIP_BORDER_RADIUS,
   },
   chipText: {
     fontWeight: '500',

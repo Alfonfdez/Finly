@@ -8,10 +8,21 @@
  * of that day. A full timestamp (the normal format) is left untouched.
  */
 
-export function dbDayStart(value: string): string {
+/** The date part (`YYYY-MM-DD`) of a DB timestamp or a date-only value. */
+export function datePart(value: string): string {
   return value.slice(0, 10);
+}
+
+/** Start of a day for a DB text comparison; a full timestamp keeps its date part. */
+export function dbDayStart(value: string): string {
+  return datePart(value);
 }
 
 export function dbDayEnd(value: string): string {
   return value.length === 10 ? `${value} 23:59:59` : value;
+}
+
+/** A date-only value as a full DB timestamp; a full timestamp is unchanged. */
+export function dateOnlyToTimestamp(value: string): string {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value} 00:00:00` : value;
 }

@@ -12,7 +12,7 @@ import { ariaPressed } from '../utils/accessibility';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import ModalFooter from './ModalFooter';
-import { CONTROL_BORDER_RADIUS } from './componentStyles';
+import { CONTROL_BORDER_RADIUS, CHIP_BORDER_RADIUS } from './componentStyles';
 import ClearButton from './ClearButton';
 import FormSectionHeader from './form/FormSectionHeader';
 import CharCounter from './form/CharCounter';
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
   tag: {
     paddingHorizontal: SPACING.md,
     paddingVertical: 6,
-    borderRadius: 16,
+    borderRadius: CHIP_BORDER_RADIUS,
   },
   tagText: {
     fontWeight: '500',

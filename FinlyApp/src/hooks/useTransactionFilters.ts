@@ -31,17 +31,23 @@ export interface UseTransactionFiltersOptions {
 }
 
 /**
- * Client-side filtering for the transaction lists that already hold their rows
- * (Home / Transactions, whose query is period-bounded). The query state lives in
+ * Client-side filtering for the transaction list that already holds its rows
+ * (`Transactions`, the category/period drill-down). The query state lives in
  * `useTransactionQueryState`, so a paginated screen can reuse it without this
  * second half.
  */
+
+// Stable defaults: the hook compares these maps to decide whether the filtered
+// set must be recomputed, so a fresh `new Map()` on every render would loop.
+const EMPTY_CATEGORIES: Map<number, Category> = new Map();
+const EMPTY_RECURRING_NAMES: Map<number, string> = new Map();
+
 export function useTransactionFilters({
   transactions,
   accounts,
   activeAccount,
-  categoriesById = new Map(),
-  recurringNames = new Map(),
+  categoriesById = EMPTY_CATEGORIES,
+  recurringNames = EMPTY_RECURRING_NAMES,
   tags,
   tagsLoaded = true,
   searchTerm = '',

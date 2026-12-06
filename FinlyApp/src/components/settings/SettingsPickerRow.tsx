@@ -6,7 +6,7 @@ import { useFontSize } from '../../hooks/useFontSize';
 import OptionPickerModal from '../OptionPickerModal';
 import type { Option } from '../SelectorInline';
 import { settingsStyles } from './settingsStyles';
-import { CONTROL_BORDER_RADIUS } from '../componentStyles';
+import { CONTROL_BORDER_RADIUS, PRESSED_OPACITY } from '../componentStyles';
 import type { IconName } from '../../constants/types';
 import { FONT_SIZES } from '../../constants/fontSizes';
 import { SPACING } from '../../constants/spacing';
@@ -45,7 +45,7 @@ export default function SettingsPickerRow<T extends string>({
           onPress={() => setVisible(true)}
           accessibilityRole="button"
           accessibilityLabel={`${label}: ${selectedOption?.label ?? selected}`}
-          activeOpacity={0.7}
+          activeOpacity={PRESSED_OPACITY}
         >
           <Text style={[styles.triggerText, { color: c.text, fontSize: fs(FONT_SIZES.body) }]}>
             {selectedOption?.label ?? selected}

@@ -9,7 +9,7 @@ import { transactionRepository } from '../database';
 import { DEBOUNCE_MS, MAX_COMMENT_LENGTH, MIN_COMMENT_SUGGESTION_LENGTH } from '../constants/types';
 import CharCounter from './form/CharCounter';
 import FormSectionHeader from './form/FormSectionHeader';
-import { CONTROL_BORDER_RADIUS } from './componentStyles';
+import { CONTROL_BORDER_RADIUS, MIN_TOUCH_TARGET } from './componentStyles';
 import { isWeb } from '../utils/platform';
 import { ERROR_PREFIXES, logError, showErrorAlert } from '../utils/errors';
 import { FONT_SIZES } from '../constants/fontSizes';
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   suggestionItem: {
-    minHeight: 44,
+    minHeight: MIN_TOUCH_TARGET,
     justifyContent: 'center',
     paddingHorizontal: SPACING.md,
     paddingVertical: 10,

@@ -5,7 +5,10 @@ import { DAYS_PER_WEEK } from '../constants/calendar';
 import { LANGUAGES, type Language } from './language';
 import { DEFAULT_CURRENCY, getCurrencySymbol } from '../constants/currencies';
 import { BACKUP_FILE_EXTENSION, BACKUP_FILE_PREFIX } from '../constants/backup';
+import { datePart } from './dbDates';
 import type { Config } from '../database/types';
+
+export { datePart };
 
 export const HIDDEN_BALANCE = '•••••';
 
@@ -196,11 +199,6 @@ export function formatDateForDB(date: Date): string {
   return `${y}-${m}-${d} ${h}:${min}:${s}`;
 }
 
-/** The date part (`YYYY-MM-DD`) of a DB timestamp or an ISO string. */
-export function datePart(timestamp: string): string {
-  return timestamp.slice(0, 10);
-}
-
 export function formatDateTimeShort(date: Date, shortMonths: string[]): string {
   const h = String(date.getHours()).padStart(2, '0');
   const min = String(date.getMinutes()).padStart(2, '0');
@@ -212,8 +210,8 @@ export function formatDateTimeShort(date: Date, shortMonths: string[]): string {
 
 export function parseDbDate(value: string): Date {
   if (!/^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}:\d{2}(\.\d{3})?)?$/.test(value)) return new Date(0);
-  const [datePart, timePart] = value.split(' ');
-  const [year, month, day] = datePart.split('-').map(Number);
+  const [dateSegment, timePart] = value.split(' ');
+  const [year, month, day] = dateSegment.split('-').map(Number);
   if (month < 1 || month > 12 || day < 1 || day > 31) return new Date(0);
   if (timePart) {
     // `created_at` has seconds, `updated_at` adds milliseconds (see DB_NOW).

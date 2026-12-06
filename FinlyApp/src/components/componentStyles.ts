@@ -34,6 +34,8 @@ export function modalBoxHeight(windowHeight: number, percent: number = MODAL_SIZ
 
 export const BUTTON_BORDER_RADIUS = 10;
 export const CONTROL_BORDER_RADIUS = 8;
+/** Rounded chip / tag / filter pill corner (filter chips, recurring chips, tags). */
+export const CHIP_BORDER_RADIUS = 16;
 export const ACTION_BUTTON_HEIGHT = 56;
 export const COMPACT_FOOTER_BUTTON_WIDTH = 128;
 export const COMPACT_FOOTER_BUTTON_MAX_WIDTH = '47%' as const;

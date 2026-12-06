@@ -26,6 +26,7 @@ import { CONFIG_NULL_SENTINEL, parseBooleanConfigValue, sanitizeDefaultAccountCo
 import { CONFIG_CODECS, CONFIG_METADATA, DB_KEY_MAP } from './configMetadata';
 import { wipeUserData } from './wipe';
 import { parsePhotoFieldStrict } from '../utils/photoData';
+import { dateOnlyToTimestamp } from '../utils/dbDates';
 import { isImportablePhotoUri } from '../utils/photoUri';
 import {
   FIRST_DAYS,
@@ -147,7 +148,7 @@ function isValidTransactionDate(value: string): boolean {
 
 /** Legacy backups may store the date without a time; the app compares full timestamps. */
 function normalizeTransactionDate(value: string): string {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value} 00:00:00` : value;
+  return dateOnlyToTimestamp(value);
 }
 
 function normalizeSnapshotDates(snapshot: BackupSnapshot): BackupSnapshot {
