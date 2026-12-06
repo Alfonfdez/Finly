@@ -5,14 +5,21 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import type { IconName } from '../constants/types';
 
+export const MODAL_TITLE_ALIGNS = {
+  center: 'center',
+  left: 'left',
+} as const;
+
+export type ModalTitleAlign = (typeof MODAL_TITLE_ALIGNS)[keyof typeof MODAL_TITLE_ALIGNS];
+
 interface Props {
   title: string;
   icon?: IconName;
-  align?: 'center' | 'left';
+  align?: ModalTitleAlign;
   style?: StyleProp<TextStyle>;
 }
 
-export default function ModalTitle({ title, icon, align = 'center', style }: Props) {
+export default function ModalTitle({ title, icon, align = MODAL_TITLE_ALIGNS.center, style }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const size = 18;
