@@ -151,19 +151,23 @@ export function useTransactionPage({
         return;
       }
 
-      let page: Transaction[];
+      // Ask for one extra row to know whether another page exists without a
+      // second query (a full page is not proof: the total can be an exact multiple).
+      const lookAhead = limit + 1;
+      let raw: Transaction[];
       let total: number | null = null;
       if (mode === 'append') {
         // The balance is the whole filtered set; it cannot change while paging it.
-        page = await transactionRepository.list({ ...current, limit, offset });
+        raw = await transactionRepository.list({ ...current, limit: lookAhead, offset });
       } else {
         const result = await Promise.all([
-          transactionRepository.list({ ...current, limit, offset }),
+          transactionRepository.list({ ...current, limit: lookAhead, offset }),
           transactionRepository.netByFilters(current),
         ]);
-        page = result[0];
+        raw = result[0];
         total = result[1];
       }
+      const page = raw.slice(0, limit);
       const tagLinks = await fetchTagLinks(page.map(tx => tx.id));
       if (token !== requestId.current) return;
       const pageTags = buildTagsByTransactionMap(tagLinks);
@@ -178,7 +182,7 @@ export function useTransactionPage({
       ));
       if (total !== null) setBalance(total);
       loadedLimit.current = nextRows.length;
-      setHasMore(page.length === limit);
+      setHasMore(raw.length > limit);
       setError(null);
     } catch (loadError) {
       if (token !== requestId.current) return;
@@ -207,8 +211,9 @@ export function useTransactionPage({
   }, [loadPage, loading, hasMore, pageSize]);
 
   const refresh = useCallback(() => {
-    loadedLimit.current = pageSize;
-    loadFromStart(pageSize, true);
+    // Reload the rows already displayed (e.g. after a delete) instead of
+    // collapsing back to the first page.
+    loadFromStart(Math.max(pageSize, loadedLimit.current), true);
   }, [loadFromStart, pageSize]);
 
   const retry = useCallback(() => {
