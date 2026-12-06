@@ -11,13 +11,17 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useToday } from '../hooks/useToday';
 import { t } from '../i18n';
 import DateIcon from './DateIcon';
-import { BUTTON_BORDER_RADIUS, TOUCH_TARGET_STYLE } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, MIN_TOUCH_TARGET, TOUCH_TARGET_STYLE } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 
 const PERIOD_ARROW_SIZE = 22;
 /** Both side slots share this width, so the date stays centred and the arrows never shift it. */
 const ARROW_SLOT = 76;
+/** The jump and next arrows split the right slot, so both stay inside it. */
+const ARROW_BOX = ARROW_SLOT / 2;
+/** The rest of each 44dp target lives in the surrounding slop (inside the row / its padding). */
+const ARROW_HIT_SLOP = MIN_TOUCH_TARGET - ARROW_BOX;
 
 interface Props {
   period: Period;
@@ -112,8 +116,8 @@ export default function CalendarPicker({
             {showJump && (
               <TouchableOpacity
                 onPress={goToCurrent}
-                style={[styles.jumpButton, TOUCH_TARGET_STYLE]}
-                hitSlop={6}
+                style={[styles.jumpButton, styles.arrowBox]}
+                hitSlop={{ top: 0, bottom: 0, left: ARROW_HIT_SLOP, right: 0 }}
                 accessibilityRole="button"
                 accessibilityLabel={labels.a11y_go_to_current_period}
               >
@@ -129,8 +133,8 @@ export default function CalendarPicker({
             {showNext && (
               <TouchableOpacity
                 onPress={goForward}
-                hitSlop={8}
-                style={TOUCH_TARGET_STYLE}
+                hitSlop={{ top: 0, bottom: 0, left: 0, right: ARROW_HIT_SLOP }}
+                style={styles.arrowBox}
                 accessibilityRole="button"
                 accessibilityLabel={labels.a11y_next_period}
               >
@@ -170,7 +174,6 @@ const styles = StyleSheet.create({
   },
   slotRight: {
     justifyContent: 'flex-end',
-    gap: SPACING.md,
   },
   center: {
     flex: 1,
@@ -191,5 +194,11 @@ const styles = StyleSheet.create({
   text: { fontWeight: '600', textAlign: 'center', flexShrink: 1 },
   rangeText: { flexShrink: 1, minWidth: 0 },
   jumpButton: { flexDirection: 'row', alignItems: 'center' },
+  arrowBox: {
+    width: ARROW_BOX,
+    minHeight: MIN_TOUCH_TARGET,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   jumpOverlap: { marginLeft: -12 },
 });

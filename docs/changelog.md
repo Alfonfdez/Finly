@@ -4985,3 +4985,9 @@
 - Give the category pill and the details actions explicit labels so the Ionicons glyph text does not leak into the accessible name.
 - Update the delete-confirmation tests to take the modal button with getAllByRole(...).at(-1) now that the form Delete button is a button too; add role assertions to the affected suites.
 - Document the accessibility role concept and record the roadmap entry; the touchable-vs-role scan reports zero files.
+
+[2026-12-06] fix | FinlyApp/src/components/CalendarPicker.tsx, FinlyApp/tests/component/CalendarPicker.test.tsx, spec/features/001-home-screen/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- The jump and next period arrows were 44 + gap 12 + 44 = 100dp inside the fixed 76dp side slot, so the group overflowed 24dp into the centred period box (visible with wide labels, stealing taps near the date).
+- Split the slot into two 38dp boxes with no gap; each arrow keeps a 44dp target through a 6dp slop on its outer side (the next one lands in the row padding), and the 12dp visual spacing between chevrons is preserved.
+- Add a CalendarPicker geometry test (boxes fit the slot, 44dp effective targets); the arrow behaviour tests are unchanged.
+- Spec 001 arrow requirement and 44dp criterion; roadmap and harness baseline updated.

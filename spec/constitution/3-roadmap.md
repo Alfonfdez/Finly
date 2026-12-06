@@ -1960,3 +1960,14 @@ Applied 2026-12-06:
 - The touchable-vs-role scan reports zero files. `npm run test:all` green (214 files / 1804 tests).
 
 Spec: none (accessibility attributes only).
+
+## Period arrows inside the side slot
+Status: completed.
+
+Applied 2026-12-06:
+- The right arrow group was `jump (44) + gap 12 + next (44) = 100` inside the fixed 76dp side slot, so it overflowed 24dp to the left, into the centred period box (visible with wide labels and stealing taps near the date).
+- The jump and next now split the slot in two 38dp boxes with no gap and the 12dp glyph spacing preserved visually; each keeps a 44dp target through a 6dp slop on its outer side (left for the jump, right for the next, which lands in the row padding). The date stays centred on the same 76dp slots.
+- Test: the CalendarPicker geometry case asserts the two boxes fit the slot and each reaches 44dp with its slop. The existing next/prev/jump behaviour tests are unchanged.
+- Browser at 375px: slot 283–359, jump 283–321, next 321–359, period box ends at 270 (no overlap); jump/next/prev still navigate. `npm run test:all` green (214 files / 1805 tests).
+
+Spec: `spec/features/001-home-screen/1-spec.md` (arrow requirement + 44dp criterion).
