@@ -19,6 +19,8 @@ appId: com.finly.app
 - tapOn: "Amount input"
 - inputText: "42,50"
 - assertVisible: "42,50"
+# Dismiss the keypad so the category grid and the bottom action stay tappable.
+- hideKeyboard
 # 004 c5: category grid renders the seeded categories; select Groceries
 - tapOn: "Groceries"
 - waitForAnimationToEnd
@@ -37,6 +39,7 @@ appId: com.finly.app
 - tapOn: "Tag name"
 - inputText: "Urgent"
 - waitForAnimationToEnd
+- hideKeyboard
 - tapOn: "Add"
 - waitForAnimationToEnd
 - assertNotVisible: "Add tag"
@@ -49,6 +52,8 @@ appId: com.finly.app
 - tapOn: "Comment input"
 - inputText: "Weekly groceries"
 - waitForAnimationToEnd
+# The form's Add button sits under the keypad; dismiss it before the scroll.
+- hideKeyboard
 # 004 c14: "Add" creates the transaction and returns to Home
 - scrollUntilVisible:
     element:

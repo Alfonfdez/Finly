@@ -1971,3 +1971,15 @@ Applied 2026-12-06:
 - Browser at 375px: slot 283–359, jump 283–321, next 321–359, period box ends at 270 (no overlap); jump/next/prev still navigate. `npm run test:all` green (214 files / 1805 tests).
 
 Spec: `spec/features/001-home-screen/1-spec.md` (arrow requirement + 44dp criterion).
+
+## Maestro device pass and flow hardening
+Status: completed.
+
+Applied 2026-12-06 (build from `develop` after PRs 18–22, installed over the previous APK):
+- Rebuilt and installed the release APK on the Galaxy S24 Ultra (`versionCode 4`, 2.2.1) and ran the whole native suite: **14/14 flows pass** (20m41s).
+- The flows needed their keyboard and stale-label fixes: `hideKeyboard` after the text inputs and before bottom actions (`flow-004/016/017`, `helpers/create-daily-rule`, `forms-standard`); the details flow no longer asserts the OS-localized back label and uses the current `Cancel`/`Delete` confirmation; the category flow uses the scoped presets (`All categories/expenses/income`, `All expenses`) with the fully-selected default; the photo flow uses `Photos`/`Add photo`.
+- The phone's 30 s screen timeout was turning the display off mid-run (false failures with black screenshots); the pass ran with a longer timeout + stay-awake and restored both afterwards.
+- Targeted checks: localized account search (`Cartera` finds the `Alimentación` row in Spanish) and the period arrows (jump `839–938` + next `939–1039` px inside the 76 dp slot, no overlap with the period box ending at `712`; all three arrows navigate).
+- Observed, not addressed: the drawer hamburger (and some header actions) keep the previous language label after a runtime language switch until restart.
+
+Spec: none (test harness only).

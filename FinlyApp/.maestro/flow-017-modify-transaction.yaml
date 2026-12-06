@@ -11,6 +11,7 @@ appId: com.finly.app
 - tapOn: "Amount input"
 - inputText: "42,50"
 - assertVisible: "42,50"
+- hideKeyboard
 - tapOn: "Groceries"
 - waitForAnimationToEnd
 - scrollUntilVisible:
@@ -20,6 +21,7 @@ appId: com.finly.app
 - tapOn: "Comment input"
 - inputText: "Weekly groceries"
 - waitForAnimationToEnd
+- hideKeyboard
 - scrollUntilVisible:
     element:
       text: "Add"
@@ -56,6 +58,7 @@ appId: com.finly.app
 - eraseText
 - inputText: "99,99"
 - assertVisible: "99,99"
+- hideKeyboard
 # 017 c4/c5: change the category to another one visible in the grid (Games)
 - tapOn: "Games"
 - waitForAnimationToEnd
@@ -68,6 +71,7 @@ appId: com.finly.app
 - eraseText
 - inputText: "Commute bus pass"
 - waitForAnimationToEnd
+- hideKeyboard
 # 017 c14: Save updates the transaction and returns to the previous screen
 - scrollUntilVisible:
     element:

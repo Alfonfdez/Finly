@@ -302,6 +302,40 @@ in `.maestro/` was updated, and **all ten then-current flows re-ran PASS on `com
 - Camera capture and gallery picking stay **"not automatable on emulator"**; flow-023 is
   re-verified at the modal/UI level only, as before.
 
+### Phase E — Device pass on the Galaxy S24 Ultra (2026-12-06)
+
+Local release APK built from `develop` (HEAD after PRs 18–22: paged-list hardening, legacy
+date-only ranges, localized account search, remaining button roles, period-arrow fit) with
+`gradlew assembleRelease` (1m07s, JS bundled fresh) and installed over the previous
+debug-signed APK in place via `adb install -r` (`versionCode 4`, 2.2.1; data kept).
+
+- **Screen timeout:** the phone's 30 s display timeout turned the screen off in the middle of
+  long flows, producing false "element not found" failures with black screenshots. Test runs
+  now use `adb shell settings put system screen_off_timeout 1800000` and
+  `adb shell svc power stayon true`, restored to 30 s / off afterwards.
+- **Flow hardening (keyboard + stale labels):**
+  - `hideKeyboard` added after the amount/tag/comment inputs and before the bottom action in
+    `flow-004`, `flow-016`, `flow-017`, `helpers/create-daily-rule` and the recurring section of
+    `flow-forms-standard`; `flow-forms-standard` also dismisses the keypad before each `back`
+    (a `back` with the keypad open only closes it).
+  - `flow-016`: the native back-button label is OS-localized ("Desplazarse hacia arriba" on this
+    phone), so it asserts the screen title only; the delete confirmation is `Cancel` / `Delete`
+    (not `No` / `Yes`) and the dialog button is matched with `rightOf: "Cancel"`.
+  - `flow-021`: the modal shows the scoped presets (`All categories` / `All expenses` /
+    `All income`), opens fully selected, and the expense pill is `All expenses`.
+  - `flow-023`: the section is `Photos` and the add card is `Add photo` (not `Photo`).
+- **Result: 14/14 flows PASS** — flow-smoke, 004, 007, 008, 015, 016, 017, 021, 022, 023,
+  028-recurring, 028-recurring-dirty-form, 028-recurring-hints and forms-standard (20m41s).
+- **Targeted device checks on the same build:**
+  - PR 20: switched the app to Spanish, searched `Cartera` in All transactions — the
+    `Alimentación` row stays and there is no empty state (the stored name is `My Wallet`).
+  - PR 22: month view two periods back — period box right edge `712`, jump `839–938`, next
+    `939–1039` (99 + 100 px = 76 dp, no overlap); jump returns to December, prev re-shows it,
+    next steps to November.
+- **Observed, not addressed:** after switching language at runtime, the drawer hamburger keeps
+  its previous-language label (`Open menu`) until the app restarts; the header search label has
+  the same caveat. Left as a follow-up polish item.
+
 ### CI pipeline — GitHub Actions (2026-08-05)
 
 The local "done" gate (`npm run test:all`) is now enforced automatically on a server:
