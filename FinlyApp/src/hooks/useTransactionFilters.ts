@@ -1,7 +1,8 @@
 import { useState, useMemo, useEffect } from 'react';
 import type { Transaction, Account, Category, Tag } from '../database/types';
-import { SORT_BY, SORT_DIRECTIONS, TYPE_FILTERS, RECURRING_VIEWS, type TransactionTypeFilter, type TransactionSortScope } from '../constants/types';
+import { SORT_BY, SORT_DIRECTIONS, TYPE_FILTERS, RECURRING_VIEWS, DEBOUNCE_MS, type TransactionTypeFilter, type TransactionSortScope } from '../constants/types';
 import { useTransactionQueryState } from './useTransactionQueryState';
+import { useDebouncedValue } from './useDebouncedValue';
 import { transactionRepository } from '../database';
 import { formatDateForDB } from '../utils/formatters';
 import { dbDayEnd, dbDayStart } from '../utils/dbDates';
@@ -19,6 +20,8 @@ export interface UseTransactionFiltersOptions {
   tags?: Tag[];
   tagsLoaded?: boolean;
   searchTerm?: string;
+  /** Delay applied to typing; clearing is immediate. */
+  searchDebounceMs?: number;
   /** UI language: the displayed account/category names depend on it. */
   searchLanguage?: string;
   initialTagIds?: number[];
@@ -51,6 +54,7 @@ export function useTransactionFilters({
   tags,
   tagsLoaded = true,
   searchTerm = '',
+  searchDebounceMs = DEBOUNCE_MS,
   searchLanguage = '',
   initialTagIds = [],
   typeTab,
@@ -79,6 +83,7 @@ export function useTransactionFilters({
   }, [tagsByTransaction]);
   const selectedCategoryIdSet = useMemo(() => new Set(selectedCategoryIds), [selectedCategoryIds]);
   const trimmedSearch = searchTerm.trim();
+  const debouncedSearch = useDebouncedValue(trimmedSearch, searchDebounceMs, value => value === '');
 
   useEffect(() => {
     if (transactions.length === 0) {
@@ -125,7 +130,7 @@ export function useTransactionFilters({
       list = list.filter(tx => matchesTagFilter(localTagIds, tagIdsByTransaction.get(tx.id) ?? []));
     }
 
-    if (trimmedSearch) {
+    if (debouncedSearch) {
       list = list.filter(tx =>
         matchesTransactionSearch(
           tx,
@@ -135,7 +140,7 @@ export function useTransactionFilters({
             account: accountsById.get(tx.account_id),
             recurringName: tx.recurring_rule_id != null ? recurringNames.get(tx.recurring_rule_id) : undefined,
           },
-          trimmedSearch,
+          debouncedSearch,
         ),
       );
     }
@@ -153,7 +158,7 @@ export function useTransactionFilters({
     // `searchLanguage` is not read here (the i18n helpers resolve the display
     // names), but a language change must re-run the match against them.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-filter on language change
-  }, [transactions, selectedAccountId, isTotal, typeTab, selectedCategoryIdSet, periodDates, recurringView, sortBy, sortDirection, localTagIds, tagIdsByTransaction, tagsByTransaction, trimmedSearch, searchLanguage, categoriesById, accountsById, recurringNames]);
+  }, [transactions, selectedAccountId, isTotal, typeTab, selectedCategoryIdSet, periodDates, recurringView, sortBy, sortDirection, localTagIds, tagIdsByTransaction, tagsByTransaction, debouncedSearch, searchLanguage, categoriesById, accountsById, recurringNames]);
 
   const sections = useMemo(() => buildTransactionSections(filtered), [filtered]);
 

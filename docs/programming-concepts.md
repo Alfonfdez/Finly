@@ -1137,7 +1137,7 @@ if (method === 'run') {
 
 ## Debounced value
 **Definition:** A value that lags behind its source until the source stops changing for a given delay.
-**Explanation:** Debouncing avoids doing expensive work on every keystroke. Finly's `useDebouncedValue(value, delay, isImmediate?)` starts at the initial value (an initial search term is not delayed), applies later values after `delay`, and lets an `isImmediate` predicate bypass the wait — the transaction search uses it to clear synchronously. `useTransactionPage` debounces the search term by `DEBOUNCE_MS` (300 ms), so typing does not run the whole filtered query plus the tag lookup per character; `useDebouncedCallback` remains the tool for side effects such as duplicate-name checks.
+**Explanation:** Debouncing avoids doing expensive work on every keystroke. Finly's `useDebouncedValue(value, delay, isImmediate?)` starts at the initial value (an initial search term is not delayed), applies later values after `delay`, and lets an `isImmediate` predicate bypass the wait — the transaction search uses it to clear synchronously. Both transaction lists debounce their search term by `DEBOUNCE_MS` (300 ms): `useTransactionPage` avoids re-querying the filtered set plus the tag lookup per character, and `useTransactionFilters` avoids re-filtering and re-sorting the period-bounded drill-down on every keystroke. `useDebouncedCallback` remains the tool for side effects such as duplicate-name checks.
 **Example:**
 ```tsx
 const term = useDebouncedValue(rawTerm, DEBOUNCE_MS, value => value === '');

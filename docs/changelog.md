@@ -5032,3 +5032,8 @@
 - Extract the shared tagFilterCondition (subqueries, no join) used by buildTransactionConditions and the new aggregate, so a multi-tag transaction is counted once.
 - useTransactionWindow stores the aggregate and applies activeTagIds; useAppFilters is a pure derivation of the active type categories/percentages; AppContext drops the unused transactions/filteredTransactions/tagsByTransaction fields.
 - Home tag breakdown uses all active-type category ids, no longer waiting for the aggregate. Tests: categoryTotals suite (account/Total, date-only bounds, tag modes, no double count) plus rewritten window/filters/context tests.
+
+[2026-12-06] fix | FinlyApp/src/hooks/useTransactionFilters.ts, FinlyApp/tests/hooks/useTransactionFilters.test.tsx, spec/features/014-transactions-screen-from-home/1-spec.md, spec/constitution/3-roadmap.md, docs/programming-concepts.md, docs/harnesses.md
+- Debounce the Transactions drill-down search by DEBOUNCE_MS (300 ms) through useDebouncedValue, so typing no longer re-filters and re-sorts the whole period list on every keystroke; clearing is immediate and the initial term is not delayed.
+- Test: the unfiltered list stays until the delay, filters afterwards and clears instantly; the synchronous search tests pass searchDebounceMs: 0.
+- Record the measured amount-index decision in the roadmap (20k rows: 5.2/15.9 ms, no plan change with the index, so no migration).
