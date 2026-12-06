@@ -5009,3 +5009,9 @@
 - Paging reads one look-ahead row and trims it, so hasMore is exact at page-size multiples and a 100-row set no longer asks for a third empty page; the repository API and page size are unchanged.
 - The client list (useTransactionFilters) breaks equal date/amount ties by id in the same direction as the SQL lists.
 - Tests: exact-multiple paging, refresh-after-delete keeps the window and the sort tie-break; query assertions use the look-ahead limit. Spec 015, roadmap and harness baseline updated.
+
+[2026-12-06] refactor | FinlyApp/src/screens/CommentsScreen.tsx, FinlyApp/tests/screens/CommentsScreen.test.tsx, FinlyApp/.maestro/flow-debug.yaml, spec/features/027-comments-management/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Replace the bespoke Comments focus loader with useFocusLoad: shared list spinner on first load, LoadErrorState + Retry on failure (no alert and no empty-state confusion) and a silent reload after a bulk delete.
+- Remove the dead .maestro/flow-debug.yaml legacy debug flow.
+- Test: a rejected load shows the retry state and Retry reloads the comments.
+- Spec 027 loader/failure requirement and criterion, roadmap and harness baseline updated.

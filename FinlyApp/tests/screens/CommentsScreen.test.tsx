@@ -69,6 +69,20 @@ describe('CommentsScreen', () => {
     expect(view.queryByTestId(TEST_IDS.commentsList)).toBeNull();
   });
 
+  it('shows the retry state when the load fails, and reloads on retry', async () => {
+    getDistinctComments.mockRejectedValueOnce(new Error('boom'));
+    const view = await render(<CommentsScreen />);
+
+    expect(await view.findByText('Try again')).toBeTruthy();
+    expect(view.getByText('Error')).toBeTruthy();
+    expect(view.queryByTestId(TEST_IDS.commentsList)).toBeNull();
+
+    getDistinctComments.mockResolvedValueOnce([{ description: 'Coffee', count: 2, lastUsed: '2026-09-22' }]);
+    await fireEvent.press(view.getByText('Try again'));
+
+    expect(await view.findByText('Coffee')).toBeTruthy();
+  });
+
   it('lists loaded comments with their usage count', async () => {
     getDistinctComments.mockResolvedValue([{ description: 'Coffee', count: 2, lastUsed: '2026-09-22' }]);
     const view = await render(<CommentsScreen />);
