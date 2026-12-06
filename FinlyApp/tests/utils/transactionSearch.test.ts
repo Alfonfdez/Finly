@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { matchesTransactionSearch } from '../../src/utils/transactionSearch';
+import { setLanguage } from '../../src/i18n';
 import type { Transaction, Category } from '../../src/database/types';
 
 function tx(overrides: Partial<Transaction> = {}): Transaction {
@@ -23,6 +24,8 @@ function category(id: number, name: string): Category {
 }
 
 describe('matchesTransactionSearch', () => {
+  afterEach(() => setLanguage('en'));
+
   it('returns true for an empty or whitespace-only query', () => {
     expect(matchesTransactionSearch(tx(), {}, '')).toBe(true);
     expect(matchesTransactionSearch(tx(), {}, '   ')).toBe(true);
@@ -47,9 +50,24 @@ describe('matchesTransactionSearch', () => {
 
   it('matches the account name', () => {
     const t = tx({ account_id: 3 });
-    const ctx = { accountName: 'My Wallet' };
+    const ctx = { account: { id: 3, name: 'My Wallet' } };
     expect(matchesTransactionSearch(t, ctx, 'wallet')).toBe(true);
     expect(matchesTransactionSearch(t, ctx, 'bank')).toBe(false);
+  });
+
+  it('matches the stored English name and the localized default name', () => {
+    setLanguage('es');
+    const t = tx({ account_id: 1 });
+    const ctx = { account: { id: 1, name: 'My Wallet' } };
+    expect(matchesTransactionSearch(t, ctx, 'cartera')).toBe(true);
+    expect(matchesTransactionSearch(t, ctx, 'wallet')).toBe(true);
+  });
+
+  it('matches a custom account name as stored', () => {
+    const t = tx({ account_id: 4 });
+    const ctx = { account: { id: 4, name: 'Vacation fund' } };
+    expect(matchesTransactionSearch(t, ctx, 'vacation')).toBe(true);
+    expect(matchesTransactionSearch(t, ctx, 'wallet')).toBe(false);
   });
 
   it('matches a tag name', () => {
@@ -69,7 +87,7 @@ describe('matchesTransactionSearch', () => {
 
   it('requires every term to match (AND across all fields)', () => {
     const t = tx({ description: 'Lunch at the office' });
-    const ctx = { tags: [{ name: 'Meal' }], accountName: 'Cash' };
+    const ctx = { tags: [{ name: 'Meal' }], account: { id: 2, name: 'Cash' } };
     expect(matchesTransactionSearch(t, ctx, 'lunch meal')).toBe(true);
     expect(matchesTransactionSearch(t, ctx, 'lunch cash')).toBe(true);
     expect(matchesTransactionSearch(t, ctx, 'lunch meal cash')).toBe(true);

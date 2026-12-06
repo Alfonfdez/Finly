@@ -24,6 +24,8 @@ export interface UseTransactionPageOptions {
   categoriesById?: Map<number, Category>;
   accountsById?: Map<number, Account>;
   recurringNames?: Map<number, string>;
+  /** UI language: the displayed account/category names depend on it. */
+  searchLanguage?: string;
   pageSize?: number;
   /** Delay applied to typing; clearing is immediate. */
   searchDebounceMs?: number;
@@ -53,6 +55,7 @@ export function useTransactionPage({
   categoriesById = EMPTY_CATEGORIES,
   accountsById = EMPTY_ACCOUNTS,
   recurringNames = EMPTY_RECURRING_NAMES,
+  searchLanguage = '',
   pageSize = TRANSACTION_PAGE_SIZE,
   searchDebounceMs = DEBOUNCE_MS,
   enabled = true,
@@ -91,15 +94,17 @@ export function useTransactionPage({
   onErrorRef.current = onError;
 
   // The matcher resolves category/account/rule names at match time. A late map
-  // load or a rename must re-run an active search, not leave the old matches.
+  // load, a rename or a language change must re-run an active search, not leave
+  // the old matches.
   const searchContextKey = useMemo(() => {
     if (!term) return '';
     return JSON.stringify([
+      searchLanguage,
       [...categoriesById.values()].map(category => category.name),
       [...accountsById.values()].map(account => account.name),
       [...recurringNames.entries()],
     ]);
-  }, [term, categoriesById, accountsById, recurringNames]);
+  }, [term, searchLanguage, categoriesById, accountsById, recurringNames]);
 
   const fetchTagLinks = useCallback(async (ids: number[]) => (
     ids.length === 0 ? [] : transactionRepository.getTagsByTransactionIds(ids)
@@ -133,7 +138,7 @@ export function useTransactionPage({
           {
             category: categories.get(tx.category_id),
             tags: tagsMap.get(tx.id),
-            accountName: accounts.get(tx.account_id)?.name,
+            account: accounts.get(tx.account_id),
             recurringName: tx.recurring_rule_id != null ? recurring.get(tx.recurring_rule_id) : undefined,
           },
           searchFor,

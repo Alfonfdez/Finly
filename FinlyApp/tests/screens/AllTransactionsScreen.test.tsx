@@ -9,6 +9,7 @@ import type { Account, Category, Transaction } from '../../src/database/types';
 import type { TransactionFilters } from '../../src/database/repositories/transactionRepo';
 import { PERIODS, RECURRING_VIEWS, SORT_BY, SORT_DIRECTIONS } from '../../src/constants/types';
 import { TEST_IDS } from '../../src/constants/testIds';
+import { setLanguage } from '../../src/i18n';
 
 function flattenStyle(style: unknown): Record<string, unknown> {
   const out: Record<string, unknown> = {};
@@ -122,6 +123,7 @@ const category: Category = { id: 1, user_id: 1, name: 'Food', type: 'expense' } 
 describe('AllTransactionsScreen', () => {
   beforeEach(() => {
     resetStub();
+    setLanguage('en');
     store = [];
     list.mockClear();
     netByFilters.mockClear();
@@ -170,6 +172,30 @@ describe('AllTransactionsScreen', () => {
     expect(view.getByText('Wallet')).toBeTruthy();
     expect(view.getByText(/all categories/i)).toBeTruthy();
     expect(view.getByText('No transactions')).toBeTruthy();
+  });
+
+  it('finds transactions by the localized account name', async () => {
+    setLanguage('es');
+    setConfig({ language: 'es' });
+    setAppData({
+      accounts: [{ ...account, name: 'My Wallet' }],
+      activePeriod: PERIODS.custom,
+      customDate: { start: new Date(2026, 0, 1), end: new Date(2026, 0, 31) },
+    });
+    store = [
+      tx(1, { description: 'Coffee' }),
+      tx(2, { description: 'Taxi' }),
+    ];
+    const view = await renderWithHeader();
+    await waitFor(() => expect(view.getByText('Coffee')).toBeTruthy());
+
+    const ue = userEvent.setup();
+    await ue.press(view.getByLabelText('Buscar'));
+    await ue.type(await view.findByPlaceholderText('Buscar transacciones'), 'Cartera');
+
+    // Both rows live in "Mi Cartera": the search keeps them by account name.
+    await waitFor(() => expect(view.getByText('Coffee')).toBeTruthy());
+    expect(view.getByText('Taxi')).toBeTruthy();
   });
 
   it('labels the pill with the applied category selection', async () => {

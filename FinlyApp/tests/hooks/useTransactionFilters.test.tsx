@@ -5,6 +5,7 @@ import type { Transaction, Account, Category, Tag } from '../../src/database/typ
 import { TYPE_FILTERS, SORT_BY, SORT_DIRECTIONS, RECURRING_VIEWS, TRANSACTION_SORT_SCOPES } from '../../src/constants/types';
 import { UNTAGGED_ID } from '../../src/database/helpers';
 import { getConfigStub, resetStub, setConfig } from '../component/helpers/configStub';
+import { setLanguage } from '../../src/i18n';
 
 const getTagsByTransactionIds = vi.fn(async () => [] as { transaction_id: number; tag_id: number; name: string }[]);
 
@@ -71,6 +72,7 @@ describe('useTransactionFilters', () => {
     getTagsByTransactionIds.mockReset();
     getTagsByTransactionIds.mockResolvedValue([]);
     resetStub();
+    setLanguage('en');
   });
 
   it('defaults selectedAccountId to the first non-total account', async () => {
@@ -243,6 +245,20 @@ describe('useTransactionFilters', () => {
       tx(2, { id: 2, category_id: 2, account_id: 3 }),
     ];
     const { result } = await renderAll(transactions, { searchTerm: 'Food' });
+    expect(result.current.filtered.map(t => t.id)).toEqual([1]);
+  });
+
+  it('matches the localized default account name', async () => {
+    setLanguage('es');
+    const transactions = [
+      tx(1, { id: 1, account_id: 1, description: 'Coffee' }),
+      tx(2, { id: 2, account_id: 2, description: 'Coffee' }),
+    ];
+    const { result } = await renderAll(transactions, {
+      accounts: [{ ...account1, name: 'My Wallet' }, account2, totalAccount],
+      searchTerm: 'cartera',
+      searchLanguage: 'es',
+    });
     expect(result.current.filtered.map(t => t.id)).toEqual([1]);
   });
 
