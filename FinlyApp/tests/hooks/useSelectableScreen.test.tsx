@@ -1,9 +1,12 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react-native';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { renderHook, act, cleanup } from '@testing-library/react-native';
 import { useSelectableScreen } from '../../src/hooks/useSelectableScreen';
+import { resetStub, setConfig } from '../component/helpers/configStub';
 
 const mockSetOptions = vi.fn();
 const headerRight = vi.fn(() => null);
+// Stable identity: the hook re-registers when the navigation object changes.
+const navigation = { setOptions: mockSetOptions };
 
 interface Props {
   showHeader: boolean;
@@ -12,7 +15,7 @@ interface Props {
 
 function useHook({ showHeader, selectMode }: Props) {
   useSelectableScreen({
-    navigation: { setOptions: mockSetOptions },
+    navigation,
     showHeader,
     selectMode,
     headerRight,
@@ -25,6 +28,11 @@ describe('useSelectableScreen', () => {
   beforeEach(() => {
     mockSetOptions.mockClear();
     headerRight.mockClear();
+    resetStub();
+  });
+
+  afterEach(() => {
+    cleanup();
   });
 
   it('registers no header right when showHeader is false', async () => {
@@ -50,6 +58,15 @@ describe('useSelectableScreen', () => {
     await act(async () => {
       rerender({ showHeader: true, selectMode: true });
     });
+    expect(mockSetOptions).toHaveBeenCalledTimes(2);
+  });
+
+  it('re-registers the header when the language changes at runtime', async () => {
+    await renderHook(useHook, { initialProps: DEFAULT_PROPS });
+    expect(mockSetOptions).toHaveBeenCalledTimes(1);
+
+    setConfig({ language: 'es' });
+
     expect(mockSetOptions).toHaveBeenCalledTimes(2);
   });
 
