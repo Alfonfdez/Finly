@@ -89,6 +89,25 @@ describe('CalendarPicker fast arrows', () => {
     expect(iso(lastChange(onDateChange))).toBe(iso(dayOffset(0)));
   });
 
+  it('fits the jump and next arrows inside the fixed side slot', async () => {
+    const { view } = await renderPicker(PERIODS.day, dayOffset(-2));
+
+    const jump = view.getByLabelText('Go to the current period');
+    const next = view.getByLabelText('Next period');
+    const jumpStyle = StyleSheet.flatten(jump.props.style);
+    const nextStyle = StyleSheet.flatten(next.props.style);
+    const slotStyle = StyleSheet.flatten(jump.parent?.props.style);
+    const slotWidth = slotStyle.width as number;
+    const jumpHitSlop = jump.props.hitSlop as { left: number };
+    const nextHitSlop = next.props.hitSlop as { right: number };
+
+    // The two arrows split the fixed slot, so nothing overflows into the period box.
+    expect((jumpStyle.width as number) + (nextStyle.width as number)).toBeLessThanOrEqual(slotWidth);
+    // Each keeps a 44dp touch target through the slop on its outer side.
+    expect((jumpStyle.width as number) + jumpHitSlop.left).toBeGreaterThanOrEqual(44);
+    expect((nextStyle.width as number) + nextHitSlop.right).toBeGreaterThanOrEqual(44);
+  });
+
   it('renders no arrows for the custom period', async () => {
     const { view } = await renderPicker(PERIODS.custom, new Date());
 
