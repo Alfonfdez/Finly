@@ -20,8 +20,13 @@ const PERIOD_ARROW_SIZE = 22;
 const ARROW_SLOT = 76;
 /** The jump and next arrows split the right slot, so both stay inside it. */
 const ARROW_BOX = ARROW_SLOT / 2;
-/** The rest of each 44dp target lives in the surrounding slop (inside the row / its padding). */
-const ARROW_HIT_SLOP = MIN_TOUCH_TARGET - ARROW_BOX;
+/**
+ * Web ignores `hitSlop` (react-native-web dropped it), so each arrow's own box
+ * must reach the 44dp target. The negative margin keeps the 38dp layout width:
+ * only the touch area grows, so the slot and the centred date stay put.
+ */
+const ARROW_TOUCH = MIN_TOUCH_TARGET;
+const ARROW_TOUCH_INSET = (ARROW_TOUCH - ARROW_BOX) / 2;
 
 interface Props {
   period: Period;
@@ -117,7 +122,6 @@ export default function CalendarPicker({
               <TouchableOpacity
                 onPress={goToCurrent}
                 style={[styles.jumpButton, styles.arrowBox]}
-                hitSlop={{ top: 0, bottom: 0, left: ARROW_HIT_SLOP, right: 0 }}
                 accessibilityRole="button"
                 accessibilityLabel={labels.a11y_go_to_current_period}
               >
@@ -133,7 +137,6 @@ export default function CalendarPicker({
             {showNext && (
               <TouchableOpacity
                 onPress={goForward}
-                hitSlop={{ top: 0, bottom: 0, left: 0, right: ARROW_HIT_SLOP }}
                 style={styles.arrowBox}
                 accessibilityRole="button"
                 accessibilityLabel={labels.a11y_next_period}
@@ -195,8 +198,9 @@ const styles = StyleSheet.create({
   rangeText: { flexShrink: 1, minWidth: 0 },
   jumpButton: { flexDirection: 'row', alignItems: 'center' },
   arrowBox: {
-    width: ARROW_BOX,
+    width: ARROW_TOUCH,
     minHeight: MIN_TOUCH_TARGET,
+    marginHorizontal: -ARROW_TOUCH_INSET,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -25,6 +25,16 @@ const ICON_SIZE = 22;
 const JUMP_ICON_SIZE = 22;
 const LEFT_SLOT = 66;
 const RIGHT_SLOT = 66;
+/** Visual layout widths; the touch boxes below grow to the 44dp target. */
+const BUTTON_WIDTH = 30;
+const JUMP_BUTTON_WIDTH = 28;
+/**
+ * react-native-web ignores `hitSlop`, so the element box is the hit area. The
+ * negative margins widen the box to 44dp while keeping the visual layout width,
+ * so the centred title and the fixed side slots are unchanged.
+ */
+const BUTTON_TOUCH_INSET = (MIN_TOUCH_TARGET - BUTTON_WIDTH) / 2;
+const JUMP_TOUCH_INSET = (MIN_TOUCH_TARGET - JUMP_BUTTON_WIDTH) / 2;
 
 export default function CalendarNavRow({
   title,
@@ -48,7 +58,6 @@ export default function CalendarNavRow({
           onPress={onPrev}
           style={[styles.button, { opacity: prevDisabled ? DISABLED_OPACITY : 1 }]}
           disabled={prevDisabled}
-          hitSlop={8}
           accessibilityRole="button"
           accessibilityState={{ disabled: prevDisabled }}
           {...ariaStateFrom({ disabled: prevDisabled })}
@@ -72,7 +81,6 @@ export default function CalendarNavRow({
           <TouchableOpacity
             onPress={onJumpToCurrent}
             style={[styles.button, styles.jumpButton]}
-            hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel={jumpLabel ?? labels.a11y_go_to_current_period}
           >
@@ -91,7 +99,6 @@ export default function CalendarNavRow({
           onPress={onNext}
           style={[styles.button, { opacity: nextDisabled ? DISABLED_OPACITY : 1 }]}
           disabled={nextDisabled}
-          hitSlop={8}
           accessibilityRole="button"
           accessibilityState={{ disabled: nextDisabled }}
           {...ariaStateFrom({ disabled: nextDisabled })}
@@ -122,14 +129,16 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   button: {
-    width: 30,
+    width: MIN_TOUCH_TARGET,
     height: MIN_TOUCH_TARGET,
+    marginHorizontal: -BUTTON_TOUCH_INSET,
     alignItems: 'center',
     justifyContent: 'center',
   },
   jumpButton: {
-    width: 28,
+    width: MIN_TOUCH_TARGET,
     height: MIN_TOUCH_TARGET,
+    marginHorizontal: -JUMP_TOUCH_INSET,
     alignItems: 'center',
     justifyContent: 'center',
   },
