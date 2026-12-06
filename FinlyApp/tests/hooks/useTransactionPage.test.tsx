@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react-native';
 import { useTransactionPage } from '../../src/hooks/useTransactionPage';
-import type { Transaction } from '../../src/database/types';
+import type { Account, Category, Transaction } from '../../src/database/types';
 import type { TransactionFilters } from '../../src/database/repositories/transactionRepo';
 import { SORT_BY, SORT_DIRECTIONS, TRANSACTION_PAGE_SIZE } from '../../src/constants/types';
 
@@ -68,6 +68,11 @@ const baseFilters: TransactionFilters = {
   sortDirection: SORT_DIRECTIONS.desc,
 };
 
+const groceries = { id: 7, name: 'Groceries' } as unknown as Category;
+const wallet = { id: 2, name: 'Wallet' } as unknown as Account;
+const categoriesById = new Map<number, Category>([[7, groceries]]);
+const accountsById = new Map<number, Account>([[2, wallet]]);
+
 describe('useTransactionPage', () => {
   beforeEach(() => {
     list.mockReset();
@@ -94,18 +99,23 @@ describe('useTransactionPage', () => {
     expect(result.current.loading).toBe(false);
   });
 
-  it('appends the next page until the list runs out', async () => {
+  it('appends the next page until the list runs out, without re-running the aggregate', async () => {
     const all = rows(120);
     list.mockImplementation(async (q = {}) => pageOf(all, q));
+    netByFilters.mockResolvedValue(500);
 
     const { result } = await renderHook(() => useTransactionPage({ filters: baseFilters }));
     await waitFor(() => expect(result.current.rows).toHaveLength(50));
     expect(result.current.hasMore).toBe(true);
+    expect(result.current.balance).toBe(500);
+    expect(netByFilters).toHaveBeenCalledTimes(1);
 
     await act(async () => { result.current.loadMore(); });
     await waitFor(() => expect(result.current.rows).toHaveLength(100));
     expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 50, offset: 50 }));
     expect(result.current.hasMore).toBe(true);
+    expect(result.current.balance).toBe(500);
+    expect(netByFilters).toHaveBeenCalledTimes(1);
 
     await act(async () => { result.current.loadMore(); });
     await waitFor(() => expect(result.current.rows).toHaveLength(120));
@@ -115,6 +125,7 @@ describe('useTransactionPage', () => {
     // At the end there is nothing left to request.
     await act(async () => { result.current.loadMore(); });
     expect(list).toHaveBeenCalledTimes(3);
+    expect(netByFilters).toHaveBeenCalledTimes(1);
   });
 
   it('replaces the rows and starts at the first page when the filters change', async () => {
@@ -145,6 +156,7 @@ describe('useTransactionPage', () => {
     const { result } = await renderHook(() => useTransactionPage({
       filters: baseFilters,
       searchTerm: 'rent',
+      searchDebounceMs: 0,
     }));
     await waitFor(() => expect(result.current.rows).toHaveLength(1));
 
@@ -166,14 +178,13 @@ describe('useTransactionPage', () => {
     list.mockImplementation(async (q = {}) => pageOf(all, q));
     getTagsByTransactionIds.mockResolvedValue([{ transaction_id: 2, tag_id: 9, name: 'Travel' }]);
 
-    const category = { id: 7, name: 'Groceries' } as never;
-    const wallet = { id: 2, name: 'Wallet' } as never;
     const { result, rerender } = await renderHook(
       (props: { searchTerm: string }) => useTransactionPage({
         filters: baseFilters,
         searchTerm: props.searchTerm,
-        categoriesById: new Map([[7, category as never]]),
-        accountsById: new Map([[2, wallet as never]]),
+        categoriesById,
+        accountsById,
+        searchDebounceMs: 0,
       }),
       { initialProps: { searchTerm: 'groceries' } },
     );
@@ -184,6 +195,28 @@ describe('useTransactionPage', () => {
 
     rerender({ searchTerm: 'travel' });
     await waitFor(() => expect(result.current.rows.map(row => row.id)).toEqual([2]));
+  });
+
+  it('re-runs an active search when the rule names arrive', async () => {
+    const all = [tx(1, { description: 'Auto', recurring_rule_id: 5 })];
+    list.mockImplementation(async (q = {}) => pageOf(all, q));
+
+    const { result, rerender } = await renderHook(
+      (props: { names: Map<number, string> }) => useTransactionPage({
+        filters: baseFilters,
+        searchTerm: 'rent',
+        recurringNames: props.names,
+        searchDebounceMs: 0,
+      }),
+      { initialProps: { names: new Map<number, string>() } },
+    );
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.rows).toHaveLength(0);
+
+    const callsBefore = list.mock.calls.length;
+    rerender({ names: new Map([[5, 'Rent']]) });
+    await waitFor(() => expect(result.current.rows.map(row => row.id)).toEqual([1]));
+    expect(list.mock.calls.length).toBeGreaterThan(callsBefore);
   });
 
   it('sums the matched rows for the balance while searching', async () => {
@@ -197,9 +230,32 @@ describe('useTransactionPage', () => {
     const { result } = await renderHook(() => useTransactionPage({
       filters: baseFilters,
       searchTerm: 'salary',
+      searchDebounceMs: 0,
     }));
     await waitFor(() => expect(result.current.rows).toHaveLength(2));
     expect(result.current.balance).toBe(60);
+  });
+
+  it('debounces a typed search and applies the latest term', async () => {
+    const all = [tx(1, { description: 'Rent' }), tx(2, { description: 'Coffee' })];
+    list.mockImplementation(async (q = {}) => pageOf(all, q));
+
+    const { result, rerender } = await renderHook(
+      (props: { term: string }) => useTransactionPage({
+        filters: baseFilters,
+        searchTerm: props.term,
+        searchDebounceMs: 100,
+      }),
+      { initialProps: { term: '' } },
+    );
+    await waitFor(() => expect(result.current.rows).toHaveLength(2));
+    const callsBefore = list.mock.calls.length;
+
+    rerender({ term: 'ren' });
+    await new Promise(resolve => setTimeout(resolve, 15));
+    expect(list.mock.calls.length).toBe(callsBefore);
+
+    await waitFor(() => expect(result.current.rows.map(row => row.id)).toEqual([1]));
   });
 
   it('fetches the tag links of the loaded rows', async () => {
@@ -252,5 +308,87 @@ describe('useTransactionPage', () => {
     expect(result.current.rows.map(row => row.id)).toEqual([2]);
     // Flush the stale continuation before the next test shares the renderer.
     await act(async () => {});
+  });
+
+  it('keeps the rows when a silent refresh fails', async () => {
+    const all = rows(50);
+    list.mockImplementation(async (q = {}) => pageOf(all, q));
+    const onError = vi.fn();
+
+    const { result } = await renderHook(() => useTransactionPage({ filters: baseFilters, onError }));
+    await waitFor(() => expect(result.current.rows).toHaveLength(50));
+
+    list.mockRejectedValueOnce(new Error('refresh failed'));
+    await act(async () => { result.current.refresh(); });
+    await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
+
+    expect(result.current.error).toBeNull();
+    expect(result.current.rows).toHaveLength(50);
+    expect(result.current.loading).toBe(false);
+  });
+
+  it('shows the error state for a failed first page without alerting', async () => {
+    list.mockRejectedValueOnce(new Error('load failed'));
+    const onError = vi.fn();
+
+    const { result } = await renderHook(() => useTransactionPage({ filters: baseFilters, onError }));
+    await waitFor(() => expect(result.current.error).not.toBeNull());
+
+    expect(onError).not.toHaveBeenCalled();
+    expect(result.current.rows).toHaveLength(0);
+    expect(result.current.loading).toBe(false);
+  });
+
+  it('keeps the rows and alerts when appending fails', async () => {
+    const all = rows(120);
+    list.mockImplementation(async (q = {}) => pageOf(all, q));
+    const onError = vi.fn();
+
+    const { result } = await renderHook(() => useTransactionPage({ filters: baseFilters, onError }));
+    await waitFor(() => expect(result.current.rows).toHaveLength(50));
+
+    list.mockRejectedValueOnce(new Error('page failed'));
+    await act(async () => { result.current.loadMore(); });
+    await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
+
+    expect(result.current.error).toBeNull();
+    expect(result.current.rows).toHaveLength(50);
+    expect(result.current.loadingMore).toBe(false);
+  });
+
+  it('dedupes an overlapping page and keeps paging from the displayed count', async () => {
+    const all = rows(150);
+    list
+      .mockImplementationOnce(async (q = {}) => pageOf(all, q))
+      // Second page overlaps the first ten rows (41..90 instead of 51..100).
+      .mockImplementationOnce(async () => all.slice(40, 90))
+      .mockImplementation(async (q = {}) => pageOf(all, q));
+
+    const { result } = await renderHook(() => useTransactionPage({ filters: baseFilters }));
+    await waitFor(() => expect(result.current.rows).toHaveLength(50));
+
+    await act(async () => { result.current.loadMore(); });
+    await waitFor(() => expect(result.current.rows).toHaveLength(90));
+    expect(new Set(result.current.rows.map(row => row.id)).size).toBe(90);
+
+    await act(async () => { result.current.loadMore(); });
+    await waitFor(() => expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ offset: 90, limit: 50 })));
+    expect(new Set(result.current.rows.map(row => row.id)).size).toBe(result.current.rows.length);
+  });
+
+  it('fetches only once for two load-more events in the same tick', async () => {
+    const all = rows(120);
+    list.mockImplementation(async (q = {}) => pageOf(all, q));
+
+    const { result } = await renderHook(() => useTransactionPage({ filters: baseFilters }));
+    await waitFor(() => expect(result.current.rows).toHaveLength(50));
+    list.mockClear();
+
+    await act(async () => {
+      result.current.loadMore();
+      result.current.loadMore();
+    });
+    await waitFor(() => expect(result.current.rows).toHaveLength(100));
+    expect(list).toHaveBeenCalledTimes(1);
   });
 });
