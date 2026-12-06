@@ -93,7 +93,8 @@ describe('useTransactionPage', () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(list).toHaveBeenCalledWith(expect.objectContaining({
       account_id: 1,
-      limit: TRANSACTION_PAGE_SIZE,
+      // One extra row is the look-ahead that tells whether another page exists.
+      limit: TRANSACTION_PAGE_SIZE + 1,
       offset: 0,
     }));
     expect(result.current.rows.map(row => row.id)).toEqual([1, 2, 3, 4, 5]);
@@ -115,20 +116,37 @@ describe('useTransactionPage', () => {
 
     await act(async () => { result.current.loadMore(); });
     await waitFor(() => expect(result.current.rows).toHaveLength(100));
-    expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 50, offset: 50 }));
+    expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ limit: TRANSACTION_PAGE_SIZE + 1, offset: 50 }));
     expect(result.current.hasMore).toBe(true);
     expect(result.current.balance).toBe(500);
     expect(netByFilters).toHaveBeenCalledTimes(1);
 
     await act(async () => { result.current.loadMore(); });
     await waitFor(() => expect(result.current.rows).toHaveLength(120));
-    expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 50, offset: 100 }));
+    expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ limit: TRANSACTION_PAGE_SIZE + 1, offset: 100 }));
     expect(result.current.hasMore).toBe(false);
 
     // At the end there is nothing left to request.
     await act(async () => { result.current.loadMore(); });
     expect(list).toHaveBeenCalledTimes(3);
     expect(netByFilters).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops at an exact page-size multiple without an extra request', async () => {
+    const all = rows(100);
+    list.mockImplementation(async (q = {}) => pageOf(all, q));
+
+    const { result } = await renderHook(() => useTransactionPage({ filters: baseFilters }));
+    await waitFor(() => expect(result.current.rows).toHaveLength(50));
+    expect(result.current.hasMore).toBe(true);
+
+    await act(async () => { result.current.loadMore(); });
+    await waitFor(() => expect(result.current.rows).toHaveLength(100));
+
+    // The last page was full, but the look-ahead row proved there is no next page.
+    expect(result.current.hasMore).toBe(false);
+    await act(async () => { result.current.loadMore(); });
+    expect(list).toHaveBeenCalledTimes(2);
   });
 
   it('replaces the rows and starts at the first page when the filters change', async () => {
@@ -144,7 +162,7 @@ describe('useTransactionPage', () => {
     await waitFor(() => expect(result.current.rows).toHaveLength(100));
 
     rerender({ ...baseFilters, type: 'income' });
-    await waitFor(() => expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'income', limit: 50, offset: 0 })));
+    await waitFor(() => expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'income', limit: TRANSACTION_PAGE_SIZE + 1, offset: 0 })));
     expect(result.current.rows).toHaveLength(50);
   });
 
@@ -355,6 +373,25 @@ describe('useTransactionPage', () => {
     expect(result.current.loading).toBe(false);
   });
 
+  it('reloads the rows already displayed when refreshing after a delete', async () => {
+    const all = rows(120);
+    list.mockImplementation(async (q = {}) => pageOf(all, q));
+
+    const { result } = await renderHook(() => useTransactionPage({ filters: baseFilters }));
+    await waitFor(() => expect(result.current.rows).toHaveLength(50));
+    await act(async () => { result.current.loadMore(); });
+    await waitFor(() => expect(result.current.rows).toHaveLength(100));
+    await act(async () => { result.current.loadMore(); });
+    await waitFor(() => expect(result.current.rows).toHaveLength(120));
+    list.mockClear();
+
+    await act(async () => { result.current.refresh(); });
+
+    // Not one 50-row page: the 120 displayed rows (plus the look-ahead) are reloaded.
+    await waitFor(() => expect(list).toHaveBeenCalledWith(expect.objectContaining({ limit: 121, offset: 0 })));
+    await waitFor(() => expect(result.current.rows).toHaveLength(120));
+  });
+
   it('shows the error state for a failed first page without alerting', async () => {
     list.mockRejectedValueOnce(new Error('load failed'));
     const onError = vi.fn();
@@ -388,8 +425,8 @@ describe('useTransactionPage', () => {
     const all = rows(150);
     list
       .mockImplementationOnce(async (q = {}) => pageOf(all, q))
-      // Second page overlaps the first ten rows (41..90 instead of 51..100).
-      .mockImplementationOnce(async () => all.slice(40, 90))
+      // Second page overlaps the first ten rows (41..91 instead of 51..101).
+      .mockImplementationOnce(async (q = {}) => all.slice(40, 40 + (q.limit ?? TRANSACTION_PAGE_SIZE)))
       .mockImplementation(async (q = {}) => pageOf(all, q));
 
     const { result } = await renderHook(() => useTransactionPage({ filters: baseFilters }));
@@ -400,7 +437,7 @@ describe('useTransactionPage', () => {
     expect(new Set(result.current.rows.map(row => row.id)).size).toBe(90);
 
     await act(async () => { result.current.loadMore(); });
-    await waitFor(() => expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ offset: 90, limit: 50 })));
+    await waitFor(() => expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ offset: 90, limit: TRANSACTION_PAGE_SIZE + 1 })));
     expect(new Set(result.current.rows.map(row => row.id)).size).toBe(result.current.rows.length);
   });
 

@@ -5003,3 +5003,9 @@
 - useSelectableScreen re-registers the header actions when the language changes, so already-mounted list screens get fresh labels too.
 - Tests: HeaderMenuButton language switch and the useSelectableScreen re-registration (stable navigation fixture); web check switches Spanish/English both ways without reload.
 - Spec 003 runtime-label bullet, roadmap, concepts entry and harness baseline updated.
+
+[2026-12-06] fix | FinlyApp/src/hooks/useTransactionPage.ts, FinlyApp/src/hooks/useTransactionFilters.ts, FinlyApp/tests/hooks/useTransactionPage.test.tsx, FinlyApp/tests/hooks/useTransactionFilters.test.tsx, FinlyApp/tests/screens/AllTransactionsScreen.test.tsx, spec/features/015-all-transactions-screen/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- refresh() after a bulk delete now reloads max(pageSize, loadedLimit) instead of resetting to one page, so a delete no longer collapses a 120-row list to 50.
+- Paging reads one look-ahead row and trims it, so hasMore is exact at page-size multiples and a 100-row set no longer asks for a third empty page; the repository API and page size are unchanged.
+- The client list (useTransactionFilters) breaks equal date/amount ties by id in the same direction as the SQL lists.
+- Tests: exact-multiple paging, refresh-after-delete keeps the window and the sort tie-break; query assertions use the look-ahead limit. Spec 015, roadmap and harness baseline updated.

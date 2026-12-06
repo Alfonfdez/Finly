@@ -7,7 +7,7 @@ import { setConfig, getConfigStub, resetStub } from '../component/helpers/config
 import { formatSignedCurrency, HIDDEN_BALANCE } from '../../src/utils/formatters';
 import type { Account, Category, Transaction } from '../../src/database/types';
 import type { TransactionFilters } from '../../src/database/repositories/transactionRepo';
-import { PERIODS, RECURRING_VIEWS, SORT_BY, SORT_DIRECTIONS } from '../../src/constants/types';
+import { PERIODS, RECURRING_VIEWS, SORT_BY, SORT_DIRECTIONS, TRANSACTION_PAGE_SIZE } from '../../src/constants/types';
 import { TEST_IDS } from '../../src/constants/testIds';
 import { setLanguage } from '../../src/i18n';
 
@@ -380,7 +380,7 @@ describe('AllTransactionsScreen', () => {
     expect(view.getByText('Rent')).toBeTruthy();
   });
 
-  it('requests one 50-row page and balances the whole filtered set', async () => {
+  it('requests the first page with a look-ahead and balances the whole filtered set', async () => {
     store = Array.from({ length: 60 }, (_, index) => tx(index + 1, {
       description: `Row ${index + 1}`,
       date: '2026-01-15 10:00:00',
@@ -395,7 +395,8 @@ describe('AllTransactionsScreen', () => {
     await waitFor(() => expect(view.getByText('Row 60')).toBeTruthy());
 
     const [firstQuery] = list.mock.calls[0] as [TransactionFilters];
-    expect(firstQuery).toMatchObject({ limit: 50, offset: 0, account_id: 1 });
+    // One extra row tells whether a second page exists (the page itself stays 50).
+    expect(firstQuery).toMatchObject({ limit: TRANSACTION_PAGE_SIZE + 1, offset: 0, account_id: 1 });
     expect(firstQuery.start_date).toBe('2026-01-01 00:00:00');
     expect(firstQuery.end_date).toBe('2026-01-31 00:00:00');
 

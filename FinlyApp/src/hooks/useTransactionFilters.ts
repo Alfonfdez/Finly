@@ -135,13 +135,13 @@ export function useTransactionFilters({
     }
 
     const sorted = [...list].sort((a, b) => {
-      if (sortBy === SORT_BY.date) {
-        // Fixed `YYYY-MM-DD HH:MM:SS` strings: lexicographic order is chronological.
-        const diff = a.date.localeCompare(b.date);
-        return sortDirection === SORT_DIRECTIONS.desc ? -diff : diff;
-      }
-      const diff = a.amount - b.amount;
-      return sortDirection === SORT_DIRECTIONS.desc ? -diff : diff;
+      // Fixed `YYYY-MM-DD HH:MM:SS` strings: lexicographic order is chronological.
+      const diff = sortBy === SORT_BY.date ? a.date.localeCompare(b.date) : a.amount - b.amount;
+      if (diff !== 0) return sortDirection === SORT_DIRECTIONS.desc ? -diff : diff;
+      // Same tie-break as the SQL lists (`direction(id)`), so equal rows never
+      // reorder differently between the drill-down and All transactions.
+      const idDiff = a.id - b.id;
+      return sortDirection === SORT_DIRECTIONS.desc ? -idDiff : idDiff;
     });
     return sorted;
     // `searchLanguage` is not read here (the i18n helpers resolve the display

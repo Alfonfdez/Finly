@@ -108,9 +108,9 @@
   - Search text (from the SearchBar).
 - **Grouping by date:** same as 014 (section 4).
 - If there are no transactions matching the filters, an empty state is shown: "No transactions" (multilingual).
-- **Paged loading:** the list loads 50 transactions at a time (`TRANSACTION_PAGE_SIZE`). The account, type, category, period, tag and recurring-view filters plus the sort run in SQL, so every page belongs to the full filtered set. Reaching the end appends the next page and shows a footer spinner while it loads.
+- **Paged loading:** the list loads 50 transactions at a time (`TRANSACTION_PAGE_SIZE`). The account, type, category, period, tag and recurring-view filters plus the sort run in SQL, so every page belongs to the full filtered set. Reaching the end appends the next page and shows a footer spinner while it loads. Each request also reads one look-ahead row, so an exact multiple of the page size does not trigger an extra empty request.
 - **Balance:** the header balance is the SQL aggregate of the whole filtered set, so it is correct before every page has loaded.
-- **Reset:** changing any filter, sort or search returns to the first page; returning to the screen reloads the rows already displayed.
+- **Reset:** changing any filter, sort or search returns to the first page; returning to the screen, or refreshing after a delete, reloads the rows already displayed (the list never collapses to the first page on its own).
 - **Selection scope:** Select all and bulk delete operate on the currently loaded rows.
 
 ### 10. Floating "+" button
@@ -197,6 +197,7 @@
 - [x] A failed load shows the shared error state with a retry action instead of an empty list.
 - [x] A Select all / Deselect all row above the list selects every currently visible transaction in one tap.
 - [x] The first page shows at most 50 transactions; scrolling to the end appends the next page with a footer indicator.
+- [x] Paging is exact at page-size multiples (one look-ahead row avoids an extra empty request), and refreshing after a delete keeps the rows already displayed.
 - [x] Filters and sorting are applied by the query, so every page belongs to the full filtered set.
 - [x] The header balance covers the whole filtered set even before every page has loaded.
 - [x] Changing a filter, sort or search returns the list to the first page.

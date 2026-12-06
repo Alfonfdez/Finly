@@ -300,6 +300,25 @@ describe('useTransactionFilters', () => {
     expect(result.current.filtered.map(t => t.id)).toEqual([2, 1]);
   });
 
+  it('breaks sort ties by id in the active direction, like the SQL lists', async () => {
+    const transactions = [
+      tx(1, { id: 1, amount: 20, date: '2026-01-10 00:00:00', account_id: 3 }),
+      tx(2, { id: 2, amount: 20, date: '2026-01-10 00:00:00', account_id: 3 }),
+    ];
+    const { result } = await renderAll(transactions, {
+      sortScope: TRANSACTION_SORT_SCOPES.allTransactions,
+    });
+
+    // Equal date/amount: the default date desc falls back to id desc.
+    expect(result.current.filtered.map(t => t.id)).toEqual([2, 1]);
+
+    setConfig({ allTransactionsSortBy: SORT_BY.amount, allTransactionsSortDirection: SORT_DIRECTIONS.asc });
+    expect(result.current.filtered.map(t => t.id)).toEqual([1, 2]);
+
+    await update(() => result.current.handleToggleDirection());
+    expect(result.current.filtered.map(t => t.id)).toEqual([2, 1]);
+  });
+
   it('reads and persists the sort preference of its own list', async () => {
     setConfig({ allTransactionsSortBy: SORT_BY.amount, allTransactionsSortDirection: SORT_DIRECTIONS.asc });
     const transactions = [

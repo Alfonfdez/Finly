@@ -1994,3 +1994,15 @@ Applied 2026-12-06:
 - `npm run test:all` green (215 files / 1807 tests).
 
 Spec: `spec/features/003-settings-screen/1-spec.md` (runtime label change includes the header buttons).
+
+## Transaction list consistency
+Status: completed.
+
+Applied 2026-12-06:
+- `useTransactionPage.refresh()` (called after a bulk delete) no longer resets the displayed window: it reloads `max(pageSize, loadedLimit)`, so deleting a row from a 120-row list keeps the loaded rows instead of collapsing to 50. The focus reload already behaved this way.
+- Paging requests one look-ahead row and trims it, so `hasMore` is exact at page-size multiples: a 100-row set now ends after the second page instead of asking for a third empty page. The repository API and the 50-row page size are unchanged.
+- The client list (`useTransactionFilters`, Transactions drill-down) breaks equal date/amount ties by `id` in the same direction as the SQL lists, so equal rows cannot reorder between screens.
+- Tests: exact-multiple paging, refresh-after-delete keeps the window, and the sort tie-break; existing query assertions now expect the look-ahead (`pageSize + 1`).
+- `npm run test:all` green (215 files / 1810 tests).
+
+Spec: `spec/features/015-all-transactions-screen/1-spec.md` (paged loading + reset clarification and criterion).
