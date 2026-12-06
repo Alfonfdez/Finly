@@ -36,6 +36,7 @@
   - `configRepository.get()` applies `sanitizeConfig()`, which validates every key separately and falls back per field to `DEFAULT_CONFIG`.
   - `backup.ts` reads and writes all 9 tables (including recurring rules) in one transaction; imported snapshots are validated before any write (see 025).
   - Dates are stored in TEXT format with the pattern `YYYY-MM-DD HH:MM:SS`.
+  - Date filters are whole-day: the start boundary keeps the date part and a date-only end expands to `23:59:59`, so legacy `YYYY-MM-DD` rows (e.g. upgraded v2.1.0 data) are included on the period's first and last day. The `transactions(date)` index still serves the range.
   - TypeScript type names match those in the code: `User`, `Account`, `Category`, `Transaction`, `Tag`, `TransactionTag`, `Config`.
   - Indexes are created on frequently queried columns to optimize performance.
 
@@ -221,6 +222,7 @@ CREATE UNIQUE INDEX ux_transactions_recurrence ON transactions(recurring_rule_id
   - [x] The `photo` column in transactions stores an optional file URI or data URI (TEXT, nullable) for attached receipt images.
   - [x] `initDatabase()` applies pending migrations from `PRAGMA user_version` up to `SCHEMA_VERSION = 5`, each step once inside a transaction.
   - [x] The `transactions(date)` index (`idx_transactions_date`) is created by migration 005, so paged date-sorted lists do not scan and sort the whole table.
+  - [x] Legacy date-only transactions are included in period lists, totals, breakdowns and client filters on the first and last day of the period.
   - [x] An interrupted wipe is repaired on launch: `ensureSeedData()` re-seeds empty `users`/`accounts`/`categories`/`config` tables with `INSERT OR IGNORE`.
   - [x] Every explicit transaction is serialized through `runExclusiveDb`, and a task never nests a transaction.
   - [x] `sanitizeConfig()` keeps valid fields and resets only the corrupt ones; one bad value never resets the whole configuration.

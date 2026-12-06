@@ -4,6 +4,7 @@ import { SORT_BY, SORT_DIRECTIONS, TYPE_FILTERS, RECURRING_VIEWS, type Transacti
 import { useTransactionQueryState } from './useTransactionQueryState';
 import { transactionRepository } from '../database';
 import { formatDateForDB } from '../utils/formatters';
+import { dbDayEnd, dbDayStart } from '../utils/dbDates';
 import { buildTagsByTransactionMap, type TagsByTransaction } from '../utils/transactionTags';
 import { matchesTransactionSearch } from '../utils/transactionSearch';
 import { matchesTagFilter } from '../utils/tagFilter';
@@ -106,8 +107,8 @@ export function useTransactionFilters({
     }
 
     if (periodDates) {
-      const startStr = formatDateForDB(periodDates.start);
-      const endStr = formatDateForDB(periodDates.end);
+      const startStr = dbDayStart(formatDateForDB(periodDates.start));
+      const endStr = dbDayEnd(formatDateForDB(periodDates.end));
       list = list.filter(t => t.date >= startStr && t.date <= endStr);
     }
 

@@ -1131,3 +1131,12 @@ if (method === 'run') {
 ```tsx
 const term = useDebouncedValue(rawTerm, DEBOUNCE_MS, value => value === '');
 ```
+
+## Date-only vs timestamp text comparison
+**Definition:** Comparing dates stored as text, where a date without a time (`YYYY-MM-DD`) sorts *before* the same day with a time (`YYYY-MM-DD HH:MM:SS`).
+**Explanation:** SQLite compares TEXT values lexicographically. Finly stores `transactions.date` as `YYYY-MM-DD HH:MM:SS`, but legacy v2.1.0 rows (and pre-normalisation backups) can be date-only; `'2026-10-05' >= '2026-10-05 00:00:00'` is false, so the row disappeared from a period starting that day. `src/utils/dbDates.ts` normalizes the comparison boundaries instead of rewriting data: `dbDayStart()` keeps the date part for the start, and `dbDayEnd()` turns a date-only end into `23:59:59` (a full timestamp is untouched). The same helpers are used by the SQL conditions and the client-side filter, and the range remains sargable for `idx_transactions_date`.
+**Example:**
+```ts
+if (filters.start_date) conditions.push(gte(transactions.date, dbDayStart(filters.start_date)));
+if (filters.end_date) conditions.push(lte(transactions.date, dbDayEnd(filters.end_date)));
+```

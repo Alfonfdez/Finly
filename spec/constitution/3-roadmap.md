@@ -1926,3 +1926,15 @@ Applied 2026-12-06:
 - `npm run test:all` green (212 files / 1789 tests).
 
 Spec: none (search semantics and the 50-row page size are unchanged).
+
+## Legacy date-only transaction ranges
+Status: completed.
+
+Applied 2026-12-06:
+- `transactions.date` is TEXT and SQLite compares it lexicographically, so a legacy date-only value (`YYYY-MM-DD`) sorted before the same day at `00:00:00` and was excluded from a period starting that day. Verified directly in SQLite (`'2026-10-05' >= '2026-10-05 00:00:00'` → 0).
+- New `dbDayStart`/`dbDayEnd` helpers normalize the comparison boundaries: the start keeps the date part, and a date-only end expands to `23:59:59`; full timestamps are untouched. No migration and no data rewrite, so the v2.1.0 upgrade rows stay byte-identical and `idx_transactions_date` still serves the range.
+- Applied to the shared `list`/`netByFilters` conditions, `totalByPeriod`, both category/tag breakdown queries and `getCategoryUsageCounts`, plus the client filter used by Home/Transactions.
+- Tests: helper cases, a date-only range suite (list/net/usage/breakdown with rows on the first, middle and last days), the client filter and the real v2.1.0 upgrade path querying its date-only October rows.
+- `npm run test:all` green (214 files / 1799 tests).
+
+Spec: `spec/features/002-db-design/1-spec.md` (whole-day date-filter requirement + acceptance criterion).

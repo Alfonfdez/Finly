@@ -177,6 +177,19 @@ describe('upgrade from a v2.1.0 database (schema 3 -> 5)', () => {
     expect(legacyRows?.n).toBe(4);
   });
 
+  it('lists the legacy date-only rows on the period first day', async () => {
+    await upgrade();
+
+    const { transactionRepo } = await import('../../src/database/repositories/transactionRepo');
+    const rows = await transactionRepo.list({
+      start_date: '2026-10-01 00:00:00',
+      end_date: '2026-10-31 23:59:59',
+    });
+
+    // The v2.1.0 rows are date-only; the first one is dated October 5.
+    expect(rows.map(row => row.id).sort((a, b) => a - b)).toEqual([1, 2, 3]);
+  });
+
   it('leaves every pre-existing row byte-identical', async () => {
     const before = await dumpLegacy(db);
     await upgrade();

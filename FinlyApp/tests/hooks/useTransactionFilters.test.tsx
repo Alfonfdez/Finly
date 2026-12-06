@@ -199,6 +199,18 @@ describe('useTransactionFilters', () => {
     expect(result.current.filtered.map(t => t.id)).toEqual([1]);
   });
 
+  it('includes a legacy date-only transaction on the first day of the period', async () => {
+    const transactions = [
+      tx(1, { id: 1, date: '2026-01-01', account_id: 3 }),
+      tx(2, { id: 2, date: '2026-01-15 10:00:00', account_id: 3 }),
+      tx(3, { id: 3, date: '2026-02-01', account_id: 3 }),
+    ];
+    const { result } = await renderAll(transactions, {
+      periodDates: { start: new Date(2026, 0, 1), end: new Date(2026, 0, 31) },
+    });
+    expect(result.current.filtered.map(t => t.id).sort()).toEqual([1, 2]);
+  });
+
   it('filters by a tag, including the untagged pseudo-tag', async () => {
     const transactions = [
       tx(1, { id: 1, account_id: 3 }),
