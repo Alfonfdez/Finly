@@ -4959,3 +4959,11 @@
 [2026-12-06] fix | FinlyApp/src/navigation/AppNavigator.tsx, FinlyApp/src/components/ModalTitle.tsx, FinlyApp/tests/component/ModalTitle.test.tsx
 - Device testing on Android 17 showed the native navigation and modal titles still included the icon glyph in their text, so TalkBack (and Maestro) could not read the title. HeaderTitle and ModalTitle now set an explicit accessibilityLabel; the visible layout is unchanged.
 - New ModalTitle test for the clean heading label with and without an icon.
+
+[2026-12-06] fix | FinlyApp/src/hooks/useDebouncedValue.ts, FinlyApp/src/hooks/useTransactionPage.ts, FinlyApp/tests/hooks/useDebouncedValue.test.tsx, FinlyApp/tests/hooks/useTransactionPage.test.tsx, docs/programming-concepts.md, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Debounce the transaction search term (300 ms, immediate clear) so typing no longer runs the full filtered query plus tag lookup per keystroke; new useDebouncedValue hook.
+- Re-run an active search when the category/account/recurring-rule name maps arrive or change, so late rule names and renames are matched.
+- Fetch the balance aggregate only on the first page / filter change, not on every appended page.
+- Keep the loaded rows when a silent refresh fails (alert only); page-0/filter failures keep the error state; append failures alert without hiding the list.
+- Dedupe appended rows and ignore a second onEndReached or a load-more during a replace.
+- Tests: debounce hook, late name maps, one aggregate across pages, silent/first/append failures, overlapping pages and duplicate load-more.

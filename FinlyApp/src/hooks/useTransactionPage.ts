@@ -1,13 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { transactionRepository } from '../database';
 import type { TransactionFilters } from '../database/repositories/transactionRepo';
 import type { Account, Category, Transaction } from '../database/types';
-import { TRANSACTION_PAGE_SIZE } from '../constants/types';
+import { DEBOUNCE_MS, TRANSACTION_PAGE_SIZE } from '../constants/types';
 import { buildTagsByTransactionMap, type TagsByTransaction } from '../utils/transactionTags';
 import { matchesTransactionSearch } from '../utils/transactionSearch';
 import { netTransactionTotal } from '../utils/calculator';
 import { ERROR_PREFIXES, logError } from '../utils/errors';
+import { useDebouncedValue } from './useDebouncedValue';
+
+// Stable defaults: the hook compares these maps to know when a search must be
+// re-run, so a fresh `new Map()` on every render would loop.
+const EMPTY_CATEGORIES: Map<number, Category> = new Map();
+const EMPTY_ACCOUNTS: Map<number, Account> = new Map();
+const EMPTY_RECURRING_NAMES: Map<number, string> = new Map();
 
 export interface UseTransactionPageOptions {
   /** SQL filters, including the sort; `limit`/`offset` are managed here. */
@@ -18,6 +25,8 @@ export interface UseTransactionPageOptions {
   accountsById?: Map<number, Account>;
   recurringNames?: Map<number, string>;
   pageSize?: number;
+  /** Delay applied to typing; clearing is immediate. */
+  searchDebounceMs?: number;
   /** Skip fetching until the app data (accounts, config) is ready. */
   enabled?: boolean;
   onError?: () => void;
@@ -41,10 +50,11 @@ interface PageLoad {
 export function useTransactionPage({
   filters,
   searchTerm = '',
-  categoriesById = new Map(),
-  accountsById = new Map(),
-  recurringNames = new Map(),
+  categoriesById = EMPTY_CATEGORIES,
+  accountsById = EMPTY_ACCOUNTS,
+  recurringNames = EMPTY_RECURRING_NAMES,
   pageSize = TRANSACTION_PAGE_SIZE,
+  searchDebounceMs = DEBOUNCE_MS,
   enabled = true,
   onError,
 }: UseTransactionPageOptions) {
@@ -57,23 +67,39 @@ export function useTransactionPage({
   const [error, setError] = useState<unknown | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
-  const term = searchTerm.trim();
+  const rawTerm = searchTerm.trim();
+  const term = useDebouncedValue(rawTerm, searchDebounceMs, value => value === '');
   const requestId = useRef(0);
   const rowsRef = useRef<Transaction[]>([]);
   const loadedLimit = useRef(pageSize);
   const filtersRef = useRef(filters);
+  const rawTermRef = useRef(rawTerm);
   const termRef = useRef(term);
   const categoriesRef = useRef(categoriesById);
   const accountsRef = useRef(accountsById);
   const recurringRef = useRef(recurringNames);
   const onErrorRef = useRef(onError);
+  const loadingMoreRef = useRef(false);
+  const replacingRef = useRef(false);
   rowsRef.current = rows;
   filtersRef.current = filters;
+  rawTermRef.current = rawTerm;
   termRef.current = term;
   categoriesRef.current = categoriesById;
   accountsRef.current = accountsById;
   recurringRef.current = recurringNames;
   onErrorRef.current = onError;
+
+  // The matcher resolves category/account/rule names at match time. A late map
+  // load or a rename must re-run an active search, not leave the old matches.
+  const searchContextKey = useMemo(() => {
+    if (!term) return '';
+    return JSON.stringify([
+      [...categoriesById.values()].map(category => category.name),
+      [...accountsById.values()].map(account => account.name),
+      [...recurringNames.entries()],
+    ]);
+  }, [term, categoriesById, accountsById, recurringNames]);
 
   const fetchTagLinks = useCallback(async (ids: number[]) => (
     ids.length === 0 ? [] : transactionRepository.getTagsByTransactionIds(ids)
@@ -81,8 +107,13 @@ export function useTransactionPage({
 
   const loadPage = useCallback(async ({ offset, limit, mode, silent }: PageLoad) => {
     const token = ++requestId.current;
-    if (mode === 'append') setLoadingMore(true);
-    else if (!silent) setLoading(true);
+    if (mode === 'replace') replacingRef.current = true;
+    if (mode === 'append') {
+      loadingMoreRef.current = true;
+      setLoadingMore(true);
+    } else if (!silent) {
+      setLoading(true);
+    }
 
     try {
       const searchFor = termRef.current;
@@ -115,27 +146,45 @@ export function useTransactionPage({
         return;
       }
 
-      const [page, total] = await Promise.all([
-        transactionRepository.list({ ...current, limit, offset }),
-        transactionRepository.netByFilters(current),
-      ]);
+      let page: Transaction[];
+      let total: number | null = null;
+      if (mode === 'append') {
+        // The balance is the whole filtered set; it cannot change while paging it.
+        page = await transactionRepository.list({ ...current, limit, offset });
+      } else {
+        const result = await Promise.all([
+          transactionRepository.list({ ...current, limit, offset }),
+          transactionRepository.netByFilters(current),
+        ]);
+        page = result[0];
+        total = result[1];
+      }
       const tagLinks = await fetchTagLinks(page.map(tx => tx.id));
       if (token !== requestId.current) return;
       const pageTags = buildTagsByTransactionMap(tagLinks);
-      setRows(previous => (mode === 'append' ? [...previous, ...page] : page));
+      const previousRows = mode === 'append' ? rowsRef.current : [];
+      const seen = new Set(previousRows.map(row => row.id));
+      const nextRows = mode === 'append'
+        ? [...previousRows, ...page.filter(row => !seen.has(row.id))]
+        : page;
+      setRows(nextRows);
       setTagsByTransaction(previous => (
         mode === 'append' ? new Map([...previous, ...pageTags]) : pageTags
       ));
-      setBalance(total);
-      loadedLimit.current = offset + page.length;
+      if (total !== null) setBalance(total);
+      loadedLimit.current = nextRows.length;
       setHasMore(page.length === limit);
       setError(null);
     } catch (loadError) {
       if (token !== requestId.current) return;
       logError(ERROR_PREFIXES.transactionPage, loadError);
-      if (mode === 'replace') setError(loadError);
-      onErrorRef.current?.();
+      // A silent refresh must keep the rows already on screen; only a page-0 or
+      // filter load owns the fatal error state.
+      if (mode === 'replace' && !silent) setError(loadError);
+      else onErrorRef.current?.();
     } finally {
+      if (mode === 'append') loadingMoreRef.current = false;
+      if (mode === 'replace' && token === requestId.current) replacingRef.current = false;
       if (token === requestId.current) {
         setLoading(false);
         setLoadingMore(false);
@@ -148,9 +197,9 @@ export function useTransactionPage({
   }, [loadPage]);
 
   const loadMore = useCallback(() => {
-    if (loading || loadingMore || !hasMore || termRef.current) return;
+    if (loading || loadingMoreRef.current || replacingRef.current || !hasMore || rawTermRef.current) return;
     void loadPage({ offset: rowsRef.current.length, limit: pageSize, mode: 'append', silent: false });
-  }, [loadPage, loading, loadingMore, hasMore, pageSize]);
+  }, [loadPage, loading, hasMore, pageSize]);
 
   const refresh = useCallback(() => {
     loadedLimit.current = pageSize;
@@ -168,7 +217,7 @@ export function useTransactionPage({
   // position survives.
   const queryKey = JSON.stringify(filters);
   const modeKey = term ? 'search' : 'page';
-  const reload = `${queryKey}|${modeKey}`;
+  const reload = `${queryKey}|${modeKey}|${searchContextKey}`;
   const lastReload = useRef(reload);
   useEffect(() => {
     if (!enabled) return;

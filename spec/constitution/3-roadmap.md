@@ -1912,3 +1912,17 @@ Applied 2026-12-05:
 - **Device pass (Galaxy S24 Ultra, Android 17, local release APK):** the APK upgraded the installed 2.2.1 in place (schema 4 → 5) with data intact. The native navigation and modal titles still merged the icon glyph into their text (`<glyph>. Add transaction`), so TalkBack and Maestro could not read the title; `HeaderTitle` and `ModalTitle` now set an explicit `accessibilityLabel` and a `ModalTitle` test covers it. Device checks: Maestro smoke/add/modify flows pass, 81-transaction import + pagination (50 + 31, select-all `81 elementos`, aggregate balance), 1 200-row import + full-set search (`1200 elementos`, chunked tag lookup) and restore of the original backup.
 
 Spec: none (accessibility attributes only). The staged audit queue is complete; next step is a release (version bump + EAS build) when requested.
+
+## Transaction paging robustness
+Status: completed.
+
+Applied 2026-12-06:
+- **Debounced search:** `useTransactionPage` now debounces the typed term (300 ms, `DEBOUNCE_MS`) and clears immediately; typing no longer runs the whole filtered query plus the tag lookup on every keystroke. A new `useDebouncedValue` hook backs it.
+- **Search context:** an active search re-runs when the category/account/recurring-rule name maps arrive or change (a search-context key), so searching by a rule name before the names load or after a rename now finds the rows.
+- **Aggregate once:** appending a page no longer repeats `netByFilters`; the balance is fetched on the first page / filter change and kept while paging.
+- **Silent failures:** a failed silent focus/delete refresh keeps the loaded rows and only alerts; a page-0/filter failure owns the error state; an append failure alerts without hiding the list.
+- **Robust appends:** appended rows are deduped by id, and a second `onEndReached` in the same tick (or while a silent replace is in flight) is ignored.
+- Tests: `useDebouncedValue` suite plus page-hook cases for debounce, late name maps, one aggregate across pages, silent/first/append failures, overlapping pages and duplicate load-more.
+- `npm run test:all` green (212 files / 1789 tests).
+
+Spec: none (search semantics and the 50-row page size are unchanged).
