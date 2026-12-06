@@ -1143,6 +1143,15 @@ if (method === 'run') {
 const term = useDebouncedValue(rawTerm, DEBOUNCE_MS, value => value === '');
 ```
 
+## Unicode normalization for search
+**Definition:** Converting both the query and the text being searched to a canonical, accent-free form before comparing them.
+**Explanation:** Case folding alone is not enough in a nine-language app: `alimentacion` would miss `Alimentación`, `cafe` would miss `Café` and `strasse` would miss `Straße`. `normalizeSearchText` lowercases the text, applies `String.prototype.normalize('NFD')` and strips the combining marks in `U+0300–U+036F`, so every accented Latin letter folds to its base; ligatures that do not decompose are mapped explicitly (`ß → ss`, `œ → oe`, `æ → ae`, `ø → o`). `searchTerms` normalizes each term and `matchesAllTerms` normalizes every haystack, so all client-side search boxes share the same behaviour without touching their call sites. The only caveat is the SQL comment autocomplete (`searchComments`, `LIKE`), which remains accent-sensitive until a normalized column is added.
+**Example:**
+```ts
+normalizeSearchText('Straße Cœur Café'); // 'strasse coeur cafe'
+matchesAllTerms('alimentacion', 'Alimentación'); // true
+```
+
 ## Date-only vs timestamp text comparison
 **Definition:** Comparing dates stored as text, where a date without a time (`YYYY-MM-DD`) sorts *before* the same day with a time (`YYYY-MM-DD HH:MM:SS`).
 **Explanation:** SQLite compares TEXT values lexicographically. Finly stores `transactions.date` as `YYYY-MM-DD HH:MM:SS`, but legacy v2.1.0 rows (and pre-normalisation backups) can be date-only; `'2026-10-05' >= '2026-10-05 00:00:00'` is false, so the row disappeared from a period starting that day. `src/utils/dbDates.ts` normalizes the comparison boundaries instead of rewriting data: `dbDayStart()` keeps the date part for the start, and `dbDayEnd()` turns a date-only end into `23:59:59` (a full timestamp is untouched). The same helpers are used by the SQL conditions and the client-side filter, and the range remains sargable for `idx_transactions_date`.

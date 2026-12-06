@@ -37,6 +37,15 @@ describe('matchesTransactionSearch', () => {
     expect(matchesTransactionSearch(t, {}, 'CAFÉ')).toBe(true);
   });
 
+  it('matches accented text without typing the accents', () => {
+    const t = tx({ description: 'Café Central', category_id: 6 });
+    expect(matchesTransactionSearch(t, {}, 'cafe')).toBe(true);
+
+    const ctx = { category: category(6, 'Alimentación'), tags: [{ name: 'Campaña' }] };
+    expect(matchesTransactionSearch(t, ctx, 'alimentacion')).toBe(true);
+    expect(matchesTransactionSearch(t, ctx, 'campana')).toBe(true);
+  });
+
   it('matches a null description as empty text', () => {
     expect(matchesTransactionSearch(tx({ description: null }), {}, 'coffee')).toBe(false);
   });

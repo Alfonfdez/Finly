@@ -43,7 +43,7 @@ Screen accessible from the Drawer (hamburger menu) that displays all existing ca
 - When active, a `SearchBar` appears below the tabs with placeholder "Search category" (multilingual, reuse `add_cat_search`).
 - To the right of the input, an "x" button closes the search and restores the full grid.
 - Search filters the categories of the currently active type (expense/income) client-side.
-- Matching is case-insensitive and by characters contained in the category's display name in the current language (via `getDisplayCategoryName`), so default categories are searchable by their translated name in the active language only. Multi-word terms must all be contained in the name.
+- Matching is case- and accent-insensitive and by characters contained in the category's display name in the current language (via `getDisplayCategoryName`), so default categories are searchable by their translated name in the active language only. Multi-word terms must all be contained in the name.
 - When a search returns no results, the empty state shows a search icon + "No results found" (reuse `add_cat_no_results`).
 
 ### 6. Tile usage count and sort

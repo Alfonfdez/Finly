@@ -5,6 +5,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useDebouncedCallback } from '../hooks/useDebouncedCallback';
 import { t } from '../i18n';
+import { matchesAllTerms } from '../utils/search';
 import type { Tag } from '../database/types';
 import { DEBOUNCE_MS, FOOTER_LAYOUTS, MAX_TAG_NAME_LENGTH, MAX_TAGS } from '../constants/types';
 import { countAtLimit } from '../utils/limits';
@@ -37,7 +38,7 @@ export default function TagSection({ tags, selectedTags, onToggle, onCreate }: P
   const labels = t();
 
   const filteredTags = useMemo(() => tags.filter(tag =>
-    tag.name.toLowerCase().includes(search.toLowerCase()),
+    matchesAllTerms(search, tag.name),
   ), [tags, search]);
 
   const checkDuplicate = useCallback((value: string) => {

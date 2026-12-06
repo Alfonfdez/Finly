@@ -32,7 +32,7 @@
 
 - `SearchBar` component at the top (same as AddCategoryScreen).
 - Placeholder: "Search category" (multilingual, reuse `add_cat_search`).
-- Filters categories by name (case-insensitive substring match).
+- Filters categories by name (case- and accent-insensitive substring match).
 - When search is active and returns no results, show empty state with search icon + "No results found" text.
 
 ### 4. Preset chips
