@@ -12,6 +12,11 @@ appId: com.finly.app
 - assertVisible: "New recurring rule"
 - tapOn: "Amount input"
 - inputText: "7"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: "Groceries"
+    direction: DOWN
 - tapOn: "Groceries"
 - scrollUntilVisible:
     element:

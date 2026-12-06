@@ -4991,3 +4991,9 @@
 - Split the slot into two 38dp boxes with no gap; each arrow keeps a 44dp target through a 6dp slop on its outer side (the next one lands in the row padding), and the 12dp visual spacing between chevrons is preserved.
 - Add a CalendarPicker geometry test (boxes fit the slot, 44dp effective targets); the arrow behaviour tests are unchanged.
 - Spec 001 arrow requirement and 44dp criterion; roadmap and harness baseline updated.
+
+[2026-12-06] test | FinlyApp/.maestro/flow-004-add-transaction.yaml, FinlyApp/.maestro/flow-016-transaction-details.yaml, FinlyApp/.maestro/flow-017-modify-transaction.yaml, FinlyApp/.maestro/flow-021-category-filter.yaml, FinlyApp/.maestro/flow-023-photo-attachment.yaml, FinlyApp/.maestro/flow-forms-standard.yaml, FinlyApp/.maestro/helpers/create-daily-rule.yaml, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add permanent hideKeyboard steps after the amount/tag/comment inputs and before the bottom actions (flow-004/016/017, create-daily-rule, forms-standard) and dismiss the keypad before back in forms-standard.
+- Update stale device selectors: details confirmation is Cancel/Delete (dialog button matched rightOf Cancel) and the OS-localized back label is no longer asserted; the category modal uses the scoped presets (All categories/expenses/income, All expenses) with its fully-selected default; the photo section is Photos and the add card is Add photo.
+- Device pass on the Galaxy S24 Ultra with the release APK built from develop: 14/14 Maestro flows pass (20m41s). The phone 30s screen timeout turned the display off mid-run, so the pass used a longer timeout + stay-awake (restored afterwards).
+- Targeted checks: Spanish account-name search (Cartera) keeps the row; period arrows measured inside the 76dp slot without overlapping the period box and all three navigate. Harness doc and roadmap updated.

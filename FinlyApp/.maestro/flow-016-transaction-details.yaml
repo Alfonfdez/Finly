@@ -11,6 +11,7 @@ appId: com.finly.app
 - tapOn: "Amount input"
 - inputText: "42,50"
 - assertVisible: "42,50"
+- hideKeyboard
 - tapOn: "Groceries"
 - waitForAnimationToEnd
 - scrollUntilVisible:
@@ -22,6 +23,7 @@ appId: com.finly.app
 - tapOn: "Tag name"
 - inputText: "Urgent"
 - waitForAnimationToEnd
+- hideKeyboard
 - tapOn: "Add"
 - waitForAnimationToEnd
 - assertNotVisible: "Add tag"
@@ -33,6 +35,7 @@ appId: com.finly.app
 - tapOn: "Comment input"
 - inputText: "Weekly groceries"
 - waitForAnimationToEnd
+- hideKeyboard
 - scrollUntilVisible:
     element:
       text: "Add"
@@ -47,8 +50,8 @@ appId: com.finly.app
 - waitForAnimationToEnd
 - tapOn: "Groceries"
 - waitForAnimationToEnd
-# 016 c2/c3: header with back arrow and title
-- assertVisible: "Navigate up"
+# 016 c2/c3: header with the title (the native back button's label is
+# OS-localized, so assert the app-provided title only; `back` exercises it below)
 - assertVisible: "Transaction details"
 # 016 c2: data card rows
 - assertVisible: "Amount"
@@ -72,17 +75,20 @@ appId: com.finly.app
 - back
 - waitForAnimationToEnd
 - assertVisible: "Transaction details"
-# 016 c5: Delete -> confirmation modal; "No" keeps the transaction
+# 016 c5: Delete -> confirmation modal; Cancel keeps the transaction
 - tapOn: "Delete"
 - waitForAnimationToEnd
 - assertVisible: "Delete this transaction?"
-- tapOn: "No"
+- tapOn: "Cancel"
 - waitForAnimationToEnd
 - assertVisible: "Transaction details"
-# 016 c5: confirming "Yes" deletes the transaction and returns to the list
+# 016 c5: confirming Delete deletes the transaction and returns to the list
 - tapOn: "Delete"
 - waitForAnimationToEnd
-- tapOn: "Yes"
+# The dialog's Delete sits to the right of its Cancel (the screen's Delete is behind it)
+- tapOn:
+    text: "Delete"
+    rightOf: "Cancel"
 - waitForAnimationToEnd
 - assertVisible: "All transactions"
 - assertVisible: "No transactions"
