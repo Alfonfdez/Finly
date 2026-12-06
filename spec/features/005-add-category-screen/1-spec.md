@@ -28,7 +28,7 @@ Screen accessible from the "More" button in the categories section of `AddTransa
 
 **Search Logic:**
 - Search is by characters contained in the category name.
-- Case-insensitive.
+- Case- and accent-insensitive.
 - Example: typing "d" shows all categories containing the letter "d" in their name.
 - Example: typing "du" shows only categories containing both letters "d" and "u" (in any order).
 - If there are no matches, a "search not found" icon is shown with the text "Nothing found" (multilingual).
@@ -75,7 +75,7 @@ Screen accessible from the "More" button in the categories section of `AddTransa
 - [x] Only categories of the active type (expense or income) are displayed.
 - [x] The header shows a search icon when there is more than one category and hides it otherwise.
 - [x] Pressing the search icon reveals and focuses the input below the title; pressing it again closes the search.
-- [x] Search filters categories by characters contained in the name (case-insensitive).
+- [x] Search filters categories by characters contained in the name (case- and accent-insensitive).
 - [x] If there are no matches, a "search not found" icon + "Nothing found" is displayed.
 - [x] The "x" button clears and closes the search without selecting a category.
 - [x] A counter shows the active type total out of the maximum.

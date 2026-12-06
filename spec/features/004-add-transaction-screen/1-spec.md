@@ -113,7 +113,7 @@ Screen accessible from the Home "+" button that allows the user to record a new 
 - Title: "Tags" (multilingual).
 - To the right of the title, a search button that shows/hides a search line below.
 - **Search line**: text input with placeholder "Search and create tags" (multilingual) and an "x" button to the right to close without creating or selecting.
-- Below the search, the existing tag buttons for selection.
+- Below the search, the existing tag buttons for selection, filtered by the typed text (case- and accent-insensitive).
 - To the right, a "+ Add tag" button (multilingual) that opens a modal:
 
 **"Add tag" modal:**

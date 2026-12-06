@@ -2072,3 +2072,14 @@ Applied 2026-12-06:
 - Decision: no migration 006 and no schema bump; the date index plus paging is enough at realistic sizes. Revisit only if a real dataset shows amount sorting as a bottleneck.
 
 Spec: none.
+
+## Accent-insensitive search
+Status: completed.
+
+Applied 2026-12-06:
+- New `normalizeSearchText` in `src/utils/search.ts`: lowercase, `NFD` decomposition + strip of the `U+0300–U+036F` combining marks, plus an explicit ligature map (`ß → ss`, `æ → ae`, `œ → oe`, `ø → o`). `searchTerms` and `matchesAllTerms` normalize both sides, so every client-side search box inherits the behaviour.
+- Wired the two places that filtered with raw `toLowerCase().includes`: the tag picker (`TagSection`) and the option picker (`OptionPickerModal`, used by Settings). Transaction/account search, Categories/Add category, the category filter modal, Tags, Comments and Recurring already go through the shared matcher.
+- Specs updated to "case- and accent-insensitive" for 004, 005, 008, 011, 014, 015, 018, 019, 021, 027 and 028. The SQL comment autocomplete (`searchComments` + `LIKE`) stays accent-sensitive and is documented as the known limitation.
+- Tests: accent/ligature folding in `searchTerms` and `matchesAllTerms`, accented matches in the transaction search and `useSearchFilter`, and an accented label in `OptionPickerModal`. `npm run test:all` green (216 files / 1829 tests).
+
+Spec: `spec/features/014-transactions-screen-from-home/1-spec.md` and `spec/features/015-all-transactions-screen/1-spec.md` (case- and accent-insensitive search requirement + criterion; sibling list specs updated in place).

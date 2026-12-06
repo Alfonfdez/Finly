@@ -42,7 +42,7 @@
 
 - The header has a search icon (search-outline) toggle, same as the Tags/Categories management screens.
 - Pressing the icon toggles a `SearchBar` below the total balance section and clears any active search text.
-- Search is client-side, case-insensitive, multi-term (space-separated terms, all must match / AND).
+- Search is client-side, case- and accent-insensitive, multi-term (space-separated terms, all must match / AND).
 - A term matches an account if it appears (substring, any position) in either:
   - The **account display name** (current language, via `getDisplayAccountName` — defaults like "My Wallet" are translated).
   - The **account description/note** (via `getDisplayAccountDescription`).
@@ -112,7 +112,7 @@
 - [x] The Total account appears first in the accounts list with its icon and total balance.
 - [x] A sort toggle sorts the real accounts by Name (default, ascending) or Balance (descending on the first press); the direction flips when the active field or the arrow is pressed, and the Total account stays first in every mode; the choice is remembered across visits and restarts.
 - [x] A search icon is shown in the header; pressing it toggles a SearchBar.
-- [x] The search matches account display name and description, case-insensitive.
+- [x] The search matches account display name and description, case- and accent-insensitive.
 - [x] Multi-term searches require all terms to match (AND).
 - [x] The Total account row stays visible during a search.
 - [x] Closing the search bar clears it and restores the full list.

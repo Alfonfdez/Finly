@@ -85,7 +85,7 @@
 
 - The header has a search icon (search-outline) toggle, same as Tags/Categories management screens.
 - Pressing the icon toggles a `SearchBar` below the type tabs and clears any active search text.
-- Search is client-side, case-insensitive, multi-term (space-separated terms, all must match / AND).
+- Search is client-side, case- and accent-insensitive, multi-term (space-separated terms, all must match / AND).
 - A term matches a transaction if it appears (substring, any position) in any of:
   - The transaction **comment/description** (`description` field).
   - The **category display name** (current language, via `getDisplayCategoryName`).
@@ -177,7 +177,7 @@
 - [x] A recurring view chip (All / One-time / Recurring) in the first controls row, next to the category button, filters the list by recurring-generated vs one-time; the balance reflects it, the control is always shown, and the choice is remembered independently from the Transactions screen.
 - [x] TagFilterBar is shown and works with local state.
 - [x] A search icon is shown in the header; pressing it toggles a SearchBar.
-- [x] The search matches comment/description, category display name, tag names and account name (stored and current-language display name), case-insensitive; a language change re-runs an active search.
+- [x] The search matches comment/description, category display name, tag names and account name (stored and current-language display name), case- and accent-insensitive; a language change re-runs an active search.
 - [x] Multi-term searches require all terms to match (AND).
 - [x] Search composes with the other filters (type, category, period, tags, account).
 - [x] Closing the search bar clears it and restores the full filtered list.

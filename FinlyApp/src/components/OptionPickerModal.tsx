@@ -4,6 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useResetOnOpen } from '../hooks/useResetOnOpen';
 import { t } from '../i18n';
+import { matchesAllTerms } from '../utils/search';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import ListItemRow from './ListItemRow';
@@ -52,8 +53,7 @@ export default function OptionPickerModal<T extends string>({
 
   const filtered = useMemo(() => {
     if (!search.trim()) return options;
-    const lower = search.toLowerCase();
-    return options.filter(op => op.label.toLowerCase().includes(lower));
+    return options.filter(op => matchesAllTerms(search, op.label));
   }, [options, search]);
 
   const handleConfirm = useCallback(() => {

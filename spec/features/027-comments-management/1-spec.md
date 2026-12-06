@@ -15,7 +15,7 @@
 - A sort strip (`SortToggle` in a `SortRow`) above the list sorts by **name**, **last used** or **usage** (number of transactions); each field has a natural default direction (name ascending, last used/usage descending) and tapping the active field flips it. The choice is **remembered** (`commentsSortBy` / `commentsSortDirection` in the `config` table) and restored on the next visit and after restarting the app.
 - Comments have **no count cap** (unlike tags): they are derived from transaction descriptions rather than created on their own screen, so a limit would block writing a comment on a transaction. Only a single comment's length is bounded (`MAX_COMMENT_LENGTH` = 4096).
 - Tapping a row navigates to `ModifyComment` with `{ comment }`.
-- Header has a search toggle button: opens a `SearchBar` that filters the list client-side (case-insensitive substring on the comment).
+- Header has a search toggle button: opens a `SearchBar` that filters the list client-side (case- and accent-insensitive substring on the comment).
 - A counter above the list (`comments_counter(n)`, e.g. "2 comments") always shows the number of **visible** comments and updates as the search filters the list; it is hidden only during selection mode. Like the Tags counter it is **permanent**, so an empty list reads "0 comments" and the sort strip keeps the same layout as the Tags screen.
 - Empty state: `comments_empty` ("No comments yet").
 - When there are no comments, the header Select button and search icon are hidden; they appear as soon as a comment exists.

@@ -119,6 +119,27 @@ describe('OptionPickerModal', () => {
     expect(view.getByText(t().settings_picker_no_results)).toBeTruthy();
   });
 
+  it('finds an accented label without the accent', async () => {
+    const options = Array.from({ length: 12 }, (_, index) => ({
+      label: index === 0 ? 'Café' : `Option ${index + 1}`,
+      value: `v${index + 1}` as Value,
+    }));
+    const view = await render(
+      <OptionPickerModal<Value>
+        visible
+        title="Many"
+        options={options}
+        selected={'v1' as Value}
+        onSelect={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+
+    await fireEvent.changeText(view.getByPlaceholderText(t().settings_picker_search), 'cafe');
+    expect(view.getByText('Café')).toBeTruthy();
+    expect(view.queryByText('Option 2')).toBeNull();
+  });
+
   it('has no search bar for a short, non-searchable list', async () => {
     const { view } = await renderPicker({ searchable: false });
 
