@@ -44,7 +44,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
 import { isAndroid, isWeb } from '../utils/platform';
-import DrawerMenuButton from '../components/DrawerMenuButton';
+import HeaderMenuButton from '../components/HeaderMenuButton';
 import HeaderSpacer from '../components/HeaderSpacer';
 import { openDrawerScreen, type DrawerScreenName } from './drawerNavigation';
 import { FONT_SIZES } from '../constants/fontSizes';
@@ -100,11 +100,6 @@ const HeaderTitle = memo(function HeaderTitle({
       <Ionicons name={icon} size={20} color={c.text} accessible={false} aria-hidden /> {label}
     </Text>
   );
-});
-
-const StackHeaderLeft = memo(function StackHeaderLeft() {
-  const labels = t();
-  return <DrawerMenuButton accessibilityLabel={labels.home_open_menu} />;
 });
 
 function DrawerNavItem({
@@ -235,7 +230,7 @@ const HomeStack = memo(function HomeStack() {
             headerTitle: () => (
               <HeaderTitle key={route.key} icon={icon} label={label} wide={wide} reserveRight={reserveRight} />
             ),
-            ...(headerLeft ? { headerLeft: () => <StackHeaderLeft /> } : {}),
+            ...(headerLeft ? { headerLeft: () => <HeaderMenuButton /> } : {}),
             ...options,
           })}
         />

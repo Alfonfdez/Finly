@@ -4997,3 +4997,9 @@
 - Update stale device selectors: details confirmation is Cancel/Delete (dialog button matched rightOf Cancel) and the OS-localized back label is no longer asserted; the category modal uses the scoped presets (All categories/expenses/income, All expenses) with its fully-selected default; the photo section is Photos and the add card is Add photo.
 - Device pass on the Galaxy S24 Ultra with the release APK built from develop: 14/14 Maestro flows pass (20m41s). The phone 30s screen timeout turned the display off mid-run, so the pass used a longer timeout + stay-awake (restored afterwards).
 - Targeted checks: Spanish account-name search (Cartera) keeps the row; period arrows measured inside the 76dp slot without overlapping the period box and all three navigate. Harness doc and roadmap updated.
+
+[2026-12-06] fix | FinlyApp/src/hooks/useLanguage.ts, FinlyApp/src/components/HeaderMenuButton.tsx, FinlyApp/src/hooks/useSelectableScreen.tsx, FinlyApp/src/navigation/AppNavigator.tsx, FinlyApp/tests/component/HeaderMenuButton.test.tsx, FinlyApp/tests/hooks/useSelectableScreen.test.tsx, spec/features/003-settings-screen/1-spec.md, spec/constitution/3-roadmap.md, docs/programming-concepts.md, docs/harnesses.md
+- The drawer hamburger stayed in the previous language after a runtime switch because it read t() once inside a memo with no config subscription. New HeaderMenuButton + useLanguage hook derive the label from tFor(config.language), so the header relabels immediately.
+- useSelectableScreen re-registers the header actions when the language changes, so already-mounted list screens get fresh labels too.
+- Tests: HeaderMenuButton language switch and the useSelectableScreen re-registration (stable navigation fixture); web check switches Spanish/English both ways without reload.
+- Spec 003 runtime-label bullet, roadmap, concepts entry and harness baseline updated.

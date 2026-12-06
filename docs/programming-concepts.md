@@ -1151,3 +1151,12 @@ const term = useDebouncedValue(rawTerm, DEBOUNCE_MS, value => value === '');
 if (filters.start_date) conditions.push(gte(transactions.date, dbDayStart(filters.start_date)));
 if (filters.end_date) conditions.push(lte(transactions.date, dbDayEnd(filters.end_date)));
 ```
+
+## Language subscription (`useLanguage`)
+**Definition:** Reading the configured UI language from React state so a component re-renders when the user changes it.
+**Explanation:** `t()` returns the module-level language object and does not subscribe to anything. A component that calls it once — or a navigation header option captured at mount — keeps the old strings until something else re-renders it (that is why the drawer hamburger stayed in the previous language after a switch). `useLanguage()` returns `config.language` from `ConfigContext`, and `tFor(language)` resolves that language without touching the active module language; together they follow a live switch and the first render after a restart. Screens that call `t()` directly usually re-render because they also consume the config; leaf header components must subscribe explicitly.
+**Example:**
+```tsx
+const language = useLanguage();
+return <DrawerMenuButton accessibilityLabel={tFor(language).home_open_menu} />;
+```

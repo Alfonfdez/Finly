@@ -1983,3 +1983,14 @@ Applied 2026-12-06 (build from `develop` after PRs 18–22, installed over the p
 - Observed, not addressed: the drawer hamburger (and some header actions) keep the previous language label after a runtime language switch until restart.
 
 Spec: none (test harness only).
+
+## Header labels follow a runtime language change
+Status: completed.
+
+Applied 2026-12-06:
+- The drawer hamburger in the stack headers read `t()` once inside a `memo` with no config subscription, so after switching language at runtime it kept the old label until a restart (device-verified). The new `HeaderMenuButton` derives its label from `tFor(config.language)` through a `useLanguage` hook, so a config change re-renders it.
+- `useSelectableScreen` re-registers the header actions when the language changes, so list screens that are already mounted get fresh labels too.
+- Tests: `HeaderMenuButton` (English -> Spanish relabel) and the `useSelectableScreen` re-registration. Web check: switching Spanish -> English -> Spanish relabels the hamburger without reloading; 0 console errors.
+- `npm run test:all` green (215 files / 1807 tests).
+
+Spec: `spec/features/003-settings-screen/1-spec.md` (runtime label change includes the header buttons).
