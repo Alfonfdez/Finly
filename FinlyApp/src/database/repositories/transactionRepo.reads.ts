@@ -34,6 +34,7 @@ import { transactionSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { escapeLikePattern } from '../../utils/formatters';
 import { chunkArray } from '../../utils/chunks';
+import { dbDayEnd, dbDayStart } from '../../utils/dbDates';
 import type { AnySQLiteColumn } from 'drizzle-orm/sqlite-core';
 
 export interface TransactionFilters {
@@ -106,10 +107,10 @@ function buildTransactionConditions(db: DrizzleDb, filters: TransactionFilters):
     conditions.push(eq(transactions.type, filters.type));
   }
   if (filters.start_date !== undefined) {
-    conditions.push(gte(transactions.date, filters.start_date));
+    conditions.push(gte(transactions.date, dbDayStart(filters.start_date)));
   }
   if (filters.end_date !== undefined) {
-    conditions.push(lte(transactions.date, filters.end_date));
+    conditions.push(lte(transactions.date, dbDayEnd(filters.end_date)));
   }
   if (filters.recurring_view === RECURRING_VIEWS.recurring) {
     conditions.push(isNotNull(transactions.recurring_rule_id));
@@ -214,8 +215,8 @@ export const transactionReads = {
         and(
           accountId !== null ? eq(transactions.account_id, accountId) : undefined,
           eq(transactions.type, type),
-          gte(transactions.date, startDate),
-          lte(transactions.date, endDate),
+          gte(transactions.date, dbDayStart(startDate)),
+          lte(transactions.date, dbDayEnd(endDate)),
         ),
       )
       .get();
@@ -335,8 +336,8 @@ export const transactionReads = {
           and(
             inArray(transactions.category_id, categoryIds),
             eq(transactions.type, type),
-            gte(transactions.date, startDate),
-            lte(transactions.date, endDate),
+            gte(transactions.date, dbDayStart(startDate)),
+            lte(transactions.date, dbDayEnd(endDate)),
             filterRegular.length > 0 ? inArray(transactionTags.tag_id, filterRegular) : undefined,
             accountId !== null ? eq(transactions.account_id, accountId) : undefined,
           ),
@@ -363,8 +364,8 @@ export const transactionReads = {
           and(
             inArray(transactions.category_id, categoryIds),
             eq(transactions.type, type),
-            gte(transactions.date, startDate),
-            lte(transactions.date, endDate),
+            gte(transactions.date, dbDayStart(startDate)),
+            lte(transactions.date, dbDayEnd(endDate)),
             notExists(
               db
                 .select({ one: sql`1` })
@@ -439,7 +440,7 @@ export const transactionReads = {
         transactions,
         and(
           eq(transactions.category_id, categories.id),
-          gte(transactions.date, startDate),
+          gte(transactions.date, dbDayStart(startDate)),
           eq(transactions.account_id, accountId),
           eq(transactions.type, type),
         ),

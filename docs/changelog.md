@@ -4967,3 +4967,9 @@
 - Keep the loaded rows when a silent refresh fails (alert only); page-0/filter failures keep the error state; append failures alert without hiding the list.
 - Dedupe appended rows and ignore a second onEndReached or a load-more during a replace.
 - Tests: debounce hook, late name maps, one aggregate across pages, silent/first/append failures, overlapping pages and duplicate load-more.
+
+[2026-12-06] fix | FinlyApp/src/utils/dbDates.ts, FinlyApp/src/database/repositories/transactionRepo.reads.ts, FinlyApp/src/hooks/useTransactionFilters.ts, FinlyApp/tests/utils/dbDates.test.ts, FinlyApp/tests/database/transactionDateRange.test.ts, FinlyApp/tests/database/upgrade.test.ts, FinlyApp/tests/hooks/useTransactionFilters.test.tsx, spec/features/002-db-design/1-spec.md, spec/constitution/3-roadmap.md, docs/programming-concepts.md, docs/harnesses.md
+- Add dbDayStart/dbDayEnd: legacy date-only transaction dates sorted before the same day at 00:00:00 and were excluded from a period starting that day (verified in SQLite).
+- Apply whole-day boundaries to list/netByFilters, totalByPeriod, the category/tag breakdown queries, category usage counts and the Home/Transactions client filter, without rewriting data or changing SCHEMA_VERSION.
+- The date index still serves the range; the v2.1.0 upgrade rows stay byte-identical.
+- Tests: helper cases, a date-only range suite (list/net/usage/breakdown), the client filter and the real upgrade path querying its date-only October rows.
