@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { DISABLED_OPACITY } from './calendarStyles';
 import { t } from '../../i18n';
 import { ariaStateFrom } from '../../utils/accessibility';
+import { MIN_TOUCH_TARGET } from '../componentStyles';
 import { SPACING } from '../../constants/spacing';
 
 interface Props {
@@ -107,7 +108,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 44,
+    minHeight: MIN_TOUCH_TARGET,
     marginBottom: SPACING.md,
   },
   side: {
@@ -122,13 +123,13 @@ const styles = StyleSheet.create({
   },
   button: {
     width: 30,
-    height: 44,
+    height: MIN_TOUCH_TARGET,
     alignItems: 'center',
     justifyContent: 'center',
   },
   jumpButton: {
     width: 28,
-    height: 44,
+    height: MIN_TOUCH_TARGET,
     alignItems: 'center',
     justifyContent: 'center',
   },

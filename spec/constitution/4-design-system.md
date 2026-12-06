@@ -115,7 +115,7 @@ Three distinct patterns — never mix them:
 ## Layout & Spacing
 - **Screen padding:** `paddingHorizontal: 16`
 - **Section spacing:** `marginTop: 16` between sections
-- **Border radius:** `10` for inputs/buttons, `12` for cards, `16` for modals, `999` for pill/circle
+- **Border radius:** `10` for inputs/buttons, `12` for cards, `16` for modals and chips (`MODAL_BORDER_RADIUS` / `CHIP_BORDER_RADIUS`), `999` for pill/circle
 - **Grid gap:** `12` for icon/color grids
 - **Horizontal chip/filter rows** (e.g., `TagFilterBar`, the transaction controls row) scroll horizontally when they don't fit; on web show the scrollbar (`showsHorizontalScrollIndicator={isWeb}` + a web-only content `paddingBottom`) so overflow stays reachable with a mouse — see `spec/constitution/7-platform-differences.md`.
 

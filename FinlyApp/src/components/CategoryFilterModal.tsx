@@ -11,7 +11,7 @@ import HeaderCloseButton from './HeaderCloseButton';
 import FullScreenModalHeader from './FullScreenModalHeader';
 import FormHintSlot from './form/FormHintSlot';
 import { ariaPressed, ariaStateFrom } from '../utils/accessibility';
-import { CARD_BORDER_RADIUS, DISABLED_CONTROL_OPACITY } from './componentStyles';
+import { CARD_BORDER_RADIUS, CHIP_BORDER_RADIUS, DISABLED_CONTROL_OPACITY } from './componentStyles';
 import { TRANSACTION_TYPES, TYPE_FILTERS, type TransactionTypeFilter } from '../constants/types';
 import { sortCategoriesWithOthersLast, categoriesOfType } from '../utils/categoryUtils';
 import { CATEGORY_SELECTION_KINDS, classifyCategorySelection } from '../utils/categoryFilterSelection';
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
   presetChip: {
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
-    borderRadius: 16,
+    borderRadius: CHIP_BORDER_RADIUS,
   },
   scrollView: {
     flex: 1,

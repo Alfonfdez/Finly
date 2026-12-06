@@ -7,6 +7,7 @@ import type { RecurringRule } from '../types';
 import { recurringRuleSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
+import { dateOnlyToTimestamp } from '../../utils/dbDates';
 import { chunkArray } from '../../utils/chunks';
 import { MAX_SQL_INSERT_ROWS, MAX_SQL_PARAM_BATCH, RULE_ACTIVE, RULE_INACTIVE } from '../../constants/types';
 import { serializeWrites } from '../transactionQueue';
@@ -249,7 +250,7 @@ const recurringRepoBase = {
         amount: rule.amount,
         description: rule.description,
         photo: null,
-        date: `${date} 00:00:00`,
+        date: dateOnlyToTimestamp(date),
         recurring_rule_id: rule.id,
         recurrence_date: date,
       })

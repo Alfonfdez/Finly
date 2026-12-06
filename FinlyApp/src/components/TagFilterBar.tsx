@@ -9,6 +9,7 @@ import { UNTAGGED_ID } from '../database/helpers';
 import { withAlpha } from '../utils/color';
 import { ariaPressed } from '../utils/accessibility';
 import { TRANSPARENT } from '../constants/themes';
+import { CHIP_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 
@@ -88,7 +89,7 @@ const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: 16,
+    borderRadius: CHIP_BORDER_RADIUS,
   },
   chipText: {
     fontWeight: '500',

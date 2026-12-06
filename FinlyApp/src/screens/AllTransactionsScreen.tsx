@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback, useEffect } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import ScreenShell from '../components/ScreenShell';
-import { CONTROLS_GROUP_TOP_GAP } from '../components/componentStyles';
+import { CONTROLS_GROUP_TOP_GAP, CHIP_BORDER_RADIUS } from '../components/componentStyles';
 import { useNavigation } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
 import { useConfig, type Config } from '../context/ConfigContext';
@@ -309,7 +309,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: SPACING.md,
     paddingVertical: 6,
-    borderRadius: 16,
+    borderRadius: CHIP_BORDER_RADIUS,
   },
   categoryButtonText: {
     fontWeight: '500',

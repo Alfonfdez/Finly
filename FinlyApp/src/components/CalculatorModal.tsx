@@ -13,7 +13,7 @@ import { useResetOnOpen } from '../hooks/useResetOnOpen';
 import { t } from '../i18n';
 import { evaluate } from '../utils/calculator';
 import { isWeb } from '../utils/platform';
-import { BUTTON_BORDER_RADIUS } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
 import { CALC_KEYS } from '../constants/types';
 import { WHITE } from '../constants/themes';
 import ModalShell from './ModalShell';
@@ -152,7 +152,7 @@ export default function CalculatorModal({ visible, onAccept, onCancel }: Props) 
         ]}
         onPress={() => handleButton(btn)}
         disabled={disabled}
-        activeOpacity={0.7}
+        activeOpacity={PRESSED_OPACITY}
         accessibilityRole="button"
         accessibilityLabel={btn}
       >

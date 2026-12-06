@@ -2017,3 +2017,14 @@ Applied 2026-12-06:
 - `npm run test:all` green (215 files / 1811 tests).
 
 Spec: `spec/features/027-comments-management/1-spec.md` (loader + failure/retry requirement and criterion).
+
+## Design literals and date helpers consolidated
+Status: completed.
+
+Applied 2026-12-06:
+- One date implementation: `datePart` moved to `utils/dbDates.ts` (and re-exported from `formatters.ts`), `dbDayStart` delegates to it, and `dateOnlyToTimestamp` replaces the duplicated date-only padding in `backup.normalizeTransactionDate` and `recurringRepo.insertOccurrence`.
+- New `CHIP_BORDER_RADIUS` (16) shared by the six chip/tag styles; `PRESSED_OPACITY` used by the three `activeOpacity={0.7}` controls; `MIN_TOUCH_TARGET` replaces the `44`s in `CommentInput` and `CalendarNavRow`. Badge radii (8) stay component-owned.
+- `useTransactionForm`'s 100 ms scroll delay is a named constant; `useTransactionFilters` uses stable EMPTY maps and its doc no longer claims Home uses it.
+- Tests: `dateOnlyToTimestamp` (date-only expands, timestamps unchanged). `npm run test:all` green (215 files / 1813 tests).
+
+Spec: `spec/constitution/4-design-system.md` (radius line now covers chips).
