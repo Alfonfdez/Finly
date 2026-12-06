@@ -2006,3 +2006,14 @@ Applied 2026-12-06:
 - `npm run test:all` green (215 files / 1810 tests).
 
 Spec: `spec/features/015-all-transactions-screen/1-spec.md` (paged loading + reset clarification and criterion).
+
+## Comments shared focus loader
+Status: completed.
+
+Applied 2026-12-06:
+- `CommentsScreen` was the last list with a hand-rolled focus loader: on failure it logged, emptied the list and showed an alert, with no retry, and it never showed a loading spinner. It now uses `useFocusLoad` like the other list screens: the shared list spinner on the first load, `LoadErrorState` + Retry on failure (no alert/empty-state confusion), and a silent reload after a bulk delete.
+- Removed the dead `.maestro/flow-debug.yaml` (a 4-line legacy debug flow).
+- Test: a rejected load shows the retry state and Retry reloads the comments.
+- `npm run test:all` green (215 files / 1811 tests).
+
+Spec: `spec/features/027-comments-management/1-spec.md` (loader + failure/retry requirement and criterion).
