@@ -1178,3 +1178,13 @@ return <DrawerMenuButton accessibilityLabel={tFor(language).home_open_menu} />;
 const totals = await transactionRepo.categoryTotals(accountId, start, end, tagIds);
 const expenses = totals.get(TRANSACTION_TYPES.expense) ?? new Map<number, number>();
 ```
+
+## `hitSlop` is not a web touch target
+**Definition:** `hitSlop` extends a React Native touch area beyond the view's bounds on native; on web it does nothing, because react-native-web removed it and leaves hit testing to the browser.
+**Explanation:** A small icon button that reached the 44 dp target only through `hitSlop` was a 30–38 px target in the web build, which a mouse cannot aim at comfortably and which breaks the app's own `MIN_TOUCH_TARGET` rule. The calendar arrows now use a real 44 px box and negative horizontal margins (`marginHorizontal: -(44 - visualWidth) / 2`), so the element itself is the target on every platform while the visual layout (slot widths, centred date/title) stays byte-for-byte the same. Prefer this over growing the layout when a fixed slot or a narrow modal cannot absorb the extra width; keep `hitSlop` only as extra native comfort on boxes that already meet the minimum.
+**Example:**
+```ts
+// 38 px of visual layout, 44 px of real touch box.
+arrowBox: { width: 44, marginHorizontal: -3, minHeight: 44 },
+```
+

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, type ViewStyle } from 'react-native';
 import { render, fireEvent } from '@testing-library/react-native';
 import { resetStub, setConfig } from './helpers/configStub';
 import CalendarPicker from '../../src/components/CalendarPicker';
@@ -98,14 +98,15 @@ describe('CalendarPicker fast arrows', () => {
     const nextStyle = StyleSheet.flatten(next.props.style);
     const slotStyle = StyleSheet.flatten(jump.parent?.props.style);
     const slotWidth = slotStyle.width as number;
-    const jumpHitSlop = jump.props.hitSlop as { left: number };
-    const nextHitSlop = next.props.hitSlop as { right: number };
+    // Layout width = touch box + the negative margins that keep the slot geometry.
+    const layoutWidth = (style: ViewStyle) =>
+      (style.width as number) + 2 * (style.marginHorizontal as number);
 
     // The two arrows split the fixed slot, so nothing overflows into the period box.
-    expect((jumpStyle.width as number) + (nextStyle.width as number)).toBeLessThanOrEqual(slotWidth);
-    // Each keeps a 44dp touch target through the slop on its outer side.
-    expect((jumpStyle.width as number) + jumpHitSlop.left).toBeGreaterThanOrEqual(44);
-    expect((nextStyle.width as number) + nextHitSlop.right).toBeGreaterThanOrEqual(44);
+    expect(layoutWidth(jumpStyle) + layoutWidth(nextStyle)).toBeLessThanOrEqual(slotWidth);
+    // Web ignores hitSlop, so each box itself must be a full 44dp target.
+    expect(jumpStyle.width).toBe(44);
+    expect(nextStyle.width).toBe(44);
   });
 
   it('renders no arrows for the custom period', async () => {

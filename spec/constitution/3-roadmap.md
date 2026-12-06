@@ -2083,3 +2083,12 @@ Applied 2026-12-06:
 - Tests: accent/ligature folding in `searchTerms` and `matchesAllTerms`, accented matches in the transaction search and `useSearchFilter`, and an accented label in `OptionPickerModal`. `npm run test:all` green (216 files / 1829 tests).
 
 Spec: `spec/features/014-transactions-screen-from-home/1-spec.md` and `spec/features/015-all-transactions-screen/1-spec.md` (case- and accent-insensitive search requirement + criterion; sibling list specs updated in place).
+
+## Web arrow touch targets
+Status: completed.
+
+Applied 2026-12-06:
+- react-native-web ignores `hitSlop` (dropped in 0.13), so the calendar arrows were only 30–38px wide on web while their 44dp target existed only on native. The period `»`/`>` and the modal `‹ › »` now render a full 44px box inside the same 38/30/28px visual layout: negative horizontal margins absorb the difference, so the centred date, the equal side slots and the modal title width are unchanged.
+- Tests: the CalendarPicker geometry case asserts both boxes are 44 wide while their layout widths still fit the 76dp slot; a new `CalendarNavRow` suite asserts the prev/next/jump boxes are 44, the 66dp slot fit and that the enlarged boxes still step. `npm run test:all` green (217 files / 1832 tests).
+
+Spec: `spec/features/001-home-screen/1-spec.md`, `spec/constitution/6-screens.md`.
