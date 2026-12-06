@@ -92,6 +92,7 @@ export default function CalendarPicker({
           <TouchableOpacity
             style={[styles.button, period === PERIODS.custom && styles.buttonCustom, { backgroundColor: c.surface }]}
             onPress={onOpen}
+            accessibilityRole="button"
             accessibilityLabel={rangeLines ? `${rangeLines.start}, ${rangeLines.end}` : dateText}
           >
             <DateIcon kind="calendar" size={14} color={c.primary} />

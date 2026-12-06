@@ -29,6 +29,11 @@ describe('CalculatorModal', () => {
     expect(view.getByText('0')).toBeTruthy();
     expect(view.getByText('+')).toBeTruthy();
     expect(view.getByText('=')).toBeTruthy();
+    // Every key is announced as a button; the label stays the symbol.
+    expect(view.getByRole('button', { name: '7' })).toBeTruthy();
+    expect(view.getByRole('button', { name: '+' })).toBeTruthy();
+    expect(view.getByRole('button', { name: '*' })).toBeTruthy();
+    expect(view.getByRole('button', { name: '=' })).toBeTruthy();
   });
 
   it('builds an expression from digit buttons and displays a live result', async () => {

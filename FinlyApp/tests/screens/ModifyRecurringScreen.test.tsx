@@ -478,12 +478,13 @@ describe('ModifyRecurringScreen', () => {
     await waitFor(() => expect(view.getByText('Save')).toBeTruthy());
 
     await fireEvent.press(view.getByTestId(TEST_IDS.formDelete));
-    const confirm = await view.findByRole('button', { name: 'Delete' });
+    const confirms = await view.findAllByRole('button', { name: 'Delete' });
+    const confirm = confirms[confirms.length - 1];
     await fireEvent.press(confirm);
 
     await waitFor(() => expect(mockRemove).toHaveBeenCalledTimes(1));
     expect(nav.goBack).not.toHaveBeenCalled();
-    expect(view.getByRole('button', { name: 'Delete' })).toBeTruthy();
+    expect(view.getAllByRole('button', { name: 'Delete' }).length).toBeGreaterThan(0);
     expect(consoleError).toHaveBeenCalled();
   });
 
@@ -496,7 +497,8 @@ describe('ModifyRecurringScreen', () => {
     await waitFor(() => expect(view.getByText('Save')).toBeTruthy());
 
     await fireEvent.press(view.getByTestId(TEST_IDS.formDelete));
-    const confirm = await view.findByRole('button', { name: 'Delete' });
+    const confirms = await view.findAllByRole('button', { name: 'Delete' });
+    const confirm = confirms[confirms.length - 1];
     fireEvent.press(confirm);
     await waitFor(() => expect(finishRemove).toBeDefined());
     fireEvent.press(confirm);

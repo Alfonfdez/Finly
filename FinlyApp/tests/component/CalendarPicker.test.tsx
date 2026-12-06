@@ -170,7 +170,7 @@ describe('CalendarPicker fast arrows', () => {
       <CalendarPicker period={PERIODS.day} date={today} onDateChange={vi.fn()} onOpen={onOpen} />,
     );
 
-    await fireEvent.press(view.getByText(formatDayShort(today, en.months_short)));
+    await fireEvent.press(view.getByRole('button', { name: formatDayShort(today, en.months_short) }));
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 });

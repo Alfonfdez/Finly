@@ -1124,6 +1124,17 @@ if (method === 'run') {
 />
 ```
 
+## Accessible role (`accessibilityRole`)
+**Definition:** The semantic kind of a control (button, tab, header, image) exposed to assistive technology, separate from its accessible name.
+**Explanation:** A label only *names* a control; without a role a screen reader announces plain text and the browser gets no `role`. `react-native-web` renders a `TouchableOpacity` as a generic element and emits `role="button"` only when `accessibilityRole` is set, so a tappable row that looks like a button is unreachable as one on web (and RNTL's `getByRole` queries cannot find it either). Finly sets the role explicitly on every interactive control; when the control also has a state, the matching `aria-*` alias is passed too (see *ARIA state parity*). Parenthetical icon glyphs are not part of the name: icon-only or icon+label controls get an explicit `accessibilityLabel` so the Ionicons text (`trash-outline`, `create-outline`) never leaks into the announcement.
+**Example:**
+```tsx
+<TouchableOpacity accessibilityRole="button" accessibilityLabel={label} onPress={onPress}>
+  <Ionicons name="trash-outline" size={18} />
+  <Text>{label}</Text>
+</TouchableOpacity>
+```
+
 ## Debounced value
 **Definition:** A value that lags behind its source until the source stops changing for a given delay.
 **Explanation:** Debouncing avoids doing expensive work on every keystroke. Finly's `useDebouncedValue(value, delay, isImmediate?)` starts at the initial value (an initial search term is not delayed), applies later values after `delay`, and lets an `isImmediate` predicate bypass the wait — the transaction search uses it to clear synchronously. `useTransactionPage` debounces the search term by `DEBOUNCE_MS` (300 ms), so typing does not run the whole filtered query plus the tag lookup per character; `useDebouncedCallback` remains the tool for side effects such as duplicate-name checks.

@@ -225,6 +225,8 @@ export default function AllTransactionsScreen() {
                 style={[styles.categoryButton, { backgroundColor: c.surface }]}
                 onPress={() => setCategoryModalVisible(true)}
                 testID={TEST_IDS.allTransactionsCategoryFilter}
+                accessibilityRole="button"
+                accessibilityLabel={categoryButtonLabel}
               >
                 <Ionicons name="grid-outline" size={14} color={c.primary} />
                 <Text style={[styles.categoryButtonText, { color: c.text, fontSize: fs(FONT_SIZES.compact) }]} numberOfLines={1}>

@@ -1949,3 +1949,14 @@ Applied 2026-12-06:
 - `npm run test:all` green (214 files / 1804 tests).
 
 Spec: `spec/features/015-all-transactions-screen/1-spec.md` and `spec/features/014-transactions-screen-from-home/1-spec.md` (account name stored + displayed, language change re-runs the search).
+
+## Missing button roles on remaining controls
+Status: completed.
+
+Applied 2026-12-06:
+- A scan of every `src/**/*.tsx` that contains `TouchableOpacity`/`Pressable` found the last controls without `accessibilityRole`: the calendar period box, the calculator keypad (every key), the Home account row, the account trigger, the All transactions category pill, `DeleteButton` and the Delete/Edit action buttons on Transaction details.
+- All now expose `role="button"` (the category pill also takes its visible text as the explicit label, and the details buttons use their `labels.details_*` strings so the Ionicons glyphs do not leak into the accessible name). No state was missing: `DeleteButton` already had `accessibilityState` + `ariaStateFrom`.
+- Tests: role assertions added to the CalendarPicker, CalculatorModal, HomeScreen, All transactions, Transaction details and Modify comment suites; the delete-confirmation tests now pick the modal button with `getAllByRole(...).at(-1)` because the form Delete button is a button too.
+- The touchable-vs-role scan reports zero files. `npm run test:all` green (214 files / 1804 tests).
+
+Spec: none (accessibility attributes only).

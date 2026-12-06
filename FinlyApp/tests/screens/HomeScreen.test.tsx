@@ -75,6 +75,7 @@ describe('HomeScreen', () => {
   it('saves the chart type preference when toggled', async () => {
     const view = await render(<HomeScreen />);
     await view.findByText('Wallet');
+    expect(view.getByRole('button', { name: 'Wallet' })).toBeTruthy();
 
     fireEvent.press(view.getByLabelText('Switch chart'));
 

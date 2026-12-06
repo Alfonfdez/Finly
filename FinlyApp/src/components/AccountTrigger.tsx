@@ -24,6 +24,7 @@ export default function AccountTrigger({ accountId, accounts, onPress }: Props) 
     <TouchableOpacity
       style={styles.accountTrigger}
       onPress={onPress}
+      accessibilityRole="button"
       accessibilityLabel={account ? getDisplayAccountName(account) : undefined}
     >
       {account && (

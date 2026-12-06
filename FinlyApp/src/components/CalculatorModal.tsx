@@ -153,6 +153,7 @@ export default function CalculatorModal({ visible, onAccept, onCancel }: Props) 
         onPress={() => handleButton(btn)}
         disabled={disabled}
         activeOpacity={0.7}
+        accessibilityRole="button"
         accessibilityLabel={btn}
       >
         <Text style={[styles.buttonText, { color: getButtonFg(btn), fontSize: fs(FONT_SIZES.button) }]}>
