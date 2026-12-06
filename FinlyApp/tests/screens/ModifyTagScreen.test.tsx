@@ -65,8 +65,8 @@ describe('ModifyTagScreen', () => {
     const subject = view.getByTestId(TEST_IDS.modalEntitySubject);
     expect(within(subject).getByText('Travel')).toBeTruthy();
     expect(view.queryByText('Delete tag "Travel"?')).toBeNull();
-    const confirm = await view.findByRole('button', { name: 'Delete' });
-    await ue.press(confirm);
+    const confirms = await view.findAllByRole('button', { name: 'Delete' });
+    await ue.press(confirms[confirms.length - 1]);
     await waitFor(() => expect(mockTagDelete).toHaveBeenCalledWith(1));
     expect(nav.goBack).toHaveBeenCalled();
   });

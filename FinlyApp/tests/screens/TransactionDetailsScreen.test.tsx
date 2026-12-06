@@ -122,7 +122,8 @@ describe('TransactionDetailsScreen', () => {
     const ue = userEvent.setup();
     const view = await render(<TransactionDetailsScreen />);
     await view.findByText('Wallet');
-    await ue.press(view.getByText('Delete'));
+    expect(view.getByRole('button', { name: 'Edit' })).toBeTruthy();
+    await ue.press(view.getByRole('button', { name: 'Delete' }));
     expect(await view.findByText('This transaction will be permanently deleted. This cannot be undone.')).toBeTruthy();
     const confirms = view.getAllByRole('button', { name: 'Delete' });
     await ue.press(confirms[confirms.length - 1]);

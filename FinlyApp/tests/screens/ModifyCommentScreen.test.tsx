@@ -70,8 +70,11 @@ describe('ModifyCommentScreen', () => {
 
   it('opens the delete confirmation and deletes the comment', async () => {
     const view = await render(<ModifyCommentScreen />);
-    await fireEvent.press(view.getByTestId(TEST_IDS.formDelete));
-    await fireEvent.press(view.getByRole('button', { name: 'Delete' }));
+    const formDelete = view.getByTestId(TEST_IDS.formDelete);
+    expect(formDelete.props.accessibilityRole).toBe('button');
+    await fireEvent.press(formDelete);
+    const confirms = view.getAllByRole('button', { name: 'Delete' });
+    await fireEvent.press(confirms[confirms.length - 1]);
 
     expect(mockDeleteComment).toHaveBeenCalledWith('Coffee');
     expect(nav.goBack).toHaveBeenCalled();

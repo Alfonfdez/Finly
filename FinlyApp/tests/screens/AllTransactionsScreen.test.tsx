@@ -172,6 +172,8 @@ describe('AllTransactionsScreen', () => {
     expect(view.getByText('Wallet')).toBeTruthy();
     expect(view.getByText(/all categories/i)).toBeTruthy();
     expect(view.getByText('No transactions')).toBeTruthy();
+    expect(view.getByRole('button', { name: 'Wallet' })).toBeTruthy();
+    expect(view.getByRole('button', { name: /all categories/i })).toBeTruthy();
   });
 
   it('finds transactions by the localized account name', async () => {

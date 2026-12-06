@@ -40,6 +40,8 @@ export default function DeleteButton({
       ]}
       onPress={onPress}
       disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ disabled }}
       {...ariaStateFrom({ disabled })}
     >

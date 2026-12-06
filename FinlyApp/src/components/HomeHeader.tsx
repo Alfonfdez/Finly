@@ -38,7 +38,12 @@ export default function HomeHeader({
 
   return (
     <View style={[styles.container, { backgroundColor: c.surface }]}>
-      <TouchableOpacity style={styles.accountRow} onPress={onOpenAccountModal} accessibilityLabel={getDisplayAccountName(activeAccount)}>
+      <TouchableOpacity
+        style={styles.accountRow}
+        onPress={onOpenAccountModal}
+        accessibilityRole="button"
+        accessibilityLabel={getDisplayAccountName(activeAccount)}
+      >
         <IconBadge
           icon={activeAccount.icon}
           color={activeAccount.color}

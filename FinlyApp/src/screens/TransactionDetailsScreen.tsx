@@ -253,6 +253,8 @@ export default function TransactionDetailsScreen() {
           <TouchableOpacity
             style={[styles.actionButton, { borderColor: c.red }]}
             onPress={openDeleteModal}
+            accessibilityRole="button"
+            accessibilityLabel={labels.details_delete}
           >
             <Ionicons name="trash-outline" size={18} color={c.red} />
             <Text style={[styles.actionButtonText, { color: c.red, fontSize: fs(FONT_SIZES.label) }]}>
@@ -263,6 +265,8 @@ export default function TransactionDetailsScreen() {
           <TouchableOpacity
             style={[styles.actionButton, { borderColor: c.primary }]}
             onPress={() => navigation.navigate('ModifyTransaction', { transactionId })}
+            accessibilityRole="button"
+            accessibilityLabel={labels.details_edit}
           >
             <Ionicons name="create-outline" size={18} color={c.primary} />
             <Text style={[styles.actionButtonText, { color: c.primary, fontSize: fs(FONT_SIZES.label) }]}>

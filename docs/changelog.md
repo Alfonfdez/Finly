@@ -4979,3 +4979,9 @@
 - Pass the account object from useTransactionPage and useTransactionFilters; custom account names keep matching as stored.
 - Add a searchLanguage option fed from config.language so an active search re-runs when the UI language changes (accounts and categories).
 - Tests: search context (stored, localized, custom), the page hook re-running on a language change, the client filter and an All transactions search for Cartera. Specs 014/015 updated.
+
+[2026-12-06] fix | FinlyApp/src/components/CalendarPicker.tsx, FinlyApp/src/components/CalculatorModal.tsx, FinlyApp/src/components/HomeHeader.tsx, FinlyApp/src/components/AccountTrigger.tsx, FinlyApp/src/components/form/DeleteButton.tsx, FinlyApp/src/screens/AllTransactionsScreen.tsx, FinlyApp/src/screens/TransactionDetailsScreen.tsx, FinlyApp/tests/component/CalendarPicker.test.tsx, FinlyApp/tests/component/CalculatorModal.test.tsx, FinlyApp/tests/screens/HomeScreen.test.tsx, FinlyApp/tests/screens/AllTransactionsScreen.test.tsx, FinlyApp/tests/screens/TransactionDetailsScreen.test.tsx, FinlyApp/tests/screens/ModifyCommentScreen.test.tsx, FinlyApp/tests/screens/ModifyTagScreen.test.tsx, FinlyApp/tests/screens/ModifyRecurringScreen.test.tsx, spec/constitution/3-roadmap.md, docs/programming-concepts.md
+- Add accessibilityRole=button to the last interactive controls without a role: calendar period box, calculator keys, Home account row, account trigger, All transactions category pill, DeleteButton and the Transaction details Delete/Edit actions.
+- Give the category pill and the details actions explicit labels so the Ionicons glyph text does not leak into the accessible name.
+- Update the delete-confirmation tests to take the modal button with getAllByRole(...).at(-1) now that the form Delete button is a button too; add role assertions to the affected suites.
+- Document the accessibility role concept and record the roadmap entry; the touchable-vs-role scan reports zero files.
