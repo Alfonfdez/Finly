@@ -2052,3 +2052,23 @@ Applied 2026-12-06:
 - Web check: Home Year shows the chart/categories and percentages, Expenses/Income switches, the tag filter updates the chart; 0 console errors.
 
 Spec: `spec/features/001-home-screen/1-spec.md` (SQL aggregate requirement + criterion).
+
+## Debounced drill-down search
+Status: completed.
+
+Applied 2026-12-06:
+- `useTransactionFilters` (the Transactions category/period drill-down) now debounces the typed term by `DEBOUNCE_MS` (300 ms) through the shared `useDebouncedValue`, instead of re-filtering and re-sorting the whole period list on every keystroke. Clearing applies immediately; the initial term is not delayed.
+- `TransactionsScreen` needs no change (default delay); tests that assert immediately pass `searchDebounceMs: 0`.
+- Test: typing shows the unfiltered list before the delay, filters after it, and clearing restores it at once.
+- `npm run test:all` green (216 files / 1822 tests).
+
+Spec: `spec/features/014-transactions-screen-from-home/1-spec.md` (debounced search requirement + criterion).
+
+## Amount sort index (measured, skipped)
+Status: completed (no code).
+
+Applied 2026-12-06:
+- Benchmarked the paged amount-sorted query on 20 000 rows with the test engine: `ORDER BY amount DESC, id DESC … LIMIT 51` runs in 5.2 ms at offset 0 and 15.9 ms at offset 10 000. SQLite uses `idx_transactions_date` + a temp B-tree; adding `idx_transactions_amount` did not change the plan or the timings (4.7 / 14.6 ms).
+- Decision: no migration 006 and no schema bump; the date index plus paging is enough at realistic sizes. Revisit only if a real dataset shows amount sorting as a bottleneck.
+
+Spec: none.

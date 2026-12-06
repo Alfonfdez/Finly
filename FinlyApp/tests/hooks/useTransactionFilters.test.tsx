@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { renderHook, act } from '@testing-library/react-native';
+import { renderHook, act, waitFor } from '@testing-library/react-native';
 import { useTransactionFilters } from '../../src/hooks/useTransactionFilters';
 import type { Transaction, Account, Category, Tag } from '../../src/database/types';
 import { TYPE_FILTERS, SORT_BY, SORT_DIRECTIONS, RECURRING_VIEWS, TRANSACTION_SORT_SCOPES } from '../../src/constants/types';
@@ -244,7 +244,7 @@ describe('useTransactionFilters', () => {
       tx(1, { id: 1, category_id: 1, account_id: 3 }),
       tx(2, { id: 2, category_id: 2, account_id: 3 }),
     ];
-    const { result } = await renderAll(transactions, { searchTerm: 'Food' });
+    const { result } = await renderAll(transactions, { searchTerm: 'Food', searchDebounceMs: 0 });
     expect(result.current.filtered.map(t => t.id)).toEqual([1]);
   });
 
@@ -258,6 +258,7 @@ describe('useTransactionFilters', () => {
       accounts: [{ ...account1, name: 'My Wallet' }, account2, totalAccount],
       searchTerm: 'cartera',
       searchLanguage: 'es',
+      searchDebounceMs: 0,
     });
     expect(result.current.filtered.map(t => t.id)).toEqual([1]);
   });
@@ -285,12 +286,43 @@ describe('useTransactionFilters', () => {
       selectedCategoryIds: [1],
       initialTagIds: [10],
       searchTerm: 'team',
+      searchDebounceMs: 0,
       periodDates: { start: new Date(2026, 0, 1), end: new Date(2026, 0, 31) },
     });
 
     // Only #1 is an expense, in Food, in Wallet, tagged Work, matching 'team' in January.
     expect(result.current.filtered.map(t => t.id)).toEqual([1]);
   });
+
+  it('debounces typing and clears immediately', async () => {
+    const transactions = [
+      tx(1, { id: 1, description: 'Rent' }),
+      tx(2, { id: 2, description: 'Coffee' }),
+    ];
+    const options = { ...baseOptions(transactions), activeAccount: totalAccount };
+
+    const { result, rerender } = await renderHook(
+      (props: { term: string }) => useTransactionFilters({
+        ...options,
+        searchTerm: props.term,
+        searchDebounceMs: 50,
+      }),
+      { initialProps: { term: '' } },
+    );
+    await act(async () => {});
+    expect(result.current.filtered.map(t => t.id)).toEqual([2, 1]);
+
+    await act(async () => { rerender({ term: 'rent' }); });
+    // Not applied before the delay.
+    expect(result.current.filtered.map(t => t.id)).toEqual([2, 1]);
+
+    await waitFor(() => expect(result.current.filtered.map(t => t.id)).toEqual([1]));
+
+    // Clearing bypasses the delay.
+    await act(async () => { rerender({ term: '' }); });
+    expect(result.current.filtered.map(t => t.id)).toEqual([2, 1]);
+  });
+
   it('sorts by date descending by default', async () => {
     const transactions = [
       tx(1, { id: 1, date: '2026-01-10 00:00:00', account_id: 3 }),

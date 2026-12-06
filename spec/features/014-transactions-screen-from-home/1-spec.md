@@ -94,7 +94,7 @@
 
 - The header has a search icon (search-outline) toggle, same as Transactions/All-transactions management screens.
 - Pressing the icon toggles a `SearchBar` below the category section and clears any active search text.
-- Search is client-side, case-insensitive, multi-term (space-separated terms, all must match / AND).
+- Search is client-side, case-insensitive, multi-term (space-separated terms, all must match / AND). Typing is debounced by `DEBOUNCE_MS` (300 ms) so the list is not re-filtered on every keystroke; clearing the bar applies immediately.
 - A term matches a transaction if it appears (substring, any position) in any of:
   - The transaction **comment/description** (`description` field).
   - The **category display name** (current language, via `getDisplayCategoryName`).
@@ -157,7 +157,7 @@
 - [x] All texts change when the language is changed.
 - [x] The screen respects the active theme and text size.
 - [x] The header shows a search icon; pressing it toggles a SearchBar.
-- [x] The search matches comment/description, category display name, tag names and account name (stored and current-language display name), case-insensitive.
+- [x] The search matches comment/description, category display name, tag names and account name (stored and current-language display name), case-insensitive; typing is debounced and clearing is immediate.
 - [x] Multi-term searches require all terms to match (AND).
 - [x] Search composes with the account selector and the tag filter.
 - [x] Closing the search bar clears it and restores the full filtered list.
