@@ -2039,3 +2039,16 @@ Applied 2026-12-06:
 - `npm run test:all` green (215 files / 1813 tests); web smoke of the drawer, Settings subsections and All transactions with 0 console errors.
 
 Spec: none (types/constants only).
+
+## Home chart aggregates in SQL
+Status: completed.
+
+Applied 2026-12-06:
+- Home no longer loads the period's transaction rows (plus their tag links) to draw the chart. A new `transactionRepo.categoryTotals(accountId, start, end, tagIds?)` groups `SUM(amount)` by type and category in SQL, with the same date/materialized boundaries, account filter and tag conditions as the list.
+- The tag filter SQL was extracted into `tagFilterCondition` and shared with `buildTransactionConditions`; it uses subqueries (`IN`/`NOT EXISTS`), so a transaction with several tags is counted once (database test).
+- `useTransactionWindow` now stores the aggregate (and applies `activeTagIds` in the query), keeping the lifetime totals and balances. `useAppFilters` is a pure derivation of the active type's categories/percentages; `AppContext` dropped the unused `transactions`, `filteredTransactions` and `tagsByTransaction` fields.
+- `HomeScreen`'s tag-breakdown query takes all active-type category ids, so it no longer waits for the aggregate to arrive.
+- Tests: a new `categoryTotals` suite (type/category grouping, account/Total, date-only boundaries, regular/untagged/both tags, multi-tag no double count), rewritten window/AppContext/filters tests. `npm run test:all` green (216 files / 1821 tests).
+- Web check: Home Year shows the chart/categories and percentages, Expenses/Income switches, the tag filter updates the chart; 0 console errors.
+
+Spec: `spec/features/001-home-screen/1-spec.md` (SQL aggregate requirement + criterion).

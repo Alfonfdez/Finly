@@ -11,6 +11,7 @@ import { type NavigationProp, TRANSACTION_TYPES, CHART_TYPES } from '../constant
 import { t } from '../i18n';
 import { transactionRepository as transactionRepo } from '../database';
 import { isTotalAccount } from '../database/helpers';
+import { categoriesOfType } from '../utils/categoryUtils';
 import { isUntaggedTag } from '../utils/tagFilter';
 import { ERROR_PREFIXES, logError } from '../utils/errors';
 import AccountModal from '../components/AccountModal';
@@ -31,7 +32,7 @@ import { SPACING } from '../constants/spacing';
 export default function HomeScreen() {
   const navigation = useNavigation<NavigationProp<'Home'>>();
   const {
-    activeAccount, activeType, activePeriod, selectedDate, customDate, accountsWithBalance, activeCategories,
+    activeAccount, activeType, activePeriod, selectedDate, customDate, accountsWithBalance, activeCategories, categories,
     totalIncome, totalExpenses, totalIncomeAll, totalExpensesAll, selectAccount, changeType,
     setSelectedDate, loading, loadError, retryInitialLoad, tags, activeTagIds, toggleTagId, clearTagFilter,
   } = useApp();
@@ -54,11 +55,12 @@ export default function HomeScreen() {
   const totalColor = total >= 0 ? c.green : c.red;
 
   useEffect(() => {
-    if (!activeAccount || activeCategories.length === 0) {
+    if (!activeAccount || categories.length === 0) {
       setTagBreakdowns(new Map());
       return;
     }
     const currentAccount = activeAccount;
+    const categoryIds = categoriesOfType(categories, activeType).map(cat => cat.id);
     let active = true;
 
     async function loadTagBreakdowns() {
@@ -67,7 +69,7 @@ export default function HomeScreen() {
       try {
         const data = await transactionRepo.breakdownByCategoriesAndTags(
           isTotalAccount(currentAccount) ? null : currentAccount.id,
-          activeCategories.map(cat => cat.id),
+          categoryIds,
           activeType,
           formatDateForDB(dates.start),
           formatDateForDB(dates.end),
@@ -89,7 +91,7 @@ export default function HomeScreen() {
 
     loadTagBreakdowns();
     return () => { active = false; };
-  }, [activeAccount, activeCategories, activeType, activePeriod, selectedDate, customDate, activeTagIds, tags, config.firstDayOfWeek]);
+  }, [activeAccount, categories, activeType, activePeriod, selectedDate, customDate, activeTagIds, tags, config.firstDayOfWeek]);
 
   const handleCategoryPress = useCallback((category: { id: number }) => {
     const { start, end } = resolvePeriodRange(activePeriod, selectedDate, customDate, config.firstDayOfWeek);

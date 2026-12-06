@@ -1160,3 +1160,12 @@ if (filters.end_date) conditions.push(lte(transactions.date, dbDayEnd(filters.en
 const language = useLanguage();
 return <DrawerMenuButton accessibilityLabel={tFor(language).home_open_menu} />;
 ```
+
+## SQL aggregation instead of loading rows
+**Definition:** Computing totals or per-group sums in the database (`GROUP BY`) and sending only the grouped result to the client, instead of fetching every row and reducing it in JavaScript.
+**Explanation:** Home used to load every transaction of the selected period (plus its tag links) just to sum categories for the chart, so the cost grew with the period length. `transactionRepo.categoryTotals` now applies the account/date/tag conditions in SQL and groups `SUM(amount)` by type and category; `useAppFilters` only merges the grouped totals with the category metadata. The aggregate returns both types in one query, so switching Expense/Income does not query again. The tag filter uses subqueries (`IN`/`NOT EXISTS`) rather than joins, so a transaction with several tags is counted once.
+**Example:**
+```ts
+const totals = await transactionRepo.categoryTotals(accountId, start, end, tagIds);
+const expenses = totals.get(TRANSACTION_TYPES.expense) ?? new Map<number, number>();
+```

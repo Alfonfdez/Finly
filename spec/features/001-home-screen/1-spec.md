@@ -42,6 +42,7 @@ A main screen in the app that displays the current Account, the Total (income/ex
 7. "+" button (Floating Action Button) centered at the bottom. Background: primary color (`c.primary`). Icon: `Ionicons "add"` with color `c.background` (theme-adaptive). Position: `position: absolute`, `bottom: 56`, `alignSelf: 'center'`. Navigates to the "Add Expense/Income" screen.
 
 8. Category breakdown list: SVG icon, name, percentage, numeric total with 2 decimal places and currency symbol (€ by default). Tapping a category navigates to "Transactions" filtered by that category.
+- The chart and category totals are computed by a single SQL aggregate per account/period/tag filter (`transactionRepo.categoryTotals`); Home never loads the period's transaction rows. The aggregate returns both types, so switching Expense/Income reuses it without another query.
 - The chart total and every category total above follow the privacy setting ("Hide balances and totals", spec 003 §5.6): masked while it is on, revealed temporarily by the Home eye icon.
 
 - **Content**
@@ -77,4 +78,5 @@ Cloud sync, authentication, offline usage (AsyncStorage is already local).
 [x] The bar chart always shows the period total (centered above the bar, same style as the donut centre) with or without transactions.
 [x] The "+" button navigates to the "Add Expense/Income" screen.
 [x] The category list displays icon, name, percentage and total correctly.
+[x] The chart and category totals come from a SQL aggregate (no full row load); switching Expense/Income does not query again.
 [x] Tapping a category navigates to "Transactions" with that filter.

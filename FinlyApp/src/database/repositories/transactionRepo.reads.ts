@@ -77,6 +77,9 @@ export interface CommentUsage {
   lastUsed: string;
 }
 
+/** Amount per category, split by transaction type (Home chart aggregate). */
+export type CategoryTotals = Map<TransactionType, Map<number, number>>;
+
 async function countByGroup(column: AnySQLiteColumn, ids: number[]): Promise<Record<number, number>> {
   if (ids.length === 0) return {};
   const db = await getDrizzle();
@@ -89,6 +92,45 @@ async function countByGroup(column: AnySQLiteColumn, ids: number[]): Promise<Rec
   const map: Record<number, number> = {};
   for (const row of rows) map[Number(row.groupId)] = row.count;
   return map;
+}
+
+function tagFilterCondition(db: DrizzleDb, tagIds: number[] | undefined): SQL | undefined {
+  if (!tagIds || tagIds.length === 0) return undefined;
+  const hasUntagged = tagIds.includes(UNTAGGED_ID);
+  const regularIds = tagIds.filter(id => id !== UNTAGGED_ID);
+
+  if (hasUntagged && regularIds.length > 0) {
+    return or(
+      inArray(
+        transactions.id,
+        db
+          .select({ transaction_id: transactionTags.transaction_id })
+          .from(transactionTags)
+          .where(inArray(transactionTags.tag_id, regularIds)),
+      ),
+      notExists(
+        db
+          .select({ one: sql`1` })
+          .from(transactionTags)
+          .where(eq(transactionTags.transaction_id, transactions.id)),
+      ),
+    );
+  }
+  if (hasUntagged) {
+    return notExists(
+      db
+        .select({ one: sql`1` })
+        .from(transactionTags)
+        .where(eq(transactionTags.transaction_id, transactions.id)),
+    );
+  }
+  return inArray(
+    transactions.id,
+    db
+      .select({ transaction_id: transactionTags.transaction_id })
+      .from(transactionTags)
+      .where(inArray(transactionTags.tag_id, regularIds)),
+  );
 }
 
 function buildTransactionConditions(db: DrizzleDb, filters: TransactionFilters): SQL[] {
@@ -118,47 +160,8 @@ function buildTransactionConditions(db: DrizzleDb, filters: TransactionFilters):
     conditions.push(isNull(transactions.recurring_rule_id));
   }
   if (filters.tagIds && filters.tagIds.length > 0) {
-    const hasUntagged = filters.tagIds.includes(UNTAGGED_ID);
-    const regularIds = filters.tagIds.filter(id => id !== UNTAGGED_ID);
-
-    if (hasUntagged && regularIds.length > 0) {
-      conditions.push(
-        or(
-          inArray(
-            transactions.id,
-            db
-              .select({ transaction_id: transactionTags.transaction_id })
-              .from(transactionTags)
-              .where(inArray(transactionTags.tag_id, regularIds)),
-          ),
-          notExists(
-            db
-              .select({ one: sql`1` })
-              .from(transactionTags)
-              .where(eq(transactionTags.transaction_id, transactions.id)),
-          ),
-        )!,
-      );
-    } else if (hasUntagged) {
-      conditions.push(
-        notExists(
-          db
-            .select({ one: sql`1` })
-            .from(transactionTags)
-            .where(eq(transactionTags.transaction_id, transactions.id)),
-        ),
-      );
-    } else {
-      conditions.push(
-        inArray(
-          transactions.id,
-          db
-            .select({ transaction_id: transactionTags.transaction_id })
-            .from(transactionTags)
-            .where(inArray(transactionTags.tag_id, regularIds)),
-        ),
-      );
-    }
+    const tagCondition = tagFilterCondition(db, filters.tagIds);
+    if (tagCondition) conditions.push(tagCondition);
   }
 
   return conditions;
@@ -193,6 +196,45 @@ export const transactionReads = {
       .where(and(...buildTransactionConditions(db, filters)))
       .get();
     return row?.total ?? 0;
+  },
+
+  /**
+   * Amount per category for the Home window, split by type. The tag filter uses
+   * subqueries (not a join), so a transaction with several tags is counted once.
+   */
+  async categoryTotals(
+    accountId: number | null,
+    startDate: string,
+    endDate: string,
+    tagIds?: number[],
+  ): Promise<CategoryTotals> {
+    const db = await getDrizzle();
+    const rows = await db
+      .select({
+        type: transactions.type,
+        categoryId: transactions.category_id,
+        total: sql<number>`SUM(${transactions.amount})`,
+      })
+      .from(transactions)
+      .where(and(
+        accountId !== null ? eq(transactions.account_id, accountId) : undefined,
+        gte(transactions.date, dbDayStart(startDate)),
+        lte(transactions.date, dbDayEnd(endDate)),
+        tagFilterCondition(db, tagIds),
+      ))
+      .groupBy(transactions.type, transactions.category_id)
+      .all();
+
+    const totals: CategoryTotals = new Map();
+    for (const row of rows) {
+      let byCategory = totals.get(row.type);
+      if (!byCategory) {
+        byCategory = new Map();
+        totals.set(row.type, byCategory);
+      }
+      byCategory.set(Number(row.categoryId), row.total);
+    }
+    return totals;
   },
 
   async getById(id: number): Promise<Transaction | null> {
