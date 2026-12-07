@@ -1,6 +1,7 @@
 import { useCallback, memo } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet } from 'react-native';
 import { type CategoryWithTotal, MAX_VISIBLE_TAGS } from '../constants/types';
+import { ICON_SIZES } from '../constants/icons';
 import { isUntaggedTag } from '../utils/tagFilter';
 import { formatAmount, formatPercentage, HIDDEN_BALANCE } from '../utils/formatters';
 import { badgeShapeFor } from '../utils/badgeShape';
@@ -90,7 +91,7 @@ function CategoryListInner({
           color={item.color}
           shape={badgeShapeFor(config, 'category')}
           badgeSize={40}
-          badgeIconSize={20}
+          badgeIconSize={ICON_SIZES.control}
           badgeRadius={12}
           middle={
             <View style={[styles.barBackground, { backgroundColor: c.surface }]}>

@@ -16,7 +16,7 @@ import { useApp } from '../context/AppContext';
 import { tagRepository, transactionRepository } from '../database';
 import { type Tag } from '../database/types';
 import { type NavigationProp, MAX_TAGS } from '../constants/types';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TEST_IDS } from '../constants/testIds';
 import { LIST_BOTTOM_FAB_PADDING } from '../constants/layout';
 import { countAtLimit } from '../utils/limits';
@@ -117,14 +117,14 @@ export default function TagsScreen() {
         subtitle={labels.tags_used_in(usage.get(item.id) ?? 0)}
         middle={
           <View style={styles.dateRow}>
-            <DateIcon kind="time" size={12} />
+            <DateIcon kind="time" size={ICON_SIZES.mark} />
             <Text style={[styles.dateText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
               {labels.tags_created_on(createdText)}
             </Text>
           </View>
         }
         leading={selectMode ? <SelectionCheckbox selected={selected} /> : undefined}
-        right={!selectMode ? <Ionicons name={ICONS.chevronForward} size={18} color={c.textSecondary} /> : undefined}
+        right={!selectMode ? <Ionicons name={ICONS.chevronForward} size={ICON_SIZES.action} color={c.textSecondary} /> : undefined}
         divider
         accessibilityState={selectMode ? { selected } : undefined}
         accessibilityLabel={`${item.name}, ${labels.tags_used_in(usage.get(item.id) ?? 0)}, ${labels.tags_created_on(createdText)}`}

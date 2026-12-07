@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import type { IconName } from '../constants/types';
+import { ICON_SIZES } from '../constants/icons';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 
@@ -26,7 +27,7 @@ export default function DataRow({
         {icon && (
           <Ionicons
             name={icon}
-            size={15}
+            size={ICON_SIZES.detail}
             color={c.primary}
             accessible={false}
             accessibilityElementsHidden

@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { Account } from '../database/types';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { getDisplayAccountName } from '../i18n';
 import { badgeShapeFor } from '../utils/badgeShape';
 import IconBadge from './IconBadge';
@@ -34,14 +34,14 @@ export default function AccountTrigger({ accountId, accounts, onPress }: Props) 
           color={account.color}
           shape={badgeShapeFor(config, 'account')}
           size={28}
-          iconSize={18}
+          iconSize={ICON_SIZES.action}
           roundedRadius={6}
         />
       )}
       <Text style={[styles.accountTriggerName, { color: c.text, fontSize: fs(FONT_SIZES.body) }]} numberOfLines={1}>
         {account ? getDisplayAccountName(account) : ''}
       </Text>
-      <Ionicons name={ICONS.chevronDown} size={16} color={c.textSecondary} />
+      <Ionicons name={ICONS.chevronDown} size={ICON_SIZES.body} color={c.textSecondary} />
     </TouchableOpacity>
   );
 }

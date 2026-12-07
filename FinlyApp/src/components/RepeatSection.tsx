@@ -12,7 +12,7 @@ import { recurrenceInfoLines } from '../utils/recurrenceInfo';
 import { ariaPressed, ariaStateFrom } from '../utils/accessibility';
 import { CARD_BORDER_RADIUS, BUTTON_BORDER_RADIUS, CONTROL_BORDER_RADIUS, DISABLED_CONTROL_OPACITY, PILL_RADIUS, recurringCardColors, recurringCardErrorColors } from './componentStyles';
 import { TEST_IDS } from '../constants/testIds';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import ClearButton from './ClearButton';
 import CheckboxRow from './settings/CheckboxRow';
 import RecurrenceInfo from './RecurrenceInfo';
@@ -214,7 +214,7 @@ export default function RepeatSection({
               accessibilityState={{ disabled: interval <= REPEAT_MIN_INTERVAL }}
               {...ariaStateFrom({ disabled: interval <= REPEAT_MIN_INTERVAL })}
             >
-              <Ionicons name={ICONS.remove} size={18} color={c.text} accessible={false} />
+              <Ionicons name={ICONS.remove} size={ICON_SIZES.action} color={c.text} accessible={false} />
             </TouchableOpacity>
             <Text style={[styles.stepperValue, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>{interval}</Text>
             <TouchableOpacity
@@ -226,7 +226,7 @@ export default function RepeatSection({
               accessibilityState={{ disabled: interval >= REPEAT_MAX_INTERVAL }}
               {...ariaStateFrom({ disabled: interval >= REPEAT_MAX_INTERVAL })}
             >
-              <Ionicons name={ICONS.add} size={18} color={c.text} accessible={false} />
+              <Ionicons name={ICONS.add} size={ICON_SIZES.action} color={c.text} accessible={false} />
             </TouchableOpacity>
           </View>
         </View>
@@ -260,7 +260,7 @@ export default function RepeatSection({
             >
               {endDate ? formatDateLong(endDate, config.language) : labels.repeat_no_end}
             </Text>
-            <Ionicons name={ICONS.calendar} size={20} color={c.primary} />
+            <Ionicons name={ICONS.calendar} size={ICON_SIZES.control} color={c.primary} />
           </TouchableOpacity>
           <ClearButton visible={!!endDate} onPress={onClearEndDate} accessibilityLabel={labels.repeat_no_end} />
         </View>

@@ -14,7 +14,7 @@ import { useSelectAndSearch } from '../hooks/useSelectAndSearch';
 import { useSelectableList } from '../hooks/useSelectableList';
 import { useTransactionListScreen } from '../hooks/useTransactionListScreen';
 import { PERIODS, TRANSACTION_SORT_SCOPES, type RootStackParamList, type NavigationProp, type IconName } from '../constants/types';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import type { Transaction } from '../database/types';
 import { transactionRepository } from '../database';
 import { formatSignedCurrency, formatDateLong, parseDbDate, getMonthName, HIDDEN_BALANCE } from '../utils/formatters';
@@ -160,7 +160,7 @@ export default function TransactionsScreen() {
           <View style={[styles.categoryInfo, { borderBottomColor: c.border }]}>
             <View style={styles.categoryRow}>
               <View style={[styles.categoryIcon, { backgroundColor: withAlpha(category.color, 19) }]}>
-                <Ionicons name={category.icon as IconName} size={22} color={category.color} />
+                <Ionicons name={category.icon as IconName} size={ICON_SIZES.header} color={category.color} />
               </View>
               <Text style={[styles.categoryName, { color: c.text, fontSize: fs(FONT_SIZES.title) }]} numberOfLines={2}>
                 {getDisplayCategoryName(category)}

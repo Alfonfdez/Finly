@@ -7,6 +7,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { ariaPressed, ariaStateFrom } from '../utils/accessibility';
 import IconBadge from './IconBadge';
+import { ICON_SIZES } from '../constants/icons';
 import { SPACING } from '../constants/spacing';
 
 interface HitSlopLike {
@@ -50,7 +51,7 @@ function ListItemRow({
   color,
   shape,
   badgeSize = 36,
-  badgeIconSize = 20,
+  badgeIconSize = ICON_SIZES.control,
   badgeRadius,
   badgeAlpha,
   titleSize = 14,

@@ -4,7 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
 import type { IconName } from '../constants/types';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 
@@ -25,7 +25,7 @@ export default function EmptyState({ icon, message }: Props) {
 
   return (
     <View style={styles.container}>
-      {icon && <Ionicons name={icon} size={64} color={c.textSecondary} />}
+      {icon && <Ionicons name={icon} size={ICON_SIZES.hero} color={c.textSecondary} />}
       <Text style={[styles.text, { color: c.textSecondary, fontSize: fs(FONT_SIZES.title) }]}>{message}</Text>
     </View>
   );

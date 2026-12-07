@@ -1,8 +1,8 @@
 import { TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
-import { ICONS } from '../constants/icons';
-import { CLEAR_ICON_SIZE, TOUCH_TARGET_STYLE } from './componentStyles';
+import { ICONS, ICON_SIZES } from '../constants/icons';
+import { TOUCH_TARGET_STYLE } from './componentStyles';
 
 interface Props {
   onPress: () => void;
@@ -28,7 +28,7 @@ export default function ClearButton({ onPress, accessibilityLabel, visible = tru
     >
       <Ionicons
         name={ICONS.clearCircle}
-        size={CLEAR_ICON_SIZE}
+        size={ICON_SIZES.control}
         color={c.textSecondary}
         style={visible ? undefined : styles.hidden}
       />
@@ -38,8 +38,8 @@ export default function ClearButton({ onPress, accessibilityLabel, visible = tru
 
 const styles = StyleSheet.create({
   button: {
-    width: CLEAR_ICON_SIZE,
-    height: CLEAR_ICON_SIZE,
+    width: ICON_SIZES.control,
+    height: ICON_SIZES.control,
     alignItems: 'center',
     justifyContent: 'center',
   },

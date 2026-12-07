@@ -1,7 +1,7 @@
 import { View, TouchableOpacity, Image, StyleSheet, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { WHITE } from '../constants/themes';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { t } from '../i18n';
 import { SPACING } from '../constants/spacing';
 
@@ -18,7 +18,7 @@ export default function PhotoViewer({
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.viewerOverlay}>
         <TouchableOpacity style={styles.viewerClose} onPress={onClose} accessibilityRole="button" accessibilityLabel={labels.common_close}>
-          <Ionicons name={ICONS.close} size={28} color={WHITE} />
+          <Ionicons name={ICONS.close} size={ICON_SIZES.fab} color={WHITE} />
         </TouchableOpacity>
         {photos.length > 0 && (
           <Image source={{ uri: photos[selectedIndex] ?? photos[0] }} resizeMode="contain" style={styles.viewerImage} />

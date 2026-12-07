@@ -5,7 +5,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useDebouncedCallback } from '../hooks/useDebouncedCallback';
 import { t } from '../i18n';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { matchesAllTerms } from '../utils/search';
 import type { Tag } from '../database/types';
 import { DEBOUNCE_MS, FOOTER_LAYOUTS, MAX_TAG_NAME_LENGTH, MAX_TAGS } from '../constants/types';
@@ -95,7 +95,7 @@ export default function TagSection({ tags, selectedTags, onToggle, onCreate }: P
             accessibilityLabel={labels.add_tag_search}
             hitSlop={12}
           >
-            <Ionicons name={ICONS.search} size={20} color={c.primary} accessible={false} />
+            <Ionicons name={ICONS.search} size={ICON_SIZES.control} color={c.primary} accessible={false} />
           </TouchableOpacity>
         }
       />

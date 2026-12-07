@@ -3,6 +3,7 @@ import { View, TouchableOpacity, StyleSheet, type LayoutChangeEvent } from 'reac
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { CONFIG_ICON_SHAPES, type ConfigIconShape, type IconName } from '../constants/types';
+import { ICON_SIZES } from '../constants/icons';
 import { withAlpha } from '../utils/color';
 import { ariaPressed } from '../utils/accessibility';
 import { TRANSPARENT } from '../constants/themes';
@@ -53,7 +54,7 @@ export default function IconGrid({ icons, selectedIcon, selectedColor = null, sh
             accessibilityState={{ selected: isSelected }}
             {...ariaPressed(isSelected)}
           >
-            <Ionicons name={icon} size={24} color={iconColor} />
+            <Ionicons name={icon} size={ICON_SIZES.large} color={iconColor} />
           </TouchableOpacity>
         );
       })}

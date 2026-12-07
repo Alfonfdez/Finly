@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useToday } from '../hooks/useToday';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { t } from '../i18n';
 import { isSameDay } from '../utils/formatters';
 import { withAlpha } from '../utils/color';
@@ -90,7 +90,7 @@ export default function DaySelector({ selectedDate, onSelect, onOpenCalendar, ti
             accessibilityLabel={labels.cal_select_day}
             hitSlop={8}
           >
-            <Ionicons name={ICONS.calendar} size={20} color={c.primary} accessible={false} />
+            <Ionicons name={ICONS.calendar} size={ICON_SIZES.control} color={c.primary} accessible={false} />
           </TouchableOpacity>
         }
       />

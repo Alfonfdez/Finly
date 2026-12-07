@@ -10,13 +10,12 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useToday } from '../hooks/useToday';
 import { t } from '../i18n';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import DateIcon from './DateIcon';
 import { BUTTON_BORDER_RADIUS, MIN_TOUCH_TARGET, TOUCH_TARGET_STYLE } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 
-const PERIOD_ARROW_SIZE = 22;
 /** Both side slots share this width, so the date stays centred and the arrows never shift it. */
 const ARROW_SLOT = 76;
 /** The jump and next arrows split the right slot, so both stay inside it. */
@@ -93,7 +92,7 @@ export default function CalendarPicker({
               accessibilityRole="button"
               accessibilityLabel={labels.a11y_previous_period}
             >
-              <Ionicons name={ICONS.chevronBack} size={PERIOD_ARROW_SIZE} color={c.primary} />
+              <Ionicons name={ICONS.chevronBack} size={ICON_SIZES.header} color={c.primary} />
             </TouchableOpacity>
           </View>
         )}
@@ -105,7 +104,7 @@ export default function CalendarPicker({
             accessibilityRole="button"
             accessibilityLabel={rangeLines ? `${rangeLines.start}, ${rangeLines.end}` : dateText}
           >
-            <DateIcon kind="calendar" size={14} color={c.primary} />
+            <DateIcon kind="calendar" size={ICON_SIZES.inline} color={c.primary} />
             {rangeLines ? (
               <View style={styles.rangeText}>
                 <Text style={[styles.text, { color: c.primary, fontSize: fs(FONT_SIZES.body) }]}>{rangeLines.start}</Text>
@@ -126,10 +125,10 @@ export default function CalendarPicker({
                 accessibilityRole="button"
                 accessibilityLabel={labels.a11y_go_to_current_period}
               >
-                <Ionicons name={ICONS.chevronForwardOutline} size={PERIOD_ARROW_SIZE} color={c.primary} />
+                <Ionicons name={ICONS.chevronForwardOutline} size={ICON_SIZES.header} color={c.primary} />
                 <Ionicons
                   name={ICONS.chevronForwardOutline}
-                  size={PERIOD_ARROW_SIZE}
+                  size={ICON_SIZES.header}
                   color={c.primary}
                   style={styles.jumpOverlap}
                 />
@@ -142,7 +141,7 @@ export default function CalendarPicker({
                 accessibilityRole="button"
                 accessibilityLabel={labels.a11y_next_period}
               >
-                <Ionicons name={ICONS.chevronForwardOutline} size={PERIOD_ARROW_SIZE} color={c.primary} />
+                <Ionicons name={ICONS.chevronForwardOutline} size={ICON_SIZES.header} color={c.primary} />
               </TouchableOpacity>
             )}
           </View>

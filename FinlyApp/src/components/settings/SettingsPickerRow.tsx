@@ -8,7 +8,7 @@ import type { Option } from '../SelectorInline';
 import { settingsStyles } from './settingsStyles';
 import { CONTROL_BORDER_RADIUS, PRESSED_OPACITY } from '../componentStyles';
 import type { IconName } from '../../constants/types';
-import { ICONS } from '../../constants/icons';
+import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { FONT_SIZES } from '../../constants/fontSizes';
 import { SPACING } from '../../constants/spacing';
 
@@ -51,7 +51,7 @@ export default function SettingsPickerRow<T extends string>({
           <Text style={[styles.triggerText, { color: c.text, fontSize: fs(FONT_SIZES.body) }]}>
             {selectedOption?.label ?? selected}
           </Text>
-          <Ionicons name={ICONS.chevronDown} size={18} color={c.textSecondary} />
+          <Ionicons name={ICONS.chevronDown} size={ICON_SIZES.action} color={c.textSecondary} />
         </TouchableOpacity>
       </View>
       <OptionPickerModal

@@ -23,7 +23,7 @@ import { withAlpha } from '../utils/color';
 import { badgeShapeFor } from '../utils/badgeShape';
 import { matchesAccountSearch } from '../utils/accountSearch';
 import { type NavigationProp, USER_ID } from '../constants/types';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TEST_IDS } from '../constants/testIds';
 import { LIST_BOTTOM_FAB_PADDING } from '../constants/layout';
 import EyeToggle from '../components/EyeToggle';
@@ -186,7 +186,7 @@ export default function AccountsScreen() {
           color={item.color}
           shape={badgeShapeFor(config, 'account')}
           badgeSize={44}
-          badgeIconSize={24}
+          badgeIconSize={ICON_SIZES.large}
           badgeRadius={12}
           badgeAlpha={13}
           accessibilityState={selectMode && selectable ? { selected } : undefined}

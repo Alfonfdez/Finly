@@ -15,7 +15,7 @@ import ModalEntitySubject from './ModalEntitySubject';
 import { WHITE, TRANSPARENT } from '../constants/themes';
 import { CATEGORY_TRANSFER_TARGETS, type IconName, type TransferTargetId } from '../constants/types';
 import { CONTROL_BORDER_RADIUS } from './componentStyles';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 
@@ -57,7 +57,7 @@ export function CategoryTransferBody({
               color={cat.color}
               shape={badgeShapeFor(config, 'category')}
               badgeSize={36}
-              badgeIconSize={20}
+              badgeIconSize={ICON_SIZES.control}
               badgeRadius={8}
               badgeAlpha={20}
               badgeGap={12}
@@ -84,7 +84,7 @@ export function CategoryTransferBody({
         >
           <RadioButton selected={isDeleteSelected} color={c.red} />
           <View style={[styles.deleteIcon, { backgroundColor: c.red }]}>
-            <Ionicons name={ICONS.trash} size={18} color={WHITE} />
+            <Ionicons name={ICONS.trash} size={ICON_SIZES.action} color={WHITE} />
           </View>
           <Text style={[styles.deleteText, { color: c.red, fontSize: fs(FONT_SIZES.body) }]} numberOfLines={1}>
             {deleteOptionLabel}

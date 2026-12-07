@@ -6,7 +6,7 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { t, getDisplayAccountName } from '../../i18n';
 import { isTotalAccount } from '../../database/helpers';
 import { CONFIG_NULL_SENTINEL } from '../../database/configDefaults';
-import { ICONS } from '../../constants/icons';
+import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { type Option } from '../../components/SelectorInline';
 import IconBadge from '../../components/IconBadge';
 import { badgeShapeFor } from '../../utils/badgeShape';
@@ -36,7 +36,7 @@ export default function PersonalizationScreen() {
     ...allAccounts.filter(a => !isTotalAccount(a)).map(a => ({
       label: getDisplayAccountName(a),
       value: String(a.id),
-      icon: <IconBadge icon={a.icon} color={a.color} shape={badgeShapeFor(config, 'account')} size={24} iconSize={14} />,
+      icon: <IconBadge icon={a.icon} color={a.color} shape={badgeShapeFor(config, 'account')} size={24} iconSize={ICON_SIZES.inline} />,
     })),
   ];
 
@@ -45,7 +45,7 @@ export default function PersonalizationScreen() {
     ...allAccounts.filter(a => !isTotalAccount(a)).sort((a, b) => a.name.localeCompare(b.name)).map(a => ({
       label: getDisplayAccountName(a),
       value: String(a.id),
-      icon: <IconBadge icon={a.icon} color={a.color} shape={badgeShapeFor(config, 'account')} size={24} iconSize={14} />,
+      icon: <IconBadge icon={a.icon} color={a.color} shape={badgeShapeFor(config, 'account')} size={24} iconSize={ICON_SIZES.inline} />,
     })),
   ];
 
