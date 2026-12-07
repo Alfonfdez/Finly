@@ -14,7 +14,7 @@ import { useSelectableList } from '../hooks/useSelectableList';
 import { usePaginatedTransactionListScreen } from '../hooks/usePaginatedTransactionListScreen';
 import { usePeriodNavigation } from '../hooks/usePeriodNavigation';
 import { TRANSACTION_TYPES, TYPE_FILTERS, TRANSACTION_SORT_SCOPES, type NavigationProp, type TransactionTypeFilter } from '../constants/types';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TEST_IDS } from '../constants/testIds';
 import { transactionRepository } from '../database';
 import { formatSignedCurrency, HIDDEN_BALANCE, resolvePeriodRange } from '../utils/formatters';
@@ -229,11 +229,11 @@ export default function AllTransactionsScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={categoryButtonLabel}
               >
-                <Ionicons name={ICONS.grid} size={14} color={c.primary} />
+                <Ionicons name={ICONS.grid} size={ICON_SIZES.inline} color={c.primary} />
                 <Text style={[styles.categoryButtonText, { color: c.text, fontSize: fs(FONT_SIZES.compact) }]} numberOfLines={1}>
                   {categoryButtonLabel}
                 </Text>
-                <Ionicons name={ICONS.chevronDown} size={14} color={c.textSecondary} />
+                <Ionicons name={ICONS.chevronDown} size={ICON_SIZES.inline} color={c.textSecondary} />
               </TouchableOpacity>
             </ScrollView>
             <SortRow>

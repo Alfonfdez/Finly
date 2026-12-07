@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { BUTTON_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
@@ -22,7 +22,7 @@ export default function LoadErrorState({ onRetry }: Props) {
 
   return (
     <View style={styles.container}>
-      <Ionicons name={LOAD_ERROR_ICON} size={56} color={c.textSecondary} />
+      <Ionicons name={LOAD_ERROR_ICON} size={ICON_SIZES.error} color={c.textSecondary} />
       <Text style={[styles.title, { color: c.text, fontSize: fs(FONT_SIZES.heading) }]}>{labels.error_title}</Text>
       <Text style={[styles.message, { color: c.textSecondary, fontSize: fs(FONT_SIZES.body) }]}>
         {labels.error_generic}

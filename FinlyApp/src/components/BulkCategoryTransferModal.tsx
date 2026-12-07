@@ -3,7 +3,7 @@ import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { t, getDisplayCategoryName } from '../i18n';
 import { badgeShapeFor } from '../utils/badgeShape';
 import type { Category } from '../database/types';
@@ -111,7 +111,7 @@ export default function BulkCategoryTransferModal({
                   color={category.color}
                   shape={badgeShapeFor(config, 'category')}
                   badgeSize={36}
-                  badgeIconSize={20}
+                  badgeIconSize={ICON_SIZES.control}
                   badgeRadius={8}
                   badgeAlpha={20}
                   badgeGap={12}
@@ -129,7 +129,7 @@ export default function BulkCategoryTransferModal({
                       >
                         {decisionLabel(category.id)}
                       </Text>
-                      <Ionicons name={ICONS.chevronForward} size={16} color={c.textSecondary} />
+                      <Ionicons name={ICONS.chevronForward} size={ICON_SIZES.body} color={c.textSecondary} />
                     </View>
                   }
                   onPress={() => setPickerFor(category.id)}

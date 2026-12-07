@@ -8,7 +8,7 @@ import { useApp } from '../context/AppContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
 import type { NavigationProp, RootStackParamList } from '../constants/types';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { parseDbDate } from '../utils/formatters';
 import { parsePhotos } from '../utils/photoUtils';
 import { transactionRepository } from '../database';
@@ -104,7 +104,7 @@ export default function ModifyTransactionScreen() {
         transaction.recurring_rule_id != null ? (
           <View style={[styles.notice, recurringCardColors(c)]}>
             <View style={styles.noticeTitleRow}>
-              <Ionicons name={ICONS.repeat} size={16} color={c.primary} />
+              <Ionicons name={ICONS.repeat} size={ICON_SIZES.body} color={c.primary} />
               <Text style={[styles.noticeTitle, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>
                 {labels.recurring_chip}
               </Text>
@@ -123,7 +123,7 @@ export default function ModifyTransactionScreen() {
                 onPress={adopt}
                 accessibilityRole="button"
               >
-                <Ionicons name={ICONS.refresh} size={16} color={c.primary} />
+                <Ionicons name={ICONS.refresh} size={ICON_SIZES.body} color={c.primary} />
                 <Text style={[styles.noticeButtonText, { color: c.primary, fontSize: fs(FONT_SIZES.body) }]}>
                   {labels.recurring_use_rule_values}
                 </Text>
@@ -136,7 +136,7 @@ export default function ModifyTransactionScreen() {
               }
               accessibilityRole="button"
             >
-              <Ionicons name={ICONS.edit} size={16} color={c.primary} />
+              <Ionicons name={ICONS.edit} size={ICON_SIZES.body} color={c.primary} />
               <Text style={[styles.noticeButtonText, { color: c.primary, fontSize: fs(FONT_SIZES.body) }]}>
                 {labels.recurring_edit_rule}
               </Text>

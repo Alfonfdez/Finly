@@ -5,6 +5,7 @@ import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { SECTION_GAP } from '../componentStyles';
 import type { IconName } from '../../constants/types';
+import { ICON_SIZES } from '../../constants/icons';
 import { FONT_SIZES } from '../../constants/fontSizes';
 
 interface Props {
@@ -22,7 +23,7 @@ export default function FormSectionHeader({ title, icon, right, style }: Props) 
     <View style={[styles.row, style]}>
       <Ionicons
         name={icon}
-        size={16}
+        size={ICON_SIZES.body}
         color={c.text}
         accessible={false}
         accessibilityElementsHidden

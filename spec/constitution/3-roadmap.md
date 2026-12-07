@@ -2125,3 +2125,13 @@ Applied 2026-12-07:
 - `npm run test:all` green (219 files / 1836 tests). `spec/constitution/6-screens.md` records the convention.
 
 Spec: `spec/constitution/6-screens.md` (icon source convention).
+
+## Icon size tokens
+Status: completed.
+
+Applied 2026-12-07:
+- Added `ICON_SIZES` (`meta 11` … `hero 64`) next to `ICONS`; every value keeps its previous pixel size, so the UI is unchanged.
+- Migrated the 85 `Ionicons`/`DateIcon`/`iconSize`/`badgeIconSize` sizes and the five module constants (`PERIOD_ARROW_SIZE`, `ICON_SIZE`/`JUMP_ICON_SIZE`, `MODAL_CLOSE_ICON_SIZE`, `CLEAR_ICON_SIZE`); the `DateIcon` and `ListItemRow` defaults now use tokens. Non-icon sizes (`RadioButton`, `TagChip`, badge boxes) stay literal.
+- Guard: `tests/tooling/iconSizes.test.ts` rejects numeric `size` inside `<Ionicons>`/`<DateIcon>`, numeric `iconSize`/`badgeIconSize`, local `*_ICON_SIZE`/`*_ARROW_SIZE` declarations, duplicate/non-ascending token values and unused tokens. `npm run test:all` green (220 files / 1839 tests).
+
+Spec: none (internal refactor, no behaviour change).

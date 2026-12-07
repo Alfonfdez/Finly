@@ -2,7 +2,7 @@ import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { WHITE, TRANSPARENT } from '../constants/themes';
 import { QUICK_COLORS } from '../constants/colors';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { useConfig } from '../context/ConfigContext';
 import { ariaPressed } from '../utils/accessibility';
 import { t } from '../i18n';
@@ -37,7 +37,7 @@ export default function ColorGrid({ selectedColor, customColor, onSelect, onOpen
             {...ariaPressed(isSelected)}
           >
             {isSelected && (
-              <Ionicons name={ICONS.check} size={14} color={WHITE} />
+              <Ionicons name={ICONS.check} size={ICON_SIZES.inline} color={WHITE} />
             )}
           </TouchableOpacity>
         );
@@ -56,7 +56,7 @@ export default function ColorGrid({ selectedColor, customColor, onSelect, onOpen
           {...ariaPressed(selectedColor === customColor)}
         >
           {selectedColor === customColor && (
-            <Ionicons name={ICONS.check} size={14} color={WHITE} />
+            <Ionicons name={ICONS.check} size={ICON_SIZES.inline} color={WHITE} />
           )}
         </TouchableOpacity>
       )}
@@ -66,7 +66,7 @@ export default function ColorGrid({ selectedColor, customColor, onSelect, onOpen
         accessibilityRole="button"
         accessibilityLabel={labels.color_grid_more}
       >
-        <Ionicons name={ICONS.add} size={18} color={WHITE} />
+        <Ionicons name={ICONS.add} size={ICON_SIZES.action} color={WHITE} />
       </TouchableOpacity>
     </View>
   );

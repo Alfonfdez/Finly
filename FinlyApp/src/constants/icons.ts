@@ -77,3 +77,23 @@ export const ICONS = {
   time: 'time-outline',
   warning: 'warning-outline',
 } as const satisfies Record<string, IconName>;
+
+/**
+ * Icon glyph sizes by role. Values are unchanged from the previous literals,
+ * so adopting them changes no pixels.
+ */
+export const ICON_SIZES = {
+  meta: 11, // dense row meta marks (date/time)
+  mark: 12, // row date and check marks
+  small: 13, // compact row marks
+  inline: 14, // inline hints, chip marks, theme previews
+  detail: 15, // detail-row label icons
+  body: 16, // section headers, chevrons, common inline icons
+  action: 18, // row actions, small entity badges, eye toggle
+  control: 20, // list/settings rows, search, header title, entity badges
+  header: 22, // header actions, selection boxes, calendar arrows
+  large: 24, // modal close, calculator, picker grid, large badges
+  fab: 28, // FAB and full-screen close
+  error: 56, // load-error illustration
+  hero: 64, // empty-state illustration
+} as const;

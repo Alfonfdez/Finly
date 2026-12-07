@@ -41,8 +41,6 @@ export const COMPACT_FOOTER_BUTTON_WIDTH = 128;
 export const COMPACT_FOOTER_BUTTON_MAX_WIDTH = '47%' as const;
 export const CARD_BORDER_RADIUS = 12;
 export const PILL_RADIUS = 999;
-export const CLEAR_ICON_SIZE = 20;
-export const MODAL_CLOSE_ICON_SIZE = 24;
 export const LIMIT_TEXT_STYLE = {
   fontWeight: '500' as const,
   textAlign: 'center' as const,

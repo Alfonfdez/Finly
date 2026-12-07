@@ -4,7 +4,7 @@ import { DISABLED_OPACITY } from './calendarStyles';
 import { t } from '../../i18n';
 import { ariaStateFrom } from '../../utils/accessibility';
 import { MIN_TOUCH_TARGET } from '../componentStyles';
-import { ICONS } from '../../constants/icons';
+import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { SPACING } from '../../constants/spacing';
 
 interface Props {
@@ -22,8 +22,6 @@ interface Props {
   jumpLabel?: string;
 }
 
-const ICON_SIZE = 22;
-const JUMP_ICON_SIZE = 22;
 const LEFT_SLOT = 66;
 const RIGHT_SLOT = 66;
 /** Visual layout widths; the touch boxes below grow to the 44dp target. */
@@ -64,7 +62,7 @@ export default function CalendarNavRow({
           {...ariaStateFrom({ disabled: prevDisabled })}
           accessibilityLabel={prevLabel ?? labels.a11y_previous_month}
         >
-          <Ionicons name={ICONS.chevronBack} size={ICON_SIZE} color={color} />
+          <Ionicons name={ICONS.chevronBack} size={ICON_SIZES.header} color={color} />
         </TouchableOpacity>
       </View>
 
@@ -86,10 +84,10 @@ export default function CalendarNavRow({
             accessibilityLabel={jumpLabel ?? labels.a11y_go_to_current_period}
           >
             <View style={styles.jumpIcons}>
-              <Ionicons name={ICONS.chevronForwardOutline} size={JUMP_ICON_SIZE} color={color} />
+              <Ionicons name={ICONS.chevronForwardOutline} size={ICON_SIZES.header} color={color} />
               <Ionicons
                 name={ICONS.chevronForwardOutline}
-                size={JUMP_ICON_SIZE}
+                size={ICON_SIZES.header}
                 color={color}
                 style={styles.jumpOverlap}
               />
@@ -105,7 +103,7 @@ export default function CalendarNavRow({
           {...ariaStateFrom({ disabled: nextDisabled })}
           accessibilityLabel={nextLabel ?? labels.a11y_next_month}
         >
-          <Ionicons name={ICONS.chevronForwardOutline} size={ICON_SIZE} color={color} />
+          <Ionicons name={ICONS.chevronForwardOutline} size={ICON_SIZES.header} color={color} />
         </TouchableOpacity>
       </View>
     </View>

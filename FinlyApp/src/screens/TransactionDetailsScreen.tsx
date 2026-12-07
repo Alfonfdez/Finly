@@ -15,7 +15,7 @@ import { ERROR_PREFIXES } from '../utils/errors';
 import { t, getDisplayCategoryName, getDisplayAccountName } from '../i18n';
 import { transactionRepository, recurringRepository } from '../database';
 import { type RootStackParamList, type NavigationProp, TRANSACTION_TYPES } from '../constants/types';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TEST_IDS } from '../constants/testIds';
 import { badgeShapeFor } from '../utils/badgeShape';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
@@ -224,7 +224,7 @@ export default function TransactionDetailsScreen() {
               >
                 {ruleName ?? labels.details_none}
               </Text>
-              {ruleId != null && <Ionicons name={ICONS.edit} size={18} color={c.primary} />}
+              {ruleId != null && <Ionicons name={ICONS.edit} size={ICON_SIZES.action} color={c.primary} />}
             </View>
           </DataRow>
 
@@ -257,7 +257,7 @@ export default function TransactionDetailsScreen() {
             accessibilityRole="button"
             accessibilityLabel={labels.details_delete}
           >
-            <Ionicons name={ICONS.trash} size={18} color={c.red} />
+            <Ionicons name={ICONS.trash} size={ICON_SIZES.action} color={c.red} />
             <Text style={[styles.actionButtonText, { color: c.red, fontSize: fs(FONT_SIZES.label) }]}>
               {labels.details_delete}
             </Text>
@@ -269,7 +269,7 @@ export default function TransactionDetailsScreen() {
             accessibilityRole="button"
             accessibilityLabel={labels.details_edit}
           >
-            <Ionicons name={ICONS.edit} size={18} color={c.primary} />
+            <Ionicons name={ICONS.edit} size={ICON_SIZES.action} color={c.primary} />
             <Text style={[styles.actionButtonText, { color: c.primary, fontSize: fs(FONT_SIZES.label) }]}>
               {labels.details_edit}
             </Text>
@@ -279,7 +279,7 @@ export default function TransactionDetailsScreen() {
         <View style={styles.timestamps}>
           {createdDate && (
             <View style={styles.timestampRow}>
-              <DateIcon kind="time" size={11} />
+              <DateIcon kind="time" size={ICON_SIZES.meta} />
               <Text style={[styles.timestampText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]}>
                 {createdDate}
               </Text>
@@ -287,7 +287,7 @@ export default function TransactionDetailsScreen() {
           )}
           {updatedDate && (
             <View style={styles.timestampRow}>
-              <DateIcon kind="updated" size={11} />
+              <DateIcon kind="updated" size={ICON_SIZES.meta} />
               <Text style={[styles.timestampText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]}>
                 {updatedDate}
               </Text>
@@ -388,7 +388,7 @@ interface NamedEntityBadgeProps {
 function NamedEntityBadge({ icon, color, shape, name, c, fs }: NamedEntityBadgeProps) {
   return (
     <View style={styles.iconRow}>
-      <IconBadge icon={icon} color={color} shape={shape} size={28} iconSize={18} roundedRadius={4} />
+      <IconBadge icon={icon} color={color} shape={shape} size={28} iconSize={ICON_SIZES.action} roundedRadius={4} />
       <Text style={[styles.nameValue, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>{name}</Text>
     </View>
   );

@@ -5,7 +5,7 @@ import { formatAmount, HIDDEN_BALANCE } from '../utils/formatters';
 import { useConfig } from '../context/ConfigContext';
 import { useResetOnOpen } from '../hooks/useResetOnOpen';
 import { t, getDisplayAccountName } from '../i18n';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { badgeShapeFor } from '../utils/badgeShape';
 import EyeToggle from './EyeToggle';
 import ModalShell from './ModalShell';
@@ -51,7 +51,7 @@ export default function AccountModal({ visible, accounts, selectedId, onSelect, 
         color={item.color}
         shape={badgeShapeFor(config, 'account')}
         badgeSize={36}
-        badgeIconSize={20}
+        badgeIconSize={ICON_SIZES.control}
         badgeRadius={8}
         divider
         style={styles.row}

@@ -4,6 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { TEST_IDS } from '../constants/testIds';
 import type { BadgeShape, IconName } from '../constants/types';
+import { ICON_SIZES } from '../constants/icons';
 import IconBadge from './IconBadge';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
@@ -28,13 +29,13 @@ export default function ModalEntitySubject({ name, icon, color, shape, subtitle 
           color={color}
           shape={shape}
           size={36}
-          iconSize={20}
+          iconSize={ICON_SIZES.control}
           roundedRadius={8}
           backgroundAlpha={20}
         />
       ) : (
         <View style={[styles.plainBadge, { backgroundColor: c.surface }]}>
-          <Ionicons name={icon} size={20} color={c.primary} accessible={false} />
+          <Ionicons name={icon} size={ICON_SIZES.control} color={c.primary} accessible={false} />
         </View>
       )}
       <View style={styles.info}>

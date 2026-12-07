@@ -12,7 +12,7 @@ import {
   type DrawerContentComponentProps,
 } from '@react-navigation/drawer';
 import type { RootStackParamList, IconName } from '../constants/types';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { BUTTON_BORDER_RADIUS } from '../components/componentStyles';
 import { HEADER_ACTION_WIDTH } from '../constants/layout';
 import HomeScreen from '../screens/HomeScreen';
@@ -98,7 +98,7 @@ const HeaderTitle = memo(function HeaderTitle({
         },
       ]}
     >
-      <Ionicons name={icon} size={20} color={c.text} accessible={false} aria-hidden /> {label}
+      <Ionicons name={icon} size={ICON_SIZES.control} color={c.text} accessible={false} aria-hidden /> {label}
     </Text>
   );
 });

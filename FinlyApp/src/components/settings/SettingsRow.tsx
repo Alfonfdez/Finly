@@ -6,7 +6,7 @@ import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { settingsStyles } from './settingsStyles';
 import type { IconName } from '../../constants/types';
-import { ICONS } from '../../constants/icons';
+import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { FONT_SIZES } from '../../constants/fontSizes';
 import { SPACING } from '../../constants/spacing';
 
@@ -42,7 +42,7 @@ export default function SettingsRow({
       accessibilityRole="button"
       accessibilityLabel={description ? `${label}. ${description}` : label}
     >
-      {icon && <Ionicons name={icon} size={22} color={iconColor ?? c.primary} />}
+      {icon && <Ionicons name={icon} size={ICON_SIZES.header} color={iconColor ?? c.primary} />}
       <View style={styles.text}>
         <Text style={[styles.label, { color: labelColor ?? c.text, fontSize: fs(FONT_SIZES.label) }]}>{label}</Text>
         {description ? (
@@ -50,7 +50,7 @@ export default function SettingsRow({
         ) : null}
       </View>
       {right}
-      {showChevron && <Ionicons name={ICONS.chevronForwardOutline} size={20} color={c.textSecondary} />}
+      {showChevron && <Ionicons name={ICONS.chevronForwardOutline} size={ICON_SIZES.control} color={c.textSecondary} />}
     </TouchableOpacity>
   );
 }

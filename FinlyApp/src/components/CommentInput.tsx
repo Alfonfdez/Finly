@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useDebouncedCallback } from '../hooks/useDebouncedCallback';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { t } from '../i18n';
 import { transactionRepository } from '../database';
 import { DEBOUNCE_MS, MAX_COMMENT_LENGTH, MIN_COMMENT_SUGGESTION_LENGTH } from '../constants/types';
@@ -143,7 +143,7 @@ const CommentInput = forwardRef<TextInput, Props>(({ comment, onChange, onFocus,
       {suggestions.length > 0 && (
         <View style={[styles.suggestionsPanel, { backgroundColor: c.surface, borderColor: c.border }]}>
           <View style={[styles.suggestionsHeader, { borderBottomColor: c.border }]}>
-            <Ionicons name={ICONS.hint} size={14} color={c.textSecondary} accessible={false} />
+            <Ionicons name={ICONS.hint} size={ICON_SIZES.inline} color={c.textSecondary} accessible={false} />
             <Text accessibilityRole="header" style={[styles.suggestionsTitle, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
               {labels.add_comment_suggestions}
             </Text>

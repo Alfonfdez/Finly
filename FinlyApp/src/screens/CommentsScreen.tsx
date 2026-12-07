@@ -16,7 +16,7 @@ import { t } from '../i18n';
 import { transactionRepository } from '../database';
 import type { CommentUsage } from '../database/repositories/transactionRepo';
 import { type NavigationProp } from '../constants/types';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TEST_IDS } from '../constants/testIds';
 import { parseDbDate } from '../utils/formatters';
 import { defaultCommentSortDirection, sortComments } from '../utils/commentSort';
@@ -108,14 +108,14 @@ export default function CommentsScreen() {
         subtitle={labels.comments_used_in(item.count)}
         middle={
           <View style={styles.dateRow}>
-            <DateIcon kind="time" size={12} />
+            <DateIcon kind="time" size={ICON_SIZES.mark} />
             <Text style={[styles.dateText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
               {labels.comments_last_used(lastUsedText)}
             </Text>
           </View>
         }
         leading={selectMode ? <SelectionCheckbox selected={selected} /> : undefined}
-        right={!selectMode ? <Ionicons name={ICONS.chevronForward} size={18} color={c.textSecondary} /> : undefined}
+        right={!selectMode ? <Ionicons name={ICONS.chevronForward} size={ICON_SIZES.action} color={c.textSecondary} /> : undefined}
         divider
         accessibilityState={selectMode ? { selected } : undefined}
         accessibilityLabel={`${item.description}, ${labels.comments_used_in(item.count)}, ${labels.comments_last_used(lastUsedText)}`}

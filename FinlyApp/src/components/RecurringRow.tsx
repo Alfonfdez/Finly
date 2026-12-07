@@ -15,6 +15,7 @@ import { recurrenceSummary } from '../utils/recurrenceSummary';
 import type { Category, RecurringRule } from '../database/types';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { ICON_SIZES } from '../constants/icons';
 
 interface Props {
   rule: RecurringRule;
@@ -63,7 +64,7 @@ function RecurringRow({ rule, category, count, today, onPress, onToggleActive, b
             color={category.color}
             shape={BADGE_SHAPES.circle}
             size={36}
-            iconSize={18}
+            iconSize={ICON_SIZES.action}
             backgroundAlpha={19}
             style={styles.badge}
           />
@@ -80,7 +81,7 @@ function RecurringRow({ rule, category, count, today, onPress, onToggleActive, b
             {recurrenceSummary(rule, config.language)}
           </Text>
           <View style={styles.dateRow}>
-            <DateIcon kind="calendar" size={12} />
+            <DateIcon kind="calendar" size={ICON_SIZES.mark} />
             <Text
               style={[styles.dateText, { color: ended ? c.textSecondary : c.text, fontSize: fs(FONT_SIZES.tiny) }]}
               numberOfLines={1}
@@ -95,7 +96,7 @@ function RecurringRow({ rule, category, count, today, onPress, onToggleActive, b
             {labels.recurring_transactions_count(count)}
           </Text>
           <View style={styles.dateRow}>
-            <DateIcon kind="time" size={11} />
+            <DateIcon kind="time" size={ICON_SIZES.meta} />
             <Text style={[styles.dateText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]} numberOfLines={1}>
               {labels.recurring_created_on(createdText)}
             </Text>

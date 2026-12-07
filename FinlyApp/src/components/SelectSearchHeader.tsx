@@ -4,7 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { HEADER_BUTTONS } from './componentStyles';
 import SelectToggleButton from './SelectToggleButton';
 import { t } from '../i18n';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 
 interface Props {
   select: {
@@ -28,7 +28,7 @@ export default function SelectSearchHeader({ select }: Props) {
         accessibilityRole="button"
         accessibilityLabel={labels.a11y_search}
       >
-        <Ionicons name={ICONS.search} size={22} color={c.text} />
+        <Ionicons name={ICONS.search} size={ICON_SIZES.header} color={c.text} />
       </TouchableOpacity>
     </View>
   );

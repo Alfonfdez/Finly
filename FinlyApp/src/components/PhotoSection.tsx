@@ -6,7 +6,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
 import { MAX_PHOTOS } from '../constants/types';
 import { WHITE } from '../constants/themes';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { isNative } from '../utils/platform';
 import DeleteConfirmationModal from './DeleteConfirmationModal';
 import FormSectionHeader from './form/FormSectionHeader';
@@ -72,7 +72,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
               accessibilityLabel={labels.photo_remove}
               hitSlop={12}
             >
-              <Ionicons name={ICONS.close} size={14} color={WHITE} accessible={false} />
+              <Ionicons name={ICONS.close} size={ICON_SIZES.inline} color={WHITE} accessible={false} />
             </TouchableOpacity>
           </View>
         ))}
@@ -83,7 +83,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
             accessibilityRole="button"
             accessibilityLabel={labels.add_photo_title}
           >
-            <Ionicons name={ICONS.add} size={28} color={c.textSecondary} accessible={false} />
+            <Ionicons name={ICONS.add} size={ICON_SIZES.fab} color={c.textSecondary} accessible={false} />
           </TouchableOpacity>
         )}
       </View>
@@ -100,7 +100,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
             onPress={() => handleSourceOption(onTakePhoto)}
             accessibilityRole="button"
           >
-            <Ionicons name={ICONS.camera} size={24} color={c.primary} accessible={false} />
+            <Ionicons name={ICONS.camera} size={ICON_SIZES.large} color={c.primary} accessible={false} />
             <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>
               {labels.add_photo_camera}
             </Text>
@@ -111,7 +111,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
           onPress={() => handleSourceOption(onPickFromGallery)}
           accessibilityRole="button"
         >
-          <Ionicons name={ICONS.gallery} size={24} color={c.primary} accessible={false} />
+          <Ionicons name={ICONS.gallery} size={ICON_SIZES.large} color={c.primary} accessible={false} />
           <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>
             {labels.add_photo_gallery}
           </Text>

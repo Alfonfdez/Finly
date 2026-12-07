@@ -7,7 +7,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { getDisplayCategoryName } from '../i18n';
 import { BADGE_SHAPES, TRANSACTION_TYPES } from '../constants/types';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import ListItemRow from './ListItemRow';
 import SelectionCheckbox from './SelectionCheckbox';
 import DateIcon from './DateIcon';
@@ -55,7 +55,7 @@ export const TransactionRow = memo(function TransactionRow({ tx, category, tags,
       subtitleLines={2}
       meta={showDate ? (
         <View style={styles.dateMeta}>
-          <DateIcon kind="calendar" size={12} />
+          <DateIcon kind="calendar" size={ICON_SIZES.mark} />
           <Text style={[styles.rowDate, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]}>
             {formatDateHeader(tx.date)}
           </Text>
@@ -65,7 +65,7 @@ export const TransactionRow = memo(function TransactionRow({ tx, category, tags,
       color={category?.color}
       shape={BADGE_SHAPES.circle}
       badgeSize={36}
-      badgeIconSize={18}
+      badgeIconSize={ICON_SIZES.action}
       badgeAlpha={19}
       accessibilityState={selectMode ? { selected } : undefined}
       accessibilityLabel={accessibilityLabel}
@@ -81,7 +81,7 @@ export const TransactionRow = memo(function TransactionRow({ tx, category, tags,
           )}
           {hasRecurring && (
             <View style={styles.recurringBadge}>
-              <Ionicons name={ICONS.repeat} size={14} color={c.primary} />
+              <Ionicons name={ICONS.repeat} size={ICON_SIZES.inline} color={c.primary} />
               {recurringName ? (
                 <Text style={[styles.recurringName, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]} numberOfLines={1}>
                   {recurringName}
@@ -109,7 +109,7 @@ export const TransactionDateHeader = memo(function TransactionDateHeader({ date 
 
   return (
     <View style={styles.dateHeaderRow}>
-      <DateIcon kind="calendar" size={13} />
+      <DateIcon kind="calendar" size={ICON_SIZES.small} />
       <Text style={[styles.dateHeader, { color: c.textSecondary, fontSize: fs(FONT_SIZES.compact) }]}>
         {formatDateHeader(date)}
       </Text>

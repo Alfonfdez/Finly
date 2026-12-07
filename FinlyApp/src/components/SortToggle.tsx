@@ -9,7 +9,7 @@ import {
   SORT_BY, SORT_DIRECTIONS, RECURRING_SORT_BY, TAG_SORT_BY, COMMENT_SORT_BY, ACCOUNT_SORT_BY, CATEGORY_SORT_BY,
   type SortBy, type SortDirection, type RecurringSortBy, type TagSortBy, type CommentSortBy, type AccountSortBy, type CategorySortBy, type IconName,
 } from '../constants/types';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 
@@ -132,7 +132,7 @@ export default function SortToggle<T extends string>({
                 accessibilityRole="button"
                 accessibilityLabel={direction === SORT_DIRECTIONS.desc ? labels.a11y_sort_ascending : labels.a11y_sort_descending}
               >
-                <Ionicons name={arrowIcon} size={14} color={c.primary} />
+                <Ionicons name={arrowIcon} size={ICON_SIZES.inline} color={c.primary} />
               </TouchableOpacity>
             )}
           </View>
