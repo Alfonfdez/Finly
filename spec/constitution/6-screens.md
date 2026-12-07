@@ -319,6 +319,10 @@ Used by `TagsScreen`, `CommentsScreen`, `RecurringScreen`, `AccountsScreen`,
 `testID`s shared by a component and its test live in `src/constants/testIds.ts` (`TEST_IDS`);
 the rest of the test hooks are i18n accessibility labels queried with `getByLabelText`.
 
+Icon glyphs for UI roles come from `src/constants/icons.ts` (`ICONS.*`); the user-selectable
+catalogs (`accountIcons.ts`, `categoryIcons.ts`) and the database seed keep their own values.
+`tests/tooling/iconLiterals.test.ts` fails on a raw glyph literal anywhere else in `src/`.
+
 ## FAB (Floating Action Button)
 
 ### Shared Pattern

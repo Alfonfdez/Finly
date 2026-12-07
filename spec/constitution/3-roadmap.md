@@ -2115,3 +2115,13 @@ Applied 2026-12-07:
 - The literal guard and the convention note land in the next PR.
 
 Spec: none (internal refactor, no behaviour change).
+
+## Icon literal guard
+Status: completed.
+
+Applied 2026-12-07:
+- Migrated the last conditional/multi-line glyphs the earlier passes missed: the balance eye toggle (`eye`/`eyeOff`), the select toggle (`closeOutline`/`checkboxOutline`), the clear button (`clearCircle`) and the recurring chevron in the transaction form.
+- Added `tests/tooling/iconLiterals.test.ts`: scans `src/**` (and `App.tsx`) for glyph literals inside `<Ionicons>` blocks, `*Icon` props/fields/defaults and `emptyStateProps(...)`, allowlisting only `constants/icons.ts`, `constants/accountIcons.ts`, `constants/categoryIcons.ts` and `database/seedData.ts`; it also fails on an unused `ICONS` token. Verified it fails on a temporary literal and passes again after reverting.
+- `npm run test:all` green (219 files / 1836 tests). `spec/constitution/6-screens.md` records the convention.
+
+Spec: `spec/constitution/6-screens.md` (icon source convention).
