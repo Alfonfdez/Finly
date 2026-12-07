@@ -1188,3 +1188,12 @@ const expenses = totals.get(TRANSACTION_TYPES.expense) ?? new Map<number, number
 arrowBox: { width: 44, marginHorizontal: -3, minHeight: 44 },
 ```
 
+## Icon registry (`ICONS`)
+**Definition:** A typed map from semantic UI roles (`add`, `search`, `chevronForward`, `calendar`…) to the actual icon-font glyph names, so components never spell a glyph.
+**Explanation:** `IconName` already restricts a glyph string to the Ionicons set, so the registry is not typo protection; it is the single place where a role's glyph is decided and changed. `ICONS` is an `as const satisfies Record<string, IconName>` map, so each token keeps its literal type. User-selectable catalogs (`ACCOUNT_ICONS`, `CATEGORY_ICONS`) and the database seed keep literal values because those icons are persisted data, not UI roles. `tests/tooling/iconLiterals.test.ts` scans `src/` for glyphs in icon contexts (Ionicons blocks, `*Icon=` props, `icon:` fields, `emptyStateProps`) and fails outside the registry and the allowlisted catalog/seed files; it also requires every token to be used.
+**Example:**
+```tsx
+<Ionicons name={ICONS.search} size={22} color={c.text} />
+```
+
+

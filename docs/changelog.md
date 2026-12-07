@@ -5056,3 +5056,8 @@
 - Move the 91 remaining icon literals in src/screens and AppNavigator to ICONS.*: drawer items, stack screen defs, settings rows and options, transaction-details rows/actions, list empty states (incl. the emptyStateProps icon argument) and the create/modify form labelIcon props.
 - Use the shared IconName in AppNavigator instead of four inline keyof typeof Ionicons.glyphMap annotations.
 - No behaviour change (identical glyphs); the literal guard and the convention note are the next PR.
+
+[2026-12-07] test | FinlyApp/tests/tooling/iconLiterals.test.ts, FinlyApp/src/constants/icons.ts, FinlyApp/src/components/EyeToggle.tsx, FinlyApp/src/components/SelectToggleButton.tsx, FinlyApp/src/components/ClearButton.tsx, FinlyApp/src/components/TransactionForm.tsx, spec/constitution/6-screens.md, spec/constitution/3-roadmap.md, docs/programming-concepts.md, docs/harnesses.md
+- Add the icon literal guard: tests/tooling/iconLiterals.test.ts scans src (and App.tsx) for glyphs in Ionicons blocks, *Icon props/fields/defaults and emptyStateProps, allowlisting only icons.ts, accountIcons.ts, categoryIcons.ts and seedData.ts; it also fails on an unused ICONS token. Verified it catches a temporary literal.
+- Migrate the last six conditional/multi-line glyphs the earlier passes missed: EyeToggle (eye/eyeOff), SelectToggleButton (closeOutline/checkboxOutline), ClearButton (clearCircle) and the recurring chevron in TransactionForm.
+- Document the convention in 6-screens and programming-concepts; test:all green (219 files / 1836 tests).

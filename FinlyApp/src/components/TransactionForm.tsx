@@ -305,7 +305,7 @@ export default function TransactionForm(props: TransactionFormProps) {
                 {selectedAccount ? getDisplayAccountName(selectedAccount) : ''}
               </Text>
               <Ionicons
-                name="chevron-down"
+                name={ICONS.chevronDown}
                 size={16}
                 color={c.textSecondary}
                 accessible={false}
