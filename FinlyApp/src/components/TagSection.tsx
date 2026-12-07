@@ -5,6 +5,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useDebouncedCallback } from '../hooks/useDebouncedCallback';
 import { t } from '../i18n';
+import { ICONS } from '../constants/icons';
 import { matchesAllTerms } from '../utils/search';
 import type { Tag } from '../database/types';
 import { DEBOUNCE_MS, FOOTER_LAYOUTS, MAX_TAG_NAME_LENGTH, MAX_TAGS } from '../constants/types';
@@ -83,7 +84,7 @@ export default function TagSection({ tags, selectedTags, onToggle, onCreate }: P
     <View style={styles.container}>
       <FormSectionHeader
         title={labels.add_tags}
-        icon="pricetag-outline"
+        icon={ICONS.tag}
         right={
           <TouchableOpacity
             onPress={() => {
@@ -94,7 +95,7 @@ export default function TagSection({ tags, selectedTags, onToggle, onCreate }: P
             accessibilityLabel={labels.add_tag_search}
             hitSlop={12}
           >
-            <Ionicons name="search-outline" size={20} color={c.primary} accessible={false} />
+            <Ionicons name={ICONS.search} size={20} color={c.primary} accessible={false} />
           </TouchableOpacity>
         }
       />
@@ -164,7 +165,7 @@ export default function TagSection({ tags, selectedTags, onToggle, onCreate }: P
       >
         <ModalHeader
           title={labels.add_tag_modal_title}
-          icon="pricetag-outline"
+          icon={ICONS.tag}
           right={<CharCounter value={newTag.length} maxLength={MAX_TAG_NAME_LENGTH} />}
         />
         <TextInput

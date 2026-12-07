@@ -4,6 +4,7 @@ import type { Category } from '../database/types';
 import { useConfig } from '../context/ConfigContext';
 import { t, getDisplayCategoryName } from '../i18n';
 import { BADGE_SHAPES } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import { badgeShapeFor } from '../utils/badgeShape';
 import CategoryTile from './CategoryTile';
 import FormSectionHeader from './form/FormSectionHeader';
@@ -51,7 +52,7 @@ function CategoryGridInner({ categories, selectedCategory, onSelect, onAddMore, 
 
   const renderAddMore = useCallback(() => (
     <CategoryTile
-      icon="add"
+      icon={ICONS.add}
       color={c.textSecondary}
       shape={BADGE_SHAPES.rounded}
       label={label}
@@ -63,7 +64,7 @@ function CategoryGridInner({ categories, selectedCategory, onSelect, onAddMore, 
 
   return (
     <View style={[styles.container, hideTitle && styles.containerWithBottom]}>
-      {!hideTitle && <FormSectionHeader title={labels.add_categories} icon="grid-outline" />}
+      {!hideTitle && <FormSectionHeader title={labels.add_categories} icon={ICONS.grid} />}
       <View style={styles.grid}>
         {categories.map((cat) => renderCategory(cat))}
         {showAddMore && renderAddMore()}

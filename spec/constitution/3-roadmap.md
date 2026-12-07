@@ -2092,3 +2092,15 @@ Applied 2026-12-06:
 - Tests: the CalendarPicker geometry case asserts both boxes are 44 wide while their layout widths still fit the 76dp slot; a new `CalendarNavRow` suite asserts the prev/next/jump boxes are 44, the 66dp slot fit and that the enlarged boxes still step. `npm run test:all` green (217 files / 1832 tests).
 
 Spec: `spec/features/001-home-screen/1-spec.md`, `spec/constitution/6-screens.md`.
+
+## Typed icon registry
+Status: completed.
+
+Applied 2026-12-07:
+- New `src/constants/icons.ts` maps semantic tokens (`ICONS.add`, `ICONS.chevronForward`, `ICONS.calendar`…) to their Ionicons glyph names with `as const satisfies Record<string, IconName>`. The values are exactly the glyphs the components already rendered, so the UI is unchanged.
+- Migrated every icon literal under `src/components/**`: Ionicons `name` literals, `icon`/`labelIcon`/`emptyIcon` props, default props (`ConfirmationModal`, `DeleteConfirmationModal`, `ConfirmWithTextModal`, `OptionPickerModal`, `LabeledTextField`, `IconColorSection`), the `DATE_ICON_KINDS` map, `LOAD_ERROR_ICON`, the selection checkbox aliases and the sort arrows.
+- `CATEGORY_ICONS` moved out of `IconGrid` into `src/constants/categoryIcons.ts`, next to `ACCOUNT_ICONS`; `FormSectionHeader` imports the shared `IconName` instead of redeclaring it.
+- Test: `tests/constants/icons.test.ts` asserts every token maps to a real glyph and keys stay camelCase. `npm run test:all` green (218 files / 1834 tests).
+- Screens/navigation migration and the literal guard follow in the next two PRs.
+
+Spec: none (internal refactor, no behaviour change).

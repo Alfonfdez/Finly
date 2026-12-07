@@ -6,6 +6,7 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { ariaStateFrom } from '../../utils/accessibility';
 import { BUTTON_BORDER_RADIUS, DISABLED_CONTROL_OPACITY } from '../componentStyles';
 import { TEST_IDS } from '../../constants/testIds';
+import { ICONS } from '../../constants/icons';
 import { SPACING } from '../../constants/spacing';
 
 interface Props {
@@ -45,7 +46,7 @@ export default function DeleteButton({
       accessibilityState={{ disabled }}
       {...ariaStateFrom({ disabled })}
     >
-      <Ionicons name="trash-outline" size={iconSize} color={color} />
+      <Ionicons name={ICONS.trash} size={iconSize} color={color} />
       <Text style={[styles.text, { color, fontSize: fs(textSize) }]}>{label}</Text>
     </TouchableOpacity>
   );

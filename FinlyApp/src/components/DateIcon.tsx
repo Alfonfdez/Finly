@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
+import { ICONS } from '../constants/icons';
 
 export const DATE_ICON_KINDS = {
-  calendar: 'calendar-outline',
-  time: 'time-outline',
-  updated: 'refresh-outline',
+  calendar: ICONS.calendar,
+  time: ICONS.time,
+  updated: ICONS.refresh,
 } as const;
 
 export type DateIconKind = keyof typeof DATE_ICON_KINDS;

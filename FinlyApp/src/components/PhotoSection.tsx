@@ -6,6 +6,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
 import { MAX_PHOTOS } from '../constants/types';
 import { WHITE } from '../constants/themes';
+import { ICONS } from '../constants/icons';
 import { isNative } from '../utils/platform';
 import DeleteConfirmationModal from './DeleteConfirmationModal';
 import FormSectionHeader from './form/FormSectionHeader';
@@ -57,7 +58,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
 
   return (
     <View style={styles.container}>
-      <FormSectionHeader title={labels.add_photos} icon="image-outline" />
+      <FormSectionHeader title={labels.add_photos} icon={ICONS.image} />
       <View style={styles.photoRow}>
         {photos.map((uri, index) => (
           <View key={`${uri}-${index}`} style={styles.photoWrapper}>
@@ -71,7 +72,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
               accessibilityLabel={labels.photo_remove}
               hitSlop={12}
             >
-              <Ionicons name="close" size={14} color={WHITE} accessible={false} />
+              <Ionicons name={ICONS.close} size={14} color={WHITE} accessible={false} />
             </TouchableOpacity>
           </View>
         ))}
@@ -82,7 +83,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
             accessibilityRole="button"
             accessibilityLabel={labels.add_photo_title}
           >
-            <Ionicons name="add" size={28} color={c.textSecondary} accessible={false} />
+            <Ionicons name={ICONS.add} size={28} color={c.textSecondary} accessible={false} />
           </TouchableOpacity>
         )}
       </View>
@@ -92,14 +93,14 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
         onClose={() => setSourceModalVisible(false)}
         backgroundColor={c.background}
       >
-        <ModalHeader title={labels.add_photo_title} icon="image-outline" />
+        <ModalHeader title={labels.add_photo_title} icon={ICONS.image} />
         {isNative && (
           <TouchableOpacity
             style={[styles.modalOption, { backgroundColor: c.surface }]}
             onPress={() => handleSourceOption(onTakePhoto)}
             accessibilityRole="button"
           >
-            <Ionicons name="camera-outline" size={24} color={c.primary} accessible={false} />
+            <Ionicons name={ICONS.camera} size={24} color={c.primary} accessible={false} />
             <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>
               {labels.add_photo_camera}
             </Text>
@@ -110,7 +111,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
           onPress={() => handleSourceOption(onPickFromGallery)}
           accessibilityRole="button"
         >
-          <Ionicons name="images-outline" size={24} color={c.primary} accessible={false} />
+          <Ionicons name={ICONS.gallery} size={24} color={c.primary} accessible={false} />
           <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>
             {labels.add_photo_gallery}
           </Text>

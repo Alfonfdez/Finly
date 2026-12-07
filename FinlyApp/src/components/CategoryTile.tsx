@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { StyleProp, ViewStyle } from 'react-native';
 import type { BadgeShape } from '../constants/types';
 import { BADGE_SHAPES } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { ariaPressed } from '../utils/accessibility';
@@ -77,7 +78,7 @@ function CategoryTile({
         />
         {checkmark && selected && (
           <View style={[styles.checkmark, { backgroundColor: color }]}>
-            <Ionicons name="checkmark" size={12} color={c.background} />
+            <Ionicons name={ICONS.check} size={12} color={c.background} />
           </View>
         )}
         {count != null && count > 0 && (

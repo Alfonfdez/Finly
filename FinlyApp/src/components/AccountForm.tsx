@@ -1,6 +1,7 @@
 import { useConfig } from '../context/ConfigContext';
 import { useKeyboardReveal } from '../hooks/useKeyboardReveal';
 import { MAX_ACCOUNT_NAME_LENGTH, MAX_NOTE_LENGTH, type ConfigIconShape, type IconName } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import IconColorSection from './IconColorSection';
 import FormSectionHeader from './form/FormSectionHeader';
 import { formStyles } from './form/formStyles';
@@ -93,7 +94,7 @@ export default function AccountForm({
     <FormScrollView scrollRef={scrollRef} onLayout={onScrollLayout}>
       <LabeledTextField
         label={nameLabel}
-        labelIcon="id-card-outline"
+        labelIcon={ICONS.idCard}
         labelStyle={formStyles.firstSection}
         placeholder={namePlaceholder ?? nameLabel}
         value={name}
@@ -125,7 +126,7 @@ export default function AccountForm({
           raw={initialBalanceRaw}
           onChangeRaw={onInitialBalanceChange ?? (() => {})}
           header={initialBalanceLabel
-            ? <FormSectionHeader title={initialBalanceLabel} icon="cash-outline" />
+            ? <FormSectionHeader title={initialBalanceLabel} icon={ICONS.cash} />
             : undefined}
           accessibilityLabel={initialBalanceA11yLabel}
           allowNegative
@@ -134,7 +135,7 @@ export default function AccountForm({
 
       <LabeledTextField
         label={noteLabel}
-        labelIcon="document-text-outline"
+        labelIcon={ICONS.document}
         value={description}
         onChangeText={onDescriptionChange}
         multiline

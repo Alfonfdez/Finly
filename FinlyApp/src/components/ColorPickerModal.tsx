@@ -3,6 +3,7 @@ import { View, StyleSheet } from 'react-native';
 import ColorPicker, { Panel1, HueSlider, OpacitySlider, Preview } from 'reanimated-color-picker';
 import { useConfig } from '../context/ConfigContext';
 import { useResetOnOpen } from '../hooks/useResetOnOpen';
+import { ICONS } from '../constants/icons';
 import { t } from '../i18n';
 import { CARD_BORDER_RADIUS } from './componentStyles';
 import ModalShell from './ModalShell';
@@ -40,7 +41,7 @@ export default function ColorPickerModal({ visible, selectedColor, onSelect, onC
     <ModalShell visible={visible} onClose={onClose} padding={20} overlayPadding={0}>
       <ModalHeader
         title={labels.create_cat_color_picker_title}
-        icon="color-palette-outline"
+        icon={ICONS.appearance}
       />
 
       <View style={styles.pickerContainer}>

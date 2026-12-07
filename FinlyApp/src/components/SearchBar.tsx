@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
+import { ICONS } from '../constants/icons';
 import { BUTTON_BORDER_RADIUS } from './componentStyles';
 import ClearButton from './ClearButton';
 import { FONT_SIZES } from '../constants/fontSizes';
@@ -23,7 +24,7 @@ export default function SearchBar({ placeholder, value, onChangeText, onClose, a
 
   return (
     <View style={[styles.container, { backgroundColor: c.surface, borderColor: c.border }]}>
-      <Ionicons name="search-outline" size={20} color={c.textSecondary} style={styles.icon} />
+      <Ionicons name={ICONS.search} size={20} color={c.textSecondary} style={styles.icon} />
       <TextInput
         style={[styles.input, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}
         placeholder={placeholder}

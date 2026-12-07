@@ -1,12 +1,11 @@
-import { type ComponentProps, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { View, Text, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { SECTION_GAP } from '../componentStyles';
+import type { IconName } from '../../constants/types';
 import { FONT_SIZES } from '../../constants/fontSizes';
-
-type IconName = ComponentProps<typeof Ionicons>['name'];
 
 interface Props {
   title: string;

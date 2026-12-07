@@ -5,6 +5,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
 import { RECURRING_VIEWS, type RecurringView } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import OptionPickerModal from './OptionPickerModal';
 import { CHIP_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
@@ -36,17 +37,17 @@ export default function RecurringViewChip({ value, onChange }: Props) {
         accessibilityRole="button"
         accessibilityLabel={currentLabel}
       >
-        <Ionicons name="repeat-outline" size={14} color={c.primary} />
+        <Ionicons name={ICONS.repeat} size={14} color={c.primary} />
         <Text style={[styles.chipText, { color: c.text, fontSize: fs(FONT_SIZES.compact) }]} numberOfLines={1}>
           {currentLabel}
         </Text>
-        <Ionicons name="chevron-down" size={14} color={c.textSecondary} />
+        <Ionicons name={ICONS.chevronDown} size={14} color={c.textSecondary} />
       </TouchableOpacity>
 
       <OptionPickerModal
         visible={visible}
         title={labels.recurring_chip}
-        icon="repeat-outline"
+        icon={ICONS.repeat}
         options={options}
         selected={value}
         onSelect={onChange}

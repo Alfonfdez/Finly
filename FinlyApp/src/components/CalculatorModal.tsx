@@ -10,6 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useResetOnOpen } from '../hooks/useResetOnOpen';
+import { ICONS } from '../constants/icons';
 import { t } from '../i18n';
 import { evaluate } from '../utils/calculator';
 import { isWeb } from '../utils/platform';
@@ -165,7 +166,7 @@ export default function CalculatorModal({ visible, onAccept, onCancel }: Props) 
 
   const content = (
     <>
-      <FullScreenModalHeader title={labels.calc_title} icon="calculator-outline" />
+      <FullScreenModalHeader title={labels.calc_title} icon={ICONS.calculator} />
 
       <View
         style={[

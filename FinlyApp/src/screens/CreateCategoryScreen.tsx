@@ -17,7 +17,7 @@ import { countCategoriesOfType } from '../utils/categoryUtils';
 import { countAtLimit } from '../utils/limits';
 import { ERROR_PREFIXES, runWithErrorAlert } from '../utils/errors';
 import { getIconColorHintText } from '../utils/formHints';
-import { CATEGORY_ICONS } from '../components/IconGrid';
+import { CATEGORY_ICONS } from '../constants/categoryIcons';
 import IconColorSection from '../components/IconColorSection';
 import FormSectionHeader from '../components/form/FormSectionHeader';
 import { formStyles } from '../components/form/formStyles';

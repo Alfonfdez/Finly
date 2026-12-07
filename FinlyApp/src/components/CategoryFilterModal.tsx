@@ -16,6 +16,7 @@ import { TRANSACTION_TYPES, TYPE_FILTERS, type TransactionTypeFilter } from '../
 import { sortCategoriesWithOthersLast, categoriesOfType } from '../utils/categoryUtils';
 import { CATEGORY_SELECTION_KINDS, classifyCategorySelection } from '../utils/categoryFilterSelection';
 import { matchesAllTerms } from '../utils/search';
+import { ICONS } from '../constants/icons';
 import type { Category } from '../database/types';
 import { badgeShapeFor } from '../utils/badgeShape';
 import CategoryTile from './CategoryTile';
@@ -169,7 +170,7 @@ export default function CategoryFilterModal({ visible, categories, selectedIds, 
       <SafeAreaView style={[styles.container, { backgroundColor: c.background }]} edges={['top', 'bottom']}>
         <FullScreenModalHeader
           title={labels.filter_categories}
-          icon="grid-outline"
+          icon={ICONS.grid}
           right={<HeaderCloseButton onPress={onClose} accessibilityLabel={labels.common_close} />}
         />
 
@@ -193,7 +194,7 @@ export default function CategoryFilterModal({ visible, categories, selectedIds, 
           </View>
 
           {sections.every(section => section.data.length === 0) ? (
-            <EmptyState icon="search-outline" message={labels.filter_no_results} />
+            <EmptyState icon={ICONS.search} message={labels.filter_no_results} />
           ) : (
             <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
               {sections.map((section, sIdx) => (

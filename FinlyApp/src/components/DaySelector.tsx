@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useToday } from '../hooks/useToday';
+import { ICONS } from '../constants/icons';
 import { t } from '../i18n';
 import { isSameDay } from '../utils/formatters';
 import { withAlpha } from '../utils/color';
@@ -80,7 +81,7 @@ export default function DaySelector({ selectedDate, onSelect, onOpenCalendar, ti
     <View style={styles.container}>
       <FormSectionHeader
         title={title ?? labels.add_date}
-        icon="calendar-outline"
+        icon={ICONS.calendar}
         right={
           <TouchableOpacity
             style={styles.calendarButton}
@@ -89,7 +90,7 @@ export default function DaySelector({ selectedDate, onSelect, onOpenCalendar, ti
             accessibilityLabel={labels.cal_select_day}
             hitSlop={8}
           >
-            <Ionicons name="calendar-outline" size={20} color={c.primary} accessible={false} />
+            <Ionicons name={ICONS.calendar} size={20} color={c.primary} accessible={false} />
           </TouchableOpacity>
         }
       />

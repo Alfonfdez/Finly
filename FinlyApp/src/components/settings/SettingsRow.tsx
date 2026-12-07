@@ -6,6 +6,7 @@ import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { settingsStyles } from './settingsStyles';
 import type { IconName } from '../../constants/types';
+import { ICONS } from '../../constants/icons';
 import { FONT_SIZES } from '../../constants/fontSizes';
 import { SPACING } from '../../constants/spacing';
 
@@ -49,7 +50,7 @@ export default function SettingsRow({
         ) : null}
       </View>
       {right}
-      {showChevron && <Ionicons name="chevron-forward-outline" size={20} color={c.textSecondary} />}
+      {showChevron && <Ionicons name={ICONS.chevronForwardOutline} size={20} color={c.textSecondary} />}
     </TouchableOpacity>
   );
 }

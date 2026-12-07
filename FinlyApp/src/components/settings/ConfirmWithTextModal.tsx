@@ -4,6 +4,7 @@ import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { t } from '../../i18n';
 import { DELETE_ALL_CONFIRMATION, type IconName } from '../../constants/types';
+import { ICONS } from '../../constants/icons';
 import { isWeb } from '../../utils/platform';
 import { BUTTON_BORDER_RADIUS } from '../componentStyles';
 import { FONT_SIZES } from '../../constants/fontSizes';
@@ -27,7 +28,7 @@ export default function ConfirmWithTextModal({
   visible,
   title,
   message,
-  icon = 'warning-outline',
+  icon = ICONS.warning,
   confirmLabel,
   cancelLabel,
   text,

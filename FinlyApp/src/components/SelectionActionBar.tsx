@@ -2,6 +2,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { ICONS } from '../constants/icons';
 import { ariaStateFrom } from '../utils/accessibility';
 import { BUTTON_BORDER_RADIUS, DISABLED_CONTROL_OPACITY } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
@@ -43,7 +44,7 @@ export default function SelectionActionBar({
         accessibilityState={{ disabled }}
         {...ariaStateFrom({ disabled })}
       >
-        <Ionicons name="trash-outline" size={18} color={disabled ? c.textSecondary : c.red} />
+        <Ionicons name={ICONS.trash} size={18} color={disabled ? c.textSecondary : c.red} />
         <Text style={[styles.deleteText, { color: disabled ? c.textSecondary : c.red, fontSize: fs(FONT_SIZES.label) }]}>
           {deleteLabel}
         </Text>

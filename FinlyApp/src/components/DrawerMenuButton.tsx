@@ -5,6 +5,7 @@ import { useNavigation, DrawerActions } from '@react-navigation/native';
 import { useConfig } from '../context/ConfigContext';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { SPACING } from '../constants/spacing';
+import { ICONS } from '../constants/icons';
 import { TOUCH_TARGET_STYLE } from './componentStyles';
 
 interface Props {
@@ -26,7 +27,7 @@ export default memo(function DrawerMenuButton({ size = 24, accessibilityLabel, h
       accessibilityLabel={accessibilityLabel}
       hitSlop={hitSlop}
     >
-      <Ionicons name="menu-outline" size={size} color={c.text} />
+      <Ionicons name={ICONS.menu} size={size} color={c.text} />
     </TouchableOpacity>
   );
 });
