@@ -1,0 +1,69 @@
+appId: com.finly.app
+---
+# 033 - Filter falls back when its account is deleted (2.3.0)
+# Covers: "prune the deleted account filter" - the list must not keep showing a
+# stale account scope, and the aggregate must move to the surviving accounts.
+- runFlow:
+    file: "helpers/state-reset.yaml"
+- runFlow:
+    file: "helpers/dismiss-dev-menu.yaml"
+- runFlow:
+    file: "helpers/fixture-english.yaml"
+- runFlow:
+    file: "helpers/open-drawer.yaml"
+- tapOn: "All transactions"
+- waitForAnimationToEnd
+# Scope the list to Credit Card (20 rows, 860 EUR of expenses in 2026).
+- tapOn: "My Wallet"
+- waitForAnimationToEnd
+- assertVisible: "Select account"
+- tapOn: "Credit Card"
+- tapOn: "Select"
+- waitForAnimationToEnd
+- tapOn: "Year"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Show amounts"
+    commands:
+      - tapOn: "Show amounts"
+- extendedWaitUntil:
+    visible: '.*-860,00.*'
+    timeout: 10000
+# Delete the account that the list is filtered by.
+- runFlow:
+    file: "helpers/open-drawer.yaml"
+- tapOn: "Accounts"
+- waitForAnimationToEnd
+- tapOn: "Enter select mode"
+- waitForAnimationToEnd
+- tapOn: "Credit Card"
+- waitForAnimationToEnd
+- tapOn: "Delete (1)"
+- waitForAnimationToEnd
+- tapOn: '^Delete$'
+- waitForAnimationToEnd
+- assertNotVisible: "Credit Card"
+# Back on the list the filter can no longer point at the deleted account:
+# it falls back to the configured default account (My Wallet).
+- runFlow:
+    file: "helpers/open-drawer.yaml"
+- tapOn: "All transactions"
+- waitForAnimationToEnd
+- assertVisible: "My Wallet"
+- assertNotVisible: "Credit Card"
+- runFlow:
+    when:
+      visible: "Show amounts"
+    commands:
+      - tapOn: "Show amounts"
+- extendedWaitUntil:
+    visible: '.*14\.832,50.*'
+    timeout: 10000
+# The deleted account is also gone from the account picker.
+- tapOn: "My Wallet"
+- waitForAnimationToEnd
+- assertVisible: "Select account"
+- assertNotVisible: "Credit Card"
+- tapOn: "Cancel"
+- waitForAnimationToEnd

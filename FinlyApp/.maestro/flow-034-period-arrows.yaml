@@ -1,0 +1,40 @@
+appId: com.finly.app
+---
+# 034 - Period arrows and the year picker (2.3.0)
+# Covers: "fit the jump and next arrows" - the previous/next/jump-to-current
+# controls stay reachable and the year picker pages in both directions.
+- runFlow:
+    file: "helpers/state-reset.yaml"
+- runFlow:
+    file: "helpers/dismiss-dev-menu.yaml"
+# On the current period there is nothing to jump back to.
+- tapOn: "Year"
+- waitForAnimationToEnd
+- assertNotVisible: "Go to the current period"
+# Two years back: the previous year alone still counts as adjacent, so the
+# jump control only appears once the selected period is two steps away.
+- tapOn: "Previous period"
+- waitForAnimationToEnd
+- tapOn: "Previous period"
+- waitForAnimationToEnd
+# Off the current period the jump control appears and brings us back.
+- assertVisible: "Go to the current period"
+- tapOn: "Go to the current period"
+- waitForAnimationToEnd
+- assertNotVisible: "Go to the current period"
+# The year button opens the year grid; its page arrows work both ways.
+- tapOn: "2026"
+- waitForAnimationToEnd
+- assertVisible: "Select year"
+- assertVisible: "Previous years"
+- assertVisible: "Next years"
+- tapOn: "Next years"
+- waitForAnimationToEnd
+- tapOn: "Previous years"
+- waitForAnimationToEnd
+- assertVisible: "2026"
+- tapOn: "Cancel"
+- waitForAnimationToEnd
+- assertNotVisible: "Select year"
+- assertVisible: "Year"
+

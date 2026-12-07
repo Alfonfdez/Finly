@@ -5076,3 +5076,12 @@
 - Expose the existing transactionsVersion refresh signal from AppContext and add it to the HomeScreen tag-breakdown effect, so an add/edit/delete refreshes the per-category chips instead of leaving them stale until a period/filter change.
 - Tests: HomeScreen reloads the breakdown when the version moves; the AppContext refresh test asserts the exposed version increments. test:all green (220 files / 1840 tests).
 - Document the refresh-signal pattern in programming-concepts; spec 020 records the requirement and criterion. Web check: an untagged expense appears/disappears as the Untagged chip after adding/deleting it.
+
+[2026-12-07] test | FinlyApp/.maestro/flow-030-all-transactions-pagination.yaml, FinlyApp/.maestro/flow-031-search-accents.yaml, FinlyApp/.maestro/flow-032-language-relabel.yaml, FinlyApp/.maestro/flow-033-account-filter-prune.yaml, FinlyApp/.maestro/flow-034-period-arrows.yaml, FinlyApp/.maestro/helpers/import-fixture.yaml, FinlyApp/.maestro/helpers/fixture-english.yaml, docs/harnesses.md
+- Added flow-030-all-transactions-pagination: imports the legacy fixture (53 rows, schema 3 -> 5), scopes the list to Total and asserts 50 items -> 53 items after scrolling, with the oldest row only reachable through pagination and the aggregate staying at +13.972,50.
+- Added flow-031-search-accents: Spanish fixture, nomina/alimentacion match Nomina/Alimentacion, zzzz shows the empty state and closing the search restores the list.
+- Added flow-032-language-relabel: English -> Spanish -> English from Regional, checking that titles, drawer entries and list chrome relabel without a restart.
+- Added flow-033-account-filter-prune: filters by Credit Card, deletes it, and asserts the filter falls back to the default account, the picker drops it and the aggregate moves to 14.832,50.
+- Added flow-034-period-arrows: Year tab jump-control visibility and the year grid Previous/Next years paging.
+- Added helpers/import-fixture.yaml (drives the DocumentsUI picker by text) and helpers/fixture-english.yaml (restores English after a Spanish backup).
+- All five flows PASS on the Galaxy S24 Ultra release APK; docs/harnesses.md records the fixture push precondition and the swipe / Show amounts notes.
