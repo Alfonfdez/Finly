@@ -6,6 +6,7 @@ export const HEADER_SPACER_WIDTH = 56;
 export const HEADER_SPACER_STYLE: ViewStyle = {
   width: HEADER_SPACER_WIDTH,
   height: HEADER_ACTION_WIDTH,
+  pointerEvents: 'none',
 };
 export const LIST_BOTTOM_FAB_PADDING: ViewStyle = { paddingBottom: 80 };
 

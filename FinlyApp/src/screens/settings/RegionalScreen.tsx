@@ -58,6 +58,7 @@ function BasqueFlag({ size = 16 }: { size?: number }) {
   );
 }
 
+/* eslint-disable @typescript-eslint/no-deprecated -- react-native-svg merges the deprecated TransformProps x/y into Rect's shape props; these are SVG coordinates. */
 function UKFlagWeb({ size = 16 }: { size?: number }) {
   const w = size;
   const h = size * 0.75;
@@ -77,6 +78,7 @@ function UKFlagWeb({ size = 16 }: { size?: number }) {
     </Svg>
   );
 }
+/* eslint-enable @typescript-eslint/no-deprecated */
 
 function SpainFlagWeb({ size = 16 }: { size?: number }) {
   const h = size * 0.75;

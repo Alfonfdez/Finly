@@ -1196,4 +1196,13 @@ arrowBox: { width: 44, marginHorizontal: -3, minHeight: 44 },
 <Ionicons name={ICONS.search} size={ICON_SIZES.header} color={c.text} />
 ```
 
+## Deprecated API guard
+**Definition:** Linting with type information so a call to an API marked `@deprecated` in its TypeScript declaration fails the build, not just the editor.
+**Explanation:** `@typescript-eslint/no-deprecated` reads the JSDoc on the resolved declaration, so it catches aliases such as Vitest's `toThrowError` ("Use `toThrow` instead") and React Navigation's deprecated object-form `navigate({ name, params })`. Finly enables it for `src/**` and `tests/**` with `parserOptions.projectService`; the Node scripts stay non-type-aware. The `pointerEvents` style property replaces the deprecated JSX prop, which a `no-restricted-syntax` selector bans so it cannot creep back. A third-party type collision (react-native-svg merging the deprecated transform `x`/`y` into `Rect`) is the one scoped suppression, with a reason.
+**Example:**
+```js
+// eslint.config.mjs
+'@typescript-eslint/no-deprecated': 'error',
+```
+
 

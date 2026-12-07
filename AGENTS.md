@@ -95,6 +95,7 @@ npm run lint       # expo lint . --max-warnings 0  (src, tests, scripts, root co
 npm run lint:fix   # the same with --fix: indent, quotes, trailing commas, EOF newlines
 ```
 - Formatting is enforced by **`@stylistic/eslint-plugin`** in `FinlyApp/eslint.config.mjs` (ESM; `expo lint` accepts `.mjs`). 2-space indent, `case` indented one level, single quotes, semicolons, no trailing whitespace, final newline.
+- Deprecated APIs fail the gate: type-aware `@typescript-eslint/no-deprecated` runs on `src/**` and `tests/**` (it catches aliases such as Vitest's `toThrowError`), and the deprecated `pointerEvents` JSX prop is banned — set it in `style`.
 - The repo-root `.editorconfig` mirrors the style for editors; ESLint is the gate (CI runs `test:all`).
 - Run `npm run lint:fix` before committing style changes; never hand-fix indentation.
 
