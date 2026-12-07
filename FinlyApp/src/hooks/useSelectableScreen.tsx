@@ -29,7 +29,7 @@ export function useSelectableScreen({
       headerRight: showHeader
         ? () => headerRightRef.current()
         : isAndroid
-          ? () => <View pointerEvents="none" accessible={false} style={HEADER_SPACER_STYLE} />
+          ? () => <View accessible={false} style={HEADER_SPACER_STYLE} />
           : null,
     });
   }, [navigation, showHeader, selectMode, language]);

@@ -5066,3 +5066,8 @@
 - Add ICON_SIZES next to ICONS (meta 11 ... hero 64), preserving every previous pixel value; migrate all Ionicons/DateIcon/iconSize/badgeIconSize sizes and the five module constants, including the DateIcon and ListItemRow defaults.
 - Add tests/tooling/iconSizes.test.ts: rejects numeric size in Ionicons/DateIcon blocks, numeric iconSize/badgeIconSize, local *_ICON_SIZE/*_ARROW_SIZE declarations, duplicate or unsorted token values and unused tokens. Verified it catches a temporary size={28}.
 - Document the scale in AGENTS, 6-screens and programming-concepts; test:all green (220 files / 1839 tests). No visual change.
+
+[2026-12-07] chore | AGENTS.md, FinlyApp/eslint.config.mjs, FinlyApp/src/components/HeaderSpacer.tsx, FinlyApp/src/components/settings/ToggleRow.tsx, FinlyApp/src/constants/layout.ts, FinlyApp/src/hooks/useSelectableScreen.tsx, FinlyApp/src/screens/settings/RegionalScreen.tsx, FinlyApp/tests/hooks/useTransactionListScreen.test.tsx, FinlyApp/tests/navigation/drawerNavigation.test.ts, docs/harnesses.md, docs/programming-concepts.md, spec/constitution/3-roadmap.md
+- Enable type-aware @typescript-eslint/no-deprecated for src and tests and ban the deprecated pointerEvents JSX prop with no-restricted-syntax.
+- Move the three pointerEvents usages into styles: HEADER_SPACER_STYLE (HeaderSpacer/useSelectableScreen) and a wrapper View around the Switch in ToggleRow; add a scoped suppression for the react-native-svg Rect x/y type collision.
+- Update two tests to assert raw navigation mocks instead of the deprecated typed navigate property; document the guard in AGENTS, harness, concepts and roadmap. Verified both rules fail on temporary offenders.

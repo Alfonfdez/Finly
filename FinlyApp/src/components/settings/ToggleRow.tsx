@@ -1,4 +1,4 @@
-import { Text, TouchableOpacity, Switch, StyleSheet } from 'react-native';
+import { Text, View, TouchableOpacity, Switch, StyleSheet } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { switchColors } from '../componentStyles';
@@ -26,16 +26,17 @@ export default function ToggleRow({ checked, onToggle, label }: Props) {
       accessibilityLabel={label}
     >
       <Text style={[styles.label, { color: c.text, fontSize: fs(FONT_SIZES.body) }]}>{label}</Text>
-      <Switch
-        value={checked}
-        onValueChange={onToggle}
-        pointerEvents="none"
-        accessible={false}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        aria-hidden
-        {...switchColors(c)}
-      />
+      <View style={styles.switchTouchArea}>
+        <Switch
+          value={checked}
+          onValueChange={onToggle}
+          accessible={false}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          aria-hidden
+          {...switchColors(c)}
+        />
+      </View>
     </TouchableOpacity>
   );
 }
@@ -43,4 +44,5 @@ export default function ToggleRow({ checked, onToggle, label }: Props) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   label: { fontWeight: '500', flex: 1, paddingRight: SPACING.md },
+  switchTouchArea: { pointerEvents: 'none' },
 });

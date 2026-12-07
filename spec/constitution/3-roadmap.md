@@ -2135,3 +2135,14 @@ Applied 2026-12-07:
 - Guard: `tests/tooling/iconSizes.test.ts` rejects numeric `size` inside `<Ionicons>`/`<DateIcon>`, numeric `iconSize`/`badgeIconSize`, local `*_ICON_SIZE`/`*_ARROW_SIZE` declarations, duplicate/non-ascending token values and unused tokens. `npm run test:all` green (220 files / 1839 tests).
 
 Spec: none (internal refactor, no behaviour change).
+
+## Deprecated API lint guard
+Status: completed.
+
+Applied 2026-12-07:
+- Enabled type-aware `@typescript-eslint/no-deprecated` for `src/**` and `tests/**` and banned the deprecated `pointerEvents` JSX prop with `no-restricted-syntax`.
+- Moved the three `pointerEvents` usages into styles: `HEADER_SPACER_STYLE` (shared by `HeaderSpacer` and `useSelectableScreen`) and a wrapper View around the `Switch` in `ToggleRow`.
+- The first lint run reported the react-native-svg `Rect` `x`/`y` type collision (same as Listly's FlagIcon) and deprecated React Navigation object-form `navigate` assertions in two tests. The svg case has a scoped suppression with a reason; the tests now assert the raw mocks instead of the typed `navigate` property.
+- Verified both guards fail on a temporary `pointerEvents` prop and a `toThrowError` alias, then pass again. `npm run test:all` green (220 files / 1839 tests); `npm run lint` ~8s warm (was ~6.5s).
+
+Spec: none (tooling refactor, no behaviour change).
