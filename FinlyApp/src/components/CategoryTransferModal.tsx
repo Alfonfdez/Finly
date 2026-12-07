@@ -15,6 +15,7 @@ import ModalEntitySubject from './ModalEntitySubject';
 import { WHITE, TRANSPARENT } from '../constants/themes';
 import { CATEGORY_TRANSFER_TARGETS, type IconName, type TransferTargetId } from '../constants/types';
 import { CONTROL_BORDER_RADIUS } from './componentStyles';
+import { ICONS } from '../constants/icons';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 
@@ -83,7 +84,7 @@ export function CategoryTransferBody({
         >
           <RadioButton selected={isDeleteSelected} color={c.red} />
           <View style={[styles.deleteIcon, { backgroundColor: c.red }]}>
-            <Ionicons name="trash-outline" size={18} color={WHITE} />
+            <Ionicons name={ICONS.trash} size={18} color={WHITE} />
           </View>
           <Text style={[styles.deleteText, { color: c.red, fontSize: fs(FONT_SIZES.body) }]} numberOfLines={1}>
             {deleteOptionLabel}
@@ -127,7 +128,7 @@ export default function CategoryTransferModal({
 
   return (
     <ModalShell visible={visible} onClose={onCancel}>
-      <ModalHeader title={title} icon="swap-horizontal-outline" />
+      <ModalHeader title={title} icon={ICONS.transfer} />
       {sourceCategory ? (
         <View style={styles.subject}>
           <ModalEntitySubject

@@ -7,6 +7,7 @@ import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import ModalFooter from './ModalFooter';
 import { FOOTER_LAYOUTS, type IconName } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 
@@ -38,7 +39,7 @@ export interface ConfirmationModalProps {
 }
 
 export default function ConfirmationModal({
-  visible, title, message, subject, icon = 'alert-circle-outline', confirmLabel, cancelLabel,
+  visible, title, message, subject, icon = ICONS.alert, confirmLabel, cancelLabel,
   onConfirm, onCancel, confirmDisabled = false, busy = false, destructive = true, children,
   moveLabel, onMove,
 }: ConfirmationModalProps) {

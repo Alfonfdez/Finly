@@ -6,6 +6,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useResetOnOpen } from '../hooks/useResetOnOpen';
 import { t } from '../i18n';
 import { RECURRING_STATUSES, type RecurringStatus } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import ModalFooter from './ModalFooter';
@@ -73,15 +74,15 @@ export default function RecurringStatusChip({ selected, onChange }: Props) {
         accessibilityRole="button"
         accessibilityLabel={chipLabel}
       >
-        <Ionicons name="funnel-outline" size={14} color={c.primary} />
+        <Ionicons name={ICONS.filter} size={14} color={c.primary} />
         <Text style={[styles.chipText, { color: c.text, fontSize: fs(FONT_SIZES.compact) }]} numberOfLines={1}>
           {chipLabel}
         </Text>
-        <Ionicons name="chevron-down" size={14} color={c.textSecondary} />
+        <Ionicons name={ICONS.chevronDown} size={14} color={c.textSecondary} />
       </TouchableOpacity>
 
       <ModalShell visible={visible} onClose={() => setVisible(false)} maxHeight="70%">
-        <ModalHeader title={labels.recurring_status_title} icon="funnel-outline" />
+        <ModalHeader title={labels.recurring_status_title} icon={ICONS.filter} />
         <View style={styles.options}>
           <CheckboxRow checked={temp.length === 0} onToggle={() => setTemp([])} label={labels.tab_all} />
           {ALL_STATUSES.map(status => (

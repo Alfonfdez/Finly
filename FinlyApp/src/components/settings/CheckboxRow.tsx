@@ -4,6 +4,7 @@ import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { ariaStateFrom } from '../../utils/accessibility';
 import { FONT_SIZES } from '../../constants/fontSizes';
+import { ICONS } from '../../constants/icons';
 
 interface Props {
   checked: boolean;
@@ -25,7 +26,7 @@ export default function CheckboxRow({ checked, onToggle, label, style }: Props) 
       {...ariaStateFrom({ checked })}
     >
       <Ionicons
-        name={checked ? 'checkbox' : 'square-outline'}
+        name={checked ? ICONS.checkbox : ICONS.squareOutline}
         size={22}
         color={checked ? c.primary : c.textSecondary}
       />

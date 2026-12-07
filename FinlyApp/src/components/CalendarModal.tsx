@@ -6,6 +6,7 @@ import { FOOTER_LAYOUTS, PERIODS } from '../constants/types';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useResetOnOpen } from '../hooks/useResetOnOpen';
+import { ICONS } from '../constants/icons';
 import { t } from '../i18n';
 import type { Language } from '../i18n/en';
 import type { StringKeyOf } from '../constants/types';
@@ -133,7 +134,7 @@ export default function CalendarModal({
       shadow
     >
       <View style={styles.header}>
-        <ModalTitle title={labels[TITLE_KEYS[period]]} icon="calendar-outline" align="left" style={styles.title} />
+        <ModalTitle title={labels[TITLE_KEYS[period]]} icon={ICONS.calendar} align="left" style={styles.title} />
         <View style={styles.info}>
           <Text style={[styles.infoLine, { color: c.textSecondary, fontSize: fs(FONT_SIZES.compact) }]} numberOfLines={1}>
             {infoLines[0]}

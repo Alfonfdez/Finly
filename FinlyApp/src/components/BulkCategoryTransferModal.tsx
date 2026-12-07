@@ -3,6 +3,7 @@ import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { ICONS } from '../constants/icons';
 import { t, getDisplayCategoryName } from '../i18n';
 import { badgeShapeFor } from '../utils/badgeShape';
 import type { Category } from '../database/types';
@@ -66,7 +67,7 @@ export default function BulkCategoryTransferModal({
     <ModalShell visible={visible} onClose={pickerFor !== null ? () => setPickerFor(null) : onCancel}>
       {pickerFor !== null ? (
         <>
-          <ModalHeader title={labels.categories_bulk_move_title} icon="swap-horizontal-outline" />
+          <ModalHeader title={labels.categories_bulk_move_title} icon={ICONS.transfer} />
           {pickerCategory ? (
             <View style={styles.subject}>
               <ModalEntitySubject
@@ -97,7 +98,7 @@ export default function BulkCategoryTransferModal({
         </>
       ) : (
         <>
-          <ModalHeader title={labels.categories_bulk_move_title} icon="swap-horizontal-outline" />
+          <ModalHeader title={labels.categories_bulk_move_title} icon={ICONS.transfer} />
           <ScrollView style={styles.list}>
             {categories.map(({ category, txCount, ruleCount }) => {
               const decision = decisions[category.id] ?? null;
@@ -128,7 +129,7 @@ export default function BulkCategoryTransferModal({
                       >
                         {decisionLabel(category.id)}
                       </Text>
-                      <Ionicons name="chevron-forward" size={16} color={c.textSecondary} />
+                      <Ionicons name={ICONS.chevronForward} size={16} color={c.textSecondary} />
                     </View>
                   }
                   onPress={() => setPickerFor(category.id)}

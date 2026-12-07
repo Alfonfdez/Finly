@@ -10,6 +10,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useToday } from '../hooks/useToday';
 import { t } from '../i18n';
+import { ICONS } from '../constants/icons';
 import DateIcon from './DateIcon';
 import { BUTTON_BORDER_RADIUS, MIN_TOUCH_TARGET, TOUCH_TARGET_STYLE } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
@@ -92,7 +93,7 @@ export default function CalendarPicker({
               accessibilityRole="button"
               accessibilityLabel={labels.a11y_previous_period}
             >
-              <Ionicons name="chevron-back-outline" size={PERIOD_ARROW_SIZE} color={c.primary} />
+              <Ionicons name={ICONS.chevronBack} size={PERIOD_ARROW_SIZE} color={c.primary} />
             </TouchableOpacity>
           </View>
         )}
@@ -125,9 +126,9 @@ export default function CalendarPicker({
                 accessibilityRole="button"
                 accessibilityLabel={labels.a11y_go_to_current_period}
               >
-                <Ionicons name="chevron-forward-outline" size={PERIOD_ARROW_SIZE} color={c.primary} />
+                <Ionicons name={ICONS.chevronForwardOutline} size={PERIOD_ARROW_SIZE} color={c.primary} />
                 <Ionicons
-                  name="chevron-forward-outline"
+                  name={ICONS.chevronForwardOutline}
                   size={PERIOD_ARROW_SIZE}
                   color={c.primary}
                   style={styles.jumpOverlap}
@@ -141,7 +142,7 @@ export default function CalendarPicker({
                 accessibilityRole="button"
                 accessibilityLabel={labels.a11y_next_period}
               >
-                <Ionicons name="chevron-forward-outline" size={PERIOD_ARROW_SIZE} color={c.primary} />
+                <Ionicons name={ICONS.chevronForwardOutline} size={PERIOD_ARROW_SIZE} color={c.primary} />
               </TouchableOpacity>
             )}
           </View>

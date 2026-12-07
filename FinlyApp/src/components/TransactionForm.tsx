@@ -24,6 +24,7 @@ import FormSectionHeader from './form/FormSectionHeader';
 import CalendarModal from './CalendarModal';
 import CalculatorModal from './CalculatorModal';
 import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, SECTION_GAP } from './componentStyles';
+import { ICONS } from '../constants/icons';
 import { TRANSACTION_TYPES, type TransactionType, type RecurrenceFrequency, type RecurrenceScope, type RootStackParamList, RECURRENCE_SCOPES } from '../constants/types';
 import { withAlpha } from '../utils/color';
 import { parseAmountInput } from '../utils/amountInput';
@@ -287,10 +288,10 @@ export default function TransactionForm(props: TransactionFormProps) {
             onChangeRaw={setAmountRaw}
             onOpenCalculator={() => setCalculatorVisible(true)}
             error={amountRaw.length > 0 && (numericAmount === null || numericAmount <= 0)}
-            header={<FormSectionHeader title={labels.add_amount} icon="cash-outline" style={styles.amountHeader} />}
+            header={<FormSectionHeader title={labels.add_amount} icon={ICONS.cash} style={styles.amountHeader} />}
           />
 
-          <FormSectionHeader title={labels.add_account} icon="wallet-outline" />
+          <FormSectionHeader title={labels.add_account} icon={ICONS.wallet} />
           <TouchableOpacity
             style={[styles.accountContainer, { backgroundColor: c.surface }]}
             onPress={() => setModalAccountVisible(true)}

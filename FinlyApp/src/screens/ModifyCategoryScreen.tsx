@@ -19,7 +19,7 @@ import { type RootStackParamList, type NavigationProp, type IconName, TRANSACTIO
 import { ERROR_PREFIXES, runWithErrorAlert } from '../utils/errors';
 import { badgeShapeFor } from '../utils/badgeShape';
 import { BUTTON_BORDER_RADIUS } from '../components/componentStyles';
-import { CATEGORY_ICONS } from '../components/IconGrid';
+import { CATEGORY_ICONS } from '../constants/categoryIcons';
 import { QUICK_COLORS } from '../constants/colors';
 import IconColorSection from '../components/IconColorSection';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';

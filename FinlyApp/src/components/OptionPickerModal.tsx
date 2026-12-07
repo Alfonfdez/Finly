@@ -13,6 +13,7 @@ import ModalFooter from './ModalFooter';
 import RadioButton from './RadioButton';
 import type { Option } from './SelectorInline';
 import type { IconName } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 
@@ -30,7 +31,7 @@ interface Props<T extends string> {
 export default function OptionPickerModal<T extends string>({
   visible,
   title,
-  icon = 'options-outline',
+  icon = ICONS.personalization,
   options,
   selected,
   onSelect,

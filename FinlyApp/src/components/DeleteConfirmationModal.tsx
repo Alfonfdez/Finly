@@ -1,6 +1,7 @@
 import ConfirmationModal, { type ConfirmationModalProps } from './ConfirmationModal';
 import { t } from '../i18n';
 import type { IconName } from '../constants/types';
+import { ICONS } from '../constants/icons';
 
 export type DeleteConfirmationModalProps = Omit<
   ConfirmationModalProps,
@@ -12,7 +13,7 @@ export type DeleteConfirmationModalProps = Omit<
 };
 
 export default function DeleteConfirmationModal({
-  icon = 'trash-outline',
+  icon = ICONS.trash,
   confirmLabel,
   cancelLabel,
   ...props

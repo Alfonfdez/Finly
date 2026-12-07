@@ -4,6 +4,7 @@ import type { StyleProp, TextStyle, TextInputProps, ViewStyle } from 'react-nati
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import type { IconName } from '../../constants/types';
+import { ICONS } from '../../constants/icons';
 import FormSectionHeader from './FormSectionHeader';
 import CharCounter from './CharCounter';
 import { formStyles } from './formStyles';
@@ -92,7 +93,7 @@ export default function LabeledTextField({
       {label != null && (
         <FormSectionHeader
           title={label}
-          icon={labelIcon ?? 'text-outline'}
+          icon={labelIcon ?? ICONS.text}
           style={labelStyle}
           right={headerCounter
             ? <CharCounter value={String(value ?? '').length} maxLength={maxLength} />

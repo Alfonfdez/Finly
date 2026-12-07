@@ -5,6 +5,7 @@ import { formatAmount, HIDDEN_BALANCE } from '../utils/formatters';
 import { useConfig } from '../context/ConfigContext';
 import { useResetOnOpen } from '../hooks/useResetOnOpen';
 import { t, getDisplayAccountName } from '../i18n';
+import { ICONS } from '../constants/icons';
 import { badgeShapeFor } from '../utils/badgeShape';
 import EyeToggle from './EyeToggle';
 import ModalShell from './ModalShell';
@@ -63,7 +64,7 @@ export default function AccountModal({ visible, accounts, selectedId, onSelect, 
     <ModalShell visible={visible} onClose={onClose}>
       <ModalHeader
         title={labels.account_select}
-        icon="wallet-outline"
+        icon={ICONS.wallet}
         right={(
           <EyeToggle
             isHidden={isBalanceHidden}

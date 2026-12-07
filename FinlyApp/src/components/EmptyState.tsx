@@ -4,6 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
 import type { IconName } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 
@@ -14,7 +15,7 @@ interface Props {
 
 export function emptyStateProps(searchActive: boolean, idleIcon: IconName, idleMessage: string) {
   return searchActive
-    ? { icon: 'search-outline' as IconName, message: t().filter_no_results }
+    ? { icon: ICONS.search, message: t().filter_no_results }
     : { icon: idleIcon, message: idleMessage };
 }
 

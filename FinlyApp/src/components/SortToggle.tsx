@@ -9,6 +9,7 @@ import {
   SORT_BY, SORT_DIRECTIONS, RECURRING_SORT_BY, TAG_SORT_BY, COMMENT_SORT_BY, ACCOUNT_SORT_BY, CATEGORY_SORT_BY,
   type SortBy, type SortDirection, type RecurringSortBy, type TagSortBy, type CommentSortBy, type AccountSortBy, type CategorySortBy, type IconName,
 } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 
@@ -100,7 +101,7 @@ export default function SortToggle<T extends string>({
   const fs = useFontSize();
   const labels = t();
 
-  const arrowIcon: IconName = direction === SORT_DIRECTIONS.desc ? 'arrow-down' : 'arrow-up';
+  const arrowIcon: IconName = direction === SORT_DIRECTIONS.desc ? ICONS.arrowDown : ICONS.arrowUp;
 
   return (
     <View style={styles.container}>

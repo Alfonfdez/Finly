@@ -3,6 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-nativ
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { ICONS } from '../constants/icons';
 import { TRANSPARENT } from '../constants/themes';
 import { getCurrencySymbol } from '../constants/currencies';
 import { t } from '../i18n';
@@ -113,7 +114,7 @@ export default function AmountInput({ raw, onChangeRaw, onOpenCalculator, label,
             accessibilityRole="button"
             accessibilityLabel={labels.a11y_calculator}
           >
-            <Ionicons name="calculator-outline" size={24} color={c.primary} accessible={false} />
+            <Ionicons name={ICONS.calculator} size={24} color={c.primary} accessible={false} />
           </TouchableOpacity>
         )}
       </View>

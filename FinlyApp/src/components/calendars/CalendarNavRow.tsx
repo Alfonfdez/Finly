@@ -4,6 +4,7 @@ import { DISABLED_OPACITY } from './calendarStyles';
 import { t } from '../../i18n';
 import { ariaStateFrom } from '../../utils/accessibility';
 import { MIN_TOUCH_TARGET } from '../componentStyles';
+import { ICONS } from '../../constants/icons';
 import { SPACING } from '../../constants/spacing';
 
 interface Props {
@@ -63,7 +64,7 @@ export default function CalendarNavRow({
           {...ariaStateFrom({ disabled: prevDisabled })}
           accessibilityLabel={prevLabel ?? labels.a11y_previous_month}
         >
-          <Ionicons name="chevron-back-outline" size={ICON_SIZE} color={color} />
+          <Ionicons name={ICONS.chevronBack} size={ICON_SIZE} color={color} />
         </TouchableOpacity>
       </View>
 
@@ -85,9 +86,9 @@ export default function CalendarNavRow({
             accessibilityLabel={jumpLabel ?? labels.a11y_go_to_current_period}
           >
             <View style={styles.jumpIcons}>
-              <Ionicons name="chevron-forward-outline" size={JUMP_ICON_SIZE} color={color} />
+              <Ionicons name={ICONS.chevronForwardOutline} size={JUMP_ICON_SIZE} color={color} />
               <Ionicons
-                name="chevron-forward-outline"
+                name={ICONS.chevronForwardOutline}
                 size={JUMP_ICON_SIZE}
                 color={color}
                 style={styles.jumpOverlap}
@@ -104,7 +105,7 @@ export default function CalendarNavRow({
           {...ariaStateFrom({ disabled: nextDisabled })}
           accessibilityLabel={nextLabel ?? labels.a11y_next_month}
         >
-          <Ionicons name="chevron-forward-outline" size={ICON_SIZE} color={color} />
+          <Ionicons name={ICONS.chevronForwardOutline} size={ICON_SIZE} color={color} />
         </TouchableOpacity>
       </View>
     </View>

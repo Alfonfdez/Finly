@@ -7,6 +7,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { getDisplayCategoryName } from '../i18n';
 import { BADGE_SHAPES, TRANSACTION_TYPES } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import ListItemRow from './ListItemRow';
 import SelectionCheckbox from './SelectionCheckbox';
 import DateIcon from './DateIcon';
@@ -80,7 +81,7 @@ export const TransactionRow = memo(function TransactionRow({ tx, category, tags,
           )}
           {hasRecurring && (
             <View style={styles.recurringBadge}>
-              <Ionicons name="repeat-outline" size={14} color={c.primary} />
+              <Ionicons name={ICONS.repeat} size={14} color={c.primary} />
               {recurringName ? (
                 <Text style={[styles.recurringName, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]} numberOfLines={1}>
                   {recurringName}

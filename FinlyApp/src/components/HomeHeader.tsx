@@ -2,6 +2,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { ICONS } from '../constants/icons';
 import { formatAmount, formatSignedCurrency, HIDDEN_BALANCE } from '../utils/formatters';
 import { badgeShapeFor } from '../utils/badgeShape';
 import { t, getDisplayAccountName } from '../i18n';
@@ -53,7 +54,7 @@ export default function HomeHeader({
           roundedRadius={4}
         />
         <Text style={[{ color: c.textSecondary, fontSize: fs(FONT_SIZES.body) }]}>{getDisplayAccountName(activeAccount)}</Text>
-        <Ionicons name="chevron-down-outline" size={14} color={c.textSecondary} />
+        <Ionicons name={ICONS.chevronDownOutline} size={14} color={c.textSecondary} />
       </TouchableOpacity>
       <View style={styles.balanceRow}>
         <Text style={[styles.totalText, { color: isBalanceHidden ? c.textSecondary : totalColor, fontSize: fs(FONT_SIZES.display) }]}>

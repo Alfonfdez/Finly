@@ -10,19 +10,6 @@ import { TEST_IDS } from '../constants/testIds';
 import { PILL_RADIUS } from './componentStyles';
 import { SPACING } from '../constants/spacing';
 
-export const CATEGORY_ICONS: IconName[] = [
-  'wallet-outline', 'cart-outline', 'bus-outline', 'home-outline',
-  'musical-notes-outline', 'game-controller-outline', 'bag-outline', 'film-outline',
-  'restaurant-outline', 'heart-outline', 'fitness-outline', 'school-outline',
-  'airplane-outline', 'shirt-outline', 'gift-outline', 'briefcase-outline',
-  'code-slash-outline', 'trending-up-outline', 'dice-outline', 'people-outline',
-  'cash-outline', 'card-outline', 'pricetag-outline', 'storefront-outline',
-  'cafe-outline', 'car-outline', 'bicycle-outline', 'train-outline',
-  'key-outline', 'book-outline', 'barbell-outline', 'globe-outline',
-  'compass-outline', 'map-outline', 'star-outline', 'notifications-outline',
-  'football-outline', 'wine-outline', 'ellipsis-horizontal-outline', 'phone-portrait-outline',
-];
-
 const GRID_COLS = 4;
 const GRID_GAP = 12;
 

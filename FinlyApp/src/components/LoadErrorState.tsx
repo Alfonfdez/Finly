@@ -3,11 +3,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
+import { ICONS } from '../constants/icons';
 import { BUTTON_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 
-const LOAD_ERROR_ICON = 'cloud-offline-outline' as const;
+const LOAD_ERROR_ICON = ICONS.offline;
 
 interface Props {
   onRetry: () => void;
