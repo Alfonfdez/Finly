@@ -2104,3 +2104,14 @@ Applied 2026-12-07:
 - Screens/navigation migration and the literal guard follow in the next two PRs.
 
 Spec: none (internal refactor, no behaviour change).
+
+## Screen and navigation icon tokens
+Status: completed.
+
+Applied 2026-12-07:
+- Migrated the 91 remaining icon literals in `src/screens/**` and `src/navigation/AppNavigator.tsx` to `ICONS.*`: drawer items and stack `ScreenDef`s, settings rows and option lists, transaction-details rows and actions, list empty states (including the `emptyStateProps` icon argument) and the create/modify forms' `labelIcon`.
+- `AppNavigator` uses the shared `IconName` type instead of four inline `keyof typeof Ionicons.glyphMap` annotations.
+- `npm run test:all` green (218 files / 1834 tests); no behaviour change (the rendered glyphs are identical).
+- The literal guard and the convention note land in the next PR.
+
+Spec: none (internal refactor, no behaviour change).

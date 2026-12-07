@@ -23,6 +23,7 @@ import { withAlpha } from '../utils/color';
 import { badgeShapeFor } from '../utils/badgeShape';
 import { matchesAccountSearch } from '../utils/accountSearch';
 import { type NavigationProp, USER_ID } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import { TEST_IDS } from '../constants/testIds';
 import { LIST_BOTTOM_FAB_PADDING } from '../constants/layout';
 import EyeToggle from '../components/EyeToggle';
@@ -224,14 +225,14 @@ export default function AccountsScreen() {
   }, [c, config, navigation, isBalanceHidden, fs, selectMode, selectedIds, toggleItem]);
 
   const renderEmpty = useCallback(() => (
-    <EmptyState icon="wallet-outline" message={labels.accounts_empty} />
+    <EmptyState icon={ICONS.wallet} message={labels.accounts_empty} />
   ), [labels.accounts_empty]);
 
   const searchingNoResults = searchActive && searchText.trim()
     && !filteredAccounts.some(a => !isTotalAccount(a));
 
   const renderSearchFooter = useCallback(() => (
-    <EmptyState icon="search-outline" message={labels.filter_no_results} />
+    <EmptyState icon={ICONS.search} message={labels.filter_no_results} />
   ), [labels.filter_no_results]);
 
   if (loading) {

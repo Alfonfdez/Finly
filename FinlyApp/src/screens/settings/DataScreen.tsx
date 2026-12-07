@@ -18,6 +18,7 @@ import { saveBackupFile, pickBackupFile, saveBackupToDownloads } from '../../uti
 import { ERROR_PREFIXES, alertError, alertInfo, logError } from '../../utils/errors';
 import { BACKUP_ERRORS } from '../../constants/backup';
 import { ShareResult } from '../../constants/shareResult';
+import { ICONS } from '../../constants/icons';
 import ConfirmationModal from '../../components/ConfirmationModal';
 import DeleteConfirmationModal from '../../components/DeleteConfirmationModal';
 import SettingsRow from '../../components/settings/SettingsRow';
@@ -203,21 +204,21 @@ export default function DataScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <SettingsRow
-          icon="share-outline"
+          icon={ICONS.share}
           iconColor={c.primary}
           label={labels.settings_export_data}
           onPress={handleExport}
         />
 
         <SettingsRow
-          icon="download-outline"
+          icon={ICONS.download}
           iconColor={c.primary}
           label={labels.settings_import_data}
           onPress={handlePickImport}
         />
 
         <SettingsRow
-          icon="trash-outline"
+          icon={ICONS.trash}
           iconColor={c.red}
           label={labels.settings_delete_all_transactions}
           description={labels.settings_delete_all_transactions_description}
@@ -226,7 +227,7 @@ export default function DataScreen() {
         />
 
         <SettingsRow
-          icon="warning-outline"
+          icon={ICONS.warning}
           iconColor={c.red}
           label={labels.settings_delete_all_data}
           description={labels.settings_delete_all_data_description}
@@ -235,7 +236,7 @@ export default function DataScreen() {
         />
 
         <SettingsRow
-          icon="refresh-outline"
+          icon={ICONS.refresh}
           iconColor={c.red}
           label={labels.settings_factory_reset}
           description={labels.settings_factory_reset_description}
@@ -254,7 +255,7 @@ export default function DataScreen() {
         <ConfirmWithTextModal
           visible={deleteTransactionsConfirm.secondVisible}
           title={labels.settings_delete_data_confirm_title2}
-          icon="trash-outline"
+          icon={ICONS.trash}
           message={labels.settings_delete_data_confirm_message2}
           confirmLabel={labels.delete}
           cancelLabel={labels.cancel}
@@ -268,7 +269,7 @@ export default function DataScreen() {
         <ConfirmationModal
           visible={importModalVisible}
           title={labels.settings_import_confirm_title}
-          icon="cloud-download-outline"
+          icon={ICONS.import}
           message={labels.settings_import_confirm_message}
           confirmLabel={labels.settings_import_confirm}
           cancelLabel={labels.cancel}
@@ -284,7 +285,7 @@ export default function DataScreen() {
         <ConfirmationModal
           visible={deleteAllConfirm.firstVisible}
           title={labels.settings_delete_data_confirm_title}
-          icon="warning-outline"
+          icon={ICONS.warning}
           message={labels.settings_delete_data_confirm_message}
           confirmLabel={labels.settings_delete_all_data_confirm}
           cancelLabel={labels.cancel}
@@ -308,7 +309,7 @@ export default function DataScreen() {
         <ConfirmationModal
           visible={factoryResetConfirm.firstVisible}
           title={labels.settings_factory_reset_confirm_title}
-          icon="warning-outline"
+          icon={ICONS.warning}
           message={labels.settings_factory_reset_confirm_message}
           confirmLabel={labels.settings_factory_reset_confirm}
           cancelLabel={labels.cancel}

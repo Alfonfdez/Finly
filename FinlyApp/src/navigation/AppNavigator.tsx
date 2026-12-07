@@ -11,7 +11,8 @@ import {
   DrawerItem,
   type DrawerContentComponentProps,
 } from '@react-navigation/drawer';
-import type { RootStackParamList } from '../constants/types';
+import type { RootStackParamList, IconName } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import { BUTTON_BORDER_RADIUS } from '../components/componentStyles';
 import { HEADER_ACTION_WIDTH } from '../constants/layout';
 import HomeScreen from '../screens/HomeScreen';
@@ -58,7 +59,7 @@ let _stackNav: NativeStackNavigationProp<RootStackParamList> | null = null;
 type ScreenDef = {
   name: keyof RootStackParamList;
   component: ComponentType<any>;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   label: string;
   wide?: boolean;
   headerLeft?: boolean;
@@ -70,12 +71,12 @@ const HEADER_TITLE_LINE_HEIGHT = 20;
 const HEADER_TITLE_WEB_LINE_HEIGHT = 24;
 
 type DrawerItemDef =
-  | { label: string; icon: keyof typeof Ionicons.glyphMap; screen: DrawerScreenName }
+  | { label: string; icon: IconName; screen: DrawerScreenName }
   | { separator: true };
 
 const HeaderTitle = memo(function HeaderTitle({
   icon, label, wide = false, reserveRight = false,
-}: { icon: keyof typeof Ionicons.glyphMap; label: string; wide?: boolean; reserveRight?: boolean }) {
+}: { icon: IconName; label: string; wide?: boolean; reserveRight?: boolean }) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const { width } = useWindowDimensions();
@@ -108,7 +109,7 @@ function DrawerNavItem({
   onPress,
 }: {
   label: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   onPress: () => void;
 }) {
   const { activeColors: c } = useConfig();
@@ -133,15 +134,15 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
   const labels = t();
 
   const drawerItems: DrawerItemDef[] = [
-    { label: labels.nav_home, icon: 'home-outline', screen: DRAWER_SCREENS.home },
-    { label: labels.nav_all_transactions, icon: 'receipt-outline', screen: DRAWER_SCREENS.allTransactions },
-    { label: labels.nav_recurring, icon: 'repeat-outline', screen: DRAWER_SCREENS.recurring },
-    { label: labels.nav_accounts, icon: 'wallet-outline', screen: DRAWER_SCREENS.accounts },
-    { label: labels.nav_categories, icon: 'grid-outline', screen: DRAWER_SCREENS.categories },
-    { label: labels.nav_tags, icon: 'pricetag-outline', screen: DRAWER_SCREENS.tags },
-    { label: labels.nav_comments, icon: 'chatbubble-ellipses-outline', screen: DRAWER_SCREENS.comments },
+    { label: labels.nav_home, icon: ICONS.home, screen: DRAWER_SCREENS.home },
+    { label: labels.nav_all_transactions, icon: ICONS.receipt, screen: DRAWER_SCREENS.allTransactions },
+    { label: labels.nav_recurring, icon: ICONS.repeat, screen: DRAWER_SCREENS.recurring },
+    { label: labels.nav_accounts, icon: ICONS.wallet, screen: DRAWER_SCREENS.accounts },
+    { label: labels.nav_categories, icon: ICONS.grid, screen: DRAWER_SCREENS.categories },
+    { label: labels.nav_tags, icon: ICONS.tag, screen: DRAWER_SCREENS.tags },
+    { label: labels.nav_comments, icon: ICONS.comments, screen: DRAWER_SCREENS.comments },
     { separator: true },
-    { label: labels.nav_settings, icon: 'settings-outline', screen: DRAWER_SCREENS.settings },
+    { label: labels.nav_settings, icon: ICONS.settings, screen: DRAWER_SCREENS.settings },
   ];
 
   return (
@@ -191,32 +192,32 @@ const HomeStack = memo(function HomeStack() {
   }), [c.surface, c.text]);
 
   const screens = useMemo<ScreenDef[]>(() => [
-    { name: 'Home', component: HomeNavCapture, icon: 'home-outline', label: labels.nav_home, headerLeft: true },
-    { name: 'AddTransaction', component: AddTransactionScreen, icon: 'add-circle-outline', label: labels.add_title, wide: true },
-    { name: 'AddCategory', component: AddCategoryScreen, icon: 'grid-outline', label: labels.add_cat_title, wide: true, reserveRight: true },
-    { name: 'CreateCategory', component: CreateCategoryScreen, icon: 'grid-outline', label: labels.create_cat_title, wide: true },
-    { name: 'ModifyCategory', component: ModifyCategoryScreen, icon: 'create-outline', label: labels.modify_cat_title, wide: true },
-    { name: 'Categories', component: CategoriesScreen, icon: 'grid-outline', label: labels.nav_categories, headerLeft: true },
-    { name: 'Accounts', component: AccountsScreen, icon: 'wallet-outline', label: labels.nav_accounts, headerLeft: true },
-    { name: 'ModifyAccount', component: ModifyAccountScreen, icon: 'create-outline', label: labels.modify_account_title, wide: true },
-    { name: 'CreateAccount', component: CreateAccountScreen, icon: 'wallet-outline', label: labels.create_account_title, wide: true },
-    { name: 'Transactions', component: TransactionsScreen, icon: 'document-text-outline', label: labels.nav_transactions },
-    { name: 'AllTransactions', component: AllTransactionsScreen, icon: 'receipt-outline', label: labels.nav_all_transactions, headerLeft: true },
-    { name: 'Settings', component: SettingsScreen, icon: 'settings-outline', label: labels.nav_settings, wide: true },
-    { name: 'SettingsAppearance', component: AppearanceScreen, icon: 'color-palette-outline', label: labels.settings_appearance, wide: true },
-    { name: 'SettingsRegional', component: RegionalScreen, icon: 'globe-outline', label: labels.settings_regional, wide: true },
-    { name: 'SettingsPersonalization', component: PersonalizationScreen, icon: 'options-outline', label: labels.settings_personalization, wide: true },
-    { name: 'SettingsData', component: DataScreen, icon: 'server-outline', label: labels.settings_data, wide: true },
-    { name: 'TransactionDetails', component: TransactionDetailsScreen, icon: 'information-circle-outline', label: labels.details_title, wide: true },
-    { name: 'ModifyTransaction', component: ModifyTransactionScreen, icon: 'create-outline', label: labels.modify_title, wide: true },
-    { name: 'Tags', component: TagsScreen, icon: 'pricetag-outline', label: labels.nav_tags, headerLeft: true },
-    { name: 'CreateTag', component: CreateTagScreen, icon: 'pricetag-outline', label: labels.create_tag_title, wide: true },
-    { name: 'ModifyTag', component: ModifyTagScreen, icon: 'create-outline', label: labels.modify_tag_title, wide: true },
-    { name: 'Comments', component: CommentsScreen, icon: 'chatbubble-ellipses-outline', label: labels.nav_comments, headerLeft: true },
-    { name: 'ModifyComment', component: ModifyCommentScreen, icon: 'create-outline', label: labels.comments_modify_title, wide: true },
-    { name: 'Recurring', component: RecurringScreen, icon: 'repeat-outline', label: labels.nav_recurring, headerLeft: true },
-    { name: 'CreateRecurring', component: CreateRecurringScreen, icon: 'repeat-outline', label: labels.recurring_create_title, wide: true },
-    { name: 'ModifyRecurring', component: ModifyRecurringScreen, icon: 'create-outline', label: labels.recurring_edit_title, wide: true },
+    { name: 'Home', component: HomeNavCapture, icon: ICONS.home, label: labels.nav_home, headerLeft: true },
+    { name: 'AddTransaction', component: AddTransactionScreen, icon: ICONS.addCircle, label: labels.add_title, wide: true },
+    { name: 'AddCategory', component: AddCategoryScreen, icon: ICONS.grid, label: labels.add_cat_title, wide: true, reserveRight: true },
+    { name: 'CreateCategory', component: CreateCategoryScreen, icon: ICONS.grid, label: labels.create_cat_title, wide: true },
+    { name: 'ModifyCategory', component: ModifyCategoryScreen, icon: ICONS.edit, label: labels.modify_cat_title, wide: true },
+    { name: 'Categories', component: CategoriesScreen, icon: ICONS.grid, label: labels.nav_categories, headerLeft: true },
+    { name: 'Accounts', component: AccountsScreen, icon: ICONS.wallet, label: labels.nav_accounts, headerLeft: true },
+    { name: 'ModifyAccount', component: ModifyAccountScreen, icon: ICONS.edit, label: labels.modify_account_title, wide: true },
+    { name: 'CreateAccount', component: CreateAccountScreen, icon: ICONS.wallet, label: labels.create_account_title, wide: true },
+    { name: 'Transactions', component: TransactionsScreen, icon: ICONS.document, label: labels.nav_transactions },
+    { name: 'AllTransactions', component: AllTransactionsScreen, icon: ICONS.receipt, label: labels.nav_all_transactions, headerLeft: true },
+    { name: 'Settings', component: SettingsScreen, icon: ICONS.settings, label: labels.nav_settings, wide: true },
+    { name: 'SettingsAppearance', component: AppearanceScreen, icon: ICONS.appearance, label: labels.settings_appearance, wide: true },
+    { name: 'SettingsRegional', component: RegionalScreen, icon: ICONS.regional, label: labels.settings_regional, wide: true },
+    { name: 'SettingsPersonalization', component: PersonalizationScreen, icon: ICONS.personalization, label: labels.settings_personalization, wide: true },
+    { name: 'SettingsData', component: DataScreen, icon: ICONS.data, label: labels.settings_data, wide: true },
+    { name: 'TransactionDetails', component: TransactionDetailsScreen, icon: ICONS.info, label: labels.details_title, wide: true },
+    { name: 'ModifyTransaction', component: ModifyTransactionScreen, icon: ICONS.edit, label: labels.modify_title, wide: true },
+    { name: 'Tags', component: TagsScreen, icon: ICONS.tag, label: labels.nav_tags, headerLeft: true },
+    { name: 'CreateTag', component: CreateTagScreen, icon: ICONS.tag, label: labels.create_tag_title, wide: true },
+    { name: 'ModifyTag', component: ModifyTagScreen, icon: ICONS.edit, label: labels.modify_tag_title, wide: true },
+    { name: 'Comments', component: CommentsScreen, icon: ICONS.comments, label: labels.nav_comments, headerLeft: true },
+    { name: 'ModifyComment', component: ModifyCommentScreen, icon: ICONS.edit, label: labels.comments_modify_title, wide: true },
+    { name: 'Recurring', component: RecurringScreen, icon: ICONS.repeat, label: labels.nav_recurring, headerLeft: true },
+    { name: 'CreateRecurring', component: CreateRecurringScreen, icon: ICONS.repeat, label: labels.recurring_create_title, wide: true },
+    { name: 'ModifyRecurring', component: ModifyRecurringScreen, icon: ICONS.edit, label: labels.recurring_edit_title, wide: true },
   ], [labels]);
 
   return (

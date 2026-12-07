@@ -15,6 +15,7 @@ import { ERROR_PREFIXES } from '../utils/errors';
 import { t, getDisplayCategoryName, getDisplayAccountName } from '../i18n';
 import { transactionRepository, recurringRepository } from '../database';
 import { type RootStackParamList, type NavigationProp, TRANSACTION_TYPES } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import { TEST_IDS } from '../constants/testIds';
 import { badgeShapeFor } from '../utils/badgeShape';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
@@ -153,13 +154,13 @@ export default function TransactionDetailsScreen() {
     <ScreenShell>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.dataSection}>
-          <DataRow label={labels.details_amount} icon="cash-outline">
+          <DataRow label={labels.details_amount} icon={ICONS.cash}>
             <Text style={[styles.dataValue, { color: typeColor, fontSize: fs(FONT_SIZES.label) }]}>
               {`${isExpense ? AMOUNT_SIGNS.negative : AMOUNT_SIGNS.positive}${formatAmount(transaction.amount, config)}`}
             </Text>
           </DataRow>
 
-          <DataRow label={labels.details_account} icon="wallet-outline">
+          <DataRow label={labels.details_account} icon={ICONS.wallet}>
             {account && (
               <NamedEntityBadge
                 icon={account.icon}
@@ -172,7 +173,7 @@ export default function TransactionDetailsScreen() {
             )}
           </DataRow>
 
-          <DataRow label={labels.details_category} icon="grid-outline">
+          <DataRow label={labels.details_category} icon={ICONS.grid}>
             {category && (
               <NamedEntityBadge
                 icon={category.icon}
@@ -185,19 +186,19 @@ export default function TransactionDetailsScreen() {
             )}
           </DataRow>
 
-          <DataRow label={labels.details_date} icon="calendar-outline">
+          <DataRow label={labels.details_date} icon={ICONS.calendar}>
             <Text style={[styles.dataValue, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>
               {transactionDate ? formatDateLong(transactionDate, config.language) : ''}
             </Text>
           </DataRow>
 
-          <DataRow label={labels.details_comment} icon="chatbubble-ellipses-outline">
+          <DataRow label={labels.details_comment} icon={ICONS.comments}>
             <Text style={[styles.dataValue, { color: transaction.description ? c.text : c.textSecondary, fontSize: fs(FONT_SIZES.label) }]}>
               {transaction.description || labels.details_none}
             </Text>
           </DataRow>
 
-          <DataRow label={labels.details_tags} icon="pricetag-outline">
+          <DataRow label={labels.details_tags} icon={ICONS.tag}>
             {tagNames.length > 0 ? (
               <View style={styles.tagsContainer} testID={TEST_IDS.detailsTags}>
                 {tagNames.map(tag => (
@@ -213,7 +214,7 @@ export default function TransactionDetailsScreen() {
 
           <DataRow
             label={labels.recurring_chip}
-            icon="repeat-outline"
+            icon={ICONS.repeat}
             onPress={ruleId != null ? () => navigation.navigate('ModifyRecurring', { ruleId }) : undefined}
             accessibilityLabel={ruleId != null ? labels.recurring_edit_rule : undefined}
           >
@@ -223,11 +224,11 @@ export default function TransactionDetailsScreen() {
               >
                 {ruleName ?? labels.details_none}
               </Text>
-              {ruleId != null && <Ionicons name="create-outline" size={18} color={c.primary} />}
+              {ruleId != null && <Ionicons name={ICONS.edit} size={18} color={c.primary} />}
             </View>
           </DataRow>
 
-          <DataRow label={labels.details_photo} icon="image-outline" noBorder>
+          <DataRow label={labels.details_photo} icon={ICONS.image} noBorder>
             {hasPhoto ? (
               <View style={styles.photoGrid}>
                 {parsedPhotos.map((uri, index) => (
@@ -256,7 +257,7 @@ export default function TransactionDetailsScreen() {
             accessibilityRole="button"
             accessibilityLabel={labels.details_delete}
           >
-            <Ionicons name="trash-outline" size={18} color={c.red} />
+            <Ionicons name={ICONS.trash} size={18} color={c.red} />
             <Text style={[styles.actionButtonText, { color: c.red, fontSize: fs(FONT_SIZES.label) }]}>
               {labels.details_delete}
             </Text>
@@ -268,7 +269,7 @@ export default function TransactionDetailsScreen() {
             accessibilityRole="button"
             accessibilityLabel={labels.details_edit}
           >
-            <Ionicons name="create-outline" size={18} color={c.primary} />
+            <Ionicons name={ICONS.edit} size={18} color={c.primary} />
             <Text style={[styles.actionButtonText, { color: c.primary, fontSize: fs(FONT_SIZES.label) }]}>
               {labels.details_edit}
             </Text>

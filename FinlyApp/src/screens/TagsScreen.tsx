@@ -16,6 +16,7 @@ import { useApp } from '../context/AppContext';
 import { tagRepository, transactionRepository } from '../database';
 import { type Tag } from '../database/types';
 import { type NavigationProp, MAX_TAGS } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import { TEST_IDS } from '../constants/testIds';
 import { LIST_BOTTOM_FAB_PADDING } from '../constants/layout';
 import { countAtLimit } from '../utils/limits';
@@ -123,7 +124,7 @@ export default function TagsScreen() {
           </View>
         }
         leading={selectMode ? <SelectionCheckbox selected={selected} /> : undefined}
-        right={!selectMode ? <Ionicons name="chevron-forward" size={18} color={c.textSecondary} /> : undefined}
+        right={!selectMode ? <Ionicons name={ICONS.chevronForward} size={18} color={c.textSecondary} /> : undefined}
         divider
         accessibilityState={selectMode ? { selected } : undefined}
         accessibilityLabel={`${item.name}, ${labels.tags_used_in(usage.get(item.id) ?? 0)}, ${labels.tags_created_on(createdText)}`}
@@ -134,7 +135,7 @@ export default function TagsScreen() {
   }, [selectedIds, selectMode, toggleItem, navigation, c, usage, labels, fs]);
 
   const renderEmpty = () => (
-    <EmptyState {...emptyStateProps(searchActive, 'pricetag-outline', labels.tags_empty)} />
+    <EmptyState {...emptyStateProps(searchActive, ICONS.tag, labels.tags_empty)} />
   );
 
   return (

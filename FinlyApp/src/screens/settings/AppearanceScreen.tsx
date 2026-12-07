@@ -4,6 +4,7 @@ import ScreenShell from '../../components/ScreenShell';
 import { useConfig, type Config } from '../../context/ConfigContext';
 import { t } from '../../i18n';
 import { CONFIG_ICON_SHAPES, TEXT_SIZES, THEMES } from '../../constants/types';
+import { ICONS } from '../../constants/icons';
 import SelectorInline, { type Option } from '../../components/SelectorInline';
 import SettingsSection from '../../components/settings/SettingsSection';
 import { settingsStyles } from '../../components/settings/settingsStyles';
@@ -13,9 +14,9 @@ export default function AppearanceScreen() {
   const labels = t();
 
   const THEME_OPTIONS: Option<Config['theme']>[] = [
-    { label: labels.theme_dark, value: THEMES.dark, icon: <Ionicons name="moon" size={16} color={c.text} /> },
-    { label: labels.theme_light, value: THEMES.light, icon: <Ionicons name="sunny" size={16} color={c.text} /> },
-    { label: labels.theme_system, value: THEMES.system, icon: <Ionicons name="phone-portrait-outline" size={16} color={c.text} /> },
+    { label: labels.theme_dark, value: THEMES.dark, icon: <Ionicons name={ICONS.themeDark} size={16} color={c.text} /> },
+    { label: labels.theme_light, value: THEMES.light, icon: <Ionicons name={ICONS.themeLight} size={16} color={c.text} /> },
+    { label: labels.theme_system, value: THEMES.system, icon: <Ionicons name={ICONS.themeSystem} size={16} color={c.text} /> },
   ];
 
   const SIZES: Option<Config['textSize']>[] = [
@@ -25,8 +26,8 @@ export default function AppearanceScreen() {
   ];
 
   const SHAPES: Option<Config['categoryIconShape']>[] = [
-    { label: labels.shape_square, value: CONFIG_ICON_SHAPES.square, icon: <Ionicons name="square-outline" size={16} color={c.text} /> },
-    { label: labels.shape_circle, value: CONFIG_ICON_SHAPES.circle, icon: <Ionicons name="ellipse-outline" size={16} color={c.text} /> },
+    { label: labels.shape_square, value: CONFIG_ICON_SHAPES.square, icon: <Ionicons name={ICONS.squareOutline} size={16} color={c.text} /> },
+    { label: labels.shape_circle, value: CONFIG_ICON_SHAPES.circle, icon: <Ionicons name={ICONS.ellipseOutline} size={16} color={c.text} /> },
   ];
 
   return (

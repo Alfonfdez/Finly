@@ -14,6 +14,7 @@ import { useSelectAndSearch } from '../hooks/useSelectAndSearch';
 import { useSelectableList } from '../hooks/useSelectableList';
 import { useTransactionListScreen } from '../hooks/useTransactionListScreen';
 import { PERIODS, TRANSACTION_SORT_SCOPES, type RootStackParamList, type NavigationProp, type IconName } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import type { Transaction } from '../database/types';
 import { transactionRepository } from '../database';
 import { formatSignedCurrency, formatDateLong, parseDbDate, getMonthName, HIDDEN_BALANCE } from '../utils/formatters';
@@ -153,7 +154,7 @@ export default function TransactionsScreen() {
         tags={tags}
         accountsWithBalance={accountsWithBalance}
         onSelectAccount={filters.selectAccount}
-        emptyIcon="document-text-outline"
+        emptyIcon={ICONS.document}
         emptyMessage={labels.transactions_empty}
         header={category ? (
           <View style={[styles.categoryInfo, { borderBottomColor: c.border }]}>

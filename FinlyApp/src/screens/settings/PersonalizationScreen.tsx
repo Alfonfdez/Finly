@@ -6,6 +6,7 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { t, getDisplayAccountName } from '../../i18n';
 import { isTotalAccount } from '../../database/helpers';
 import { CONFIG_NULL_SENTINEL } from '../../database/configDefaults';
+import { ICONS } from '../../constants/icons';
 import { type Option } from '../../components/SelectorInline';
 import IconBadge from '../../components/IconBadge';
 import { badgeShapeFor } from '../../utils/badgeShape';
@@ -80,7 +81,7 @@ export default function PersonalizationScreen() {
             selected={homeSelected}
             onSelect={(v) => updateConfig({ homeDefaultAccountId: v === HOME_TOTAL_OPTION ? null : Number(v) })}
             title={labels.settings_default_account}
-            icon="wallet-outline"
+            icon={ICONS.wallet}
           />
           <SettingsSelectRow
             label={labels.settings_default_period}
@@ -97,7 +98,7 @@ export default function PersonalizationScreen() {
             selected={addSelected}
             onSelect={(v) => updateConfig({ addDefaultAccountId: v === CONFIG_NULL_SENTINEL ? null : Number(v) })}
             title={labels.settings_default_account}
-            icon="wallet-outline"
+            icon={ICONS.wallet}
           />
           <View style={[settingsStyles.card, { backgroundColor: c.surface }]}>
             <Text style={[settingsStyles.label, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>{labels.settings_optional_fields}</Text>
@@ -147,7 +148,7 @@ export default function PersonalizationScreen() {
             selected={createRecurringSelected}
             onSelect={(v) => updateConfig({ createRecurringDefaultAccountId: v === CONFIG_NULL_SENTINEL ? null : Number(v) })}
             title={labels.settings_default_account}
-            icon="wallet-outline"
+            icon={ICONS.wallet}
           />
           <View style={[settingsStyles.card, { backgroundColor: c.surface }]}>
             <Text style={[settingsStyles.label, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>{labels.settings_optional_fields}</Text>

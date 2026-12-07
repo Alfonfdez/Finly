@@ -10,6 +10,7 @@ import { useKeyboardReveal } from '../hooks/useKeyboardReveal';
 import { t } from '../i18n';
 import { transactionRepository } from '../database';
 import { type RootStackParamList, type NavigationProp, MAX_COMMENT_LENGTH } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
 import LabeledTextField from '../components/form/LabeledTextField';
 import { formStyles } from '../components/form/formStyles';
@@ -79,7 +80,7 @@ export default function ModifyCommentScreen() {
       <FormScrollView scrollRef={scrollRef} onLayout={onScrollLayout}>
         <LabeledTextField
           label={labels.add_comment}
-          labelIcon="chatbubble-ellipses-outline"
+          labelIcon={ICONS.comments}
           labelStyle={formStyles.firstSection}
           placeholder={labels.add_comment}
           value={comment}

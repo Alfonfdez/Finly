@@ -13,6 +13,7 @@ import { useCategoryUsage } from '../hooks/useCategoryUsage';
 import { useSortPreference } from '../hooks/useSortPreference';
 import { useApp } from '../context/AppContext';
 import { t, getDisplayCategoryName } from '../i18n';
+import { ICONS } from '../constants/icons';
 import TabBar, { typeTabs } from '../components/TabBar';
 import CategoryGrid from '../components/CategoryGrid';
 import ScreenSearchBar from '../components/ScreenSearchBar';
@@ -164,7 +165,7 @@ export default function CategoriesScreen() {
       <View style={styles.listArea}>
         <ListOrEmpty
           empty={filteredCategories.length === 0}
-          emptyState={<EmptyState {...emptyStateProps(searchActive, 'grid-outline', labels.add_cat_no_results)} />}
+          emptyState={<EmptyState {...emptyStateProps(searchActive, ICONS.grid, labels.add_cat_no_results)} />}
         >
           <ScrollView
             testID={TEST_IDS.categoriesGrid}
