@@ -127,6 +127,7 @@ describe('AppProvider', () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
     const callsBefore = mockCategoryTotals.mock.calls.length;
     await act(async () => { await result.current.refresh(); });
+    expect(result.current.transactionsVersion).toBe(1);
     expect(mockCategoryTotals.mock.calls.length).toBeGreaterThan(callsBefore);
   });
 

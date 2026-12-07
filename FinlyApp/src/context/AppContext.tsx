@@ -42,6 +42,8 @@ interface AppContextType extends AppState {
   totalExpenses: number;
   totalIncomeAll: number;
   totalExpensesAll: number;
+  /** Bumped by `refresh()` after a write; consumers with independent queries re-run on it. */
+  transactionsVersion: number;
   refresh: () => void;
   retryInitialLoad: () => Promise<void>;
   refreshAccounts: () => Promise<void>;
@@ -301,6 +303,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     totalExpenses,
     totalIncomeAll,
     totalExpensesAll,
+    transactionsVersion,
     refresh,
     retryInitialLoad: loadInitialData,
     refreshAccounts,
@@ -319,6 +322,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     loadError,
     activeCategories, accountsWithBalance,
     totalIncome, totalExpenses, totalIncomeAll, totalExpensesAll,
+    transactionsVersion,
     refresh, loadInitialData, refreshAccounts, refreshCategories, refreshTags, resetAll,
     activeTagIds, toggleTagId, clearTagFilter,
   ]);

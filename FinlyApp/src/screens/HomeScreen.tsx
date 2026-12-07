@@ -33,7 +33,7 @@ export default function HomeScreen() {
   const navigation = useNavigation<NavigationProp<'Home'>>();
   const {
     activeAccount, activeType, activePeriod, selectedDate, customDate, accountsWithBalance, activeCategories, categories,
-    totalIncome, totalExpenses, totalIncomeAll, totalExpensesAll, selectAccount, changeType,
+    totalIncome, totalExpenses, totalIncomeAll, totalExpensesAll, transactionsVersion, selectAccount, changeType,
     setSelectedDate, loading, loadError, retryInitialLoad, tags, activeTagIds, toggleTagId, clearTagFilter,
   } = useApp();
   const { config, activeColors: c, updateConfig } = useConfig();
@@ -91,7 +91,9 @@ export default function HomeScreen() {
 
     loadTagBreakdowns();
     return () => { active = false; };
-  }, [activeAccount, categories, activeType, activePeriod, selectedDate, customDate, activeTagIds, tags, config.firstDayOfWeek]);
+    // The breakdown is a separate query: the chart aggregate refreshes on
+    // `transactionsVersion`, while the reference category/tag lists do not change.
+  }, [activeAccount, categories, activeType, activePeriod, selectedDate, customDate, activeTagIds, tags, config.firstDayOfWeek, transactionsVersion]);
 
   const handleCategoryPress = useCallback((category: { id: number }) => {
     const { start, end } = resolvePeriodRange(activePeriod, selectedDate, customDate, config.firstDayOfWeek);
