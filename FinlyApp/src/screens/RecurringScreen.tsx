@@ -10,6 +10,7 @@ import AccountModal from '../components/AccountModal';
 import TabBar, { typeTabs } from '../components/TabBar';
 import RecurringRow from '../components/RecurringRow';
 import EmptyState, { emptyStateProps } from '../components/EmptyState';
+import { ICONS } from '../constants/icons';
 import ListOrEmpty from '../components/ListOrEmpty';
 import SelectionActionBar from '../components/SelectionActionBar';
 import SelectAllRow from '../components/SelectAllRow';
@@ -276,7 +277,7 @@ export default function RecurringScreen() {
 
       <ListOrEmpty
         empty={sortedRules.length === 0}
-        emptyState={<EmptyState {...emptyStateProps(searchActive, 'repeat-outline', labels.recurring_empty)} />}
+        emptyState={<EmptyState {...emptyStateProps(searchActive, ICONS.repeat, labels.recurring_empty)} />}
       >
         <FlatList
           testID={TEST_IDS.recurringList}

@@ -9,6 +9,7 @@ import { isWeb } from '../../utils/platform';
 import { LANGUAGES, isCatalan, isGalician, isBasque, type Language } from '../../utils/language';
 import { flagColors } from '../../constants/flagColors';
 import { CURRENCY_OPTIONS } from '../../constants/currencies';
+import { ICONS } from '../../constants/icons';
 import { DECIMAL_SEPARATORS, FIRST_DAYS, type FirstDay } from '../../constants/types';
 import type { Option } from '../../components/SelectorInline';
 import SettingsSelectRow from '../../components/settings/SettingsSelectRow';
@@ -217,7 +218,7 @@ export default function RegionalScreen() {
             selected={config.language}
             onSelect={(v) => updateConfig({ language: v })}
             title={labels.settings_language}
-            icon="language-outline"
+            icon={ICONS.language}
           />
         </SettingsSection>
 
@@ -228,7 +229,7 @@ export default function RegionalScreen() {
             selected={config.currency}
             onSelect={(v) => updateConfig({ currency: v })}
             title={labels.settings_currency}
-            icon="cash-outline"
+            icon={ICONS.cash}
             searchable
           />
           <SettingsSelectRow

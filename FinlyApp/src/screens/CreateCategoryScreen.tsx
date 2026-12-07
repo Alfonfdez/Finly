@@ -18,6 +18,7 @@ import { countAtLimit } from '../utils/limits';
 import { ERROR_PREFIXES, runWithErrorAlert } from '../utils/errors';
 import { getIconColorHintText } from '../utils/formHints';
 import { CATEGORY_ICONS } from '../constants/categoryIcons';
+import { ICONS } from '../constants/icons';
 import IconColorSection from '../components/IconColorSection';
 import FormSectionHeader from '../components/form/FormSectionHeader';
 import { formStyles } from '../components/form/formStyles';
@@ -102,7 +103,7 @@ export default function CreateCategoryScreen() {
         <FormScrollView>
           <LabeledTextField
             label={labels.form_name}
-            labelIcon="id-card-outline"
+            labelIcon={ICONS.idCard}
             labelStyle={formStyles.firstSection}
             placeholder={labels.create_cat_name_placeholder}
             value={name}
@@ -115,7 +116,7 @@ export default function CreateCategoryScreen() {
             counterInHeader
           />
 
-          <FormSectionHeader title={labels.create_cat_type} icon="swap-horizontal-outline" />
+          <FormSectionHeader title={labels.create_cat_type} icon={ICONS.transfer} />
           <Text style={[styles.typeText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.body) }]}>
             {typeLabel}
           </Text>

@@ -16,6 +16,7 @@ import { t } from '../i18n';
 import { transactionRepository } from '../database';
 import type { CommentUsage } from '../database/repositories/transactionRepo';
 import { type NavigationProp } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import { TEST_IDS } from '../constants/testIds';
 import { parseDbDate } from '../utils/formatters';
 import { defaultCommentSortDirection, sortComments } from '../utils/commentSort';
@@ -114,7 +115,7 @@ export default function CommentsScreen() {
           </View>
         }
         leading={selectMode ? <SelectionCheckbox selected={selected} /> : undefined}
-        right={!selectMode ? <Ionicons name="chevron-forward" size={18} color={c.textSecondary} /> : undefined}
+        right={!selectMode ? <Ionicons name={ICONS.chevronForward} size={18} color={c.textSecondary} /> : undefined}
         divider
         accessibilityState={selectMode ? { selected } : undefined}
         accessibilityLabel={`${item.description}, ${labels.comments_used_in(item.count)}, ${labels.comments_last_used(lastUsedText)}`}
@@ -125,7 +126,7 @@ export default function CommentsScreen() {
   }, [selectedComments, selectMode, toggleItem, navigation, c, labels, fs]);
 
   const renderEmpty = () => (
-    <EmptyState {...emptyStateProps(searchActive, 'chatbubble-ellipses-outline', labels.comments_empty)} />
+    <EmptyState {...emptyStateProps(searchActive, ICONS.comments, labels.comments_empty)} />
   );
 
   if (loading) {

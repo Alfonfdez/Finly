@@ -10,6 +10,7 @@ import { useApp } from '../context/AppContext';
 import { useCategoryUsage } from '../hooks/useCategoryUsage';
 import { useSearchFilter } from '../hooks/useSearchFilter';
 import { useSortPreference } from '../hooks/useSortPreference';
+import { ICONS } from '../constants/icons';
 import { t, getDisplayCategoryName } from '../i18n';
 import HeaderSearchButton from '../components/HeaderSearchButton';
 import HeaderSpacer from '../components/HeaderSpacer';
@@ -114,7 +115,7 @@ export default function AddCategoryScreen() {
 
       <View style={styles.content}>
         {filteredCategories.length === 0 ? (
-          <EmptyState icon="search-outline" message={labels.add_cat_no_results} />
+          <EmptyState icon={ICONS.search} message={labels.add_cat_no_results} />
         ) : (
           <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
             <CategoryGrid

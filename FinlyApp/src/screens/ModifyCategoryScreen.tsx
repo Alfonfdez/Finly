@@ -20,6 +20,7 @@ import { ERROR_PREFIXES, runWithErrorAlert } from '../utils/errors';
 import { badgeShapeFor } from '../utils/badgeShape';
 import { BUTTON_BORDER_RADIUS } from '../components/componentStyles';
 import { CATEGORY_ICONS } from '../constants/categoryIcons';
+import { ICONS } from '../constants/icons';
 import { QUICK_COLORS } from '../constants/colors';
 import IconColorSection from '../components/IconColorSection';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
@@ -222,7 +223,7 @@ export default function ModifyCategoryScreen() {
         <FormScrollView>
           <FormSectionHeader
             title={labels.form_name}
-            icon="id-card-outline"
+            icon={ICONS.idCard}
             style={formStyles.firstSection}
             right={<CharCounter value={name.length} maxLength={MAX_CATEGORY_NAME_LENGTH} />}
           />
@@ -246,7 +247,7 @@ export default function ModifyCategoryScreen() {
             autoCorrect={false}
           />
 
-          <FormSectionHeader title={labels.modify_cat_type} icon="swap-horizontal-outline" />
+          <FormSectionHeader title={labels.modify_cat_type} icon={ICONS.transfer} />
           <Text style={[styles.typeText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.body) }]}>
             {category.type === TRANSACTION_TYPES.expense ? labels.tab_expenses : labels.tab_income}
           </Text>
