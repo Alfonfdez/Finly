@@ -1,0 +1,57 @@
+appId: com.finly.app
+---
+# 030 - All transactions pagination (2.3.0)
+# Covers: paged queries (TRANSACTION_PAGE_SIZE = 50), append-on-scroll, the
+# aggregate balance across pages and the ordering backed by idx_transactions_date.
+- runFlow:
+    file: "helpers/state-reset.yaml"
+- runFlow:
+    file: "helpers/dismiss-dev-menu.yaml"
+- runFlow:
+    file: "helpers/fixture-english.yaml"
+- runFlow:
+    file: "helpers/open-drawer.yaml"
+- tapOn: "All transactions"
+- waitForAnimationToEnd
+# The fixture keeps My Wallet as its default account; switch to Total so the
+# whole 53-row fixture is in scope.
+- tapOn: "My Wallet"
+- waitForAnimationToEnd
+- assertVisible: "Select account"
+- tapOn: "Total"
+- tapOn: "Select"
+- waitForAnimationToEnd
+- tapOn: "Year"
+- waitForAnimationToEnd
+# The fixture hides balances; show them before reading the aggregate.
+- runFlow:
+    when:
+      visible: "Show amounts"
+    commands:
+      - tapOn: "Show amounts"
+- extendedWaitUntil:
+    visible: '.*13\.972,50.*'
+    timeout: 10000
+# Page 1 holds the first 50 of the 53 rows.
+- tapOn: "Enter select mode"
+- extendedWaitUntil:
+    visible: "50 items"
+    timeout: 10000
+- repeat:
+    times: 12
+    commands:
+      - swipe:
+          start: 50%, 75%
+          end: 50%, 25%
+          duration: 300
+      - waitForAnimationToEnd
+# Reaching the end appends page 2: the three January rows are now loaded.
+- extendedWaitUntil:
+    visible: "53 items"
+    timeout: 15000
+- tapOn: "Exit select mode"
+- waitForAnimationToEnd
+# The oldest row is only reachable through pagination.
+- assertVisible: '.*2\.225,00.*'
+# Loading page 2 must not change the aggregate balance.
+- assertVisible: '.*13\.972,50.*'

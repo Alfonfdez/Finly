@@ -40,7 +40,7 @@ Verified 2026-12-07: **220 test files / 1840 tests** (`npm run test:all`, vitest
 
 Dependency baseline (2026-10-29): `npx expo install --check` reports all dependencies up to date, `npx expo-doctor` passes 21/21 checks, and `npm audit` reports 8 remaining issues (5 low, 3 high), all in Expo CLI/tooling transitive dependencies. The direct high/critical issues in `zod`, `sharp`, `vitest`, `eslint-plugin-boundaries` and `happy-dom` were fixed.
 
-Native E2E baseline (2026-09-09, SDK 57 + v2.0.0 release package): the then-current 10 Maestro flows PASS on the `finly_test` emulator against `com.finly.app` after `expo prebuild` + `assembleDebug`. The suite now has 15 flows + 4 helpers; see the current inventory under Mobile mode.
+Native E2E baseline (2026-09-09, SDK 57 + v2.0.0 release package): the then-current 10 Maestro flows PASS on the `finly_test` emulator against `com.finly.app` after `expo prebuild` + `assembleDebug`. The suite now has 19 flows + 6 helpers; see the current inventory under Mobile mode.
 
 ## Verification loop (what "done" means)
 
@@ -201,9 +201,12 @@ on web, so Finly added a **Maestro** harness for the Android emulator:
   `flow-016-transaction-details`, `flow-017-modify-transaction`,
   `flow-021-category-filter`, `flow-022-total-account`, `flow-023-photo-attachment`,
   `flow-028-recurring`, `flow-028-recurring-dirty-form`, `flow-028-recurring-hints`,
-  `flow-forms-standard`, `flow-debug`)
+  `flow-030-all-transactions-pagination`, `flow-031-search-accents`,
+  `flow-032-language-relabel`, `flow-033-account-filter-prune`,
+  `flow-034-period-arrows`, `flow-forms-standard`, `flow-debug`)
   plus `helpers/`
-  (`state-reset.yaml`, `open-drawer.yaml`, `dismiss-dev-menu.yaml`, `create-daily-rule.yaml`).
+  (`state-reset.yaml`, `open-drawer.yaml`, `dismiss-dev-menu.yaml`, `create-daily-rule.yaml`,
+  `import-fixture.yaml`, `fixture-english.yaml`).
 - The app is verified on the **dev-client debug build** (`com.finly.app`, built
   with `npx expo run:android`), not Expo Go — the dev-client does not register the
   `exp://` scheme, so every flow starts with `helpers/state-reset.yaml`
@@ -230,6 +233,43 @@ on web, so Finly added a **Maestro** harness for the Android emulator:
   the modal ScrollView sets `keyboardShouldPersistTaps="handled"` and `SearchBar`'s
   `autoFocus` is now a prop defaulting to `false` (the modal search no longer
   auto-focuses; `AddCategoryScreen` passes it explicitly).
+
+### 2.3.0 release flows — pagination / search / language / filters / period (2026-12-07)
+
+Native coverage for what changed between 2.2.1 and 2.3.0, all PASS on the Galaxy S24
+Ultra (Android 17) against a local release APK:
+
+- `flow-030-all-transactions-pagination` — imports the legacy fixture (53 rows,
+  schema 3 → 5), scopes the list to Total and checks the paging: `Select all` shows
+  `50 items` before the second page and `53 items` after scrolling, the oldest row
+  (`+2.225,00`) is only reachable through pagination, and the aggregate (`+13.972,50`)
+  never changes while more rows load.
+- `flow-031-search-accents` — Spanish fixture: `nomina` and `alimentacion` match
+  Nómina / Alimentación (accents ignored against the localised names), `zzzz` shows
+  "No se encontraron resultados", and closing the search restores the list.
+- `flow-032-language-relabel` — English → Spanish → English from Regional: the screen
+  titles, drawer entries and list chrome relabel without restarting the app.
+- `flow-033-account-filter-prune` — filters the list by Credit Card and deletes the
+  account from Accounts: the filter falls back to the default account, the deleted
+  account disappears from the picker and the aggregate moves to `14.832,50`.
+- `flow-034-period-arrows` — Year tab: no jump control on the current period, it
+  appears two periods back and returns to the current one; the year grid pages in
+  both directions with Previous/Next years.
+
+Notes found while writing them:
+- The fixture flows need the file on the device:
+  `adb push FinlyApp/scripts/upgrade/fixture-2.1.0.json /sdcard/Download/`. The
+  DocumentsUI picker is driven by text (`fixture-2.1.0.json`), scrolling the Downloads
+  list until the file is visible; it keeps its own modification date, so it sits among
+  the older files.
+- A backup carries its own settings: the fixture restores Spanish + hidden balances, so
+  `helpers/fixture-english.yaml` switches back to English and the flows toggle the eye
+  (`Show amounts`) whenever they read an amount.
+- `scroll` does nothing on All transactions because the summary fills the top half of
+  the viewport; the flows `swipe` from 75% to 25% instead. `scrollUntilVisible` stays
+  unreliable on the SectionList.
+- The fixture's categories are the seeded rows (stored in English) and the UI localises
+  them, which is exactly what the accent search has to match.
 
 ### Transaction-core flows — 004 / 007 / 016 / 017 (2026-08-07)
 

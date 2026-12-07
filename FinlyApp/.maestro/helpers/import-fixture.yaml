@@ -1,0 +1,43 @@
+appId: com.finly.app
+---
+# Imports the legacy 2.1.0 fixture (53 transactions, schema 3) so the run
+# exercises the schema 3 -> 5 upgrade on a real device.
+# Precondition: adb push FinlyApp/scripts/upgrade/fixture-2.1.0.json /sdcard/Download/
+# The system picker opens in Downloads; the file may need a scroll (it keeps
+# its own modification date, so it sorts among the older files).
+# Leaves the app on the Data screen with the fixture's settings applied
+# (language es, balances hidden) - pair with `fixture-english.yaml`.
+- runFlow:
+    file: "open-drawer.yaml"
+- tapOn: "Settings"
+- waitForAnimationToEnd
+- tapOn: "Data"
+- waitForAnimationToEnd
+- tapOn: "Import data"
+- waitForAnimationToEnd
+- repeat:
+    times: 8
+    commands:
+      - runFlow:
+          when:
+            notVisible: "Import data?"
+          commands:
+            - runFlow:
+                when:
+                  visible: "fixture-2.1.0.json"
+                commands:
+                  - tapOn: "fixture-2.1.0.json"
+            - runFlow:
+                when:
+                  notVisible: "fixture-2.1.0.json"
+                commands:
+                  - scroll
+- extendedWaitUntil:
+    visible: "Import data?"
+    timeout: 10000
+- tapOn: "Import"
+- extendedWaitUntil:
+    visible: "Import complete"
+    timeout: 30000
+- tapOn: "OK"
+- waitForAnimationToEnd

@@ -1,0 +1,64 @@
+appId: com.finly.app
+---
+# 032 - Language change relabels live (2.3.0)
+# Covers: "relabel headers on language change" - screen titles, drawer entries
+# and list chrome must follow the language without an app restart.
+- runFlow:
+    file: "helpers/state-reset.yaml"
+- runFlow:
+    file: "helpers/dismiss-dev-menu.yaml"
+- runFlow:
+    file: "helpers/open-drawer.yaml"
+- tapOn: "All transactions"
+- waitForAnimationToEnd
+- assertVisible: "All categories"
+- assertVisible: "No transactions"
+# English -> Spanish from the Regional screen.
+- runFlow:
+    file: "helpers/open-drawer.yaml"
+- tapOn: "Settings"
+- waitForAnimationToEnd
+- tapOn: "Regional"
+- waitForAnimationToEnd
+- tapOn: "English"
+- waitForAnimationToEnd
+- tapOn: "Español"
+- tapOn: "Select"
+- waitForAnimationToEnd
+# The Regional screen itself is already in Spanish.
+- assertVisible: "Idioma"
+- back
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+# The All transactions screen underneath picked up the new language.
+- assertVisible: "Todas las transacciones"
+- assertVisible: "Todos"
+- assertVisible: "Gastos"
+- assertVisible: "Ingresos"
+- assertVisible: "Todas las categorías"
+- assertVisible: "No hay transacciones"
+- assertNotVisible: "All transactions"
+# And back to English without restarting.
+- tapOn: "Abrir menú"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible: "Cerrar menú"
+    commands:
+      - tapOn: "Abrir menú"
+- tapOn: "Ajustes"
+- waitForAnimationToEnd
+- tapOn: "Regional"
+- waitForAnimationToEnd
+- tapOn: "Español"
+- waitForAnimationToEnd
+- tapOn: "English"
+- tapOn: "Seleccionar"
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+- assertVisible: "All transactions"
+- assertVisible: "All categories"

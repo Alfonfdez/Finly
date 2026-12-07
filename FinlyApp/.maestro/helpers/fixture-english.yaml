@@ -1,0 +1,38 @@
+appId: com.finly.app
+---
+# Imports the legacy fixture and hands the flow back in English on Home.
+# A backup carries its own settings, and the fixture was exported in Spanish:
+# switch back to English so the rest of the suite can use the same selectors.
+- runFlow:
+    file: "import-fixture.yaml"
+# Data -> Settings -> Home
+- back
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+# Home, still in the fixture's Spanish (the account chip is "Mi Cartera",
+# not "Total": the fixture keeps My Wallet as its default account).
+- assertVisible: "Abrir menú"
+- tapOn: "Abrir menú"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible: "Cerrar menú"
+    commands:
+      - tapOn: "Abrir menú"
+- tapOn: "Ajustes"
+- waitForAnimationToEnd
+- tapOn: "Regional"
+- waitForAnimationToEnd
+- tapOn: "Español"
+- waitForAnimationToEnd
+- tapOn: "English"
+- tapOn: "Seleccionar"
+- waitForAnimationToEnd
+- assertVisible: "Language"
+- back
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+# Home, now in English.
+- assertVisible: "Open menu"
