@@ -5071,3 +5071,8 @@
 - Enable type-aware @typescript-eslint/no-deprecated for src and tests and ban the deprecated pointerEvents JSX prop with no-restricted-syntax.
 - Move the three pointerEvents usages into styles: HEADER_SPACER_STYLE (HeaderSpacer/useSelectableScreen) and a wrapper View around the Switch in ToggleRow; add a scoped suppression for the react-native-svg Rect x/y type collision.
 - Update two tests to assert raw navigation mocks instead of the deprecated typed navigate property; document the guard in AGENTS, harness, concepts and roadmap. Verified both rules fail on temporary offenders.
+
+[2026-12-07] fix | FinlyApp/src/context/AppContext.tsx, FinlyApp/src/screens/HomeScreen.tsx, FinlyApp/tests/component/helpers/appStub.ts, FinlyApp/tests/context/AppContext.test.tsx, FinlyApp/tests/screens/HomeScreen.test.tsx, docs/harnesses.md, docs/programming-concepts.md, spec/constitution/3-roadmap.md, spec/features/020-tag-home-filter/1-spec.md
+- Expose the existing transactionsVersion refresh signal from AppContext and add it to the HomeScreen tag-breakdown effect, so an add/edit/delete refreshes the per-category chips instead of leaving them stale until a period/filter change.
+- Tests: HomeScreen reloads the breakdown when the version moves; the AppContext refresh test asserts the exposed version increments. test:all green (220 files / 1840 tests).
+- Document the refresh-signal pattern in programming-concepts; spec 020 records the requirement and criterion. Web check: an untagged expense appears/disappears as the Untagged chip after adding/deleting it.

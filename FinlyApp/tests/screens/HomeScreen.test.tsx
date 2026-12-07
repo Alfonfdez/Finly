@@ -1,12 +1,12 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, fireEvent } from '@testing-library/react-native';
+import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import HomeScreen from '../../src/screens/HomeScreen';
 import { buildAppMock, setAppData, setAppState, resetAppStub, getAppStub } from '../component/helpers/appStub';
 import { resetStub, setConfig, getConfigStub } from '../component/helpers/configStub';
 import { CHART_TYPES } from '../../src/constants/types';
 import { HIDDEN_BALANCE } from '../../src/utils/formatters';
-import type { Account } from '../../src/database/types';
+import type { Account, Category } from '../../src/database/types';
 
 vi.mock('react-native-svg', () => {
   const Container = ({ children }: { children?: ReactNode }) => <>{children}</>;
@@ -47,6 +47,7 @@ vi.mock('../../src/context/AppContext', () => ({
 }));
 
 const account: Account = { id: 1, user_id: 1, name: 'Wallet', icon: 'wallet-outline', color: '#22D3EE', is_total: 0 } as Account;
+const category: Category = { id: 1, user_id: 1, name: 'Groceries', icon: 'cart-outline', color: '#22D3EE', type: 'expense' } as Category;
 
 describe('HomeScreen', () => {
   beforeEach(() => {
@@ -116,5 +117,17 @@ describe('HomeScreen', () => {
     await view.findByText('Wallet');
     fireEvent.press(view.getByLabelText('Add expense or income'));
     expect(nav.navigate).toHaveBeenCalledWith('AddTransaction');
+  });
+
+  it('reloads the tag breakdown after a transaction refresh', async () => {
+    setAppData({ categories: [category] });
+    const view = await render(<HomeScreen />);
+    await waitFor(() => expect(breakdown).toHaveBeenCalledTimes(1));
+
+    // The chart aggregate and the reference lists are unchanged: only the
+    // refresh signal moves, and the breakdown must follow it.
+    setAppData({ transactionsVersion: 1 });
+    await view.rerender(<HomeScreen />);
+    await waitFor(() => expect(breakdown).toHaveBeenCalledTimes(2));
   });
 });

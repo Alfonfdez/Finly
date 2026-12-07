@@ -29,6 +29,7 @@
 - Tapping the "View all (N)" text expands the tag section in-place (no navigation).
 - Tapping the category row still navigates to TransactionsScreen (existing behavior).
 - Tags are loaded per-category from the database using a new repository method.
+- The breakdown reloads after a transaction is added, edited or deleted: it follows the same refresh signal as the chart aggregate, not only period/category/tag changes.
 
 ### 3. Filtering logic
 
@@ -109,6 +110,7 @@
 - [x] If a category has more than 3 tags, a "View all (N)" text is shown (count includes "Untagged").
 - [x] Tapping "View all (N)" expands the tag section in-place to show all tags.
 - [x] The tag breakdown is per-category and per-period.
+- [x] The tag breakdown reloads after a transaction write (it follows the aggregate refresh signal).
 - [x] Tag filtering works with all period types (day, week, month, year, custom).
 - [x] Tag filtering works with both expense and income types.
 - [x] Tapping a category passes `tagIds` to TransactionsScreen.

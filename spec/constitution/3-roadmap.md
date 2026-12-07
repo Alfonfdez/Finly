@@ -2126,6 +2126,17 @@ Applied 2026-12-07:
 
 Spec: `spec/constitution/6-screens.md` (icon source convention).
 
+## Home tag breakdown refresh
+Status: completed.
+
+Applied 2026-12-07:
+- The per-category tag breakdown is a separate query from the Home chart aggregate. After a transaction was added, edited or deleted it kept the old chips: the aggregate refreshes on `transactionsVersion`, but the breakdown's own inputs (period, account, category/tag lists) do not change.
+- `AppContext` now exposes the existing `transactionsVersion` refresh signal and the `HomeScreen` breakdown effect depends on it. The query still uses all active-type category ids, so the initial parallel load is preserved.
+- Tests: HomeScreen reloads the breakdown when the version moves; the AppContext refresh test also asserts the exposed version increments. `npm run test:all` green (220 files / 1840 tests).
+- Web check: adding an untagged expense to Alimentación made the row show the new "Untagged" chip; deleting it removed the chip, without touching any filter.
+
+Spec: `spec/features/020-tag-home-filter/1-spec.md` (breakdown refresh requirement + criterion).
+
 ## Icon size tokens
 Status: completed.
 

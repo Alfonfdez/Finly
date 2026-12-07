@@ -1205,4 +1205,12 @@ arrowBox: { width: 44, marginHorizontal: -3, minHeight: 44 },
 '@typescript-eslint/no-deprecated': 'error',
 ```
 
+## Version counter as a refresh signal
+**Definition:** A state number bumped after a write so effects with independent queries re-run even when their own inputs did not change.
+**Explanation:** Home's chart aggregate refreshes on `transactionsVersion`, but the per-category tag breakdown is a separate query whose inputs (account, period, category/tag lists) do not change after a transaction write — so its chips went stale. `AppContext` exposes `transactionsVersion` (bumped by `refresh()`, which every write path calls) and the breakdown effect depends on it. A derived list such as `activeCategories` would also change identity on unrelated refreshes; the explicit counter only moves on real data changes.
+**Example:**
+```ts
+useEffect(() => { loadBreakdowns(); }, [period, account, transactionsVersion]);
+```
+
 
