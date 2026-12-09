@@ -4,6 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { t, getDisplayCategoryName } from '../i18n';
 import { badgeShapeFor } from '../utils/badgeShape';
+import { ariaPressed } from '../utils/accessibility';
 import type { Category } from '../database/types';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
@@ -14,6 +15,9 @@ import ModalEntitySubject from './ModalEntitySubject';
 import { WHITE, TRANSPARENT } from '../constants/themes';
 import { CATEGORY_TRANSFER_TARGETS, type IconName, type TransferTargetId } from '../constants/types';
 import { CONTROL_BORDER_RADIUS } from './componentStyles';
+import { ICONS, ICON_SIZES } from '../constants/icons';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface BodyProps {
   categories: Category[];
@@ -37,7 +41,7 @@ export function CategoryTransferBody({
   return (
     <ScrollView style={styles.list}>
       {categories.length === 0 ? (
-        <Text style={[styles.empty, { color: c.textSecondary, fontSize: fs(14) }]}>
+        <Text style={[styles.empty, { color: c.textSecondary, fontSize: fs(FONT_SIZES.body) }]}>
           {labels.add_cat_no_results}
         </Text>
       ) : (
@@ -53,7 +57,7 @@ export function CategoryTransferBody({
               color={cat.color}
               shape={badgeShapeFor(config, 'category')}
               badgeSize={36}
-              badgeIconSize={20}
+              badgeIconSize={ICON_SIZES.control}
               badgeRadius={8}
               badgeAlpha={20}
               badgeGap={12}
@@ -61,6 +65,7 @@ export function CategoryTransferBody({
               onPress={() => onSelect(cat.id)}
               accessibilityLabel={getDisplayCategoryName(cat)}
               accessibilityState={{ selected: isSelected }}
+              {...ariaPressed(isSelected)}
             />
           );
         })
@@ -72,14 +77,16 @@ export function CategoryTransferBody({
         <TouchableOpacity
           style={[styles.item, styles.deleteItem, { backgroundColor: isDeleteSelected ? c.background : TRANSPARENT }]}
           onPress={() => onSelect(CATEGORY_TRANSFER_TARGETS.delete)}
+          accessibilityRole="button"
           accessibilityLabel={deleteOptionLabel}
           accessibilityState={{ selected: isDeleteSelected }}
+          {...ariaPressed(isDeleteSelected)}
         >
           <RadioButton selected={isDeleteSelected} color={c.red} />
           <View style={[styles.deleteIcon, { backgroundColor: c.red }]}>
-            <Ionicons name="trash-outline" size={18} color={WHITE} />
+            <Ionicons name={ICONS.trash} size={ICON_SIZES.action} color={WHITE} />
           </View>
-          <Text style={[styles.deleteText, { color: c.red, fontSize: fs(14) }]} numberOfLines={1}>
+          <Text style={[styles.deleteText, { color: c.red, fontSize: fs(FONT_SIZES.body) }]} numberOfLines={1}>
             {deleteOptionLabel}
           </Text>
         </TouchableOpacity>
@@ -121,7 +128,7 @@ export default function CategoryTransferModal({
 
   return (
     <ModalShell visible={visible} onClose={onCancel}>
-      <ModalHeader title={title} icon="swap-horizontal-outline" />
+      <ModalHeader title={title} icon={ICONS.transfer} />
       {sourceCategory ? (
         <View style={styles.subject}>
           <ModalEntitySubject
@@ -155,24 +162,24 @@ export default function CategoryTransferModal({
 
 const styles = StyleSheet.create({
   subject: {
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
   },
   list: {
     maxHeight: 300,
-    marginBottom: 16,
+    marginBottom: SPACING.lg,
   },
   item: {
-    paddingVertical: 12,
-    paddingHorizontal: 8,
+    paddingVertical: SPACING.md,
+    paddingHorizontal: SPACING.sm,
     borderRadius: CONTROL_BORDER_RADIUS,
-    marginBottom: 4,
+    marginBottom: SPACING.xs,
   },
   divider: {
     height: 1,
-    marginVertical: 8,
+    marginVertical: SPACING.sm,
   },
   deleteItem: {
-    gap: 12,
+    gap: SPACING.md,
     alignItems: 'center',
   },
   deleteIcon: {
@@ -188,6 +195,6 @@ const styles = StyleSheet.create({
   },
   empty: {
     textAlign: 'center',
-    paddingVertical: 24,
+    paddingVertical: SPACING.xl,
   },
 });

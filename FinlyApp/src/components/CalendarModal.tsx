@@ -6,6 +6,7 @@ import { FOOTER_LAYOUTS, PERIODS } from '../constants/types';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useResetOnOpen } from '../hooks/useResetOnOpen';
+import { ICONS } from '../constants/icons';
 import { t } from '../i18n';
 import type { Language } from '../i18n/en';
 import type { StringKeyOf } from '../constants/types';
@@ -18,6 +19,8 @@ import { MIN_DATE } from './calendars/calendarStyles';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalTitle from './ModalTitle';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   visible: boolean;
@@ -131,12 +134,12 @@ export default function CalendarModal({
       shadow
     >
       <View style={styles.header}>
-        <ModalTitle title={labels[TITLE_KEYS[period]]} icon="calendar-outline" align="left" style={styles.title} />
+        <ModalTitle title={labels[TITLE_KEYS[period]]} icon={ICONS.calendar} align="left" style={styles.title} />
         <View style={styles.info}>
-          <Text style={[styles.infoLine, { color: c.textSecondary, fontSize: fs(13) }]} numberOfLines={1}>
+          <Text style={[styles.infoLine, { color: c.textSecondary, fontSize: fs(FONT_SIZES.compact) }]} numberOfLines={1}>
             {infoLines[0]}
           </Text>
-          <Text style={[styles.infoLine, { color: c.textSecondary, fontSize: fs(13) }]} numberOfLines={1}>
+          <Text style={[styles.infoLine, { color: c.textSecondary, fontSize: fs(FONT_SIZES.compact) }]} numberOfLines={1}>
             {infoLines[1] || ' '}
           </Text>
         </View>
@@ -183,14 +186,14 @@ export default function CalendarModal({
 }
 
 const styles = StyleSheet.create({
-  header: { marginBottom: 8, alignItems: 'flex-start' },
+  header: { marginBottom: SPACING.sm, alignItems: 'flex-start' },
   info: { width: '100%' },
   body: { flexShrink: 1 },
   bodyContent: { flexGrow: 1 },
   title: { marginBottom: 2 },
   infoLine: { textAlign: 'left' },
   buttons: {
-    marginTop: 12,
-    paddingTop: 12,
+    marginTop: SPACING.md,
+    paddingTop: SPACING.md,
   },
 });

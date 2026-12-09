@@ -10,15 +10,19 @@ import EmptyState from './EmptyState';
 import HeaderCloseButton from './HeaderCloseButton';
 import FullScreenModalHeader from './FullScreenModalHeader';
 import FormHintSlot from './form/FormHintSlot';
-import { CARD_BORDER_RADIUS, DISABLED_CONTROL_OPACITY } from './componentStyles';
+import { ariaPressed, ariaStateFrom } from '../utils/accessibility';
+import { CARD_BORDER_RADIUS, CHIP_BORDER_RADIUS, DISABLED_CONTROL_OPACITY } from './componentStyles';
 import { TRANSACTION_TYPES, TYPE_FILTERS, type TransactionTypeFilter } from '../constants/types';
 import { sortCategoriesWithOthersLast, categoriesOfType } from '../utils/categoryUtils';
 import { CATEGORY_SELECTION_KINDS, classifyCategorySelection } from '../utils/categoryFilterSelection';
 import { matchesAllTerms } from '../utils/search';
+import { ICONS } from '../constants/icons';
 import type { Category } from '../database/types';
 import { badgeShapeFor } from '../utils/badgeShape';
 import CategoryTile from './CategoryTile';
 import { TEST_IDS } from '../constants/testIds';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   visible: boolean;
@@ -28,6 +32,13 @@ interface Props {
   onApply: (ids: number[]) => void;
   onClose: () => void;
 }
+
+/** One-tap preset identifiers (React keys and testIDs); local to this modal. */
+const PRESET_KEYS = {
+  all: 'all',
+  expenses: 'expenses',
+  income: 'income',
+} as const;
 
 export default function CategoryFilterModal({ visible, categories, selectedIds, type, onApply, onClose }: Props) {
   const { activeColors: c, config } = useConfig();
@@ -59,13 +70,13 @@ export default function CategoryFilterModal({ visible, categories, selectedIds, 
     const expenseIds = categoriesOfType(categories, TRANSACTION_TYPES.expense).map(cat => cat.id);
     const incomeIds = categoriesOfType(categories, TRANSACTION_TYPES.income).map(cat => cat.id);
     const list = type === TRANSACTION_TYPES.expense
-      ? [{ key: 'expenses', label: labels.filter_all_expense_categories, ids: expenseIds }]
+      ? [{ key: PRESET_KEYS.expenses, label: labels.filter_all_expense_categories, ids: expenseIds }]
       : type === TRANSACTION_TYPES.income
-        ? [{ key: 'income', label: labels.filter_all_income_categories, ids: incomeIds }]
+        ? [{ key: PRESET_KEYS.income, label: labels.filter_all_income_categories, ids: incomeIds }]
         : [
-          { key: 'all', label: labels.filter_all_categories, ids: categories.map(cat => cat.id) },
-          { key: 'expenses', label: labels.filter_all_expense_categories, ids: expenseIds },
-          { key: 'income', label: labels.filter_all_income_categories, ids: incomeIds },
+          { key: PRESET_KEYS.all, label: labels.filter_all_categories, ids: categories.map(cat => cat.id) },
+          { key: PRESET_KEYS.expenses, label: labels.filter_all_expense_categories, ids: expenseIds },
+          { key: PRESET_KEYS.income, label: labels.filter_all_income_categories, ids: incomeIds },
         ];
     return list.filter(preset => preset.ids.length > 0);
   }, [categories, type, labels]);
@@ -139,11 +150,12 @@ export default function CategoryFilterModal({ visible, categories, selectedIds, 
         testID={`${TEST_IDS.categoryFilterPresetPrefix}-${preset.key}`}
         accessibilityRole="button"
         accessibilityState={{ selected: active }}
+        {...ariaPressed(active)}
       >
         <Text
           style={{
             color: active ? c.background : c.text,
-            fontSize: fs(14),
+            fontSize: fs(FONT_SIZES.body),
             fontWeight: '600',
           }}
         >
@@ -158,7 +170,7 @@ export default function CategoryFilterModal({ visible, categories, selectedIds, 
       <SafeAreaView style={[styles.container, { backgroundColor: c.background }]} edges={['top', 'bottom']}>
         <FullScreenModalHeader
           title={labels.filter_categories}
-          icon="grid-outline"
+          icon={ICONS.grid}
           right={<HeaderCloseButton onPress={onClose} accessibilityLabel={labels.common_close} />}
         />
 
@@ -182,13 +194,13 @@ export default function CategoryFilterModal({ visible, categories, selectedIds, 
           </View>
 
           {sections.every(section => section.data.length === 0) ? (
-            <EmptyState icon="search-outline" message={labels.filter_no_results} />
+            <EmptyState icon={ICONS.search} message={labels.filter_no_results} />
           ) : (
             <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
               {sections.map((section, sIdx) => (
                 <View key={sIdx}>
                   {section.label && (
-                    <Text style={[styles.sectionHeader, { color: c.textSecondary, fontSize: fs(13) }]}>
+                    <Text style={[styles.sectionHeader, { color: c.textSecondary, fontSize: fs(FONT_SIZES.compact) }]}>
                       {section.label}
                     </Text>
                   )}
@@ -228,9 +240,10 @@ export default function CategoryFilterModal({ visible, categories, selectedIds, 
           disabled={noneSelected}
           accessibilityRole="button"
           accessibilityState={{ disabled: noneSelected }}
+          {...ariaStateFrom({ disabled: noneSelected })}
           testID={TEST_IDS.categoryFilterApply}
         >
-          <Text style={[styles.applyText, { color: c.background, fontSize: fs(16) }]}>
+          <Text style={[styles.applyText, { color: c.background, fontSize: fs(FONT_SIZES.title) }]}>
             {applyLabel}
           </Text>
         </TouchableOpacity>
@@ -245,43 +258,43 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 12,
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.md,
   },
   presetsContainer: {
-    gap: 8,
-    marginBottom: 12,
+    gap: SPACING.sm,
+    marginBottom: SPACING.md,
   },
   presetsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: SPACING.sm,
   },
   presetChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 16,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    borderRadius: CHIP_BORDER_RADIUS,
   },
   scrollView: {
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 16,
+    paddingBottom: SPACING.lg,
   },
   sectionHeader: {
     fontWeight: '600',
-    marginTop: 16,
-    marginBottom: 8,
+    marginTop: SPACING.lg,
+    marginBottom: SPACING.sm,
   },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
-    gap: 12,
+    gap: SPACING.md,
   },
   applyButton: {
-    marginHorizontal: 16,
-    marginVertical: 12,
+    marginHorizontal: SPACING.lg,
+    marginVertical: SPACING.md,
     paddingVertical: 14,
     borderRadius: CARD_BORDER_RADIUS,
     alignItems: 'center',

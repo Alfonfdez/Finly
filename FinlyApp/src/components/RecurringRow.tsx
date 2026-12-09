@@ -6,12 +6,17 @@ import { t, getDisplayCategoryName } from '../i18n';
 import IconBadge from './IconBadge';
 import SelectionCheckbox from './SelectionCheckbox';
 import DateIcon from './DateIcon';
+import AmountText from './AmountText';
 import { DISABLED_CONTROL_OPACITY, switchColors } from './componentStyles';
+import { ariaPressed, ariaStateFrom } from '../utils/accessibility';
 import { BADGE_SHAPES, RECURRING_STATUSES, TRANSACTION_TYPES } from '../constants/types';
 import { formatAmount, formatDateLong, parseDbDate } from '../utils/formatters';
 import { fromDateOnly, recurringStatus } from '../utils/recurrence';
 import { recurrenceSummary } from '../utils/recurrenceSummary';
 import type { Category, RecurringRule } from '../database/types';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
+import { ICON_SIZES } from '../constants/icons';
 
 interface Props {
   rule: RecurringRule;
@@ -47,6 +52,7 @@ function RecurringRow({ rule, category, count, today, onPress, onToggleActive, b
         accessibilityRole="button"
         accessibilityLabel={rule.name}
         accessibilityState={selectMode ? { selected } : undefined}
+        {...ariaPressed(selectMode ? selected : undefined)}
       >
         {selectMode && (
           <View style={styles.checkbox}>
@@ -59,26 +65,26 @@ function RecurringRow({ rule, category, count, today, onPress, onToggleActive, b
             color={category.color}
             shape={BADGE_SHAPES.circle}
             size={36}
-            iconSize={18}
+            iconSize={ICON_SIZES.action}
             backgroundAlpha={19}
             style={styles.badge}
           />
         )}
         <View style={styles.info}>
-          <Text style={[styles.title, { color: c.text, fontSize: fs(15) }]} numberOfLines={2}>
+          <Text style={[styles.title, { color: c.text, fontSize: fs(FONT_SIZES.label) }]} numberOfLines={2}>
             {rule.name}
           </Text>
           <Text
-            style={[styles.subtitle, { color: c.primary, fontSize: fs(12) }]}
+            style={[styles.subtitle, { color: c.primary, fontSize: fs(FONT_SIZES.small) }]}
             numberOfLines={2}
             ellipsizeMode="tail"
           >
             {recurrenceSummary(rule, config.language)}
           </Text>
           <View style={styles.dateRow}>
-            <DateIcon kind="calendar" size={12} />
+            <DateIcon kind="calendar" size={ICON_SIZES.mark} />
             <Text
-              style={[styles.dateText, { color: ended ? c.textSecondary : c.text, fontSize: fs(11) }]}
+              style={[styles.dateText, { color: ended ? c.textSecondary : c.text, fontSize: fs(FONT_SIZES.tiny) }]}
               numberOfLines={1}
             >
               {ended
@@ -86,24 +92,27 @@ function RecurringRow({ rule, category, count, today, onPress, onToggleActive, b
                 : labels.recurring_next_due(formatDateLong(fromDateOnly(rule.next_due), config.language))}
             </Text>
           </View>
-          <Text style={[styles.meta, { color: c.textSecondary, fontSize: fs(11) }]} numberOfLines={1}>
+          <Text style={[styles.meta, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]} numberOfLines={1}>
             {category ? `${getDisplayCategoryName(category)} · ` : ''}
             {labels.recurring_transactions_count(count)}
           </Text>
           <View style={styles.dateRow}>
-            <DateIcon kind="time" size={11} />
-            <Text style={[styles.dateText, { color: c.textSecondary, fontSize: fs(11) }]} numberOfLines={1}>
+            <DateIcon kind="time" size={ICON_SIZES.meta} />
+            <Text style={[styles.dateText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]} numberOfLines={1}>
               {labels.recurring_created_on(createdText)}
             </Text>
           </View>
         </View>
       </TouchableOpacity>
       <View style={styles.right}>
-        <Text style={[styles.amount, { color: isIncome ? c.green : c.red, fontSize: fs(15) }]}>
-          {isIncome ? '+' : '-'}{formatAmount(rule.amount, config)}
-        </Text>
+        <AmountText
+          text={`${isIncome ? '+' : '-'}${formatAmount(rule.amount, config)}`}
+          size={fs(FONT_SIZES.label)}
+          color={isIncome ? c.green : c.red}
+          style={styles.amount}
+        />
         <View style={styles.activeRow}>
-          <Text style={[styles.activeLabel, { color: c.textSecondary, fontSize: fs(11) }]}>
+          <Text style={[styles.activeLabel, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]}>
             {ended ? labels.recurring_ended : active ? labels.recurring_active : labels.recurring_paused}
           </Text>
           {!selectMode && (
@@ -112,7 +121,8 @@ function RecurringRow({ rule, category, count, today, onPress, onToggleActive, b
               onValueChange={onToggleActive}
               disabled={ended || busy}
               accessibilityLabel={ended ? labels.recurring_ended : active ? labels.recurring_active : labels.recurring_paused}
-              accessibilityState={{ disabled: ended || busy }}
+              accessibilityState={{ checked: ended ? false : active, disabled: ended || busy }}
+              {...ariaStateFrom({ checked: ended ? false : active, disabled: ended || busy })}
               style={ended || busy ? styles.switchDisabled : undefined}
               {...switchColors(c)}
             />
@@ -129,8 +139,8 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    paddingVertical: SPACING.md,
+    paddingHorizontal: SPACING.lg,
     borderBottomWidth: 1,
   },
   left: {
@@ -139,7 +149,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   badge: {
-    marginRight: 12,
+    marginRight: SPACING.md,
   },
   checkbox: {
     marginRight: 10,
@@ -157,7 +167,7 @@ const styles = StyleSheet.create({
   dateRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: SPACING.xs,
     marginTop: 2,
   },
   dateText: {
@@ -168,8 +178,10 @@ const styles = StyleSheet.create({
   },
   right: {
     alignItems: 'flex-end',
-    gap: 4,
-    marginLeft: 8,
+    gap: SPACING.xs,
+    marginLeft: SPACING.sm,
+    flexShrink: 0,
+    maxWidth: '48%',
   },
   activeRow: {
     flexDirection: 'row',

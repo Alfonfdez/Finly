@@ -89,6 +89,7 @@ All option selectors in Appearance (and the shared `SelectorInline` reused throu
 | Language | Selector (radio) | English | English, Spanish, Catalan, Galego, Euskara, French, German, Portuguese, Italian |
 
 - Affects: all UI labels via `t()`, month names, day names.
+- The change is applied at runtime: every label re-renders in the new language without restarting, including the drawer menu button in the stack headers and the list screens' header actions.
 - Flags: UK (EN), Spain (ES), Senyera (CA), France (FR), Germany (DE), Portugal (PT), Italy (IT), Galego flag (GL), Basque ikurriña (EU). CA, GL and EU have no Unicode flag emoji, so they render as custom-drawn SVGs on every platform (`SenyeraIcon`, `GalicianFlag`, `BasqueFlag`). The ikurriña follows the official design — red field, green saltire, white cross on top (band 8.6% of the base width) — rendered as SVG `Rect` + `Line`s.
 
 #### 4.2 — Currency
@@ -407,7 +408,7 @@ An eye icon appears next to every masked value. The icon represents the current 
 - [x] Category icon shape selector: Square/Circle with immediate effect.
 
 ### Regional
-- [x] Language selector: English/Spanish/Catalan/French/German/Portuguese/Italian with immediate label changes.
+- [x] Language selector: English/Spanish/Catalan/French/German/Portuguese/Italian with immediate label changes, including the drawer menu button and the header actions of mounted screens.
 - [x] Language selector shows Galician (GL) and Basque (EU) with their custom-drawn SVG flags (Galego flag, ikurriña), and switching to either relabels the UI immediately.
 - [x] Currency selector: 30 curated currencies with searchable picker and immediate amount formatting changes.
 - [x] Decimal separator: Comma/Period with immediate format changes.

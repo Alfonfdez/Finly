@@ -3,23 +3,13 @@ import { View, TouchableOpacity, StyleSheet, type LayoutChangeEvent } from 'reac
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { CONFIG_ICON_SHAPES, type ConfigIconShape, type IconName } from '../constants/types';
+import { ICON_SIZES } from '../constants/icons';
 import { withAlpha } from '../utils/color';
+import { ariaPressed } from '../utils/accessibility';
 import { TRANSPARENT } from '../constants/themes';
 import { TEST_IDS } from '../constants/testIds';
 import { PILL_RADIUS } from './componentStyles';
-
-export const CATEGORY_ICONS: IconName[] = [
-  'wallet-outline', 'cart-outline', 'bus-outline', 'home-outline',
-  'musical-notes-outline', 'game-controller-outline', 'bag-outline', 'film-outline',
-  'restaurant-outline', 'heart-outline', 'fitness-outline', 'school-outline',
-  'airplane-outline', 'shirt-outline', 'gift-outline', 'briefcase-outline',
-  'code-slash-outline', 'trending-up-outline', 'dice-outline', 'people-outline',
-  'cash-outline', 'card-outline', 'pricetag-outline', 'storefront-outline',
-  'cafe-outline', 'car-outline', 'bicycle-outline', 'train-outline',
-  'key-outline', 'book-outline', 'barbell-outline', 'globe-outline',
-  'compass-outline', 'map-outline', 'star-outline', 'notifications-outline',
-  'football-outline', 'wine-outline', 'ellipsis-horizontal-outline', 'phone-portrait-outline',
-];
+import { SPACING } from '../constants/spacing';
 
 const GRID_COLS = 4;
 const GRID_GAP = 12;
@@ -62,8 +52,9 @@ export default function IconGrid({ icons, selectedIcon, selectedColor = null, sh
             accessibilityRole="button"
             accessibilityLabel={icon}
             accessibilityState={{ selected: isSelected }}
+            {...ariaPressed(isSelected)}
           >
-            <Ionicons name={icon} size={24} color={iconColor} />
+            <Ionicons name={icon} size={ICON_SIZES.large} color={iconColor} />
           </TouchableOpacity>
         );
       })}
@@ -80,6 +71,6 @@ const styles = StyleSheet.create({
   item: {
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 8,
+    padding: SPACING.sm,
   },
 });

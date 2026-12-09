@@ -36,11 +36,11 @@ All commands run from the `FinlyApp/` directory.
 
 ### Current suite baseline
 
-Verified 2026-10-29: **187 test files / 1639 tests** (`npm run test:all`, vitest). The count only grows as tests are added — a drop in the baseline is a regression signal. Update this line after any session that adds or removes tests.
+Verified 2026-12-09: **222 test files / 1850 tests** (`npm run test:all`, vitest). The count only grows as tests are added — a drop in the baseline is a regression signal. Update this line after any session that adds or removes tests.
 
 Dependency baseline (2026-10-29): `npx expo install --check` reports all dependencies up to date, `npx expo-doctor` passes 21/21 checks, and `npm audit` reports 8 remaining issues (5 low, 3 high), all in Expo CLI/tooling transitive dependencies. The direct high/critical issues in `zod`, `sharp`, `vitest`, `eslint-plugin-boundaries` and `happy-dom` were fixed.
 
-Native E2E baseline (2026-09-09, SDK 57 + v2.0.0 release package): the then-current 10 Maestro flows PASS on the `finly_test` emulator against `com.finly.app` after `expo prebuild` + `assembleDebug`. The suite now has 15 flows + 4 helpers; see the current inventory under Mobile mode.
+Native E2E baseline (2026-09-09, SDK 57 + v2.0.0 release package): the then-current 10 Maestro flows PASS on the `finly_test` emulator against `com.finly.app` after `expo prebuild` + `assembleDebug`. The suite now has 20 flows + 7 helpers; see the current inventory under Mobile mode.
 
 ## Verification loop (what "done" means)
 
@@ -63,6 +63,7 @@ acceptance criteria in a real browser.
 | Component unit tests | Vitest + vitest-native + RNTL 14 | ✅ Implemented (Phase D) | Presentational components + context/hooks/screens suites with ConfigContext stubbed |
 | Type-checking | `tsc --noEmit` (strict) | ✅ Implemented | Whole codebase types, `verbatimModuleSyntax` enforced |
 | Linting | `expo lint . --max-warnings 0` (eslint-config-expo + `@stylistic` + `eslint-plugin-boundaries`) | ✅ Implemented | Code style, unused imports, React hooks rules, module boundaries; **0 warnings** enforced |
+| Deprecated API guard | type-aware `@typescript-eslint/no-deprecated` + `no-restricted-syntax` | ✅ Implemented | API deprecations (e.g. Vitest `toThrowError`, React Navigation's object-form `navigate`) and the `pointerEvents` JSX prop fail the gate |
 | Module-boundary linting | `eslint-plugin-boundaries` | ✅ Implemented (Phase E) | `src/` layer DAG — inverted/cyclic imports are lint errors |
 | Schema layer + validation | Zod 4 (`src/database/schemas.ts`) | ✅ Implemented (Phase F) | Row types derived via `z.infer`; read-path validation in native + web backends; schema-vs-migration drift test |
 | Dual-storage contract suite | Vitest + sql.js (real SQLite in Node) | ✅ Implemented (Phase B) | One shared SQLite engine (native parity via expo-sqlite mock + web via sql.js/IndexedDB), repo contract + DB drift vs types |
@@ -136,7 +137,7 @@ Test files (under `FinlyApp/tests/database/`):
 | `initRetry.test.ts` | Failed database open/init is retried instead of cached |
 | `configMetadata.test.ts` | Every config key has metadata, DB keys are unique/valid, and array keys derive from the codec |
 | `wipe.test.ts` | Shared FK-safe wipe order and keep-config/keep-users flags |
-| `dbDrift.test.ts` | Schema drift: 9 tables' `PRAGMA table_info` vs declared columns, every `types.ts` field covered by a migration column, `user_version` 4, seed counts (1 user / 2 accounts / 31 categories / 0 transactions / 0 recurring rules), config rows == `DB_KEY_MAP`, init idempotence |
+| `dbDrift.test.ts` | Schema drift: 9 tables' `PRAGMA table_info` vs declared columns, every `types.ts` field covered by a migration column, `user_version` 5 + `idx_transactions_date`, seed counts (1 user / 2 accounts / 31 categories / 0 transactions / 0 recurring rules), config rows == `DB_KEY_MAP`, init idempotence |
 | `recurringRepo.test.ts` | `recurringRepo` over sql.js: rule CRUD + tags, `listDue`, occurrence insert + unique-index idempotency, bulk past update, delete keeps generated transactions |
 | `recurringService.test.ts` | `materializeDueRecurring` + `saveRecurringRuleEdit` + `resumeRecurringRule`: back-fill/idempotency/paused/end-date, edit scenarios (fresh-rule re-anchor, denser schedule taking effect today, skip recording/recovery), and atomic resume rollback |
 | `recurringService.preview.test.ts` | Summary ↔ save invariant: for create/edit scenarios the transactions the save creates equal the `recurrencePreview` the form shows |
@@ -200,9 +201,12 @@ on web, so Finly added a **Maestro** harness for the Android emulator:
   `flow-016-transaction-details`, `flow-017-modify-transaction`,
   `flow-021-category-filter`, `flow-022-total-account`, `flow-023-photo-attachment`,
   `flow-028-recurring`, `flow-028-recurring-dirty-form`, `flow-028-recurring-hints`,
-  `flow-forms-standard`, `flow-debug`)
+  `flow-030-all-transactions-pagination`, `flow-031-search-accents`,
+  `flow-032-language-relabel`, `flow-033-account-filter-prune`,
+  `flow-034-period-arrows`, `flow-035-huge-amount`, `flow-forms-standard`, `flow-debug`)
   plus `helpers/`
-  (`state-reset.yaml`, `open-drawer.yaml`, `dismiss-dev-menu.yaml`, `create-daily-rule.yaml`).
+  (`state-reset.yaml`, `open-drawer.yaml`, `dismiss-dev-menu.yaml`, `create-daily-rule.yaml`,
+  `import-backup.yaml`, `import-fixture.yaml`, `fixture-english.yaml`).
 - The app is verified on the **dev-client debug build** (`com.finly.app`, built
   with `npx expo run:android`), not Expo Go — the dev-client does not register the
   `exp://` scheme, so every flow starts with `helpers/state-reset.yaml`
@@ -229,6 +233,51 @@ on web, so Finly added a **Maestro** harness for the Android emulator:
   the modal ScrollView sets `keyboardShouldPersistTaps="handled"` and `SearchBar`'s
   `autoFocus` is now a prop defaulting to `false` (the modal search no longer
   auto-focuses; `AddCategoryScreen` passes it explicitly).
+
+### 2.3.0 release flows — pagination / search / language / filters / period (2026-12-07)
+
+Native coverage for what changed between 2.2.1 and 2.3.0, all PASS on the Galaxy S24
+Ultra (Android 17) against a local release APK:
+
+- `flow-030-all-transactions-pagination` — imports the legacy fixture (53 rows,
+  schema 3 → 5), scopes the list to Total and checks the paging: `Select all` shows
+  `50 items` before the second page and `53 items` after scrolling, the oldest row
+  (`+2.225,00`) is only reachable through pagination, and the aggregate (`+13.972,50`)
+  never changes while more rows load.
+- `flow-031-search-accents` — Spanish fixture: `nomina` and `alimentacion` match
+  Nómina / Alimentación (accents ignored against the localised names), `zzzz` shows
+  "No se encontraron resultados", and closing the search restores the list.
+- `flow-032-language-relabel` — English → Spanish → English from Regional: the screen
+  titles, drawer entries and list chrome relabel without restarting the app.
+- `flow-033-account-filter-prune` — filters the list by Credit Card and deletes the
+  account from Accounts: the filter falls back to the default account, the deleted
+  account disappears from the picker and the aggregate moves to `14.832,50`.
+- `flow-034-period-arrows` — Year tab: no jump control on the current period, it
+  appears two periods back and returns to the current one; the year grid pages in
+  both directions with Previous/Next years.
+- `flow-035-huge-amount` — imports `.maestro/fixtures/huge-amount.json` (schema 5,
+  one 13-digit expense) and walks Home, Accounts, All transactions and the details
+  screen: the amount keeps a fixed size, a value wider than the row slot moves to
+  its own line, and the labels next to it keep their text.
+  The typed input caps at `999.999.999,99`, so the import is the only way to reach
+  that range.
+
+Notes found while writing them:
+- The fixture flows need the file on the device:
+  `adb push FinlyApp/scripts/upgrade/fixture-2.1.0.json /sdcard/Download/` (legacy
+  fixture) and `adb push FinlyApp/.maestro/fixtures/huge-amount.json /sdcard/Download/`.
+  `helpers/import-backup.yaml` takes the file name as `BACKUP_FILE` from the caller;
+  `helpers/import-fixture.yaml` delegates to it with the legacy file. The DocumentsUI
+  picker is driven by text, scrolling the Downloads list until the file is visible; it
+  keeps its own modification date, so it sits among the older files.
+- A backup carries its own settings: the fixture restores Spanish + hidden balances, so
+  `helpers/fixture-english.yaml` switches back to English and the flows toggle the eye
+  (`Show amounts`) whenever they read an amount.
+- `scroll` does nothing on All transactions because the summary fills the top half of
+  the viewport; the flows `swipe` from 75% to 25% instead. `scrollUntilVisible` stays
+  unreliable on the SectionList.
+- The fixture's categories are the seeded rows (stored in English) and the UI localises
+  them, which is exactly what the accent search has to match.
 
 ### Transaction-core flows — 004 / 007 / 016 / 017 (2026-08-07)
 
@@ -301,6 +350,40 @@ in `.maestro/` was updated, and **all ten then-current flows re-ran PASS on `com
     from the earlier header refactor is reverted in docs.
 - Camera capture and gallery picking stay **"not automatable on emulator"**; flow-023 is
   re-verified at the modal/UI level only, as before.
+
+### Phase E — Device pass on the Galaxy S24 Ultra (2026-12-06)
+
+Local release APK built from `develop` (HEAD after PRs 18–22: paged-list hardening, legacy
+date-only ranges, localized account search, remaining button roles, period-arrow fit) with
+`gradlew assembleRelease` (1m07s, JS bundled fresh) and installed over the previous
+debug-signed APK in place via `adb install -r` (`versionCode 4`, 2.2.1; data kept).
+
+- **Screen timeout:** the phone's 30 s display timeout turned the screen off in the middle of
+  long flows, producing false "element not found" failures with black screenshots. Test runs
+  now use `adb shell settings put system screen_off_timeout 1800000` and
+  `adb shell svc power stayon true`, restored to 30 s / off afterwards.
+- **Flow hardening (keyboard + stale labels):**
+  - `hideKeyboard` added after the amount/tag/comment inputs and before the bottom action in
+    `flow-004`, `flow-016`, `flow-017`, `helpers/create-daily-rule` and the recurring section of
+    `flow-forms-standard`; `flow-forms-standard` also dismisses the keypad before each `back`
+    (a `back` with the keypad open only closes it).
+  - `flow-016`: the native back-button label is OS-localized ("Desplazarse hacia arriba" on this
+    phone), so it asserts the screen title only; the delete confirmation is `Cancel` / `Delete`
+    (not `No` / `Yes`) and the dialog button is matched with `rightOf: "Cancel"`.
+  - `flow-021`: the modal shows the scoped presets (`All categories` / `All expenses` /
+    `All income`), opens fully selected, and the expense pill is `All expenses`.
+  - `flow-023`: the section is `Photos` and the add card is `Add photo` (not `Photo`).
+- **Result: 14/14 flows PASS** — flow-smoke, 004, 007, 008, 015, 016, 017, 021, 022, 023,
+  028-recurring, 028-recurring-dirty-form, 028-recurring-hints and forms-standard (20m41s).
+- **Targeted device checks on the same build:**
+  - PR 20: switched the app to Spanish, searched `Cartera` in All transactions — the
+    `Alimentación` row stays and there is no empty state (the stored name is `My Wallet`).
+  - PR 22: month view two periods back — period box right edge `712`, jump `839–938`, next
+    `939–1039` (99 + 100 px = 76 dp, no overlap); jump returns to December, prev re-shows it,
+    next steps to November.
+- **Observed, not addressed:** after switching language at runtime, the drawer hamburger keeps
+  its previous-language label (`Open menu`) until the app restarts; the header search label has
+  the same caveat. Left as a follow-up polish item.
 
 ### CI pipeline — GitHub Actions (2026-08-05)
 

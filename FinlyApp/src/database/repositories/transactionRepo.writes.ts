@@ -1,9 +1,12 @@
 import { eq, inArray, sql } from 'drizzle-orm';
+import { DB_NOW } from '../drizzle/timestamps';
 import { getDrizzle, withTransaction } from '../drizzle/engine';
 import { transactionTags, transactions } from '../drizzle/schema';
 import { runResultOf } from '../drizzle/proxy';
 import type { Transaction } from '../types';
 import { dbTimestamp } from '../../utils/formatters';
+import { chunkArray } from '../../utils/chunks';
+import { MAX_SQL_PARAM_BATCH } from '../../constants/types';
 import { collectTransactionPhotos, collectAllTransactionPhotos, deleteUnreferencedPhotoUris } from '../photoCleanup';
 import { serializeWrites } from '../transactionQueue';
 import { pickDefined } from './repoHelpers';
@@ -40,7 +43,7 @@ const transactionWritesBase = {
     if (Object.keys(set).length === 0) return;
     await db
       .update(transactions)
-      .set({ ...set, updated_at: sql`datetime('now', 'localtime')` })
+      .set({ ...set, updated_at: DB_NOW })
       .where(eq(transactions.id, id))
       .run();
   },
@@ -57,7 +60,10 @@ const transactionWritesBase = {
     if (ids.length === 0) return;
     const uris = await collectTransactionPhotos('id', ...ids);
     await withTransaction(async (db) => {
-      await db.delete(transactions).where(inArray(transactions.id, ids)).run();
+      // "Select all" can exceed the host-parameter limit on a long history.
+      for (const batch of chunkArray(ids, MAX_SQL_PARAM_BATCH)) {
+        await db.delete(transactions).where(inArray(transactions.id, batch)).run();
+      }
     });
     await deleteUnreferencedPhotoUris(uris);
   },
@@ -74,7 +80,7 @@ const transactionWritesBase = {
     const db = await getDrizzle();
     const result = await db
       .update(transactions)
-      .set({ description: newComment.trim(), updated_at: sql`datetime('now', 'localtime')` })
+      .set({ description: newComment.trim(), updated_at: DB_NOW })
       .where(sql`TRIM(${transactions.description}) = ${oldComment.trim()}`)
       .run();
     return runResultOf(result).changes;
@@ -84,7 +90,7 @@ const transactionWritesBase = {
     const db = await getDrizzle();
     const result = await db
       .update(transactions)
-      .set({ description: null, updated_at: sql`datetime('now', 'localtime')` })
+      .set({ description: null, updated_at: DB_NOW })
       .where(sql`TRIM(${transactions.description}) = ${comment.trim()}`)
       .run();
     return runResultOf(result).changes;
@@ -95,7 +101,7 @@ const transactionWritesBase = {
     const db = await getDrizzle();
     const result = await db
       .update(transactions)
-      .set({ description: null, updated_at: sql`datetime('now', 'localtime')` })
+      .set({ description: null, updated_at: DB_NOW })
       .where(sql`TRIM(${transactions.description}) IN ${comments.map(c => c.trim())}`)
       .run();
     return runResultOf(result).changes;

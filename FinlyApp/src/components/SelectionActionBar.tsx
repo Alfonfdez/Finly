@@ -2,7 +2,11 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { ICONS, ICON_SIZES } from '../constants/icons';
+import { ariaStateFrom } from '../utils/accessibility';
 import { BUTTON_BORDER_RADIUS, DISABLED_CONTROL_OPACITY } from './componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   selectedCount: number;
@@ -30,7 +34,7 @@ export default function SelectionActionBar({
         style={[styles.cancelButton, { borderColor: c.border }]}
         accessibilityRole="button"
       >
-        <Text style={[styles.cancelText, { color: c.text, fontSize: fs(15) }]}>{cancelLabel}</Text>
+        <Text style={[styles.cancelText, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>{cancelLabel}</Text>
       </TouchableOpacity>
       <TouchableOpacity
         onPress={onDelete}
@@ -38,9 +42,10 @@ export default function SelectionActionBar({
         style={[styles.deleteButton, { borderColor: disabled ? c.border : c.red, opacity: disabled ? DISABLED_CONTROL_OPACITY : 1 }]}
         accessibilityRole="button"
         accessibilityState={{ disabled }}
+        {...ariaStateFrom({ disabled })}
       >
-        <Ionicons name="trash-outline" size={18} color={disabled ? c.textSecondary : c.red} />
-        <Text style={[styles.deleteText, { color: disabled ? c.textSecondary : c.red, fontSize: fs(15) }]}>
+        <Ionicons name={ICONS.trash} size={ICON_SIZES.action} color={disabled ? c.textSecondary : c.red} />
+        <Text style={[styles.deleteText, { color: disabled ? c.textSecondary : c.red, fontSize: fs(FONT_SIZES.label) }]}>
           {deleteLabel}
         </Text>
       </TouchableOpacity>
@@ -53,10 +58,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 16,
+    gap: SPACING.md,
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.md,
+    paddingBottom: SPACING.lg,
     borderTopWidth: 1,
   },
   cancelButton: {
@@ -75,7 +80,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: SPACING.sm,
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
     paddingVertical: 14,

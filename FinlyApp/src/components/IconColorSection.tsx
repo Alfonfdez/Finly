@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { ConfigIconShape, IconName } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import IconGrid from './IconGrid';
 import ColorGrid from './ColorGrid';
 import ColorPickerModal from './ColorPickerModal';
@@ -24,8 +25,8 @@ export default function IconColorSection({
   shape,
   symbolTitle,
   colorTitle,
-  symbolIcon = 'shapes-outline',
-  colorIcon = 'color-palette-outline',
+  symbolIcon = ICONS.shapes,
+  colorIcon = ICONS.appearance,
   selectedIcon,
   onSelectIcon,
   selectedColor,

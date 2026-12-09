@@ -14,8 +14,8 @@ appId: com.finly.app
 - assertVisible: "Add transaction"
 - tapOn: "Amount input"
 - inputText: "0"
-# A small drag dismisses the keypad (the form dismisses it on scroll begin).
-- scroll
+# Dismiss the keypad now (a back press would only close it), then scroll to the hint.
+- hideKeyboard
 - scrollUntilVisible:
     element:
       text: ".*Enter a valid amount greater than 0.*"
@@ -43,7 +43,7 @@ appId: com.finly.app
     direction: UP
 - tapOn: "Account name"
 - eraseText: 50
-- scroll
+- hideKeyboard
 - scrollUntilVisible:
     element:
       text: ".*Enter an account name.*"
@@ -62,6 +62,11 @@ appId: com.finly.app
 - assertVisible: "New recurring rule"
 - tapOn: "Amount input"
 - inputText: "7"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: "Groceries"
+    direction: DOWN
 - tapOn: "Groceries"
 - scrollUntilVisible:
     element:
@@ -70,12 +75,7 @@ appId: com.finly.app
 - tapOn:
     id: "repeat-name"
 - inputText: "E2E Daily"
-# The drag dismisses the keypad so the frequency chips are tappable.
-- scroll
-- scrollUntilVisible:
-    element:
-      text: "Daily"
-    direction: DOWN
+- hideKeyboard
 - tapOn: "Daily"
 - scrollUntilVisible:
     element:
@@ -90,7 +90,7 @@ appId: com.finly.app
 - tapOn: "Amount input"
 - eraseText: 50
 - inputText: "0"
-- scroll
+- hideKeyboard
 - scrollUntilVisible:
     element:
       text: ".*Enter a valid amount greater than 0.*"

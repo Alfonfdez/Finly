@@ -5,7 +5,10 @@ import { DAYS_PER_WEEK } from '../constants/calendar';
 import { LANGUAGES, type Language } from './language';
 import { DEFAULT_CURRENCY, getCurrencySymbol } from '../constants/currencies';
 import { BACKUP_FILE_EXTENSION, BACKUP_FILE_PREFIX } from '../constants/backup';
+import { datePart } from './dbDates';
 import type { Config } from '../database/types';
+
+export { datePart };
 
 export const HIDDEN_BALANCE = '•••••';
 
@@ -55,13 +58,6 @@ export function fitFontSize(
   const estimated = text.length * baseSize * factor;
   if (estimated <= available) return baseSize;
   return Math.max(minSize, Math.floor(available / (text.length * factor)));
-}
-
-export function formatDate(date: Date): string {
-  const day = date.getDate().toString().padStart(2, '0');
-  const month = (date.getMonth() + 1).toString().padStart(2, '0');
-  const year = date.getFullYear();
-  return `${day}/${month}/${year}`;
 }
 
 export function formatDayShort(date: Date, shortMonths: string[]): string {
@@ -203,11 +199,6 @@ export function formatDateForDB(date: Date): string {
   return `${y}-${m}-${d} ${h}:${min}:${s}`;
 }
 
-/** The date part (`YYYY-MM-DD`) of a DB timestamp or an ISO string. */
-export function datePart(timestamp: string): string {
-  return timestamp.slice(0, 10);
-}
-
 export function formatDateTimeShort(date: Date, shortMonths: string[]): string {
   const h = String(date.getHours()).padStart(2, '0');
   const min = String(date.getMinutes()).padStart(2, '0');
@@ -218,13 +209,18 @@ export function formatDateTimeShort(date: Date, shortMonths: string[]): string {
 }
 
 export function parseDbDate(value: string): Date {
-  if (!/^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}:\d{2})?$/.test(value)) return new Date(0);
-  const [datePart, timePart] = value.split(' ');
-  const [year, month, day] = datePart.split('-').map(Number);
+  if (!/^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}:\d{2}(\.\d{3})?)?$/.test(value)) return new Date(0);
+  const [dateSegment, timePart] = value.split(' ');
+  const [year, month, day] = dateSegment.split('-').map(Number);
   if (month < 1 || month > 12 || day < 1 || day > 31) return new Date(0);
   if (timePart) {
-    const [hours, minutes, seconds] = timePart.split(':').map(Number);
-    return new Date(year, month - 1, day, hours, minutes, seconds);
+    // `created_at` has seconds, `updated_at` adds milliseconds (see DB_NOW).
+    const [hours, minutes, secondsPart = '0'] = timePart.split(':');
+    const [seconds, millis = '0'] = secondsPart.split('.');
+    return new Date(
+      year, month - 1, day,
+      Number(hours), Number(minutes), Number(seconds), Number(millis),
+    );
   }
   return new Date(year, month - 1, day);
 }
@@ -325,7 +321,9 @@ export function escapeLikePattern(term: string): string {
   return term.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
 }
 
-export function backupFileName(): string {
-  const stamp = datePart(new Date().toISOString());
+export function backupFileName(now: Date = new Date()): string {
+  // Local date: `toISOString()` is UTC and would name an early-morning export with
+  // the previous day (and a late-night one with the next day west of UTC).
+  const stamp = datePart(formatDateForDB(now));
   return `${BACKUP_FILE_PREFIX}${stamp}${BACKUP_FILE_EXTENSION}`;
 }

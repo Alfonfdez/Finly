@@ -5,6 +5,8 @@ import type { CategoryWithTotal } from '../constants/types';
 import { formatAmount, formatPercentage, fitFontSize, HIDDEN_BALANCE } from '../utils/formatters';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   data: CategoryWithTotal[];
@@ -33,7 +35,7 @@ function DonutChartInner({ data, total, hidden = false }: Props) {
   const fs = useFontSize();
 
   const formatted = hidden ? HIDDEN_BALANCE : formatAmount(total, config);
-  const totalFontSize = fitFontSize(formatted, fs(18), HOLE_SIZE);
+  const totalFontSize = fitFontSize(formatted, fs(FONT_SIZES.heading), HOLE_SIZE);
 
   const segments = useMemo(() => {
     let startAngle = 0;
@@ -57,7 +59,7 @@ function DonutChartInner({ data, total, hidden = false }: Props) {
     : `${formatted}: ${data.map(item => `${item.name} ${formatPercentage(item.percentage, config.decimalSeparator)}%`).join(', ')}`;
 
   return (
-    <View style={styles.container} accessible accessibilityLabel={accessibleLabel}>
+    <View style={styles.container} accessible accessibilityRole="image" accessibilityLabel={accessibleLabel}>
       <Svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`}>
         <G transform={`rotate(-90, ${CENTER}, ${CENTER})`}>
           <Circle cx={CENTER} cy={CENTER} r={RADIUS} stroke={c.surface} strokeWidth={STROKE_WIDTH} fill="none" />
@@ -77,7 +79,7 @@ function DonutChartInner({ data, total, hidden = false }: Props) {
         </G>
       </Svg>
       <View style={styles.totalContainer}>
-        <Text style={[styles.total, { color: hidden ? c.textSecondary : c.text, fontSize: totalFontSize }]} numberOfLines={1}>
+        <Text style={[styles.total, { color: hidden ? c.textSecondary : c.text, fontSize: totalFontSize }]} numberOfLines={1} ellipsizeMode="middle">
           {formatted}
         </Text>
       </View>
@@ -89,7 +91,7 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: 16,
+    marginVertical: SPACING.lg,
   },
   totalContainer: {
     position: 'absolute',

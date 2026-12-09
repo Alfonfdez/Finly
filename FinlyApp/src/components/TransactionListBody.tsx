@@ -18,6 +18,7 @@ import ListOrEmpty from './ListOrEmpty';
 import SelectionActionBar from './SelectionActionBar';
 import DeleteConfirmationModal from './DeleteConfirmationModal';
 import { TransactionRow, TransactionDateHeader } from './TransactionGroup';
+import { SPACING } from '../constants/spacing';
 
 type ListController = ReturnType<typeof useTransactionListScreen>;
 type SelectController = ReturnType<typeof useSelectAndSearch<number>>;
@@ -40,6 +41,14 @@ interface Props {
   period?: ReactNode;
   extraModals?: ReactNode;
   fab: ReactNode;
+  /** Present on screens that page the data source; absent means the list is complete. */
+  pagination?: ListPagination;
+}
+
+export interface ListPagination {
+  hasMore: boolean;
+  loadingMore: boolean;
+  onEndReached: () => void;
 }
 
 /**
@@ -50,6 +59,7 @@ interface Props {
 export default function TransactionListBody({
   list, select, categoriesById, recurringNames, loading, tags, accountsWithBalance,
   onSelectAccount, emptyIcon, emptyMessage, header, controls, period, extraModals, fab,
+  pagination,
 }: Props) {
   const { activeColors: c } = useConfig();
   const labels = t();
@@ -80,6 +90,12 @@ export default function TransactionListBody({
   const renderSectionHeader = useCallback(({ section }: { section: { date: string } }) => (
     <TransactionDateHeader date={section.date} />
   ), []);
+
+  const listFooter = pagination?.loadingMore ? (
+    <View style={styles.loadingMore}>
+      <ActivityIndicator testID={TEST_IDS.listLoadingMore} color={c.primary} />
+    </View>
+  ) : null;
 
   return (
     <>
@@ -134,6 +150,9 @@ export default function TransactionListBody({
               renderItem={renderItem}
               initialNumToRender={12}
               windowSize={7}
+              onEndReached={pagination?.onEndReached}
+              onEndReachedThreshold={0.4}
+              ListFooterComponent={listFooter}
             />
           ) : (
             <SectionList
@@ -145,6 +164,9 @@ export default function TransactionListBody({
               stickySectionHeadersEnabled={false}
               initialNumToRender={12}
               windowSize={7}
+              onEndReached={pagination?.onEndReached}
+              onEndReachedThreshold={0.4}
+              ListFooterComponent={listFooter}
             />
           )}
         </ListOrEmpty>
@@ -187,10 +209,10 @@ export default function TransactionListBody({
 const styles = StyleSheet.create({
   controls: {
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
     borderBottomWidth: 1,
-    gap: 8,
+    gap: SPACING.sm,
   },
   loading: {
     flex: 1,
@@ -198,5 +220,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   listContent: { ...LIST_BOTTOM_FAB_PADDING },
-  tagFilter: { marginTop: 12 },
+  loadingMore: {
+    paddingVertical: SPACING.lg,
+    alignItems: 'center',
+  },
+  tagFilter: { marginTop: SPACING.md },
 });

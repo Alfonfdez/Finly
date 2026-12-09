@@ -2,6 +2,7 @@ import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'rea
 import type { StyleProp, ViewStyle } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { ariaStateFrom } from '../utils/accessibility';
 import {
   BUTTON_BORDER_RADIUS,
   ACTION_BUTTON_HEIGHT,
@@ -10,6 +11,7 @@ import {
 } from './componentStyles';
 import { WHITE } from '../constants/themes';
 import { FOOTER_LAYOUTS, type FooterLayout } from '../constants/types';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   cancelLabel?: string;
@@ -69,6 +71,7 @@ function FooterButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled, busy: loading }}
+      {...ariaStateFrom({ disabled, busy: loading })}
     >
       <View style={styles.confirmContent}>
         {loading ? <ActivityIndicator size="small" color={textColor} /> : null}
@@ -273,24 +276,24 @@ export default function ModalFooter({
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    gap: 12,
-    marginTop: 16,
+    gap: SPACING.md,
+    marginTop: SPACING.lg,
   },
   compactRow: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
-    gap: 12,
+    gap: SPACING.md,
   },
   column: {
-    gap: 12,
+    gap: SPACING.md,
   },
   borderTop: {
     borderTopWidth: 1,
-    paddingTop: 16,
+    paddingTop: SPACING.lg,
     marginTop: 0,
   },
   button: {
-    paddingVertical: 12,
+    paddingVertical: SPACING.md,
     borderRadius: BUTTON_BORDER_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
@@ -309,7 +312,7 @@ const styles = StyleSheet.create({
   },
   actionRow: {
     flexDirection: 'row',
-    gap: 12,
+    gap: SPACING.md,
     height: ACTION_BUTTON_HEIGHT,
   },
   stackedButton: {
@@ -333,6 +336,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: SPACING.sm,
   },
 });

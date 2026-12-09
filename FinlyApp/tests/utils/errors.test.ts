@@ -149,6 +149,8 @@ describe('errors helpers', () => {
         'photoDelete',
         'webPersist',
         'errorBoundary',
+        'statementRetry',
+        'transactionPage',
       ]);
     });
   });

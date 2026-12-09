@@ -4,12 +4,16 @@ import { Ionicons } from '@expo/vector-icons';
 import type { StyleProp, ViewStyle } from 'react-native';
 import type { BadgeShape } from '../constants/types';
 import { BADGE_SHAPES } from '../constants/types';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { ariaPressed } from '../utils/accessibility';
 import { withAlpha } from '../utils/color';
 import { TRANSPARENT } from '../constants/themes';
 import IconBadge from './IconBadge';
 import { PILL_RADIUS } from './componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   icon: string;
@@ -59,6 +63,7 @@ function CategoryTile({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}
+      {...ariaPressed(selected)}
       accessibilityLabel={accessibilityLabel ?? label}
     >
       <View style={styles.iconWrap}>
@@ -67,18 +72,18 @@ function CategoryTile({
           color={color}
           shape={shape}
           size={40}
-          iconSize={24}
+          iconSize={ICON_SIZES.large}
           roundedRadius={12}
           backgroundAlpha={13}
         />
         {checkmark && selected && (
           <View style={[styles.checkmark, { backgroundColor: color }]}>
-            <Ionicons name="checkmark" size={12} color={c.background} />
+            <Ionicons name={ICONS.check} size={ICON_SIZES.mark} color={c.background} />
           </View>
         )}
         {count != null && count > 0 && (
           <View style={[styles.countBadge, { backgroundColor: c.background, borderColor: c.border }]}>
-            <Text style={{ color: c.textSecondary, fontSize: fs(9), fontWeight: '700' }}>{count}</Text>
+            <Text style={{ color: c.textSecondary, fontSize: fs(FONT_SIZES.micro), fontWeight: '700' }}>{count}</Text>
           </View>
         )}
       </View>
@@ -87,8 +92,8 @@ function CategoryTile({
           styles.name,
           {
             color: dashed ? c.textSecondary : c.text,
-            fontSize: fs(11),
-            lineHeight: fs(11) * 1.2,
+            fontSize: fs(FONT_SIZES.tiny),
+            lineHeight: fs(FONT_SIZES.tiny) * 1.2,
           },
         ]}
         numberOfLines={1}
@@ -108,7 +113,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 6,
-    paddingVertical: 8,
+    paddingVertical: SPACING.sm,
     // Reserve the selected border so selecting a tile never changes its size.
     borderWidth: 2,
     borderColor: TRANSPARENT,
@@ -120,7 +125,7 @@ const styles = StyleSheet.create({
   },
   iconWrap: {
     position: 'relative',
-    marginBottom: 4,
+    marginBottom: SPACING.xs,
   },
   checkmark: {
     position: 'absolute',
@@ -138,7 +143,7 @@ const styles = StyleSheet.create({
     left: -8,
     minWidth: 16,
     height: 16,
-    paddingHorizontal: 4,
+    paddingHorizontal: SPACING.xs,
     borderRadius: 8,
     borderWidth: 1,
     alignItems: 'center',

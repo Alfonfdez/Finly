@@ -6,13 +6,12 @@ import { AppProvider, useApp } from '../../src/context/AppContext';
 import { materializeDueRecurring } from '../../src/database/recurringService';
 import { setConfig, resetStub } from '../component/helpers/configStub';
 import { TRANSACTION_TYPES, UNTAGGED_ID } from '../../src/constants/types';
-import type { Account, Category, Transaction, Tag } from '../../src/database/types';
+import type { Account, Category, Tag } from '../../src/database/types';
 
 const mockAccountList = vi.fn();
 const mockCategoryList = vi.fn();
 const mockTagList = vi.fn();
-const mockTxList = vi.fn();
-const mockGetTagsByTransactionIds = vi.fn();
+const mockCategoryTotals = vi.fn();
 const mockTotalByPeriod = vi.fn();
 const mockGetBalances = vi.fn();
 
@@ -28,8 +27,8 @@ vi.mock('../../src/database', () => ({
     list: (userId: number) => mockTagList(userId),
   },
   transactionRepository: {
-    list: (opts: unknown) => mockTxList(opts),
-    getTagsByTransactionIds: (ids: number[]) => mockGetTagsByTransactionIds(ids),
+    categoryTotals: (accountId: number | null, start: string, end: string, tagIds?: number[]) =>
+      mockCategoryTotals(accountId, start, end, tagIds),
     totalByPeriod: (accountId: number | null, type: unknown, start: unknown, end: unknown) =>
       mockTotalByPeriod(accountId, type, start, end),
   },
@@ -43,22 +42,6 @@ const walletAccount: Account = { id: 1, user_id: 1, name: 'Wallet', initial_bala
 const catFood: Category = { id: 1, user_id: 1, name: 'Food', icon: 'cart', color: '#ff0000', type: 'expense', created_at: '2026-01-01' };
 const catTravel: Category = { id: 2, user_id: 1, name: 'Travel', icon: 'car', color: '#00ff00', type: 'expense', created_at: '2026-01-01' };
 
-function tx(overrides: Partial<Transaction> = {}): Transaction {
-  return {
-    id: 1,
-    account_id: 1,
-    category_id: 1,
-    type: 'expense',
-    amount: 50,
-    description: null,
-    photo: null,
-    date: '2026-09-01',
-    created_at: '2026-09-01',
-    updated_at: null,
-    ...overrides,
-  };
-}
-
 function wrapper({ children }: { children: ReactNode }) {
   return <AppProvider>{children}</AppProvider>;
 }
@@ -69,9 +52,8 @@ describe('AppProvider', () => {
     mockAccountList.mockResolvedValue([walletAccount]);
     mockCategoryList.mockResolvedValue([catFood]);
     mockTagList.mockResolvedValue([]);
-    mockTxList.mockResolvedValue([]);
-    mockGetTagsByTransactionIds.mockResolvedValue([]);
-    mockTotalByPeriod.mockResolvedValue([0, 0]);
+    mockCategoryTotals.mockResolvedValue(new Map());
+    mockTotalByPeriod.mockResolvedValue(0);
     mockGetBalances.mockResolvedValue([{ account_id: 1, balance: 100 }]);
     resetStub();
   });
@@ -114,43 +96,46 @@ describe('AppProvider', () => {
     expect(result.current.activeAccount).toEqual(walletAccount);
   });
 
-  it('fetches transactions and computes accountsWithBalance', async () => {
-    const t = tx();
-    mockTxList.mockResolvedValue([t]);
+  it('loads the category totals and computes accountsWithBalance', async () => {
+    mockCategoryTotals.mockResolvedValue(new Map([
+      [TRANSACTION_TYPES.expense, new Map([[1, 50]])],
+    ]));
     const { result } = await renderHook(() => useApp(), { wrapper });
-    await waitFor(() => expect(result.current.transactions).toEqual([t]));
+    await waitFor(() => expect(result.current.totalExpenses).toBe(50));
     expect(result.current.accountsWithBalance[0].balance).toBe(100);
-    expect(result.current.transactions[0].amount).toBe(50);
   });
 
-  it('filteredTransactions respects the active type filter', async () => {
-    const expenseTx = tx({ id: 1, type: 'expense', amount: 10 });
-    const incomeTx = tx({ id: 2, type: 'income', category_id: 3, amount: 20 });
-    mockTxList.mockResolvedValue([expenseTx, incomeTx]);
+  it('switches the active type from the same aggregate without another query', async () => {
+    mockCategoryTotals.mockResolvedValue(new Map([
+      [TRANSACTION_TYPES.expense, new Map([[1, 10]])],
+      [TRANSACTION_TYPES.income, new Map([[3, 20]])],
+    ]));
 
     const { result } = await renderHook(() => useApp(), { wrapper });
-    await waitFor(() => expect(result.current.transactions.length).toBe(2));
+    await waitFor(() => expect(result.current.totalExpenses).toBe(10));
+    const callsBefore = mockCategoryTotals.mock.calls.length;
 
-    expect(result.current.filteredTransactions).toEqual([expenseTx]);
     await act(async () => { result.current.changeType(TRANSACTION_TYPES.income); });
-    expect(result.current.filteredTransactions).toEqual([incomeTx]);
+
     expect(result.current.totalIncome).toBe(20);
     expect(result.current.totalExpenses).toBe(0);
+    expect(mockCategoryTotals.mock.calls.length).toBe(callsBefore);
   });
 
   it('refresh bumps the transactions version and triggers a re-fetch', async () => {
     const { result } = await renderHook(() => useApp(), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
-    const callsBefore = mockTxList.mock.calls.length;
+    const callsBefore = mockCategoryTotals.mock.calls.length;
     await act(async () => { await result.current.refresh(); });
-    expect(mockTxList.mock.calls.length).toBeGreaterThan(callsBefore);
+    expect(result.current.transactionsVersion).toBe(1);
+    expect(mockCategoryTotals.mock.calls.length).toBeGreaterThan(callsBefore);
   });
 
-  it('activeCategories computes totals and percentages from filtered transactions', async () => {
+  it('activeCategories computes totals and percentages from the aggregate', async () => {
     mockCategoryList.mockResolvedValue([catFood, catTravel]);
-    const t1 = tx({ id: 1, category_id: 1, amount: 80 });
-    const t2 = tx({ id: 2, category_id: 2, amount: 20 });
-    mockTxList.mockResolvedValue([t1, t2]);
+    mockCategoryTotals.mockResolvedValue(new Map([
+      [TRANSACTION_TYPES.expense, new Map([[1, 80], [2, 20]])],
+    ]));
 
     const { result } = await renderHook(() => useApp(), { wrapper });
     await waitFor(() => expect(result.current.activeCategories.length).toBe(2));
@@ -245,15 +230,22 @@ describe('AppProvider', () => {
     expect(ok).toBe(false);
   });
 
-  it('surfaces a refresh failure to the user', async () => {
+  it('logs a background refresh failure without a modal', async () => {
     const alertSpy = vi.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { result } = await renderHook(() => useApp(), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     mockGetBalances.mockRejectedValueOnce(new Error('refresh failed'));
     await act(async () => { result.current.refresh(); });
-    await waitFor(() => expect(alertSpy).toHaveBeenCalled());
+    await waitFor(() => expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining('Failed to refresh data'),
+      expect.anything(),
+    ));
 
+    expect(alertSpy).not.toHaveBeenCalled();
+
+    errorSpy.mockRestore();
     alertSpy.mockRestore();
   });
 

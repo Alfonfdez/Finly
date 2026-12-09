@@ -2,6 +2,10 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { DISABLED_OPACITY } from './calendarStyles';
 import { t } from '../../i18n';
+import { ariaStateFrom } from '../../utils/accessibility';
+import { MIN_TOUCH_TARGET } from '../componentStyles';
+import { ICONS, ICON_SIZES } from '../../constants/icons';
+import { SPACING } from '../../constants/spacing';
 
 interface Props {
   title: string;
@@ -18,10 +22,18 @@ interface Props {
   jumpLabel?: string;
 }
 
-const ICON_SIZE = 22;
-const JUMP_ICON_SIZE = 22;
 const LEFT_SLOT = 66;
 const RIGHT_SLOT = 66;
+/** Visual layout widths; the touch boxes below grow to the 44dp target. */
+const BUTTON_WIDTH = 30;
+const JUMP_BUTTON_WIDTH = 28;
+/**
+ * react-native-web ignores `hitSlop`, so the element box is the hit area. The
+ * negative margins widen the box to 44dp while keeping the visual layout width,
+ * so the centred title and the fixed side slots are unchanged.
+ */
+const BUTTON_TOUCH_INSET = (MIN_TOUCH_TARGET - BUTTON_WIDTH) / 2;
+const JUMP_TOUCH_INSET = (MIN_TOUCH_TARGET - JUMP_BUTTON_WIDTH) / 2;
 
 export default function CalendarNavRow({
   title,
@@ -45,12 +57,12 @@ export default function CalendarNavRow({
           onPress={onPrev}
           style={[styles.button, { opacity: prevDisabled ? DISABLED_OPACITY : 1 }]}
           disabled={prevDisabled}
-          hitSlop={8}
           accessibilityRole="button"
           accessibilityState={{ disabled: prevDisabled }}
+          {...ariaStateFrom({ disabled: prevDisabled })}
           accessibilityLabel={prevLabel ?? labels.a11y_previous_month}
         >
-          <Ionicons name="chevron-back-outline" size={ICON_SIZE} color={color} />
+          <Ionicons name={ICONS.chevronBack} size={ICON_SIZES.header} color={color} />
         </TouchableOpacity>
       </View>
 
@@ -68,15 +80,14 @@ export default function CalendarNavRow({
           <TouchableOpacity
             onPress={onJumpToCurrent}
             style={[styles.button, styles.jumpButton]}
-            hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel={jumpLabel ?? labels.a11y_go_to_current_period}
           >
             <View style={styles.jumpIcons}>
-              <Ionicons name="chevron-forward-outline" size={JUMP_ICON_SIZE} color={color} />
+              <Ionicons name={ICONS.chevronForwardOutline} size={ICON_SIZES.header} color={color} />
               <Ionicons
-                name="chevron-forward-outline"
-                size={JUMP_ICON_SIZE}
+                name={ICONS.chevronForwardOutline}
+                size={ICON_SIZES.header}
                 color={color}
                 style={styles.jumpOverlap}
               />
@@ -87,12 +98,12 @@ export default function CalendarNavRow({
           onPress={onNext}
           style={[styles.button, { opacity: nextDisabled ? DISABLED_OPACITY : 1 }]}
           disabled={nextDisabled}
-          hitSlop={8}
           accessibilityRole="button"
           accessibilityState={{ disabled: nextDisabled }}
+          {...ariaStateFrom({ disabled: nextDisabled })}
           accessibilityLabel={nextLabel ?? labels.a11y_next_month}
         >
-          <Ionicons name="chevron-forward-outline" size={ICON_SIZE} color={color} />
+          <Ionicons name={ICONS.chevronForwardOutline} size={ICON_SIZES.header} color={color} />
         </TouchableOpacity>
       </View>
     </View>
@@ -103,8 +114,8 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 44,
-    marginBottom: 12,
+    minHeight: MIN_TOUCH_TARGET,
+    marginBottom: SPACING.md,
   },
   side: {
     width: LEFT_SLOT,
@@ -114,16 +125,21 @@ const styles = StyleSheet.create({
   sideRight: {
     width: RIGHT_SLOT,
     justifyContent: 'flex-end',
-    gap: 8,
+    gap: SPACING.sm,
   },
   button: {
-    width: 30,
-    height: 44,
+    width: MIN_TOUCH_TARGET,
+    height: MIN_TOUCH_TARGET,
+    marginHorizontal: -BUTTON_TOUCH_INSET,
     alignItems: 'center',
     justifyContent: 'center',
   },
   jumpButton: {
-    width: 28,
+    width: MIN_TOUCH_TARGET,
+    height: MIN_TOUCH_TARGET,
+    marginHorizontal: -JUMP_TOUCH_INSET,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   title: {
     flex: 1,

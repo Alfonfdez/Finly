@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { getDaysInMonth, isSameDay, isDateWithinBounds, dayOffset } from '../../utils/formatters';
 import { resolveDateBounds } from '../../utils/calendarBounds';
+import { ariaPressed, ariaStateFrom } from '../../utils/accessibility';
 import { withAlpha } from '../../utils/color';
 import type { CalendarBaseProps } from './types';
 import MonthNav from './MonthNav';
@@ -13,6 +14,8 @@ import { useToday } from '../../hooks/useToday';
 import { calendarStyles, DISABLED_OPACITY } from './calendarStyles';
 import { FIRST_DAYS } from '../../constants/types';
 import { CALENDAR_GRID_CELLS, DAY_WIDTH_PERCENT } from '../../constants/calendar';
+import { FONT_SIZES } from '../../constants/fontSizes';
+import { SPACING } from '../../constants/spacing';
 
 interface Props extends CalendarBaseProps {
   rangeStart?: Date | null;
@@ -70,7 +73,7 @@ export default function DayPicker({ date, onSelect, rangeStart, rangeEnd, initia
 
       <View style={styles.weekDays}>
         {headers.map(d => (
-          <Text key={d} style={[styles.weekDayText, { color: c.textSecondary, fontSize: fs(12) }]}>{d}</Text>
+          <Text key={d} style={[styles.weekDayText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>{d}</Text>
         ))}
       </View>
 
@@ -93,7 +96,10 @@ export default function DayPicker({ date, onSelect, rangeStart, rangeEnd, initia
               style={[styles.day, isDisabled && { opacity: DISABLED_OPACITY }]}
               onPress={() => !isDisabled && onSelect(dayDate)}
               disabled={isDisabled}
+              accessibilityRole="button"
               accessibilityLabel={`${day} ${labels.months[month - 1]}${isToday ? `, ${labels.a11y_today}` : ''}${isSelected ? `, ${labels.a11y_selected}` : ''}`}
+              {...ariaPressed(isSelected)}
+              {...ariaStateFrom({ disabled: isDisabled })}
             >
               <View style={styles.dayWrap}>
                 <View style={[
@@ -107,7 +113,7 @@ export default function DayPicker({ date, onSelect, rangeStart, rangeEnd, initia
                 <View style={styles.dayCenter}>
                   <Text style={[
                     styles.dayText,
-                    { color: c.text, fontSize: fs(14) },
+                    { color: c.text, fontSize: fs(FONT_SIZES.body) },
                     isSelected && { color: c.background, fontWeight: '700' },
                     isDisabled && { color: c.textSecondary },
                     withinRange && !isSelected && { fontWeight: '600' },
@@ -128,7 +134,7 @@ export default function DayPicker({ date, onSelect, rangeStart, rangeEnd, initia
 }
 
 const styles = StyleSheet.create({
-  weekDays: { flexDirection: 'row', marginBottom: 8 },
+  weekDays: { flexDirection: 'row', marginBottom: SPACING.sm },
   weekDayText: { flex: 1, textAlign: 'center', fontWeight: '600' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   day: { width: DAY_WIDTH_PERCENT, aspectRatio: 1 },

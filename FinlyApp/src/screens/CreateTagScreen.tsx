@@ -10,6 +10,7 @@ import { t } from '../i18n';
 import { useApp } from '../context/AppContext';
 import { tagRepository } from '../database';
 import { type NavigationProp, USER_ID, MAX_TAG_NAME_LENGTH, MAX_TAGS } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import { countAtLimit } from '../utils/limits';
 import { getNameHintText, joinHints } from '../utils/formHints';
 import LabeledTextField from '../components/form/LabeledTextField';
@@ -18,6 +19,7 @@ import PrimaryButton from '../components/form/PrimaryButton';
 import FormActions from '../components/form/FormActions';
 import { CARD_BORDER_RADIUS } from '../components/componentStyles';
 import { ERROR_PREFIXES, runWithErrorAlert } from '../utils/errors';
+import { SPACING } from '../constants/spacing';
 
 export default function CreateTagScreen() {
   const { activeColors: c } = useConfig();
@@ -65,7 +67,7 @@ export default function CreateTagScreen() {
       <View style={styles.content}>
         <LabeledTextField
           label={labels.form_name}
-          labelIcon="id-card-outline"
+          labelIcon={ICONS.idCard}
           labelStyle={formStyles.firstSection}
           placeholder={labels.create_tag_name_placeholder}
           accessibilityLabel={labels.create_tag_name_placeholder}
@@ -98,8 +100,8 @@ export default function CreateTagScreen() {
 const styles = StyleSheet.create({
   content: {
     flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.lg,
   },
   input: {
     borderRadius: CARD_BORDER_RADIUS,

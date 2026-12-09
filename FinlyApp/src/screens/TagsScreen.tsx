@@ -8,7 +8,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useSelectAndSearch } from '../hooks/useSelectAndSearch';
-import { useSelectableScreen } from '../hooks/useSelectableScreen';
+import { useSelectableList } from '../hooks/useSelectableList';
 import { useSearchFilter } from '../hooks/useSearchFilter';
 import { useSortPreference } from '../hooks/useSortPreference';
 import { t } from '../i18n';
@@ -16,6 +16,7 @@ import { useApp } from '../context/AppContext';
 import { tagRepository, transactionRepository } from '../database';
 import { type Tag } from '../database/types';
 import { type NavigationProp, MAX_TAGS } from '../constants/types';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TEST_IDS } from '../constants/testIds';
 import { LIST_BOTTOM_FAB_PADDING } from '../constants/layout';
 import { countAtLimit } from '../utils/limits';
@@ -36,6 +37,8 @@ import SortRow from '../components/SortRow';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
 import SelectSearchHeader from '../components/SelectSearchHeader';
 import ScreenSearchBar from '../components/ScreenSearchBar';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 export default function TagsScreen() {
   const { activeColors: c, config, updateConfig } = useConfig();
@@ -44,27 +47,14 @@ export default function TagsScreen() {
   const navigation = useNavigation<NavigationProp<'Tags'>>();
   const { tags, refreshTags } = useApp();
 
-  const select = useSelectAndSearch({ hasItems: tags.length > 0 });
+  const select = useSelectAndSearch<number>();
 
   const {
     searchActive, searchText, setSearchText,
     selectMode, selectedIds,
-    toggleItem, reconcileSelection, exitSelectMode,
-    toggleSelectMode, toggleSearch, closeSearch,
+    toggleItem, exitSelectMode,
+    closeSearch,
   } = select;
-
-  useSelectableScreen({
-    navigation,
-    showHeader: tags.length > 0,
-    selectMode,
-    headerRight: () => (
-      <SelectSearchHeader
-        selectMode={selectMode}
-        onToggleSelect={toggleSelectMode}
-        onToggleSearch={toggleSearch}
-      />
-    ),
-  });
 
   const filteredTags = useSearchFilter(tags, searchText, (tag) => [tag.name]);
 
@@ -97,9 +87,11 @@ export default function TagsScreen() {
 
   const visibleIds = useMemo(() => sortedTags.map(t => t.id), [sortedTags]);
 
-  useEffect(() => {
-    reconcileSelection(visibleIds);
-  }, [visibleIds, reconcileSelection]);
+  useSelectableList({
+    navigation, select, visibleIds,
+    showHeader: tags.length > 0,
+    headerRight: () => <SelectSearchHeader select={select} />,
+  });
 
   const atTagLimit = countAtLimit(tags.length, MAX_TAGS);
 
@@ -125,16 +117,17 @@ export default function TagsScreen() {
         subtitle={labels.tags_used_in(usage.get(item.id) ?? 0)}
         middle={
           <View style={styles.dateRow}>
-            <DateIcon kind="time" size={12} />
-            <Text style={[styles.dateText, { color: c.textSecondary, fontSize: fs(12) }]}>
+            <DateIcon kind="time" size={ICON_SIZES.mark} />
+            <Text style={[styles.dateText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
               {labels.tags_created_on(createdText)}
             </Text>
           </View>
         }
         leading={selectMode ? <SelectionCheckbox selected={selected} /> : undefined}
-        right={!selectMode ? <Ionicons name="chevron-forward" size={18} color={c.textSecondary} /> : undefined}
+        right={!selectMode ? <Ionicons name={ICONS.chevronForward} size={ICON_SIZES.action} color={c.textSecondary} /> : undefined}
         divider
         accessibilityState={selectMode ? { selected } : undefined}
+        accessibilityLabel={`${item.name}, ${labels.tags_used_in(usage.get(item.id) ?? 0)}, ${labels.tags_created_on(createdText)}`}
         style={[styles.row, { backgroundColor: c.surface }]}
         onPress={() => (selectMode ? toggleItem(item.id) : navigation.navigate('ModifyTag', { tagId: item.id }))}
       />
@@ -142,7 +135,7 @@ export default function TagsScreen() {
   }, [selectedIds, selectMode, toggleItem, navigation, c, usage, labels, fs]);
 
   const renderEmpty = () => (
-    <EmptyState {...emptyStateProps(searchActive, 'pricetag-outline', labels.tags_empty)} />
+    <EmptyState {...emptyStateProps(searchActive, ICONS.tag, labels.tags_empty)} />
   );
 
   return (
@@ -201,7 +194,7 @@ export default function TagsScreen() {
         />
       ) : atTagLimit ? (
         <View style={styles.limitWrap}>
-          <Text style={[styles.limitText, { color: c.textSecondary, fontSize: fs(13) }]}>
+          <Text style={[styles.limitText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.compact) }]}>
             {labels.create_tag_error_limit(MAX_TAGS)}
           </Text>
         </View>
@@ -226,19 +219,19 @@ export default function TagsScreen() {
 
 const styles = StyleSheet.create({
   list: {
-    padding: 16,
+    padding: SPACING.lg,
     ...LIST_BOTTOM_FAB_PADDING,
   },
   row: {
     padding: 14,
   },
-  dateRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+  dateRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, marginTop: 2 },
   dateText: { flexShrink: 1 },
   limitWrap: {
     position: 'absolute',
     bottom: 56,
     alignSelf: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: SPACING.lg,
   },
   limitText: {
     fontWeight: '500',

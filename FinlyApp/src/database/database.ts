@@ -4,11 +4,12 @@ import { createSchema } from './migrations/001_initial';
 import { seedDataInner } from './migrations/002_seed';
 import { seedConfigInner } from './migrations/003_config';
 import { createRecurringSchema } from './migrations/004_recurring';
+import { createTransactionDateIndex } from './migrations/005_transaction_date_index';
 import { sanitizeDefaultAccountConfig } from './configDefaults';
 import { wipeUserData } from './wipe';
 import { DATABASE_NAME } from '../constants/storage';
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 let dbPromise: Promise<DatabaseHandle> | null = null;
 
@@ -52,12 +53,23 @@ async function migrate(database: DatabaseHandle): Promise<void> {
       await createRecurringSchema(database);
       await database.execAsync('PRAGMA user_version = 4');
     }
+    if (currentVersion < 5) {
+      await createTransactionDateIndex(database);
+      await database.execAsync('PRAGMA user_version = 5');
+    }
   });
 }
 
 let initPromise: Promise<DatabaseHandle> | null = null;
 
-type SeededTable = 'users' | 'accounts' | 'categories' | 'config';
+const SEEDED_TABLES = {
+  users: 'users',
+  accounts: 'accounts',
+  categories: 'categories',
+  config: 'config',
+} as const;
+
+type SeededTable = (typeof SEEDED_TABLES)[keyof typeof SEEDED_TABLES];
 
 async function countRows(database: DatabaseHandle, table: SeededTable): Promise<number> {
   const row = await database.getFirstAsync<{ count: number }>(`SELECT COUNT(*) AS count FROM ${table}`);
@@ -72,10 +84,10 @@ async function countRows(database: DatabaseHandle, table: SeededTable): Promise<
  */
 export async function ensureSeedData(database: DatabaseHandle): Promise<void> {
   const [users, accounts, categories, configRows] = await Promise.all([
-    countRows(database, 'users'),
-    countRows(database, 'accounts'),
-    countRows(database, 'categories'),
-    countRows(database, 'config'),
+    countRows(database, SEEDED_TABLES.users),
+    countRows(database, SEEDED_TABLES.accounts),
+    countRows(database, SEEDED_TABLES.categories),
+    countRows(database, SEEDED_TABLES.config),
   ]);
   const needsSeedData = users === 0 || accounts === 0 || categories === 0;
   const needsConfig = configRows === 0;

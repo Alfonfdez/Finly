@@ -16,6 +16,7 @@ import { t } from './src/i18n';
 import { darkColors } from './src/constants/themes';
 
 import { THEMES } from './src/constants/types';
+import { SPACING } from './src/constants/spacing';
 
 enableFreeze(true);
 
@@ -161,7 +162,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: darkColors.background,
-    gap: 16,
+    gap: SPACING.lg,
   },
   splashLogo: {
     width: 80,
@@ -173,7 +174,7 @@ const styles = StyleSheet.create({
     backgroundColor: darkColors.background,
     padding: 20,
     justifyContent: 'center',
-    gap: 8,
+    gap: SPACING.sm,
   },
   errorTitle: {
     color: 'white',
@@ -190,7 +191,7 @@ const styles = StyleSheet.create({
   },
   retryButton: {
     alignSelf: 'flex-start',
-    marginTop: 8,
+    marginTop: SPACING.sm,
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 10,

@@ -11,6 +11,7 @@ import { type NavigationProp, TRANSACTION_TYPES, CHART_TYPES } from '../constant
 import { t } from '../i18n';
 import { transactionRepository as transactionRepo } from '../database';
 import { isTotalAccount } from '../database/helpers';
+import { categoriesOfType } from '../utils/categoryUtils';
 import { isUntaggedTag } from '../utils/tagFilter';
 import { ERROR_PREFIXES, logError } from '../utils/errors';
 import AccountModal from '../components/AccountModal';
@@ -24,12 +25,15 @@ import TagFilterBar from '../components/TagFilterBar';
 import Fab from '../components/Fab';
 import HomeHeader from '../components/HomeHeader';
 import ScreenShell from '../components/ScreenShell';
+import { PRESSED_OPACITY } from '../components/componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 export default function HomeScreen() {
   const navigation = useNavigation<NavigationProp<'Home'>>();
   const {
-    activeAccount, activeType, activePeriod, selectedDate, customDate, accountsWithBalance, activeCategories,
-    totalIncome, totalExpenses, totalIncomeAll, totalExpensesAll, selectAccount, changeType,
+    activeAccount, activeType, activePeriod, selectedDate, customDate, accountsWithBalance, activeCategories, categories,
+    totalIncome, totalExpenses, totalIncomeAll, totalExpensesAll, transactionsVersion, selectAccount, changeType,
     setSelectedDate, loading, loadError, retryInitialLoad, tags, activeTagIds, toggleTagId, clearTagFilter,
   } = useApp();
   const { config, activeColors: c, updateConfig } = useConfig();
@@ -51,11 +55,12 @@ export default function HomeScreen() {
   const totalColor = total >= 0 ? c.green : c.red;
 
   useEffect(() => {
-    if (!activeAccount || activeCategories.length === 0) {
+    if (!activeAccount || categories.length === 0) {
       setTagBreakdowns(new Map());
       return;
     }
     const currentAccount = activeAccount;
+    const categoryIds = categoriesOfType(categories, activeType).map(cat => cat.id);
     let active = true;
 
     async function loadTagBreakdowns() {
@@ -64,7 +69,7 @@ export default function HomeScreen() {
       try {
         const data = await transactionRepo.breakdownByCategoriesAndTags(
           isTotalAccount(currentAccount) ? null : currentAccount.id,
-          activeCategories.map(cat => cat.id),
+          categoryIds,
           activeType,
           formatDateForDB(dates.start),
           formatDateForDB(dates.end),
@@ -86,7 +91,9 @@ export default function HomeScreen() {
 
     loadTagBreakdowns();
     return () => { active = false; };
-  }, [activeAccount, activeCategories, activeType, activePeriod, selectedDate, customDate, activeTagIds, tags, config.firstDayOfWeek]);
+    // The breakdown is a separate query: the chart aggregate refreshes on
+    // `transactionsVersion`, while the reference category/tag lists do not change.
+  }, [activeAccount, categories, activeType, activePeriod, selectedDate, customDate, activeTagIds, tags, config.firstDayOfWeek, transactionsVersion]);
 
   const handleCategoryPress = useCallback((category: { id: number }) => {
     const { start, end } = resolvePeriodRange(activePeriod, selectedDate, customDate, config.firstDayOfWeek);
@@ -135,15 +142,15 @@ export default function HomeScreen() {
     return (
       <ScreenShell>
         <View style={[styles.errorContainer, { backgroundColor: c.background }]}>
-          <Text style={[styles.errorTitle, { color: c.text, fontSize: fs(18) }]}>{labels.error_title}</Text>
-          <Text style={[styles.errorMessage, { color: c.textSecondary, fontSize: fs(14) }]}>{labels.error_generic}</Text>
+          <Text style={[styles.errorTitle, { color: c.text, fontSize: fs(FONT_SIZES.heading) }]}>{labels.error_title}</Text>
+          <Text style={[styles.errorMessage, { color: c.textSecondary, fontSize: fs(FONT_SIZES.body) }]}>{labels.error_generic}</Text>
           <TouchableOpacity
             style={[styles.retryButton, { backgroundColor: c.primary }]}
             onPress={retryInitialLoad}
             accessibilityRole="button"
             accessibilityLabel={labels.error_boundary_retry}
           >
-            <Text style={[styles.retryText, { color: c.background, fontSize: fs(15) }]}>{labels.error_boundary_retry}</Text>
+            <Text style={[styles.retryText, { color: c.background, fontSize: fs(FONT_SIZES.label) }]}>{labels.error_boundary_retry}</Text>
           </TouchableOpacity>
         </View>
       </ScreenShell>
@@ -196,7 +203,7 @@ export default function HomeScreen() {
         onPress={handleToggleChart}
         accessibilityRole="button"
         accessibilityLabel={labels.a11y_chart_toggle}
-        activeOpacity={0.7}
+        activeOpacity={PRESSED_OPACITY}
       >
         {chartType === CHART_TYPES.donut ? (
           <DonutChart data={activeCategories} total={activeTotal} hidden={isBalanceHidden} />
@@ -239,10 +246,10 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  errorContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24, gap: 10 },
+  errorContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: SPACING.xl, gap: 10 },
   errorTitle: { fontWeight: '700', textAlign: 'center' },
   errorMessage: { textAlign: 'center' },
-  retryButton: { marginTop: 8, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 10 },
+  retryButton: { marginTop: SPACING.sm, paddingHorizontal: SPACING.xl, paddingVertical: SPACING.md, borderRadius: 10 },
   retryText: { fontWeight: '600' },
-  chartContainer: { alignItems: 'center', marginVertical: 8 },
+  chartContainer: { alignItems: 'center', marginVertical: SPACING.sm },
 });

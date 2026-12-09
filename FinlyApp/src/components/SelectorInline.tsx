@@ -3,7 +3,10 @@ import type { ReactNode } from 'react';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { withAlpha } from '../utils/color';
+import { ariaPressed } from '../utils/accessibility';
 import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 export type Option<T extends string = string> = { label: string; value: T; icon?: ReactNode };
 
@@ -34,9 +37,10 @@ export default function SelectorInline<T extends string>({ options, selected, on
             activeOpacity={PRESSED_OPACITY}
             accessibilityRole="button"
             accessibilityState={{ selected: isSelected }}
+            {...ariaPressed(isSelected)}
           >
             {op.icon && <View style={styles.iconWrap}>{op.icon}</View>}
-            <Text style={[styles.optionText, { color: isSelected ? c.primary : c.text, fontSize: fs(14) }]} numberOfLines={1}>
+            <Text style={[styles.optionText, { color: isSelected ? c.primary : c.text, fontSize: fs(FONT_SIZES.body) }]} numberOfLines={1}>
               {op.label}
             </Text>
           </TouchableOpacity>
@@ -47,7 +51,7 @@ export default function SelectorInline<T extends string>({ options, selected, on
 }
 
 const styles = StyleSheet.create({
-  options: { flexDirection: 'row', gap: 8 },
+  options: { flexDirection: 'row', gap: SPACING.sm },
   option: {
     flex: 1,
     flexDirection: 'row',
@@ -55,7 +59,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 10,
-    paddingHorizontal: 8,
+    paddingHorizontal: SPACING.sm,
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
   },

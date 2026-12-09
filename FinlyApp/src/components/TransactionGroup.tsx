@@ -7,10 +7,14 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { getDisplayCategoryName } from '../i18n';
 import { BADGE_SHAPES, TRANSACTION_TYPES } from '../constants/types';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import ListItemRow from './ListItemRow';
+import AmountText, { fitsRowSlot } from './AmountText';
 import SelectionCheckbox from './SelectionCheckbox';
 import DateIcon from './DateIcon';
 import TagChip from './TagChip';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface TransactionRowProps {
   tx: Transaction;
@@ -34,6 +38,19 @@ export const TransactionRow = memo(function TransactionRow({ tx, category, tags,
 
   const hasRecurring = tx.recurring_rule_id != null;
   const hasTags = !!tags && tags.length > 0;
+  const signedAmount = `${tx.type === TRANSACTION_TYPES.income ? AMOUNT_SIGNS.positive : AMOUNT_SIGNS.negative}${formatAmount(tx.amount, config)}`;
+  // A value wider than the right slot gets its own line, right-aligned under
+  // the category: the platform would otherwise break the number in half.
+  const wideAmount = !fitsRowSlot(signedAmount, fs(FONT_SIZES.label));
+  // One readable sentence: badge/chevron glyphs stay out and the parts are separated.
+  const accessibilityLabel = [
+    category ? getDisplayCategoryName(category) : '',
+    showDate ? formatDateHeader(tx.date) : '',
+    tx.description ?? '',
+    ...(tags?.map(tag => tag.name) ?? []),
+    hasRecurring ? recurringName ?? '' : '',
+    signedAmount,
+  ].filter(Boolean).join(', ');
 
   return (
     <ListItemRow
@@ -42,8 +59,8 @@ export const TransactionRow = memo(function TransactionRow({ tx, category, tags,
       subtitleLines={2}
       meta={showDate ? (
         <View style={styles.dateMeta}>
-          <DateIcon kind="calendar" size={12} />
-          <Text style={[styles.rowDate, { color: c.textSecondary, fontSize: fs(11) }]}>
+          <DateIcon kind="calendar" size={ICON_SIZES.mark} />
+          <Text style={[styles.rowDate, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]}>
             {formatDateHeader(tx.date)}
           </Text>
         </View>
@@ -52,11 +69,12 @@ export const TransactionRow = memo(function TransactionRow({ tx, category, tags,
       color={category?.color}
       shape={BADGE_SHAPES.circle}
       badgeSize={36}
-      badgeIconSize={18}
+      badgeIconSize={ICON_SIZES.action}
       badgeAlpha={19}
       accessibilityState={selectMode ? { selected } : undefined}
+      accessibilityLabel={accessibilityLabel}
       leading={checkbox}
-      middle={(hasRecurring || hasTags) ? (
+      middle={(hasRecurring || hasTags || wideAmount) ? (
         <>
           {hasTags && (
             <View style={styles.tagsRow}>
@@ -67,21 +85,33 @@ export const TransactionRow = memo(function TransactionRow({ tx, category, tags,
           )}
           {hasRecurring && (
             <View style={styles.recurringBadge}>
-              <Ionicons name="repeat-outline" size={14} color={c.primary} />
+              <Ionicons name={ICONS.repeat} size={ICON_SIZES.inline} color={c.primary} />
               {recurringName ? (
-                <Text style={[styles.recurringName, { color: c.textSecondary, fontSize: fs(11) }]} numberOfLines={1}>
+                <Text style={[styles.recurringName, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]} numberOfLines={1}>
                   {recurringName}
                 </Text>
               ) : null}
             </View>
           )}
+          {wideAmount && (
+            <AmountText
+              text={signedAmount}
+              size={fs(FONT_SIZES.label)}
+              color={tx.type === TRANSACTION_TYPES.income ? c.green : c.red}
+              style={styles.amountOwnLine}
+              lines={1}
+            />
+          )}
         </>
       ) : undefined}
-      right={
-        <Text style={[styles.amount, { color: tx.type === TRANSACTION_TYPES.income ? c.green : c.red, fontSize: fs(15) }]}>
-          {tx.type === TRANSACTION_TYPES.income ? AMOUNT_SIGNS.positive : AMOUNT_SIGNS.negative}{formatAmount(tx.amount, config)}
-        </Text>
-      }
+      right={wideAmount ? undefined : (
+        <AmountText
+          text={signedAmount}
+          size={fs(FONT_SIZES.label)}
+          color={tx.type === TRANSACTION_TYPES.income ? c.green : c.red}
+          style={styles.amount}
+        />
+      )}
       divider
       activeOpacity={0.6}
       onPress={handlePress}
@@ -95,8 +125,8 @@ export const TransactionDateHeader = memo(function TransactionDateHeader({ date 
 
   return (
     <View style={styles.dateHeaderRow}>
-      <DateIcon kind="calendar" size={13} />
-      <Text style={[styles.dateHeader, { color: c.textSecondary, fontSize: fs(13) }]}>
+      <DateIcon kind="calendar" size={ICON_SIZES.small} />
+      <Text style={[styles.dateHeader, { color: c.textSecondary, fontSize: fs(FONT_SIZES.compact) }]}>
         {formatDateHeader(date)}
       </Text>
     </View>
@@ -120,8 +150,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.lg,
   },
   dateHeader: {
     fontWeight: '600',
@@ -131,21 +161,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    gap: 4,
-    marginTop: 4,
+    gap: SPACING.xs,
+    marginTop: SPACING.xs,
   },
   recurringBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginTop: 4,
+    gap: SPACING.xs,
+    marginTop: SPACING.xs,
     maxWidth: '100%',
   },
-  dateMeta: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+  dateMeta: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, marginTop: 2 },
   rowDate: { fontWeight: '600' },
   recurringName: {
     fontWeight: '500',
     flexShrink: 1,
   },
   amount: { fontWeight: '700' },
+  amountOwnLine: { fontWeight: '700', alignSelf: 'flex-end', marginTop: SPACING.xs },
 });

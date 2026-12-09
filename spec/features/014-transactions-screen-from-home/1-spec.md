@@ -28,6 +28,7 @@
 - Horizontal row at the top, left side.
 - Shows: account icon (with background color) + account name + chevron-down icon.
 - Default account is the one selected on the HomeScreen (`activeAccount` from `AppContext`), including Total.
+- If the selected account is deleted, the filter falls back to the active account, the first regular account or Total, instead of hiding every row.
 - On tap, opens an account selection modal:
 
 **"Select an account" modal**
@@ -93,12 +94,13 @@
 
 - The header has a search icon (search-outline) toggle, same as Transactions/All-transactions management screens.
 - Pressing the icon toggles a `SearchBar` below the category section and clears any active search text.
-- Search is client-side, case-insensitive, multi-term (space-separated terms, all must match / AND).
+- Search is client-side, case- and accent-insensitive, multi-term (space-separated terms, all must match / AND). Typing is debounced by `DEBOUNCE_MS` (300 ms) so the list is not re-filtered on every keystroke; clearing the bar applies immediately.
 - A term matches a transaction if it appears (substring, any position) in any of:
   - The transaction **comment/description** (`description` field).
   - The **category display name** (current language, via `getDisplayCategoryName`).
   - The **tag names** attached to the transaction.
-  - The **account name**.
+  - The **account name**, both as stored (the English default) and as displayed in the current language (`getDisplayAccountName`).
+- A language change re-runs an active search against the new display names.
 - Search composes with all other filters (account selector, tag filter, sort) — it filters the already-filtered set. The route-applied category and period filters are applied at load time.
 - Closing the search bar restores the full filtered list.
 - When a search yields no results, the empty state shows "No results found" (multilingual) with a search icon.
@@ -155,7 +157,7 @@
 - [x] All texts change when the language is changed.
 - [x] The screen respects the active theme and text size.
 - [x] The header shows a search icon; pressing it toggles a SearchBar.
-- [x] The search matches comment/description, category display name, tag names and account name, case-insensitive.
+- [x] The search matches comment/description, category display name, tag names and account name (stored and current-language display name), case- and accent-insensitive; typing is debounced and clearing is immediate.
 - [x] Multi-term searches require all terms to match (AND).
 - [x] Search composes with the account selector and the tag filter.
 - [x] Closing the search bar clears it and restores the full filtered list.

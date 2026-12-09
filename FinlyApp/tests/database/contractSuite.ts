@@ -389,7 +389,7 @@ export function runContractSuite(
         const updated = await backend.transaction.getById(created.id);
         expect(updated?.amount).toBe(1100);
         expect(updated?.description).toBe('salary+bonus');
-        expect(updated?.updated_at).toBeTruthy();
+        expect(updated?.updated_at).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}$/);
       });
 
       it('lists filtered by account, category, type, dates and category ids', async () => {

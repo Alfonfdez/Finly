@@ -4,9 +4,11 @@ import type { StyleProp, TextStyle, TextInputProps, ViewStyle } from 'react-nati
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import type { IconName } from '../../constants/types';
+import { ICONS } from '../../constants/icons';
 import FormSectionHeader from './FormSectionHeader';
 import CharCounter from './CharCounter';
 import { formStyles } from './formStyles';
+import { FONT_SIZES } from '../../constants/fontSizes';
 
 interface Props extends TextInputProps {
   label?: string;
@@ -55,7 +57,7 @@ export default function LabeledTextField({
           backgroundColor: c.surface,
           color: c.text,
           borderColor: error && touched ? c.red : c.border,
-          fontSize: fs(14),
+          fontSize: fs(FONT_SIZES.body),
         },
         multiline && formStyles.textArea,
         inputStyle,
@@ -91,7 +93,7 @@ export default function LabeledTextField({
       {label != null && (
         <FormSectionHeader
           title={label}
-          icon={labelIcon ?? 'text-outline'}
+          icon={labelIcon ?? ICONS.text}
           style={labelStyle}
           right={headerCounter
             ? <CharCounter value={String(value ?? '').length} maxLength={maxLength} />

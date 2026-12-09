@@ -32,12 +32,13 @@ const account1: Account = { id: 1, user_id: 1, name: 'Wallet', is_total: 0 } as 
 const category1: Category = { id: 1, user_id: 1, name: 'Food', type: 'expense' } as Category;
 
 function navigationMock() {
-  return { navigate: vi.fn() } as unknown as NavigationProp<'Transactions'>;
+  const navigate = vi.fn();
+  return { navigation: { navigate } as unknown as NavigationProp<'Transactions'>, navigate };
 }
 
 async function setup(overrides: Partial<Parameters<typeof useTransactionListScreen>[0]> = {}) {
   const transactions = [tx(1, {}), tx(2, { id: 2 })];
-  const navigation = navigationMock();
+  const { navigation, navigate } = navigationMock();
   const loadTransactions = vi.fn(async () => transactions);
   const setTransactions = vi.fn();
   const deleteFn = vi.fn(async () => undefined);
@@ -64,7 +65,7 @@ async function setup(overrides: Partial<Parameters<typeof useTransactionListScre
   };
   const { result } = await renderHook(() => useTransactionListScreen(options));
   await act(async () => {});
-  return { result, navigation, loadTransactions, setTransactions, deleteFn, onAfterDelete, options };
+  return { result, navigation, navigate, loadTransactions, setTransactions, deleteFn, onAfterDelete, options };
 }
 
 describe('useTransactionListScreen', () => {
@@ -102,17 +103,17 @@ describe('useTransactionListScreen', () => {
   });
 
   it('handleTransactionPress navigates to details when not in select mode', async () => {
-    const { result, navigation } = await setup();
+    const { result, navigate } = await setup();
     await act(() => result.current.handleTransactionPress(5));
-    expect(navigation.navigate).toHaveBeenCalledWith('TransactionDetails', { transactionId: 5 });
+    expect(navigate).toHaveBeenCalledWith('TransactionDetails', { transactionId: 5 });
   });
 
   it('handleTransactionPress toggles selection instead of navigating in select mode', async () => {
     const toggleItem = vi.fn();
-    const { result, navigation } = await setup({ selectMode: true, toggleItem });
+    const { result, navigate } = await setup({ selectMode: true, toggleItem });
     await act(() => result.current.handleTransactionPress(7));
     expect(toggleItem).toHaveBeenCalledWith(7);
-    expect(navigation.navigate).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('keyExtractor returns the stringified transaction id', async () => {

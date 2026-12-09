@@ -1,0 +1,11 @@
+appId: com.finly.app
+---
+# Imports the legacy 2.1.0 fixture (53 transactions, schema 3) so the run
+# exercises the schema 3 -> 5 upgrade on a real device.
+# Precondition: adb push FinlyApp/scripts/upgrade/fixture-2.1.0.json /sdcard/Download/
+# Leaves the app on the Data screen with the fixture's settings applied
+# (language es, balances hidden) - pair with `fixture-english.yaml`.
+- runFlow:
+    file: "import-backup.yaml"
+    env:
+      BACKUP_FILE: "fixture-2.1.0.json"

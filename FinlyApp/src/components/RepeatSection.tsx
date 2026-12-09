@@ -9,13 +9,17 @@ import { formatDateLong } from '../utils/formatters';
 import { buildRecurrenceSchedule, lastDayAnchorUseful, ruleEditCursorFrom, todayDateOnly, type RecurrenceSchedule } from '../utils/recurrence';
 import { recurrenceFrequencyLabels } from '../utils/recurrenceSummary';
 import { recurrenceInfoLines } from '../utils/recurrenceInfo';
+import { ariaPressed, ariaStateFrom } from '../utils/accessibility';
 import { CARD_BORDER_RADIUS, BUTTON_BORDER_RADIUS, CONTROL_BORDER_RADIUS, DISABLED_CONTROL_OPACITY, PILL_RADIUS, recurringCardColors, recurringCardErrorColors } from './componentStyles';
 import { TEST_IDS } from '../constants/testIds';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import ClearButton from './ClearButton';
 import CheckboxRow from './settings/CheckboxRow';
 import RecurrenceInfo from './RecurrenceInfo';
 import CharCounter from './form/CharCounter';
 import FormSectionHeader from './form/FormSectionHeader';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   frequency: RecurrenceFrequency;
@@ -135,7 +139,7 @@ export default function RepeatSection({
       style={styles.container}
       onLayout={onSectionLayout ? (e) => onSectionLayout(e.nativeEvent.layout.y) : undefined}
     >
-      <FormSectionHeader title={labels.recurring_chip} icon="repeat-outline" />
+      <FormSectionHeader title={labels.recurring_chip} icon={ICONS.repeat} />
 
       <View
         testID={TEST_IDS.repeatOptions}
@@ -145,7 +149,7 @@ export default function RepeatSection({
         ]}
       >
         <View style={styles.nameLabelRow}>
-          <Text style={[styles.firstLabel, { color: c.textSecondary, fontSize: fs(12) }]}>
+          <Text style={[styles.firstLabel, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
             {labels.repeat_name}
           </Text>
           <CharCounter value={name.length} maxLength={REPEAT_NAME_MAX_LENGTH} />
@@ -154,7 +158,7 @@ export default function RepeatSection({
           testID={TEST_IDS.repeatName}
           style={[
             styles.nameInput,
-            { backgroundColor: c.background, borderColor: nameError ? c.red : c.border, color: c.text, fontSize: fs(14) },
+            { backgroundColor: c.background, borderColor: nameError ? c.red : c.border, color: c.text, fontSize: fs(FONT_SIZES.body) },
           ]}
           placeholder={namePlaceholder ?? labels.repeat_name_placeholder_expense}
           placeholderTextColor={c.textSecondary}
@@ -167,7 +171,7 @@ export default function RepeatSection({
           maxLength={Math.max(REPEAT_NAME_MAX_LENGTH, name.length)}
           accessibilityLabel={labels.repeat_name}
         />
-        <Text style={[styles.label, { color: c.textSecondary, fontSize: fs(12) }]}>
+        <Text style={[styles.label, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
           {labels.repeat_frequency}
         </Text>
         <View style={styles.chips}>
@@ -186,8 +190,9 @@ export default function RepeatSection({
                 onPress={() => onChangeFrequency(value)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
+                {...ariaPressed(active)}
               >
-                <Text style={[styles.chipText, { color: active ? c.background : c.text, fontSize: fs(13) }]}>
+                <Text style={[styles.chipText, { color: active ? c.background : c.text, fontSize: fs(FONT_SIZES.compact) }]}>
                   {frequencyLabels[value]}
                 </Text>
               </TouchableOpacity>
@@ -196,7 +201,7 @@ export default function RepeatSection({
         </View>
 
         <View style={styles.intervalRow}>
-          <Text style={[styles.label, { color: c.textSecondary, fontSize: fs(12) }]}>
+          <Text style={[styles.label, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
             {labels.repeat_interval}
           </Text>
           <View style={styles.stepper}>
@@ -207,10 +212,11 @@ export default function RepeatSection({
               accessibilityRole="button"
               accessibilityLabel={labels.a11y_decrease}
               accessibilityState={{ disabled: interval <= REPEAT_MIN_INTERVAL }}
+              {...ariaStateFrom({ disabled: interval <= REPEAT_MIN_INTERVAL })}
             >
-              <Ionicons name="remove" size={18} color={c.text} accessible={false} />
+              <Ionicons name={ICONS.remove} size={ICON_SIZES.action} color={c.text} accessible={false} />
             </TouchableOpacity>
-            <Text style={[styles.stepperValue, { color: c.text, fontSize: fs(15) }]}>{interval}</Text>
+            <Text style={[styles.stepperValue, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>{interval}</Text>
             <TouchableOpacity
               style={[styles.stepperButton, { borderColor: c.border, opacity: interval >= REPEAT_MAX_INTERVAL ? DISABLED_CONTROL_OPACITY : 1 }]}
               onPress={() => onChangeInterval(Math.min(REPEAT_MAX_INTERVAL, interval + 1))}
@@ -218,8 +224,9 @@ export default function RepeatSection({
               accessibilityRole="button"
               accessibilityLabel={labels.a11y_increase}
               accessibilityState={{ disabled: interval >= REPEAT_MAX_INTERVAL }}
+              {...ariaStateFrom({ disabled: interval >= REPEAT_MAX_INTERVAL })}
             >
-              <Ionicons name="add" size={18} color={c.text} accessible={false} />
+              <Ionicons name={ICONS.add} size={ICON_SIZES.action} color={c.text} accessible={false} />
             </TouchableOpacity>
           </View>
         </View>
@@ -236,7 +243,7 @@ export default function RepeatSection({
           </View>
         )}
 
-        <Text style={[styles.label, { color: c.textSecondary, fontSize: fs(12), marginTop: 12 }]}>
+        <Text style={[styles.label, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small), marginTop: SPACING.md }]}>
           {labels.repeat_end_date}
         </Text>
         <View style={styles.endRow}>
@@ -248,19 +255,19 @@ export default function RepeatSection({
             accessibilityLabel={labels.repeat_end_date}
           >
             <Text
-              style={[styles.endText, { color: endDate ? c.text : c.textSecondary, fontSize: fs(14) }]}
+              style={[styles.endText, { color: endDate ? c.text : c.textSecondary, fontSize: fs(FONT_SIZES.body) }]}
               numberOfLines={1}
             >
               {endDate ? formatDateLong(endDate, config.language) : labels.repeat_no_end}
             </Text>
-            <Ionicons name="calendar-outline" size={20} color={c.primary} />
+            <Ionicons name={ICONS.calendar} size={ICON_SIZES.control} color={c.primary} />
           </TouchableOpacity>
           <ClearButton visible={!!endDate} onPress={onClearEndDate} accessibilityLabel={labels.repeat_no_end} />
         </View>
 
         {showScope && (
           <View style={styles.scopeBlock}>
-            <Text style={[styles.label, { color: c.textSecondary, fontSize: fs(12) }]}>
+            <Text style={[styles.label, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
               {labels.recurring_scope_title}
             </Text>
             <View style={[styles.segmented, { backgroundColor: c.background }]}>
@@ -278,15 +285,17 @@ export default function RepeatSection({
                     disabled={disabled}
                     accessibilityRole="button"
                     accessibilityState={{ disabled, selected: active }}
+                    {...ariaPressed(active)}
+                    {...ariaStateFrom({ disabled })}
                   >
-                    <Text style={[styles.segmentText, { color: active ? c.background : c.textSecondary, fontSize: fs(13), fontWeight: active ? '700' : '600' }]}>
+                    <Text style={[styles.segmentText, { color: active ? c.background : c.textSecondary, fontSize: fs(FONT_SIZES.compact), fontWeight: active ? '700' : '600' }]}>
                       {label}
                     </Text>
                   </TouchableOpacity>
                 );
               })}
             </View>
-            <Text style={[styles.scopeHint, { color: c.textSecondary, fontSize: fs(11) }]}>
+            <Text style={[styles.scopeHint, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]}>
               {labels.recurring_scope_past_hint}
             </Text>
           </View>
@@ -295,7 +304,7 @@ export default function RepeatSection({
         <RecurrenceInfo summary={info.summary} firstLine={info.firstLine} detailLines={info.detailLines} />
 
         {ruleStartMovedEarlier && (
-          <Text style={[styles.startHint, { color: c.textSecondary, fontSize: fs(11) }]}>
+          <Text style={[styles.startHint, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]}>
             {labels.repeat_start_earlier_hint}
           </Text>
         )}
@@ -322,28 +331,28 @@ const styles = StyleSheet.create({
   nameInput: {
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 10,
-    marginTop: 8,
+    marginTop: SPACING.sm,
     fontWeight: '500',
   },
   checkboxRow: {
-    marginTop: 12,
+    marginTop: SPACING.md,
   },
   scopeBlock: {
-    marginTop: 12,
+    marginTop: SPACING.md,
   },
   segmented: {
     flexDirection: 'row',
-    gap: 4,
+    gap: SPACING.xs,
     borderRadius: BUTTON_BORDER_RADIUS,
     padding: 3,
-    marginTop: 8,
+    marginTop: SPACING.sm,
   },
   segment: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: 8,
+    paddingVertical: SPACING.sm,
     borderRadius: CONTROL_BORDER_RADIUS,
   },
   segmentDisabled: {
@@ -353,40 +362,40 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   scopeHint: {
-    marginTop: 8,
+    marginTop: SPACING.sm,
     fontWeight: '500',
   },
   startHint: {
-    marginTop: 8,
+    marginTop: SPACING.sm,
     fontWeight: '500',
   },
   label: {
     fontWeight: '500',
-    marginTop: 12,
+    marginTop: SPACING.md,
   },
   chips: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
-    marginTop: 8,
+    gap: SPACING.sm,
+    marginTop: SPACING.sm,
   },
   chip: {
     borderRadius: PILL_RADIUS,
     borderWidth: 1,
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 6,
   },
   chipText: {
     fontWeight: '600',
   },
   intervalRow: {
-    marginTop: 4,
+    marginTop: SPACING.xs,
   },
   stepper: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 16,
-    marginTop: 8,
+    gap: SPACING.lg,
+    marginTop: SPACING.sm,
   },
   stepperButton: {
     width: 36,
@@ -404,17 +413,17 @@ const styles = StyleSheet.create({
   endRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    marginTop: 8,
+    gap: SPACING.md,
+    marginTop: SPACING.sm,
   },
   endField: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: SPACING.sm,
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 10,
   },
   endText: {

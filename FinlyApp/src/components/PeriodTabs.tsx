@@ -3,8 +3,11 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { PERIODS, type Period } from '../constants/types';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { ariaStateFrom } from '../utils/accessibility';
 import { t } from '../i18n';
 import { CONTROL_BORDER_RADIUS } from './componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   active: Period;
@@ -33,9 +36,10 @@ export default function PeriodTabs({ active, onChange }: Props) {
           onPress={() => onChange(p.key)}
           accessibilityRole="tab"
           accessibilityState={{ selected: active === p.key }}
+          {...ariaStateFrom({ selected: active === p.key })}
           accessibilityLabel={`${labels.a11y_period} ${p.label}`}
         >
-          <Text style={{ color: active === p.key ? c.background : c.textSecondary, fontWeight: active === p.key ? '700' : '600', fontSize: fs(13) }}>{p.label}</Text>
+          <Text style={{ color: active === p.key ? c.background : c.textSecondary, fontWeight: active === p.key ? '700' : '600', fontSize: fs(FONT_SIZES.compact) }}>{p.label}</Text>
         </TouchableOpacity>
       ))}
     </View>
@@ -46,14 +50,14 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginHorizontal: 16,
+    marginHorizontal: SPACING.lg,
     marginVertical: 6,
     gap: 6,
   },
   tab: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: 8,
+    paddingVertical: SPACING.sm,
     borderRadius: CONTROL_BORDER_RADIUS,
   },
 });

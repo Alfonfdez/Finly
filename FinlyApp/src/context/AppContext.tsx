@@ -1,15 +1,15 @@
 import { createContext, useContext, useState, useMemo, useEffect, useCallback, useRef, type ReactNode } from 'react';
-import { AppState as RNAppState } from 'react-native';
-import type { Account, Category, Transaction, Tag } from '../database/types';
-import { TRANSACTION_TYPES, UNTAGGED_ID, type FirstDay, type Period, type TransactionType, type CategoryWithTotal, DATE_MIN, DATE_MAX, USER_ID } from '../constants/types';
-import { accountRepository as accountRepo, categoryRepository as categoryRepo, transactionRepository as transactionRepo, tagRepository as tagRepo } from '../database';
+import type { Account, Category, Tag } from '../database/types';
+import { TRANSACTION_TYPES, UNTAGGED_ID, type Period, type TransactionType, type CategoryWithTotal, USER_ID } from '../constants/types';
+import { accountRepository as accountRepo, categoryRepository as categoryRepo, tagRepository as tagRepo } from '../database';
 import { materializeDueRecurring } from '../database/recurringService';
-import { isTotalAccount } from '../database/helpers';
-import { matchesTagFilter, toggleTagInArray } from '../utils/tagFilter';
-import { categoriesOfType } from '../utils/categoryUtils';
+import { toggleTagInArray } from '../utils/tagFilter';
 import { useConfig, type Config } from './ConfigContext';
-import { formatDateForDB, resolvePeriodRange, endOfDay } from '../utils/formatters';
+import { endOfDay } from '../utils/formatters';
 import { ERROR_PREFIXES, logError, showErrorAlert } from '../utils/errors';
+import { useAppFilters } from './useAppFilters';
+import { useRecurringMaterialization } from './useRecurringMaterialization';
+import { useTransactionWindow } from './useTransactionWindow';
 
 interface AppState {
   activeAccount: Account | null;
@@ -19,7 +19,6 @@ interface AppState {
   customDate: { start: Date; end: Date };
   accounts: Account[];
   categories: Category[];
-  transactions: Transaction[];
   tags: Tag[];
   loading: boolean;
   loadError: boolean;
@@ -37,13 +36,14 @@ interface AppContextType extends AppState {
   changePeriod: (period: Period) => void;
   setSelectedDate: (date: Date) => void;
   setCustomDate: (dates: { start: Date; end: Date }) => void;
-  filteredTransactions: Transaction[];
   activeCategories: CategoryWithTotal[];
   accountsWithBalance: (Account & { balance: number })[];
   totalIncome: number;
   totalExpenses: number;
   totalIncomeAll: number;
   totalExpensesAll: number;
+  /** Bumped by `refresh()` after a write; consumers with independent queries re-run on it. */
+  transactionsVersion: number;
   refresh: () => void;
   retryInitialLoad: () => Promise<void>;
   refreshAccounts: () => Promise<void>;
@@ -55,7 +55,6 @@ interface AppContextType extends AppState {
   activeTagIds: number[];
   toggleTagId: (id: number) => void;
   clearTagFilter: () => void;
-  tagsByTransaction: Map<number, number[]>;
 }
 
 const AppContext = createContext<AppContextType | null>(null);
@@ -67,35 +66,6 @@ function defaultCustomDate(): { start: Date; end: Date } {
   return { start: new Date(now.getFullYear(), 0, 1), end: endOfDay(now) };
 }
 
-async function fetchTransactionsAndTags(
-  account: Account,
-  period: Period,
-  date: Date,
-  customDateRange: { start: Date; end: Date },
-  firstDay: FirstDay,
-): Promise<{ data: Transaction[]; tagMap: Map<number, number[]> }> {
-  const dates = resolvePeriodRange(period, date, customDateRange, firstDay);
-  const isTotal = isTotalAccount(account);
-  const data = await transactionRepo.list({
-    account_id: isTotal ? undefined : account.id,
-    start_date: formatDateForDB(dates.start),
-    end_date: formatDateForDB(dates.end),
-  });
-
-  const txnIds = data.map(t => t.id);
-  const tagLinks = await transactionRepo.getTagsByTransactionIds(txnIds);
-  const tagMap = new Map<number, number[]>();
-  for (const t of data) {
-    tagMap.set(t.id, []);
-  }
-  for (const link of tagLinks) {
-    const existing = tagMap.get(link.transaction_id) ?? [];
-    existing.push(link.tag_id);
-    tagMap.set(link.transaction_id, existing);
-  }
-  return { data, tagMap };
-}
-
 export function AppProvider({ children }: { children: ReactNode }) {
   const { config: appConfig, loading: configLoading } = useConfig();
   const [activeAccount, setActiveAccount] = useState<Account | null>(null);
@@ -105,12 +75,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [customDate, setCustomDateState] = useState<{ start: Date; end: Date }>(defaultCustomDate);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [tags, setTags] = useState<Tag[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [activeTagIds, setActiveTagIds] = useState<number[]>([]);
-  const [tagsByTransaction, setTagsByTransaction] = useState<Map<number, number[]>>(new Map());
   const [transactionsVersion, setTransactionsVersion] = useState(0);
   const [dataRefreshing, setDataRefreshing] = useState(false);
 
@@ -208,137 +176,30 @@ export function AppProvider({ children }: { children: ReactNode }) {
     applyHomeDefaults(accounts, configRef.current, { preservePeriod: true });
   }, [accounts, applyHomeDefaults]);
 
-  useEffect(() => {
-    if (!activeAccount) return;
-    const account = activeAccount;
-    let active = true;
-    async function refreshAll() {
-      try {
-        const isTotal = isTotalAccount(account);
-        const accountId = isTotal ? null : account.id;
-        const nonTotal = accounts.filter(a => !isTotalAccount(a));
-
-        const [{ data, tagMap }, [income, expenses], balancesResult] = await Promise.all([
-          fetchTransactionsAndTags(account, activePeriod, selectedDate, customDate, appConfig.firstDayOfWeek),
-          Promise.all([
-            transactionRepo.totalByPeriod(accountId, TRANSACTION_TYPES.income, DATE_MIN, DATE_MAX),
-            transactionRepo.totalByPeriod(accountId, TRANSACTION_TYPES.expense, DATE_MIN, DATE_MAX),
-          ]),
-          accountRepo.getBalances(),
-        ]);
-        if (!active) return;
-
-        setTransactions(data);
-        setTagsByTransaction(tagMap);
-        setTotalIncomeAll(income);
-        setTotalExpensesAll(expenses);
-
-        const balanceById = new Map(balancesResult.map(b => [b.account_id, b.balance]));
-        const totalBalance = nonTotal.reduce((sum, a) => sum + (balanceById.get(a.id) ?? 0), 0);
-        setAccountsWithBalance(
-          accounts.map((a) =>
-            isTotalAccount(a)
-              ? { ...a, balance: totalBalance }
-              : { ...a, balance: balanceById.get(a.id) ?? 0 },
-          ),
-        );
-      } catch (error) {
-        logError(ERROR_PREFIXES.dataRefresh, error);
-        if (active) showErrorAlert();
-      }
-    }
-    refreshAll();
-    return () => { active = false; };
-  }, [activeAccount, activePeriod, selectedDate, customDate, accounts, transactionsVersion, appConfig.firstDayOfWeek]);
-  const filteredTransactions = useMemo(
-    () => {
-      let result = transactions.filter(t => {
-        if (activeType && t.type !== activeType) return false;
-        return true;
-      });
-      if (activeTagIds.length > 0) {
-        result = result.filter(t => matchesTagFilter(activeTagIds, tagsByTransaction.get(t.id) ?? []));
-      }
-      return result;
-    },
-    [transactions, activeType, activeTagIds, tagsByTransaction],
-  );
-
-  const totalIncome = useMemo(
-    () => filteredTransactions
-      .filter(t => t.type === TRANSACTION_TYPES.income)
-      .reduce((sum, t) => sum + t.amount, 0),
-    [filteredTransactions],
-  );
-
-  const totalExpenses = useMemo(
-    () => filteredTransactions
-      .filter(t => t.type === TRANSACTION_TYPES.expense)
-      .reduce((sum, t) => sum + t.amount, 0),
-    [filteredTransactions],
-  );
-
-  const [totalIncomeAll, setTotalIncomeAll] = useState(0);
-  const [totalExpensesAll, setTotalExpensesAll] = useState(0);
-
-  const [accountsWithBalance, setAccountsWithBalance] = useState<(Account & { balance: number })[]>([]);
-
-  const activeCategories = useMemo(() => {
-    const categoriesByType = categoriesOfType(categories, activeType);
-    const totalByType = filteredTransactions.reduce((sum, t) => sum + t.amount, 0);
-    const categoryTotals: Record<number, number> = {};
-    for (const t of filteredTransactions) {
-      categoryTotals[t.category_id] = (categoryTotals[t.category_id] ?? 0) + t.amount;
-    }
-    return categoriesByType
-      .filter(cat => categoryTotals[cat.id] > 0)
-      .map(cat => ({
-        id: cat.id,
-        name: cat.name,
-        icon: cat.icon,
-        color: cat.color,
-        type: cat.type,
-        total: categoryTotals[cat.id],
-        percentage: totalByType > 0 ? (categoryTotals[cat.id] / totalByType) * 100 : 0,
-      }));
-  }, [categories, activeType, filteredTransactions]);
-
   const refresh = useCallback(() => {
     setTransactionsVersion(v => v + 1);
   }, []);
 
-  // Materialize recurring occurrences when the app returns to the foreground.
-  useEffect(() => {
-    const subscription = RNAppState.addEventListener('change', state => {
-      if (state !== 'active') return;
-      materializeDueRecurring()
-        .then(() => setTransactionsVersion(v => v + 1))
-        .catch(error => logError(ERROR_PREFIXES.recurringMaterialize, error));
-    });
-    return () => subscription.remove();
-  }, []);
+  const {
+    categoryTotals, totalIncomeAll, totalExpensesAll, accountsWithBalance, clear: clearTransactionWindow,
+  } = useTransactionWindow({
+    activeAccount,
+    accounts,
+    activePeriod,
+    selectedDate,
+    customDate,
+    firstDayOfWeek: appConfig.firstDayOfWeek,
+    activeTagIds,
+    version: transactionsVersion,
+  });
 
-  // Materialize recurring occurrences when the app stays open across midnight.
-  useEffect(() => {
-    let active = true;
-    let timer: ReturnType<typeof setTimeout>;
-    const schedule = () => {
-      if (!active) return;
-      const now = new Date();
-      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1, 0);
-      timer = setTimeout(() => {
-        materializeDueRecurring()
-          .then(() => setTransactionsVersion(v => v + 1))
-          .catch(error => logError(ERROR_PREFIXES.recurringMaterialize, error))
-          .finally(() => { if (active) schedule(); });
-      }, nextMidnight.getTime() - now.getTime());
-    };
-    schedule();
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, []);
+  const { totalIncome, totalExpenses, activeCategories } = useAppFilters({
+    categoryTotals,
+    activeType,
+    categories,
+  });
+
+  useRecurringMaterialization(refresh);
 
   const refreshCategories = useCallback(async () => {
     try {
@@ -400,7 +261,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setTags(tagsData);
       applyHomeDefaults(accountsData);
       setActiveTagIds([]);
-      setTagsByTransaction(new Map());
+      clearTransactionWindow();
       setSelectedDate(new Date());
       setCustomDateState(defaultCustomDate());
       setTransactionsVersion(v => v + 1);
@@ -410,7 +271,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (notifyOnError) showErrorAlert();
       return false;
     }
-  }, [applyHomeDefaults]);
+  }, [applyHomeDefaults, clearTransactionWindow]);
 
   const toggleTagId = useCallback((id: number) => {
     setActiveTagIds(prev => toggleTagInArray(prev, id));
@@ -428,7 +289,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     customDate,
     accounts,
     categories,
-    transactions,
     tags,
     loading,
     loadError,
@@ -437,13 +297,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     changePeriod: setActivePeriod,
     setSelectedDate,
     setCustomDate: setCustomDateState,
-    filteredTransactions,
     activeCategories,
     accountsWithBalance,
     totalIncome,
     totalExpenses,
     totalIncomeAll,
     totalExpensesAll,
+    transactionsVersion,
     refresh,
     retryInitialLoad: loadInitialData,
     refreshAccounts,
@@ -455,16 +315,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     activeTagIds,
     toggleTagId,
     clearTagFilter,
-    tagsByTransaction,
     categoriesById,
   }), [
     activeAccount, activeType, activePeriod, selectedDate, customDate,
-    accounts, categories, transactions, tags, loading, dataRefreshing, categoriesById,
+    accounts, categories, tags, loading, dataRefreshing, categoriesById,
     loadError,
-    filteredTransactions, activeCategories, accountsWithBalance,
+    activeCategories, accountsWithBalance,
     totalIncome, totalExpenses, totalIncomeAll, totalExpensesAll,
+    transactionsVersion,
     refresh, loadInitialData, refreshAccounts, refreshCategories, refreshTags, resetAll,
-    activeTagIds, toggleTagId, clearTagFilter, tagsByTransaction,
+    activeTagIds, toggleTagId, clearTagFilter,
   ]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

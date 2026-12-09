@@ -1,8 +1,11 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { ariaStateFrom } from '../utils/accessibility';
 import { TRANSACTION_TYPES, type TransactionType } from '../constants/types';
 import { CARD_BORDER_RADIUS, BUTTON_BORDER_RADIUS } from './componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface TypeTab {
   key: TransactionType;
@@ -47,12 +50,13 @@ export default function TabBar<T extends string>({ tabs, active, onChange }: Pro
           onPress={() => onChange(tab.key)}
           accessibilityRole="tab"
           accessibilityState={{ selected: active === tab.key }}
+          {...ariaStateFrom({ selected: active === tab.key })}
           accessibilityLabel={tab.accessibilityLabel}
         >
           <Text
             style={[
               styles.text,
-              { color: active === tab.key ? c.text : c.textSecondary, fontSize: fs(15) },
+              { color: active === tab.key ? c.text : c.textSecondary, fontSize: fs(FONT_SIZES.label) },
             ]}
           >
             {tab.label}
@@ -67,9 +71,9 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     borderRadius: CARD_BORDER_RADIUS,
-    padding: 4,
-    marginHorizontal: 16,
-    marginVertical: 8,
+    padding: SPACING.xs,
+    marginHorizontal: SPACING.lg,
+    marginVertical: SPACING.sm,
   },
   tab: {
     flex: 1,

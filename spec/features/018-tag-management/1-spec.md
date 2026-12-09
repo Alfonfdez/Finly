@@ -37,7 +37,7 @@
 - Header with hamburger menu + "Tags" title (multilingual).
 - Header search toggle (magnifying glass icon) that shows/hides a `SearchBar` below the header.
 - Search placeholder "Search tags" (multilingual, new `tags_search` key); "x" button closes the search and restores the full list.
-- Search filters the list client-side by characters contained in the tag name (case-insensitive).
+- Search filters the list client-side by characters contained in the tag name (case- and accent-insensitive).
 - When a search returns no results, empty state with search icon + "No results found" (reuse `filter_no_results`).
 - FlatList of all tags ordered by creation date (oldest first).
 - Each row: tag name, a "Used in N transactions" line (`tags_used_in`) and a "Created <date>" line (`tags_created_on`), plus a chevron right.
@@ -108,7 +108,7 @@
 - [x] At the 100-tag maximum, the "+" FAB is hidden and "Maximum of 100 tags reached" is shown in its place.
 - [x] The screen shows a counter above the list with the current number of tags out of the maximum (e.g. "12 of 100 tags"), hidden during selection mode.
 - [x] The header search button shows/hides a "Search tags" bar.
-- [x] Typing filters the tag list by name (case-insensitive substring).
+- [x] Typing filters the tag list by name (case- and accent-insensitive substring).
 - [x] Closing the search restores the full list.
 - [x] A search with no matches shows "No results found".
 - [x] If there are no tags, an empty state is shown.

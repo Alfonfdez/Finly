@@ -17,20 +17,16 @@ appId: com.finly.app
 - assertVisible: "Add transaction"
 - scrollUntilVisible:
     element:
-      text: "Photo"
+      text: "Photos"
     direction: DOWN
-- assertVisible: "Photo"
+- assertVisible: "Photos"
 
-# 023 c5/c3/c4: "+" button opens source modal with both options
-# index 1 = the "+" add button (index 0 is the section title, same label)
-- tapOn:
-    text: "Photo"
-    index: 1
-- assertVisible: "Add photo"
+# 023 c5/c3/c4: the add card opens the source modal with both options
+- tapOn: "Add photo"
 - assertVisible: "Take photo"
 - assertVisible: "Add from gallery"
 - tapOn: "Cancel"
-- assertNotVisible: "Add photo"
+- assertNotVisible: "Take photo"
 
 # --- Back to Home ---
 - back
@@ -50,7 +46,7 @@ appId: com.finly.app
 - back
 - tapOn: "Add expense or income"
 - assertVisible: "Add transaction"
-- assertNotVisible: "Photo"
+- assertNotVisible: "Photos"
 
 # --- Re-enable for further tests ---
 - back

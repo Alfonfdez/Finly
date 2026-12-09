@@ -10,6 +10,14 @@ describe('searchTerms', () => {
     expect(searchTerms('  coffee  ')).toEqual(['coffee']);
   });
 
+  it('strips accents from every term', () => {
+    expect(searchTerms('Café Alimentación Campaña')).toEqual(['cafe', 'alimentacion', 'campana']);
+  });
+
+  it('folds ligatures that NFD does not decompose', () => {
+    expect(searchTerms('Straße Cœur Æsir')).toEqual(['strasse', 'coeur', 'aesir']);
+  });
+
   it('ignores empty and whitespace-only queries', () => {
     expect(searchTerms('')).toEqual([]);
     expect(searchTerms('   ')).toEqual([]);
@@ -27,6 +35,18 @@ describe('matchesAllTerms', () => {
     expect(matchesAllTerms('Ba', 'Baena')).toBe(true);
     expect(matchesAllTerms('ba', 'Baena')).toBe(true);
     expect(matchesAllTerms('BA', 'Baena')).toBe(true);
+  });
+
+  it('matches without typing the accents', () => {
+    expect(matchesAllTerms('cafe', 'Café Central')).toBe(true);
+    expect(matchesAllTerms('alimentacion', 'Alimentación')).toBe(true);
+    expect(matchesAllTerms('campana', 'Campaña')).toBe(true);
+    expect(matchesAllTerms('coeur', 'Cœur')).toBe(true);
+    expect(matchesAllTerms('strasse', 'Straße')).toBe(true);
+  });
+
+  it('matches an accented query against unaccented text', () => {
+    expect(matchesAllTerms('CAFÉ', 'cafe central')).toBe(true);
   });
 
   it('matches substrings at any position', () => {

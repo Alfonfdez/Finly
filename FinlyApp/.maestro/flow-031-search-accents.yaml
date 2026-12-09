@@ -1,0 +1,64 @@
+appId: com.finly.app
+---
+# 031 - Accent-insensitive search (2.3.0)
+# Covers: "ignore accents in every search" (normalised matching against the
+# localised names the user sees) and the debounced query on the paged list
+# (each new term reloads from the first page and an empty term restores it).
+# The fixture ships the seeded categories, which the Spanish UI renders as
+# Nomina / Alimentacion: searching without the accent must still match them.
+- runFlow:
+    file: "helpers/state-reset.yaml"
+- runFlow:
+    file: "helpers/dismiss-dev-menu.yaml"
+- runFlow:
+    file: "helpers/import-fixture.yaml"
+# Data -> Settings -> Home (the fixture keeps the Spanish UI).
+- back
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+- assertVisible: "Abrir menú"
+- runFlow:
+    when:
+      visible: "Mostrar importes"
+    commands:
+      - tapOn: "Mostrar importes"
+- tapOn: "Abrir menú"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible: "Cerrar menú"
+    commands:
+      - tapOn: "Abrir menú"
+- tapOn: "Todas las transacciones"
+- waitForAnimationToEnd
+- tapOn: "Año"
+- waitForAnimationToEnd
+- tapOn: "Buscar"
+- waitForAnimationToEnd
+- tapOn: "Buscar transacciones"
+- inputText: "nomina"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Nómina"
+    timeout: 10000
+- tapOn: "Buscar transacciones"
+- eraseText
+- inputText: "alimentacion"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Alimentación"
+    timeout: 10000
+# A term with no matches shows the empty state instead of stale rows.
+- tapOn: "Buscar transacciones"
+- eraseText
+- inputText: "zzzz"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "No se encontraron resultados"
+    timeout: 10000
+# Closing the search restores the unfiltered list.
+- tapOn: "Cerrar búsqueda"
+- waitForAnimationToEnd
+- assertNotVisible: "No se encontraron resultados"
+- assertVisible: "Todas las categorías"

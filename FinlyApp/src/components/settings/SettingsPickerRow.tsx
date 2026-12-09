@@ -6,8 +6,11 @@ import { useFontSize } from '../../hooks/useFontSize';
 import OptionPickerModal from '../OptionPickerModal';
 import type { Option } from '../SelectorInline';
 import { settingsStyles } from './settingsStyles';
-import { CONTROL_BORDER_RADIUS } from '../componentStyles';
+import { CONTROL_BORDER_RADIUS, PRESSED_OPACITY } from '../componentStyles';
 import type { IconName } from '../../constants/types';
+import { ICONS, ICON_SIZES } from '../../constants/icons';
+import { FONT_SIZES } from '../../constants/fontSizes';
+import { SPACING } from '../../constants/spacing';
 
 interface SettingsPickerRowProps<T extends string> {
   label: string;
@@ -37,18 +40,18 @@ export default function SettingsPickerRow<T extends string>({
   return (
     <>
       <View style={[settingsStyles.card, { backgroundColor: c.surface }]}>
-        <Text style={[settingsStyles.label, { color: c.text, fontSize: fs(15) }]}>{label}</Text>
+        <Text style={[settingsStyles.label, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>{label}</Text>
         <TouchableOpacity
           style={[styles.trigger, { borderColor: c.border }]}
           onPress={() => setVisible(true)}
           accessibilityRole="button"
           accessibilityLabel={`${label}: ${selectedOption?.label ?? selected}`}
-          activeOpacity={0.7}
+          activeOpacity={PRESSED_OPACITY}
         >
-          <Text style={[styles.triggerText, { color: c.text, fontSize: fs(14) }]}>
+          <Text style={[styles.triggerText, { color: c.text, fontSize: fs(FONT_SIZES.body) }]}>
             {selectedOption?.label ?? selected}
           </Text>
-          <Ionicons name="chevron-down" size={18} color={c.textSecondary} />
+          <Ionicons name={ICONS.chevronDown} size={ICON_SIZES.action} color={c.textSecondary} />
         </TouchableOpacity>
       </View>
       <OptionPickerModal
@@ -72,7 +75,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     borderWidth: 1,
     borderRadius: CONTROL_BORDER_RADIUS,
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 10,
   },
   triggerText: { fontWeight: '500' },

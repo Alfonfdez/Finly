@@ -10,6 +10,7 @@ import AccountModal from '../components/AccountModal';
 import TabBar, { typeTabs } from '../components/TabBar';
 import RecurringRow from '../components/RecurringRow';
 import EmptyState, { emptyStateProps } from '../components/EmptyState';
+import { ICONS } from '../constants/icons';
 import ListOrEmpty from '../components/ListOrEmpty';
 import SelectionActionBar from '../components/SelectionActionBar';
 import SelectAllRow from '../components/SelectAllRow';
@@ -25,7 +26,7 @@ import { useApp } from '../context/AppContext';
 import { useFocusLoad } from '../hooks/useFocusLoad';
 import { useSortPreference } from '../hooks/useSortPreference';
 import { useSelectAndSearch } from '../hooks/useSelectAndSearch';
-import { useSelectableScreen } from '../hooks/useSelectableScreen';
+import { useSelectableList } from '../hooks/useSelectableList';
 import { useSearchFilter } from '../hooks/useSearchFilter';
 import { useBulkDelete } from '../hooks/useBulkDelete';
 import { t, getDisplayCategoryName } from '../i18n';
@@ -40,6 +41,7 @@ import { recurringRepository } from '../database';
 import { setRecurringRuleActive } from '../database/recurringService';
 import { ERROR_PREFIXES, runWithErrorAlert } from '../utils/errors';
 import type { RecurringRule } from '../database/types';
+import { SPACING } from '../constants/spacing';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Recurring'>;
 
@@ -109,26 +111,13 @@ export default function RecurringScreen() {
     onChange: next => updateConfig({ recurringSortBy: next.by, recurringSortDirection: next.direction }),
   });
 
-  const select = useSelectAndSearch({ hasItems: rules.length > 0 });
+  const select = useSelectAndSearch<number>();
   const {
     searchActive, searchText, setSearchText,
     selectMode, selectedIds,
-    toggleItem, reconcileSelection, exitSelectMode,
-    toggleSelectMode, toggleSearch, closeSearch,
+    toggleItem, exitSelectMode,
+    closeSearch,
   } = select;
-
-  useSelectableScreen({
-    navigation,
-    showHeader: !loading && rules.length > 0,
-    selectMode,
-    headerRight: () => (
-      <SelectSearchHeader
-        selectMode={selectMode}
-        onToggleSelect={toggleSelectMode}
-        onToggleSearch={toggleSearch}
-      />
-    ),
-  });
 
   const frequencyLabels = recurrenceFrequencyLabels(labels);
 
@@ -154,10 +143,12 @@ export default function RecurringScreen() {
 
   const visibleIds = useMemo(() => filteredRules.map((rule) => rule.id), [filteredRules]);
 
-  useEffect(() => {
-    if (loading) return;
-    reconcileSelection(visibleIds);
-  }, [visibleIds, loading, reconcileSelection]);
+  useSelectableList({
+    navigation, select, visibleIds,
+    showHeader: !loading && rules.length > 0,
+    ready: !loading,
+    headerRight: () => <SelectSearchHeader select={select} />,
+  });
 
   const sortedRules = useMemo(
     () => sortRecurringRules(filteredRules, sortBy, sortDirection),
@@ -286,7 +277,7 @@ export default function RecurringScreen() {
 
       <ListOrEmpty
         empty={sortedRules.length === 0}
-        emptyState={<EmptyState {...emptyStateProps(searchActive, 'repeat-outline', labels.recurring_empty)} />}
+        emptyState={<EmptyState {...emptyStateProps(searchActive, ICONS.repeat, labels.recurring_empty)} />}
       >
         <FlatList
           testID={TEST_IDS.recurringList}
@@ -335,16 +326,16 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 16,
+    gap: SPACING.lg,
   },
   listContent: {
     paddingBottom: 128,
   },
   controls: {
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
     borderBottomWidth: 1,
-    gap: 8,
+    gap: SPACING.sm,
   },
 });

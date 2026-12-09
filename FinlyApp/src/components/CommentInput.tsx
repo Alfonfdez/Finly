@@ -4,14 +4,17 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useDebouncedCallback } from '../hooks/useDebouncedCallback';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { t } from '../i18n';
 import { transactionRepository } from '../database';
 import { DEBOUNCE_MS, MAX_COMMENT_LENGTH, MIN_COMMENT_SUGGESTION_LENGTH } from '../constants/types';
 import CharCounter from './form/CharCounter';
 import FormSectionHeader from './form/FormSectionHeader';
-import { CONTROL_BORDER_RADIUS } from './componentStyles';
+import { CONTROL_BORDER_RADIUS, MIN_TOUCH_TARGET } from './componentStyles';
 import { isWeb } from '../utils/platform';
 import { ERROR_PREFIXES, logError, showErrorAlert } from '../utils/errors';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   comment: string;
@@ -134,23 +137,23 @@ const CommentInput = forwardRef<TextInput, Props>(({ comment, onChange, onFocus,
     <View style={styles.container}>
       <FormSectionHeader
         title={labels.add_comment}
-        icon="chatbubble-ellipses-outline"
+        icon={ICONS.comments}
         right={<CharCounter value={comment.length} maxLength={MAX_COMMENT_LENGTH} />}
       />
       {suggestions.length > 0 && (
         <View style={[styles.suggestionsPanel, { backgroundColor: c.surface, borderColor: c.border }]}>
           <View style={[styles.suggestionsHeader, { borderBottomColor: c.border }]}>
-            <Ionicons name="bulb-outline" size={14} color={c.textSecondary} accessible={false} />
-            <Text accessibilityRole="header" style={[styles.suggestionsTitle, { color: c.textSecondary, fontSize: fs(12) }]}>
+            <Ionicons name={ICONS.hint} size={ICON_SIZES.inline} color={c.textSecondary} accessible={false} />
+            <Text accessibilityRole="header" style={[styles.suggestionsTitle, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
               {labels.add_comment_suggestions}
             </Text>
-            <Text style={[styles.suggestionsHint, { color: c.textSecondary, fontSize: fs(11) }]}>
+            <Text style={[styles.suggestionsHint, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]}>
               {labels.add_comment_suggestions_hint}
             </Text>
           </View>
           {suggestions.map((item, i) => (
             <TouchableOpacity
-              key={i}
+              key={item}
               accessibilityRole="button"
               accessibilityLabel={item}
               accessibilityHint={labels.add_comment_suggestions_hint}
@@ -164,7 +167,7 @@ const CommentInput = forwardRef<TextInput, Props>(({ comment, onChange, onFocus,
               onPressOut={() => { isPressingSuggestion.current = false; }}
               onPress={() => handleSelectSuggestion(item)}
             >
-              <Text style={[styles.suggestionText, { color: c.text, fontSize: fs(13) }]} numberOfLines={1}>
+              <Text style={[styles.suggestionText, { color: c.text, fontSize: fs(FONT_SIZES.compact) }]} numberOfLines={1}>
                 {item}
               </Text>
             </TouchableOpacity>
@@ -173,7 +176,7 @@ const CommentInput = forwardRef<TextInput, Props>(({ comment, onChange, onFocus,
       )}
       <TextInput
         ref={setInputRef}
-        style={[styles.input, { backgroundColor: c.surface, color: c.text, fontSize: fs(14) }]}
+        style={[styles.input, { backgroundColor: c.surface, color: c.text, fontSize: fs(FONT_SIZES.body) }]}
         placeholder={labels.add_comment}
         placeholderTextColor={c.textSecondary}
         value={comment}
@@ -202,7 +205,7 @@ CommentInput.displayName = 'CommentInput';
 const styles = StyleSheet.create({
   container: {},
   input: {
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingTop: 10,
     borderRadius: CONTROL_BORDER_RADIUS,
     minHeight: 80,
@@ -217,8 +220,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
     borderBottomWidth: 1,
   },
   suggestionsTitle: {
@@ -229,9 +232,9 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   suggestionItem: {
-    minHeight: 44,
+    minHeight: MIN_TOUCH_TARGET,
     justifyContent: 'center',
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 10,
     borderBottomWidth: 1,
     cursor: 'pointer',

@@ -1,13 +1,8 @@
 import { useState, useCallback } from 'react';
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- T is used for caller type inference
-interface UseSelectAndSearchOptions<T extends number | string> {
-  hasItems: boolean;
-}
+export type SelectAndSearchController<T extends number | string = number> = ReturnType<typeof useSelectAndSearch<T>>;
 
-export function useSelectAndSearch<T extends number | string = number>({
-  hasItems,
-}: UseSelectAndSearchOptions<T>) {
+export function useSelectAndSearch<T extends number | string = number>() {
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [selectMode, setSelectMode] = useState(false);
@@ -73,7 +68,6 @@ export function useSelectAndSearch<T extends number | string = number>({
     selectMode,
     setSelectMode,
     selectedIds,
-    setSelectedIds,
     toggleItem,
     allSelected,
     toggleSelectAll,
@@ -82,6 +76,5 @@ export function useSelectAndSearch<T extends number | string = number>({
     toggleSelectMode,
     toggleSearch,
     closeSearch,
-    hasItems,
   };
 }

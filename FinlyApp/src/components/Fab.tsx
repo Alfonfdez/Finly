@@ -2,6 +2,7 @@ import { StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { BLACK } from '../constants/themes';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { isWeb } from '../utils/platform';
 
 interface Props {
@@ -18,7 +19,7 @@ export default function Fab({ onPress, accessibilityLabel }: Props) {
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
     >
-      <Ionicons name="add" size={28} color={c.background} />
+      <Ionicons name={ICONS.add} size={ICON_SIZES.fab} color={c.background} />
     </TouchableOpacity>
   );
 }

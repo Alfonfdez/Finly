@@ -247,10 +247,15 @@ describe('DB drift', () => {
     }
   });
 
-  it('migrates to user_version 4 and seeds the expected rows', async () => {
+  it('migrates to user_version 5 and seeds the expected rows', async () => {
     const db = await freshDb();
     const version = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
-    expect(version?.user_version).toBe(4);
+    expect(version?.user_version).toBe(5);
+
+    const dateIndex = await db.getFirstAsync<{ n: number }>(
+      'SELECT COUNT(*) AS n FROM sqlite_master WHERE type = \'index\' AND name = \'idx_transactions_date\'',
+    );
+    expect(dateIndex?.n).toBe(1);
 
     expect(await countRows(db, 'users')).toBe(1);
     expect(await countRows(db, 'accounts')).toBe(2);
@@ -268,7 +273,7 @@ describe('DB drift', () => {
   it('initDatabase is idempotent across calls', async () => {
     const db = await freshDb();
     const { initDatabase } = await import('../../src/database/database');
-    await initDatabase(); // user_version already 4: migrate returns early, no re-seed
+    await initDatabase(); // user_version already 5: migrate returns early, no re-seed
     expect(await countRows(db, 'users')).toBe(1);
     expect(await countRows(db, 'accounts')).toBe(2);
     expect(await countRows(db, 'categories')).toBe(31);

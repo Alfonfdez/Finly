@@ -6,6 +6,9 @@ import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { settingsStyles } from './settingsStyles';
 import type { IconName } from '../../constants/types';
+import { ICONS, ICON_SIZES } from '../../constants/icons';
+import { FONT_SIZES } from '../../constants/fontSizes';
+import { SPACING } from '../../constants/spacing';
 
 interface Props {
   label: string;
@@ -37,16 +40,17 @@ export default function SettingsRow({
       style={[settingsStyles.card, styles.row, { backgroundColor: c.surface }, style]}
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={description ? `${label}. ${description}` : label}
     >
-      {icon && <Ionicons name={icon} size={22} color={iconColor ?? c.primary} />}
+      {icon && <Ionicons name={icon} size={ICON_SIZES.header} color={iconColor ?? c.primary} />}
       <View style={styles.text}>
-        <Text style={[styles.label, { color: labelColor ?? c.text, fontSize: fs(15) }]}>{label}</Text>
+        <Text style={[styles.label, { color: labelColor ?? c.text, fontSize: fs(FONT_SIZES.label) }]}>{label}</Text>
         {description ? (
-          <Text style={[styles.description, { color: c.textSecondary, fontSize: fs(12) }]}>{description}</Text>
+          <Text style={[styles.description, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>{description}</Text>
         ) : null}
       </View>
       {right}
-      {showChevron && <Ionicons name="chevron-forward-outline" size={20} color={c.textSecondary} />}
+      {showChevron && <Ionicons name={ICONS.chevronForwardOutline} size={ICON_SIZES.control} color={c.textSecondary} />}
     </TouchableOpacity>
   );
 }
@@ -55,8 +59,8 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
-    gap: 12,
+    marginBottom: SPACING.md,
+    gap: SPACING.md,
   },
   text: {
     flex: 1,

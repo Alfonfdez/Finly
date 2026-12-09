@@ -3,8 +3,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { BUTTON_BORDER_RADIUS } from './componentStyles';
 import ClearButton from './ClearButton';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   placeholder: string;
@@ -21,9 +24,9 @@ export default function SearchBar({ placeholder, value, onChangeText, onClose, a
 
   return (
     <View style={[styles.container, { backgroundColor: c.surface, borderColor: c.border }]}>
-      <Ionicons name="search-outline" size={20} color={c.textSecondary} style={styles.icon} />
+      <Ionicons name={ICONS.search} size={ICON_SIZES.control} color={c.textSecondary} style={styles.icon} />
       <TextInput
-        style={[styles.input, { color: c.text, fontSize: fs(15) }]}
+        style={[styles.input, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}
         placeholder={placeholder}
         placeholderTextColor={c.textSecondary}
         value={value}
@@ -42,11 +45,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 12,
-    marginBottom: 16,
+    paddingHorizontal: SPACING.md,
+    marginBottom: SPACING.lg,
   },
   icon: {
-    marginRight: 8,
+    marginRight: SPACING.sm,
   },
   input: {
     flex: 1,

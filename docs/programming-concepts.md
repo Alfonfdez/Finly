@@ -617,7 +617,7 @@ await db.getAllAsync('SELECT * FROM transactions WHERE date >= ?', startDate);
 
 ## PRAGMA user_version
 **Definition:** Integer metadata that SQLite stores in the database header to control which migrations have been executed.
-**Explanation:** Used as a schema version counter. Each migration checks if `user_version` is less than its number, runs the necessary SQL changes, and then increments the value with `PRAGMA user_version = N`. This way, the app knows at each startup which migrations are missing without needing additional control tables. In Finly, `src/database/database.ts` reads the version and applies each pending step inside one transaction; `SCHEMA_VERSION` is 4 (`001_initial` schema, `002_seed` data, `003_config` defaults, `004_recurring` recurring rules). New features append migrations instead of editing the first one, so already-installed databases are upgraded in place (feature 028 added `004_recurring` and raised the version to 4).
+**Explanation:** Used as a schema version counter. Each migration checks if `user_version` is less than its number, runs the necessary SQL changes, and then increments the value with `PRAGMA user_version = N`. This way, the app knows at each startup which migrations are missing without needing additional control tables. In Finly, `src/database/database.ts` reads the version and applies each pending step inside one transaction; `SCHEMA_VERSION` is 5 (`001_initial` schema, `002_seed` data, `003_config` defaults, `004_recurring` recurring rules, `005_transaction_date_index` date index). New features append migrations instead of editing the first one, so already-installed databases are upgraded in place (feature 028 added `004_recurring` and raised the version to 4; the paged lists added `005_transaction_date_index` and raised it to 5).
 **Example:**
 ```tsx
 let { user_version: v } = await db.getFirstAsync('PRAGMA user_version');
@@ -678,7 +678,7 @@ if (row.user_version < 1) {
 
 ## Additive schema migration (backward-safe)
 **Definition:** A migration that only adds new structures (tables, nullable columns, indexes) so a database created by an older app version is upgraded without rewriting or deleting existing rows.
-**Explanation:** Once an app is released, users already hold data, so a migration must never assume it can recreate the schema. Editing the very first migration (`001_initial`) only affects brand-new installs; existing databases never re-run it. The safe pattern is to append a new migration whose branch runs once for databases that are behind, and to keep the changes additive. In Finly, `004_recurring` (feature 028) adds two tables, two **nullable** `transactions` columns and an index; users on `user_version = 3` run only that new branch, so their rows are untouched.
+**Explanation:** Once an app is released, users already hold data, so a migration must never assume it can recreate the schema. Editing the very first migration (`001_initial`) only affects brand-new installs; existing databases never re-run it. The safe pattern is to append a new migration whose branch runs once for databases that are behind, and to keep the changes additive. In Finly, `004_recurring` (feature 028) adds two tables, two **nullable** `transactions` columns and an index; users on `user_version = 3` run only that new branch, so their rows are untouched. The lightest form is an index-only migration: `005_transaction_date_index` adds `idx_transactions_date` for the paged lists without touching any table or row.
 **Example:**
 ```tsx
 // migrations/004_recurring.ts — additive only
@@ -690,6 +690,12 @@ await db.execAsync(`
 if (currentVersion < 4) {
   await createRecurringSchema(database);
   await database.execAsync('PRAGMA user_version = 4');
+}
+// migrations/005_transaction_date_index.ts — index only, no data change
+await db.execAsync('CREATE INDEX IF NOT EXISTS idx_transactions_date ON transactions(date)');
+if (currentVersion < 5) {
+  await createTransactionDateIndex(database);
+  await database.execAsync('PRAGMA user_version = 5');
 }
 ```
 
@@ -1039,11 +1045,11 @@ eas build --platform android --profile preview   # cloud build, download the res
 
 ## Git tag
 **Definition:** An immutable named pointer to a specific commit, used to mark release points.
-**Explanation:** A tag (e.g. `v2.2.1`) permanently labels the exact commit that was released, so the code can be reproduced later. In Finly's git flow the tag is created on the `main` merge commit AFTER `develop` is merged, so the released code matches what ships.
+**Explanation:** A tag (e.g. `v2.3.0`) permanently labels the exact commit that was released, so the code can be reproduced later. In Finly's git flow the tag is created on the `main` merge commit AFTER `develop` is merged, so the released code matches what ships.
 **Example:**
 ```bash
-git tag -a v2.2.1 -m "Finly 2.2.1 release"
-git push origin v2.2.1
+git tag -a v2.3.0 -m "Finly 2.3.0 release"
+git push origin v2.3.0
 ```
 
 ## GitHub Release
@@ -1051,7 +1057,7 @@ git push origin v2.2.1
 **Explanation:** Releases are how open-source/project apps hand installable builds to users. You point a Release at a tag, write the notes, and attach binaries. GitHub also archives the source at that tag so the release is fully reproducible.
 **Example:**
 ```text
-Tag v2.2.1 → GitHub Release "Finly 2.2.1" → notes + attached Finly-preview-2.2.1.apk
+Tag v2.3.0 → GitHub Release "Finly 2.3.0" → notes + attached Finly-preview-2.3.0.apk
 ```
 
 ## Release notes
@@ -1059,20 +1065,20 @@ Tag v2.2.1 → GitHub Release "Finly 2.2.1" → notes + attached Finly-preview-2
 **Explanation:** Release notes summarize new features, fixes, and assets for users comparing against the previous release. They are the description field on the GitHub Release page (not a file in the repo), and are written from the roadmap/changelog highlights.
 **Example:**
 ```markdown
-## Finly 2.2.1
-- Version 2.2.1 — android.versionCode 4 (updates 2.2.0 in place)
-- Add transaction: the category picked in "Add category" is pinned to the first grid position
-- Regression tests for a pending category outside the 7 most-used ones
-- Attached: Finly-preview-2.2.1.apk (sideload)
+## Finly 2.3.0
+- Version 2.3.0 — android.versionCode 5 (updates 2.2.1 in place)
+- All transactions: paged list (50 rows per page), accent-insensitive and debounced search
+- Amount labels keep one fixed size per screen and never squeeze the row text
+- Attached: Finly-preview-2.3.0.apk (sideload)
 ```
 
 ## Semantic versioning (semver)
 **Definition:** Versioning scheme `MAJOR.MINOR.PATCH` where each bump has a meaning.
-**Explanation:** MAJOR changes break compatibility (2.0 → new major), MINOR adds features backwards-compatibly, PATCH fixes bugs. The version also maps to Android identifiers (`versionName "2.2.1"`, `versionCode 4`) — `versionCode` is the unique integer Play uses to detect upgrades, while `versionName` is what users see.
+**Explanation:** MAJOR changes break compatibility (2.0 → new major), MINOR adds features backwards-compatibly, PATCH fixes bugs. The version also maps to Android identifiers (`versionName "2.3.0"`, `versionCode 5`) — `versionCode` is the unique integer Play uses to detect upgrades, while `versionName` is what users see.
 **Example:**
 ```json
 // app.json / android/app/build.gradle
-"version": "2.2.1"      →   versionName "2.2.1", versionCode 4
+"version": "2.3.0"      →   versionName "2.3.0", versionCode 5
 ```
 
 # Databases / ORM
@@ -1100,3 +1106,111 @@ if (method === 'run') {
   return { rows: [{ lastInsertRowId: result.lastInsertRowId, changes: result.changes }] };
 }
 ```
+
+## ARIA state parity (aria-* + accessibilityState)
+**Definition:** Sending a control's selected/checked/disabled state to both React Native (via `accessibilityState`) and the web DOM (via the matching `aria-*` aliases).
+**Explanation:** `react-native-web`'s DOM props mapper forwards explicit `aria-*` props but **ignores `accessibilityState`**, so a `<TouchableOpacity accessibilityState={{ selected }}>` announced "selected" on VoiceOver/TalkBack yet reached the browser with no `aria-selected` — screen readers on web could not tell the active tab, checked switch or pressed filter. React Native 0.71+ supports the `aria-*` props on native too (it maps them back onto the accessibility state), so Finly passes both: the `accessibilityState` for RNTL role queries and older native behaviour, and the alias for the DOM. `src/utils/accessibility.ts` centralizes the mapping: `ariaStateFrom()` for `aria-selected`/`aria-checked`/`aria-disabled`/`aria-busy`/`aria-expanded`, and `ariaPressed()` for selectable `role="button"` controls (where `aria-selected` is not valid and RN does not type `aria-pressed`, so it is emitted on web only).
+**Example:**
+```tsx
+<TouchableOpacity
+  accessibilityRole="tab"
+  accessibilityState={{ selected }}
+  {...ariaStateFrom({ selected })}
+/>
+<TouchableOpacity
+  accessibilityRole="button"
+  accessibilityState={{ selected: pressed }}
+  {...ariaPressed(pressed)}
+/>
+```
+
+## Accessible role (`accessibilityRole`)
+**Definition:** The semantic kind of a control (button, tab, header, image) exposed to assistive technology, separate from its accessible name.
+**Explanation:** A label only *names* a control; without a role a screen reader announces plain text and the browser gets no `role`. `react-native-web` renders a `TouchableOpacity` as a generic element and emits `role="button"` only when `accessibilityRole` is set, so a tappable row that looks like a button is unreachable as one on web (and RNTL's `getByRole` queries cannot find it either). Finly sets the role explicitly on every interactive control; when the control also has a state, the matching `aria-*` alias is passed too (see *ARIA state parity*). Parenthetical icon glyphs are not part of the name: icon-only or icon+label controls get an explicit `accessibilityLabel` so the Ionicons text (`trash-outline`, `create-outline`) never leaks into the announcement.
+**Example:**
+```tsx
+<TouchableOpacity accessibilityRole="button" accessibilityLabel={label} onPress={onPress}>
+  <Ionicons name="trash-outline" size={18} />
+  <Text>{label}</Text>
+</TouchableOpacity>
+```
+
+## Debounced value
+**Definition:** A value that lags behind its source until the source stops changing for a given delay.
+**Explanation:** Debouncing avoids doing expensive work on every keystroke. Finly's `useDebouncedValue(value, delay, isImmediate?)` starts at the initial value (an initial search term is not delayed), applies later values after `delay`, and lets an `isImmediate` predicate bypass the wait — the transaction search uses it to clear synchronously. Both transaction lists debounce their search term by `DEBOUNCE_MS` (300 ms): `useTransactionPage` avoids re-querying the filtered set plus the tag lookup per character, and `useTransactionFilters` avoids re-filtering and re-sorting the period-bounded drill-down on every keystroke. `useDebouncedCallback` remains the tool for side effects such as duplicate-name checks.
+**Example:**
+```tsx
+const term = useDebouncedValue(rawTerm, DEBOUNCE_MS, value => value === '');
+```
+
+## Unicode normalization for search
+**Definition:** Converting both the query and the text being searched to a canonical, accent-free form before comparing them.
+**Explanation:** Case folding alone is not enough in a nine-language app: `alimentacion` would miss `Alimentación`, `cafe` would miss `Café` and `strasse` would miss `Straße`. `normalizeSearchText` lowercases the text, applies `String.prototype.normalize('NFD')` and strips the combining marks in `U+0300–U+036F`, so every accented Latin letter folds to its base; ligatures that do not decompose are mapped explicitly (`ß → ss`, `œ → oe`, `æ → ae`, `ø → o`). `searchTerms` normalizes each term and `matchesAllTerms` normalizes every haystack, so all client-side search boxes share the same behaviour without touching their call sites. The only caveat is the SQL comment autocomplete (`searchComments`, `LIKE`), which remains accent-sensitive until a normalized column is added.
+**Example:**
+```ts
+normalizeSearchText('Straße Cœur Café'); // 'strasse coeur cafe'
+matchesAllTerms('alimentacion', 'Alimentación'); // true
+```
+
+## Date-only vs timestamp text comparison
+**Definition:** Comparing dates stored as text, where a date without a time (`YYYY-MM-DD`) sorts *before* the same day with a time (`YYYY-MM-DD HH:MM:SS`).
+**Explanation:** SQLite compares TEXT values lexicographically. Finly stores `transactions.date` as `YYYY-MM-DD HH:MM:SS`, but legacy v2.1.0 rows (and pre-normalisation backups) can be date-only; `'2026-10-05' >= '2026-10-05 00:00:00'` is false, so the row disappeared from a period starting that day. `src/utils/dbDates.ts` normalizes the comparison boundaries instead of rewriting data: `dbDayStart()` keeps the date part for the start, and `dbDayEnd()` turns a date-only end into `23:59:59` (a full timestamp is untouched). The same helpers are used by the SQL conditions and the client-side filter, and the range remains sargable for `idx_transactions_date`.
+**Example:**
+```ts
+if (filters.start_date) conditions.push(gte(transactions.date, dbDayStart(filters.start_date)));
+if (filters.end_date) conditions.push(lte(transactions.date, dbDayEnd(filters.end_date)));
+```
+
+## Language subscription (`useLanguage`)
+**Definition:** Reading the configured UI language from React state so a component re-renders when the user changes it.
+**Explanation:** `t()` returns the module-level language object and does not subscribe to anything. A component that calls it once — or a navigation header option captured at mount — keeps the old strings until something else re-renders it (that is why the drawer hamburger stayed in the previous language after a switch). `useLanguage()` returns `config.language` from `ConfigContext`, and `tFor(language)` resolves that language without touching the active module language; together they follow a live switch and the first render after a restart. Screens that call `t()` directly usually re-render because they also consume the config; leaf header components must subscribe explicitly.
+**Example:**
+```tsx
+const language = useLanguage();
+return <DrawerMenuButton accessibilityLabel={tFor(language).home_open_menu} />;
+```
+
+## SQL aggregation instead of loading rows
+**Definition:** Computing totals or per-group sums in the database (`GROUP BY`) and sending only the grouped result to the client, instead of fetching every row and reducing it in JavaScript.
+**Explanation:** Home used to load every transaction of the selected period (plus its tag links) just to sum categories for the chart, so the cost grew with the period length. `transactionRepo.categoryTotals` now applies the account/date/tag conditions in SQL and groups `SUM(amount)` by type and category; `useAppFilters` only merges the grouped totals with the category metadata. The aggregate returns both types in one query, so switching Expense/Income does not query again. The tag filter uses subqueries (`IN`/`NOT EXISTS`) rather than joins, so a transaction with several tags is counted once.
+**Example:**
+```ts
+const totals = await transactionRepo.categoryTotals(accountId, start, end, tagIds);
+const expenses = totals.get(TRANSACTION_TYPES.expense) ?? new Map<number, number>();
+```
+
+## `hitSlop` is not a web touch target
+**Definition:** `hitSlop` extends a React Native touch area beyond the view's bounds on native; on web it does nothing, because react-native-web removed it and leaves hit testing to the browser.
+**Explanation:** A small icon button that reached the 44 dp target only through `hitSlop` was a 30–38 px target in the web build, which a mouse cannot aim at comfortably and which breaks the app's own `MIN_TOUCH_TARGET` rule. The calendar arrows now use a real 44 px box and negative horizontal margins (`marginHorizontal: -(44 - visualWidth) / 2`), so the element itself is the target on every platform while the visual layout (slot widths, centred date/title) stays byte-for-byte the same. Prefer this over growing the layout when a fixed slot or a narrow modal cannot absorb the extra width; keep `hitSlop` only as extra native comfort on boxes that already meet the minimum.
+**Example:**
+```ts
+// 38 px of visual layout, 44 px of real touch box.
+arrowBox: { width: 44, marginHorizontal: -3, minHeight: 44 },
+```
+
+## Icon registry (`ICONS`)
+**Definition:** A typed map from semantic UI roles (`add`, `search`, `chevronForward`, `calendar`…) to the actual icon-font glyph names, so components never spell a glyph.
+**Explanation:** `IconName` already restricts a glyph string to the Ionicons set, so the registry is not typo protection; it is the single place where a role's glyph is decided and changed. `ICONS` is an `as const satisfies Record<string, IconName>` map, so each token keeps its literal type. Glyph sizes follow the same split: `ICON_SIZES` (also in `src/constants/icons.ts`) maps a role to its pixel size (`meta`…`hero`), every value preserving the previous literal, and the guard rejects numeric `size`/`iconSize` inside icon components. User-selectable catalogs (`ACCOUNT_ICONS`, `CATEGORY_ICONS`) and the database seed keep literal values because those icons are persisted data, not UI roles. `tests/tooling/iconLiterals.test.ts` scans `src/` for glyphs in icon contexts (Ionicons blocks, `*Icon=` props, `icon:` fields, `emptyStateProps`) and fails outside the registry and the allowlisted catalog/seed files; `tests/tooling/iconSizes.test.ts` does the same for sizes. Both also require every token to be used.
+**Example:**
+```tsx
+<Ionicons name={ICONS.search} size={ICON_SIZES.header} color={c.text} />
+```
+
+## Deprecated API guard
+**Definition:** Linting with type information so a call to an API marked `@deprecated` in its TypeScript declaration fails the build, not just the editor.
+**Explanation:** `@typescript-eslint/no-deprecated` reads the JSDoc on the resolved declaration, so it catches aliases such as Vitest's `toThrowError` ("Use `toThrow` instead") and React Navigation's deprecated object-form `navigate({ name, params })`. Finly enables it for `src/**` and `tests/**` with `parserOptions.projectService`; the Node scripts stay non-type-aware. The `pointerEvents` style property replaces the deprecated JSX prop, which a `no-restricted-syntax` selector bans so it cannot creep back. A third-party type collision (react-native-svg merging the deprecated transform `x`/`y` into `Rect`) is the one scoped suppression, with a reason.
+**Example:**
+```js
+// eslint.config.mjs
+'@typescript-eslint/no-deprecated': 'error',
+```
+
+## Version counter as a refresh signal
+**Definition:** A state number bumped after a write so effects with independent queries re-run even when their own inputs did not change.
+**Explanation:** Home's chart aggregate refreshes on `transactionsVersion`, but the per-category tag breakdown is a separate query whose inputs (account, period, category/tag lists) do not change after a transaction write — so its chips went stale. `AppContext` exposes `transactionsVersion` (bumped by `refresh()`, which every write path calls) and the breakdown effect depends on it. A derived list such as `activeCategories` would also change identity on unrelated refreshes; the explicit counter only moves on real data changes.
+**Example:**
+```ts
+useEffect(() => { loadBreakdowns(); }, [period, account, transactionsVersion]);
+```
+
+

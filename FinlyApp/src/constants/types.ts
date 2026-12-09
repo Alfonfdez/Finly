@@ -44,10 +44,17 @@ export const MAX_COMMENT_LENGTH = 4096;
 export const MIN_COMMENT_SUGGESTION_LENGTH = 2;
 export const MAX_VISIBLE_TAGS = 3;
 export const MAX_SUGGESTIONS = 5;
+/** Rows fetched per "load more" page on the transaction lists. */
+export const TRANSACTION_PAGE_SIZE = 50;
 export const DECIMAL_PLACES = 2;
 
 export const MAX_AMOUNT = 999999999.99;
 export const MAX_AMOUNT_INTEGER_DIGITS = String(Math.trunc(MAX_AMOUNT)).length;
+
+/** SQLite caps host parameters (~999 on older builds): large id lists must be chunked. */
+export const MAX_SQL_PARAM_BATCH = 500;
+/** Multi-row INSERTs spend one parameter per column, so they batch lower. */
+export const MAX_SQL_INSERT_ROWS = 200;
 
 export const UNTAGGED_LABEL = 'Untagged';
 export const DELETE_ALL_CONFIRMATION = 'DELETE';

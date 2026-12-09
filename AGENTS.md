@@ -43,6 +43,21 @@ Types: `feat`, `fix`, `refactor`, `docs`, `style`, `test`, `chore`
 - Description in English, imperative mood, lowercase, no period
 - Max 50 chars for subject line
 
+### After every implementation
+- Before reporting done, inspect the work with the read-only commands `git status --short`, `git diff --stat` and `git diff --cached --stat`.
+- Then reply with exactly two copy-paste blocks:
+  1. **Branch:** the suggested branch name (`feature/NNN-description`, `fix/...`, `docs/...`, `refactor/...`, `chore/...`).
+  2. **Commit message:** Conventional Commit (subject <= 50 chars) whose body is a bullet list of the actual changes — behaviour, files, tests — never a generic summary:
+     ```
+     fix(scope): short imperative subject
+
+     - What changed and why, one bullet per real change.
+     - New/removed files and the tests that cover them.
+     ```
+- Name untracked paths the developer must `git add` (e.g. `?? FinlyApp/src/hooks/useFoo.ts`) and warn about anything already staged.
+- Use repo-relative paths (`FinlyApp/src/...`, `spec/...`), never absolute paths.
+- This applies to every implementation, not only when the developer asks for a commit message. Never run the git write commands (`commit`, `push`, `pull`, `fetch`, `checkout`, `merge`, `rebase`, `tag`).
+
 ## CHANGELOG
 Every code/asset change appends an entry to `docs/changelog.md`. **Always use the script** (never hand-edit):
 ```bash
@@ -80,6 +95,7 @@ npm run lint       # expo lint . --max-warnings 0  (src, tests, scripts, root co
 npm run lint:fix   # the same with --fix: indent, quotes, trailing commas, EOF newlines
 ```
 - Formatting is enforced by **`@stylistic/eslint-plugin`** in `FinlyApp/eslint.config.mjs` (ESM; `expo lint` accepts `.mjs`). 2-space indent, `case` indented one level, single quotes, semicolons, no trailing whitespace, final newline.
+- Deprecated APIs fail the gate: type-aware `@typescript-eslint/no-deprecated` runs on `src/**` and `tests/**` (it catches aliases such as Vitest's `toThrowError`), and the deprecated `pointerEvents` JSX prop is banned — set it in `style`.
 - The repo-root `.editorconfig` mirrors the style for editors; ESLint is the gate (CI runs `test:all`).
 - Run `npm run lint:fix` before committing style changes; never hand-fix indentation.
 
@@ -88,14 +104,16 @@ npm run lint:fix   # the same with --fix: indent, quotes, trailing commas, EOF n
 - Changes to `src/utils/` or `src/database/` logic must include or update tests (Phase A/B harnesses).
 - A feature's "verification" task is done only via the `verification-loop` skill: run `test:all`, boot `npx expo start --web`, then check the spec's acceptance criteria in a real browser (viewport 375px for mobile criteria).
 - Criteria that cannot be checked on web (e.g. camera capture) are reported as "not checkable on web", never marked done. Web photo *gallery* picking IS checkable (file picker → base64 data URI in the sql.js/IndexedDB DB); only camera capture stays native-only.
+- A CI run that fails **only** with `EnvironmentTeardownError: [vitest-worker]: Closing rpc while "onUserConsoleLog" was pending` while every test passes is the Vitest worker teardown race (guarded upstream in Vitest >= 5.1.2, which swallows it for console logs). The file it names is arbitrary: re-run the job instead of debugging that test.
+- React Native Testing Library only augments `@jest/expect`, which Vitest 5 no longer merges into its assertions; `FinlyApp/tests/types/vitest-matchers.d.ts` mirrors the RNTL matchers onto `Matchers<R, T>`. Keep it when the runner or RNTL is upgraded.
 - Spec-docs convention: a code change updates only `spec/features/<NNN>/1-spec.md` (requirement bullets) + `spec/constitution/3-roadmap.md` (entry + Status), and flips the feature's acceptance criteria `[ ]` → `[x]` after verification. Never edit `2-plan.md` or `3-tasks.md` for feature updates.
 
 ## DATABASE
-- 4 idempotent migrations in `src/database/migrations/`: `001_initial` (schema), `002_seed` (seed data), `003_config` (config defaults), `004_recurring` (recurring rules + `transactions` recurrence columns)
-- Version counter: `src/database/database.ts` runs migrations from `PRAGMA user_version` (`SCHEMA_VERSION = 4`), applying each step (schema -> seed data -> config defaults -> recurring) once inside a transaction
+- 5 idempotent migrations in `src/database/migrations/`: `001_initial` (schema), `002_seed` (seed data), `003_config` (config defaults), `004_recurring` (recurring rules + `transactions` recurrence columns), `005_transaction_date_index` (`idx_transactions_date` for the paged lists)
+- Version counter: `src/database/database.ts` runs migrations from `PRAGMA user_version` (`SCHEMA_VERSION = 5`), applying each step (schema -> seed data -> config defaults -> recurring -> date index) once inside a transaction
 - SQLite for native, sql.js (WASM) for web — one `DatabaseHandle` interface, same migrations and repositories on both platforms; web persists the database bytes to IndexedDB
 - Repositories are written with Drizzle ORM (`drizzle-orm/sqlite-proxy` over `DatabaseHandle`; schema in `src/database/drizzle/schema.ts`); no `drizzle-kit`, migrations stay on `PRAGMA user_version`
-- **One transaction queue**: every explicit SQLite transaction goes through `runExclusiveDb` (`src/database/transactionQueue.ts`, wired into both engines). One connection means only one `BEGIN` at a time — reconciliation, rule edits, config saves, delete-all, factory reset and import are serialized through it. Never nest transactions (a nested call would queue behind itself).
+- **One database queue**: every explicit SQLite transaction goes through `runExclusiveDb` and every single statement through `runStatement` (`src/database/transactionQueue.ts`, wired into both engines). One connection means only one `BEGIN` and only one prepared statement at a time — reconciliation, rule edits, config saves, delete-all, factory reset, import and every read are serialized through it, so two expo-sqlite statements can never overlap (that race surfaces as `ERR_USING_RELEASED_SHARED_OBJECT`). Never nest transactions (a nested call would queue behind itself); statements issued while a queued task holds the queue run inline.
 - **UI preferences** (theme, default accounts, hide balances, and each list's sort field/direction) live in the `config` table. `parseConfig` merges `DEFAULT_CONFIG`, so a new key needs no migration: add the Zod field, the default value and the `DB_KEY_MAP` entry (the drift tests compare all three).
 - `initDatabase` self-heals empty seeded tables (`users`/`accounts`/`categories`/`config`) with the idempotent `INSERT OR IGNORE` seeds, so an interrupted wipe repairs itself on the next launch without touching existing rows.
 - 6 repositories: account, category, tag, transaction, config, recurring
@@ -160,4 +178,7 @@ FinlyApp/
   Domain vocabularies go in `src/constants/types.ts` (`TRANSACTION_TYPES`, `RECURRENCE_SCOPES`, `RECURRING_NAME_ERRORS`, `SORT_BY`, …); a union owned by a single component is colocated with it (`HINT_TONES` in `components/form/FormHintSlot.tsx`, `PICKING_PHASE` in `calendars/PeriodPicker.tsx`).
 - **Limits are constants, never literals at the call site**: max lengths/counts live in `src/constants/types.ts` (`MAX_*`, `REPEAT_NAME_MAX_LENGTH`) and are passed down as props.
 - **Formatting is machine-enforced**: 2-space indentation (`case` one level deeper), single quotes, semicolons, trailing commas in multiline literals, a final newline and no trailing whitespace. `npm run lint:fix` applies it; `npm run lint` must report 0 errors and 0 warnings (`--max-warnings 0`).
-- Design tokens (spacing, radii, opacity, counter font size) live in `src/components/componentStyles.ts` or the component that owns them — no duplicated magic numbers.
+- Design tokens (radii, heights, opacity, modal metrics) live in `src/components/componentStyles.ts` or the component that owns them — no duplicated magic numbers.
+- **Spacing uses the 4px grid**: `SPACING` (`src/constants/spacing.ts`) covers 4/8/12/16/24/32 for `padding*`, `margin*` and `gap`; half-steps (2/6/10/14) and layout insets (44/80/112/128) stay literal. `tests/tooling/spacingTokens.test.ts` fails on raw grid values anywhere in `src/` and `App.tsx`.
+- **UI text sizes go through `FONT_SIZES`**: `src/constants/fontSizes.ts` holds the scale and every call is `fs(FONT_SIZES.body)` — no raw `fs(14)` literals. `tests/tooling/fontSizes.test.ts` fails on raw sizes, duplicate/unsorted values and unused tokens.
+- **Icon glyph sizes go through `ICON_SIZES`**: `src/constants/icons.ts` holds the role scale (`meta`…`hero`) and icon components receive `ICON_SIZES.*` — no raw `size={18}`/`iconSize={20}` literals. `tests/tooling/iconSizes.test.ts` fails on raw icon sizes, duplicate/unsorted values and unused tokens.

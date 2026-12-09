@@ -5,7 +5,10 @@ import type { AccessibilityState, StyleProp, ViewStyle } from 'react-native';
 import type { BadgeShape } from '../constants/types';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { ariaPressed, ariaStateFrom } from '../utils/accessibility';
 import IconBadge from './IconBadge';
+import { ICON_SIZES } from '../constants/icons';
+import { SPACING } from '../constants/spacing';
 
 interface HitSlopLike {
   top?: number;
@@ -38,6 +41,8 @@ interface Props {
   divider?: boolean;
   badgeGap?: number;
   style?: StyleProp<ViewStyle>;
+  /** Extra layout for the right slot (it is capped and never shrinks). */
+  rightStyle?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
   accessibilityState?: AccessibilityState;
 }
@@ -48,7 +53,7 @@ function ListItemRow({
   color,
   shape,
   badgeSize = 36,
-  badgeIconSize = 20,
+  badgeIconSize = ICON_SIZES.control,
   badgeRadius,
   badgeAlpha,
   titleSize = 14,
@@ -66,11 +71,16 @@ function ListItemRow({
   divider = false,
   badgeGap = 12,
   style,
+  rightStyle,
   accessibilityLabel,
   accessibilityState,
 }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
+  const ariaProps = {
+    ...ariaStateFrom(accessibilityState ? { ...accessibilityState, selected: undefined } : undefined),
+    ...ariaPressed(accessibilityState?.selected),
+  };
 
   const content = (
     <>
@@ -99,7 +109,7 @@ function ListItemRow({
         ) : null}
         {middle}
       </View>
-      {right != null && <View>{right}</View>}
+      {right != null && <View style={[styles.right, rightStyle]}>{right}</View>}
     </>
   );
 
@@ -118,6 +128,7 @@ function ListItemRow({
       hitSlop={hitSlop}
       accessibilityLabel={accessibilityLabel}
       accessibilityState={accessibilityState}
+      {...ariaProps}
     >
       {content}
     </TouchableOpacity>
@@ -130,8 +141,8 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    paddingVertical: SPACING.md,
+    paddingHorizontal: SPACING.lg,
   },
   leading: {
     alignSelf: 'center',
@@ -139,4 +150,9 @@ const styles = StyleSheet.create({
   info: { flex: 1 },
   title: { fontWeight: '500' },
   subtitle: { marginTop: 2 },
+  /**
+   * The right slot keeps its share of the row instead of growing until the
+   * title/subtitle column collapses (a 13-digit balance used to eat it).
+   */
+  right: { flexShrink: 0, maxWidth: '48%', alignItems: 'flex-end' },
 });

@@ -10,6 +10,7 @@ import { useApp } from '../context/AppContext';
 import { useCategoryUsage } from '../hooks/useCategoryUsage';
 import { useSearchFilter } from '../hooks/useSearchFilter';
 import { useSortPreference } from '../hooks/useSortPreference';
+import { ICONS } from '../constants/icons';
 import { t, getDisplayCategoryName } from '../i18n';
 import HeaderSearchButton from '../components/HeaderSearchButton';
 import HeaderSpacer from '../components/HeaderSpacer';
@@ -25,6 +26,8 @@ import { defaultCategorySortDirection, sortCategories } from '../utils/categoryS
 import { countAtLimit } from '../utils/limits';
 import { isAndroid } from '../utils/platform';
 import { setPendingCategory } from '../utils/pendingCategory';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 type AddCategoryRouteProp = RouteProp<RootStackParamList, 'AddCategory'>;
 
@@ -112,7 +115,7 @@ export default function AddCategoryScreen() {
 
       <View style={styles.content}>
         {filteredCategories.length === 0 ? (
-          <EmptyState icon="search-outline" message={labels.add_cat_no_results} />
+          <EmptyState icon={ICONS.search} message={labels.add_cat_no_results} />
         ) : (
           <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
             <CategoryGrid
@@ -126,7 +129,7 @@ export default function AddCategoryScreen() {
               hideTitle
             />
             {atCategoryLimit && (
-              <Text style={[LIMIT_TEXT_STYLE, { color: c.textSecondary, fontSize: fs(13) }]}>
+              <Text style={[LIMIT_TEXT_STYLE, { color: c.textSecondary, fontSize: fs(FONT_SIZES.compact) }]}>
                 {labels.create_cat_error_limit(MAX_CATEGORIES_PER_TYPE)}
               </Text>
             )}
@@ -139,13 +142,13 @@ export default function AddCategoryScreen() {
 
 const styles = StyleSheet.create({
   header: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.lg,
   },
   content: {
     flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.lg,
   },
   searchBarWrap: {
     paddingHorizontal: 0,
@@ -155,6 +158,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 16,
+    paddingBottom: SPACING.lg,
   },
 });

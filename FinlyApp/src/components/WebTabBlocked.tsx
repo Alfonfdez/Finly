@@ -1,6 +1,9 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { t } from '../i18n';
-import { darkColors } from '../constants/themes';
+import { darkColors, WHITE } from '../constants/themes';
+import { SPACING } from '../constants/spacing';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { BUTTON_BORDER_RADIUS } from './componentStyles';
 
 interface Props {
   onRetry: () => void;
@@ -30,31 +33,31 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: SPACING.xl,
     gap: 10,
     backgroundColor: darkColors.background,
   },
   title: {
-    color: 'white',
-    fontSize: 18,
+    color: WHITE,
+    fontSize: FONT_SIZES.heading,
     fontWeight: '700',
     textAlign: 'center',
   },
   message: {
-    color: '#94A3B8',
-    fontSize: 14,
+    color: darkColors.textSecondary,
+    fontSize: FONT_SIZES.body,
     textAlign: 'center',
   },
   button: {
-    marginTop: 8,
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 10,
+    marginTop: SPACING.sm,
+    paddingHorizontal: SPACING.xl,
+    paddingVertical: SPACING.md,
+    borderRadius: BUTTON_BORDER_RADIUS,
     backgroundColor: darkColors.primary,
   },
   buttonText: {
     color: darkColors.background,
-    fontSize: 15,
+    fontSize: FONT_SIZES.label,
     fontWeight: '600',
   },
 });

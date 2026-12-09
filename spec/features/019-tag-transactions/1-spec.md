@@ -11,7 +11,7 @@
 
 - Replace the local `Tag[]` state with tags loaded from `tagRepo.list()` via AppContext.
 - Existing tags shown as chips (same visual: `primary` background when selected, `surface` when not).
-- Search icon toggles search input (same behavior as current).
+- Search icon toggles search input (same behavior as current; case- and accent-insensitive).
 - "+" chip opens the inline create modal (same as current).
 - When the 50-tag maximum (`MAX_TAGS`) is reached, the "+ Add tag" chip is hidden (the form still allows selecting the existing 50 tags).
 - Selected tags passed as `tagIds: number[]` instead of local state.

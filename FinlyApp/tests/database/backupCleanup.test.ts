@@ -23,7 +23,7 @@ vi.mock('../../src/database/backup', () => ({
 
 vi.mock('../../src/database/database', () => ({
   initDatabase: async () => ({}),
-  SCHEMA_VERSION: 4,
+  SCHEMA_VERSION: 5,
 }));
 
 vi.mock('../../src/database/photoCleanup', () => ({

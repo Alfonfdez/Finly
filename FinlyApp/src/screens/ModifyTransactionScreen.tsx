@@ -8,6 +8,7 @@ import { useApp } from '../context/AppContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
 import type { NavigationProp, RootStackParamList } from '../constants/types';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { parseDbDate } from '../utils/formatters';
 import { parsePhotos } from '../utils/photoUtils';
 import { transactionRepository } from '../database';
@@ -17,6 +18,8 @@ import TransactionForm from '../components/TransactionForm';
 import EmptyState from '../components/EmptyState';
 import LoadErrorState from '../components/LoadErrorState';
 import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, SECTION_GAP, recurringCardColors } from '../components/componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 type ModifyRouteProp = RouteProp<RootStackParamList, 'ModifyTransaction'>;
 
@@ -101,17 +104,17 @@ export default function ModifyTransactionScreen() {
         transaction.recurring_rule_id != null ? (
           <View style={[styles.notice, recurringCardColors(c)]}>
             <View style={styles.noticeTitleRow}>
-              <Ionicons name="repeat-outline" size={16} color={c.primary} />
-              <Text style={[styles.noticeTitle, { color: c.text, fontSize: fs(15) }]}>
+              <Ionicons name={ICONS.repeat} size={ICON_SIZES.body} color={c.primary} />
+              <Text style={[styles.noticeTitle, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>
                 {labels.recurring_chip}
               </Text>
             </View>
             {updated && (
-              <Text style={[styles.noticeText, { color: c.text, fontSize: fs(12) }]}>
+              <Text style={[styles.noticeText, { color: c.text, fontSize: fs(FONT_SIZES.small) }]}>
                 {labels.recurring_updated_notice}
               </Text>
             )}
-            <Text style={[styles.noticeText, { color: c.textSecondary, fontSize: fs(12) }]}>
+            <Text style={[styles.noticeText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
               {labels.recurring_edit_notice}
             </Text>
             {updated && (
@@ -120,8 +123,8 @@ export default function ModifyTransactionScreen() {
                 onPress={adopt}
                 accessibilityRole="button"
               >
-                <Ionicons name="refresh-outline" size={16} color={c.primary} />
-                <Text style={[styles.noticeButtonText, { color: c.primary, fontSize: fs(14) }]}>
+                <Ionicons name={ICONS.refresh} size={ICON_SIZES.body} color={c.primary} />
+                <Text style={[styles.noticeButtonText, { color: c.primary, fontSize: fs(FONT_SIZES.body) }]}>
                   {labels.recurring_use_rule_values}
                 </Text>
               </TouchableOpacity>
@@ -133,8 +136,8 @@ export default function ModifyTransactionScreen() {
               }
               accessibilityRole="button"
             >
-              <Ionicons name="create-outline" size={16} color={c.primary} />
-              <Text style={[styles.noticeButtonText, { color: c.primary, fontSize: fs(14) }]}>
+              <Ionicons name={ICONS.edit} size={ICON_SIZES.body} color={c.primary} />
+              <Text style={[styles.noticeButtonText, { color: c.primary, fontSize: fs(FONT_SIZES.body) }]}>
                 {labels.recurring_edit_rule}
               </Text>
             </TouchableOpacity>
@@ -151,12 +154,12 @@ export default function ModifyTransactionScreen() {
 
 const styles = StyleSheet.create({
   notice: {
-    gap: 8,
+    gap: SPACING.sm,
     borderWidth: 1,
     borderRadius: CARD_BORDER_RADIUS,
-    padding: 12,
+    padding: SPACING.md,
     marginTop: SECTION_GAP,
-    marginBottom: 16,
+    marginBottom: SPACING.lg,
   },
   noticeTitleRow: {
     flexDirection: 'row',
@@ -173,8 +176,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 12,
+    gap: SPACING.sm,
+    paddingVertical: SPACING.md,
     borderRadius: BUTTON_BORDER_RADIUS,
     borderWidth: 1,
   },

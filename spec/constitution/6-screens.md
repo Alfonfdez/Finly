@@ -131,7 +131,7 @@ The drawer is a custom `DrawerContentScrollView` in `AppNavigator.tsx` with this
 │─────────────────────────│  ← Separator
 │  ⚙️ Settings            │
 │                         │
-│       v2.2.1            │  ← Version footer (expo-constants)
+│       v2.3.0            │  ← Version footer (expo-constants)
 └─────────────────────────┘
 ```
 
@@ -153,9 +153,10 @@ The drawer is a custom `DrawerContentScrollView` in `AppNavigator.tsx` with this
 **Stack behavior:** Home, All transactions, Accounts, Categories, Tags, Comments and Recurring are primary drawer destinations: selecting one resets the stack, shows the hamburger and closes the drawer. Settings is a pushed screen: selecting it closes the drawer and shows the native back button; its subsections keep the back button too. Other pushed sub-screens have the back button only; Add category is the exception, with a header search action that reveals its body search field on demand.
 
 **Version footer:**
+- Rendered by `DrawerFooter` (`src/components/DrawerFooter.tsx`), the last element of the drawer content and outside its scroll view.
 - Reads version from `Constants.expoConfig?.version` (expo-constants, sourced from `app.json`).
-- Style: `fs(11)`, `c.textSecondary`, centered, pushed to bottom of scroll view.
-- Format: `v{version}` (e.g., `v2.2.1`).
+- Style: `fs(11)`, `c.textSecondary`, right-aligned. It adds the bottom safe-area inset (`useSafeAreaInsets`), so the Android gesture/navigation bar never covers it.
+- Format: `v{version}` (e.g., `v2.3.0`).
 
 ### Sub-screens (Create, Modify, Detail)
 
@@ -319,6 +320,11 @@ Used by `TagsScreen`, `CommentsScreen`, `RecurringScreen`, `AccountsScreen`,
 `testID`s shared by a component and its test live in `src/constants/testIds.ts` (`TEST_IDS`);
 the rest of the test hooks are i18n accessibility labels queried with `getByLabelText`.
 
+Icon glyphs and their sizes for UI roles come from `src/constants/icons.ts` (`ICONS.*` and
+`ICON_SIZES.*`); the user-selectable catalogs (`accountIcons.ts`, `categoryIcons.ts`) and the
+database seed keep their own values. `tests/tooling/iconLiterals.test.ts` and
+`tests/tooling/iconSizes.test.ts` fail on a raw glyph literal or a raw icon size anywhere else in `src/`.
+
 ## FAB (Floating Action Button)
 
 ### Shared Pattern
@@ -438,7 +444,7 @@ fab: {
 - The Account picker is a button labelled `Account: <name>`; its chevron is decorative.
 - The Photos add tile is labelled **Add photo** and exposes a button role; remove and source-modal options are buttons too.
 - Comment suggestions sit inside the Comment section, below its header and above the input. The panel has a bulb icon, a **Suggestions** heading, a muted **Tap to reuse** hint and 44px rows, so it is visually attached to the field and clearly actionable.
-- Interactive chips/options expose selected state, disabled steppers expose disabled state and dim, and small icon actions keep a ~44px hit target via `hitSlop`.
+- Interactive chips/options expose selected state, disabled steppers expose disabled state and dim, and small icon actions keep a ~44px hit target; because web ignores `hitSlop`, the box itself must reach 44px there.
 
 ### TextInput
 
@@ -567,7 +573,7 @@ Every form — Create, Edit, and the transaction/recurring forms — shares one 
 - `CalendarModal` renders the picker; the day grid is `calendars/DayPicker`, with **year navigation** (`calendars/YearNav`) above **month navigation** (`calendars/MonthNav`) — the same two-arrow layout as `WeekPicker`, so a year can be jumped to quickly (e.g. a recurring end date 10 years ahead).
 - **Modal layout:** fixed header with a leading `calendar-outline` icon and left-aligned title, two left-aligned information lines, scrollable body and fixed compact Cancel/OK footer with a 12px gap. The modal sizes to its content with a 94% height cap.
 - **Navigation standard (strict A):** inside every picker, arrows only browse the visible page; the selected value changes only by tapping. The header keeps showing the selection when it is off-screen. The outer `CalendarPicker` arrows still select the previous/next period.
-- **Modal nav controls:** each modal nav row is `[<] title [»] [>]`, with the title perfectly centred and 22px icons. The arrow boxes are compact but keep a 44px+ effective tap target through `hitSlop`; the double arrow is separated from the single next arrow. Equal side slots keep the title centred whether the double arrow is visible or not. The double arrow jumps to the current value only when one next step is not enough: year rows from two or more years back, month rows from two or more months back in the current year, and YearGrid pages before the penultimate page.
+- **Modal nav controls:** each modal nav row is `[<] title [»] [>]`, with the title perfectly centred and 22px icons. The arrow boxes are compact visually but each keeps a 44px tap target through its own box (negative margins absorb the difference), so the web hit area matches native despite `hitSlop` being ignored there; the double arrow is separated from the single next arrow. Equal side slots keep the title centred whether the double arrow is visible or not. The double arrow jumps to the current value only when one next step is not enough: year rows from two or more years back, month rows from two or more months back in the current year, and YearGrid pages before the penultimate page.
 - **Header information:** Day/Month/Year show their selected value plus a reserved blank second line; Week shows both full start/end dates with years; Period shows its localized Desde/hasta range. Compact week labels (trigger and week rows) add both years only when the week crosses a year boundary.
 - **Today refresh:** calendar components share `hooks/useToday.ts`, which refreshes at midnight and when the app/tab becomes active, so an open picker does not keep yesterday's current/future state.
 - **Period picker:** quick presets are This year / 12 months / 30 days / 90 days, below the calendar, followed by the muted start/end hint. The checked preset is derived from the current range; manual edits uncheck it and a matching manual range checks it. While the picker is waiting for the end date, OK is disabled (dimmed, not pressable); tapping the same day twice creates a one-day range.

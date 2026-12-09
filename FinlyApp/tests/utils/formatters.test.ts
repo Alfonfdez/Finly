@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import {
   HIDDEN_BALANCE,
+  backupFileName,
   datePart,
   formatDateRangeLines,
   formatCurrency,
@@ -8,7 +9,6 @@ import {
   formatAmount,
   formatPercentage,
   fitFontSize,
-  formatDate,
   formatDayShort,
   getMonthName,
   startOfDay,
@@ -127,10 +127,6 @@ describe('fitFontSize', () => {
 describe('date helpers', () => {
   it('exposes the hidden balance marker', () => {
     expect(HIDDEN_BALANCE).toBe('•••••');
-  });
-
-  it('formats a date as dd/mm/yyyy', () => {
-    expect(formatDate(new Date(2026, 7, 3))).toBe('03/08/2026');
   });
 
   it('formats the day period compactly', () => {
@@ -277,6 +273,17 @@ describe('DB date conversion', () => {
     expect(parsed.getMinutes()).toBe(5);
   });
 
+  it('parses a DB timestamp with milliseconds', () => {
+    const parsed = parseDbDate('2026-08-03 09:05:07.123');
+    expect(parsed.getFullYear()).toBe(2026);
+    expect(parsed.getMonth()).toBe(7);
+    expect(parsed.getDate()).toBe(3);
+    expect(parsed.getHours()).toBe(9);
+    expect(parsed.getMinutes()).toBe(5);
+    expect(parsed.getSeconds()).toBe(7);
+    expect(parsed.getMilliseconds()).toBe(123);
+  });
+
   it('parses a DB date without time as local midnight', () => {
     const parsed = parseDbDate('2026-08-03');
     expect(parsed.getFullYear()).toBe(2026);
@@ -386,5 +393,24 @@ describe('formatDateRangeLines', () => {
       formatStart,
       formatEnd,
     )).toEqual({ start: 'From 3 May', end: 'to 9 May 2026' });
+  });
+});
+
+describe('backupFileName', () => {
+  it('uses the local date, not the UTC date', () => {
+    // 00:30 local: east of UTC this instant is still the previous day in ISO form,
+    // which is what the old `toISOString()` implementation used.
+    const now = new Date(2026, 7, 3, 0, 30);
+    vi.spyOn(now, 'toISOString').mockReturnValue('2026-08-02T22:30:00.000Z');
+    expect(backupFileName(now)).toBe('finly-backup-2026-08-03.json');
+  });
+
+  it('keeps the local date late at night', () => {
+    expect(backupFileName(new Date(2026, 11, 31, 23, 59))).toBe('finly-backup-2026-12-31.json');
+  });
+
+  it('defaults to now and keeps the file name shape', () => {
+    expect(backupFileName()).toBe(backupFileName(new Date()));
+    expect(backupFileName()).toMatch(/^finly-backup-\d{4}-\d{2}-\d{2}\.json$/);
   });
 });

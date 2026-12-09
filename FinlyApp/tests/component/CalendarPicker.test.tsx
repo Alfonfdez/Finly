@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, type ViewStyle } from 'react-native';
 import { render, fireEvent } from '@testing-library/react-native';
 import { resetStub, setConfig } from './helpers/configStub';
 import CalendarPicker from '../../src/components/CalendarPicker';
@@ -89,6 +89,26 @@ describe('CalendarPicker fast arrows', () => {
     expect(iso(lastChange(onDateChange))).toBe(iso(dayOffset(0)));
   });
 
+  it('fits the jump and next arrows inside the fixed side slot', async () => {
+    const { view } = await renderPicker(PERIODS.day, dayOffset(-2));
+
+    const jump = view.getByLabelText('Go to the current period');
+    const next = view.getByLabelText('Next period');
+    const jumpStyle = StyleSheet.flatten(jump.props.style);
+    const nextStyle = StyleSheet.flatten(next.props.style);
+    const slotStyle = StyleSheet.flatten(jump.parent?.props.style);
+    const slotWidth = slotStyle.width as number;
+    // Layout width = touch box + the negative margins that keep the slot geometry.
+    const layoutWidth = (style: ViewStyle) =>
+      (style.width as number) + 2 * (style.marginHorizontal as number);
+
+    // The two arrows split the fixed slot, so nothing overflows into the period box.
+    expect(layoutWidth(jumpStyle) + layoutWidth(nextStyle)).toBeLessThanOrEqual(slotWidth);
+    // Web ignores hitSlop, so each box itself must be a full 44dp target.
+    expect(jumpStyle.width).toBe(44);
+    expect(nextStyle.width).toBe(44);
+  });
+
   it('renders no arrows for the custom period', async () => {
     const { view } = await renderPicker(PERIODS.custom, new Date());
 
@@ -170,7 +190,7 @@ describe('CalendarPicker fast arrows', () => {
       <CalendarPicker period={PERIODS.day} date={today} onDateChange={vi.fn()} onOpen={onOpen} />,
     );
 
-    await fireEvent.press(view.getByText(formatDayShort(today, en.months_short)));
+    await fireEvent.press(view.getByRole('button', { name: formatDayShort(today, en.months_short) }));
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 });

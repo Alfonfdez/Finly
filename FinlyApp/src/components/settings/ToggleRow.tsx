@@ -1,7 +1,10 @@
-import { Text, TouchableOpacity, Switch, StyleSheet } from 'react-native';
+import { Text, View, TouchableOpacity, Switch, StyleSheet } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { switchColors } from '../componentStyles';
+import { ariaStateFrom } from '../../utils/accessibility';
+import { FONT_SIZES } from '../../constants/fontSizes';
+import { SPACING } from '../../constants/spacing';
 
 interface Props {
   checked: boolean;
@@ -19,23 +22,27 @@ export default function ToggleRow({ checked, onToggle, label }: Props) {
       activeOpacity={0.8}
       accessibilityRole="switch"
       accessibilityState={{ checked }}
+      {...ariaStateFrom({ checked })}
       accessibilityLabel={label}
     >
-      <Text style={[styles.label, { color: c.text, fontSize: fs(14) }]}>{label}</Text>
-      <Switch
-        value={checked}
-        onValueChange={onToggle}
-        pointerEvents="none"
-        accessible={false}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        {...switchColors(c)}
-      />
+      <Text style={[styles.label, { color: c.text, fontSize: fs(FONT_SIZES.body) }]}>{label}</Text>
+      <View style={styles.switchTouchArea}>
+        <Switch
+          value={checked}
+          onValueChange={onToggle}
+          accessible={false}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          aria-hidden
+          {...switchColors(c)}
+        />
+      </View>
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  label: { fontWeight: '500', flex: 1, paddingRight: 12 },
+  label: { fontWeight: '500', flex: 1, paddingRight: SPACING.md },
+  switchTouchArea: { pointerEvents: 'none' },
 });

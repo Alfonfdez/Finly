@@ -1,34 +1,38 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import {
-  View, Text, FlatList, StyleSheet,
+  View, Text, FlatList, ActivityIndicator, StyleSheet,
 } from 'react-native';
 import ScreenShell from '../components/ScreenShell';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useBalanceVisibility } from '../hooks/useBalanceVisibility';
 import { useSortPreference } from '../hooks/useSortPreference';
 import { useSelectAndSearch } from '../hooks/useSelectAndSearch';
-import { useSelectableScreen } from '../hooks/useSelectableScreen';
+import { useSelectableList } from '../hooks/useSelectableList';
 import { useBulkDelete } from '../hooks/useBulkDelete';
+import { useFocusLoad } from '../hooks/useFocusLoad';
 import { useApp } from '../context/AppContext';
 import { t, getDisplayAccountName, getDisplayAccountDescription } from '../i18n';
 import { accountRepository } from '../database';
 import { sanitizeDefaultAccounts } from '../database/configDefaults';
-import { ERROR_PREFIXES, showErrorAlert } from '../utils/errors';
+import { ERROR_PREFIXES } from '../utils/errors';
 import { isTotalAccount } from '../database/helpers';
 import { formatAmount, formatSignedCurrency, HIDDEN_BALANCE } from '../utils/formatters';
 import { withAlpha } from '../utils/color';
 import { badgeShapeFor } from '../utils/badgeShape';
 import { matchesAccountSearch } from '../utils/accountSearch';
 import { type NavigationProp, USER_ID } from '../constants/types';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TEST_IDS } from '../constants/testIds';
 import { LIST_BOTTOM_FAB_PADDING } from '../constants/layout';
 import EyeToggle from '../components/EyeToggle';
 import Fab from '../components/Fab';
 import EmptyState from '../components/EmptyState';
 import ListOrEmpty from '../components/ListOrEmpty';
+import LoadErrorState from '../components/LoadErrorState';
 import ListItemRow from '../components/ListItemRow';
+import AmountText from '../components/AmountText';
 import SelectionCheckbox from '../components/SelectionCheckbox';
 import SelectSearchHeader from '../components/SelectSearchHeader';
 import ScreenSearchBar from '../components/ScreenSearchBar';
@@ -40,6 +44,15 @@ import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
 import GuardModal from '../components/GuardModal';
 import { CARD_BORDER_RADIUS } from '../components/componentStyles';
 import { defaultAccountSortDirection, sortAccounts, type AccountWithBalance } from '../utils/accountSort';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
+
+interface AccountListData {
+  accounts: AccountWithBalance[];
+  total: number;
+}
+
+const EMPTY_ACCOUNTS: AccountListData = { accounts: [], total: 0 };
 
 export default function AccountsScreen() {
   const { activeColors: c, config, updateConfig } = useConfig();
@@ -48,41 +61,12 @@ export default function AccountsScreen() {
   const navigation = useNavigation<NavigationProp<'Accounts'>>();
   const { refreshAccounts, refresh } = useApp();
 
-  const [accounts, setAccounts] = useState<AccountWithBalance[]>([]);
-  const [total, setTotal] = useState(0);
   const [guardVisible, setGuardVisible] = useState(false);
   const sortBy = config.accountsSortBy;
   const sortDirection = config.accountsSortDirection;
   const { isBalanceHidden, toggleReveal } = useBalanceVisibility(config.hideBalances);
 
-  const nonTotalCount = useMemo(
-    () => accounts.filter(a => !isTotalAccount(a)).length,
-    [accounts],
-  );
-
-  const select = useSelectAndSearch({ hasItems: nonTotalCount > 1 });
-
-  const {
-    searchActive, searchText, setSearchText,
-    selectMode, selectedIds,
-    toggleItem, reconcileSelection, exitSelectMode,
-    toggleSelectMode, toggleSearch, closeSearch,
-  } = select;
-
-  useSelectableScreen({
-    navigation,
-    showHeader: nonTotalCount > 1,
-    selectMode,
-    headerRight: () => (
-      <SelectSearchHeader
-        selectMode={selectMode}
-        onToggleSelect={toggleSelectMode}
-        onToggleSearch={toggleSearch}
-      />
-    ),
-  });
-
-  const loadData = useCallback(async (): Promise<{ accounts: AccountWithBalance[]; total: number }> => {
+  const loadData = useCallback(async (): Promise<AccountListData> => {
     const list = await accountRepository.list(USER_ID);
     const balanceById = new Map(
       (await accountRepository.getBalances()).map(b => [b.account_id, b.balance]),
@@ -97,17 +81,24 @@ export default function AccountsScreen() {
     return { accounts: result, total: totalSum };
   }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      loadData().then(({ accounts, total }) => {
-        if (!active) return;
-        setAccounts(accounts);
-        setTotal(total);
-      }).catch(() => showErrorAlert());
-      return () => { active = false; };
-    }, [loadData]),
+  const {
+    data, setData, loading, error, retry,
+  } = useFocusLoad(loadData, EMPTY_ACCOUNTS);
+  const { accounts, total } = data;
+
+  const nonTotalCount = useMemo(
+    () => accounts.filter(a => !isTotalAccount(a)).length,
+    [accounts],
   );
+
+  const select = useSelectAndSearch<number>();
+
+  const {
+    searchActive, searchText, setSearchText,
+    selectMode, selectedIds,
+    toggleItem, exitSelectMode,
+    closeSearch,
+  } = select;
 
   const filteredAccounts = useMemo(() => {
     if (!searchText.trim()) return accounts;
@@ -122,9 +113,11 @@ export default function AccountsScreen() {
     [visibleAccounts],
   );
 
-  useEffect(() => {
-    reconcileSelection(visibleIds);
-  }, [visibleIds, reconcileSelection]);
+  useSelectableList({
+    navigation, select, visibleIds,
+    showHeader: nonTotalCount > 1,
+    headerRight: () => <SelectSearchHeader select={select} />,
+  });
 
   const { handleToggleSort, handleToggleDirection } = useSortPreference({
     sortBy,
@@ -145,12 +138,10 @@ export default function AccountsScreen() {
   }, [accounts, config, updateConfig]);
 
   const afterBulkDelete = useCallback(async () => {
-    const { accounts: updated, total: newTotal } = await loadData();
-    setAccounts(updated);
-    setTotal(newTotal);
+    setData(await loadData());
     await refreshAccounts();
     refresh();
-  }, [loadData, refreshAccounts, refresh]);
+  }, [loadData, setData, refreshAccounts, refresh]);
 
   const {
     deleteModalVisible, busy: bulkDeleting, openDeleteModal, closeDeleteModal, confirmBulkDelete,
@@ -196,26 +187,21 @@ export default function AccountsScreen() {
           color={item.color}
           shape={badgeShapeFor(config, 'account')}
           badgeSize={44}
-          badgeIconSize={24}
+          badgeIconSize={ICON_SIZES.large}
           badgeRadius={12}
           badgeAlpha={13}
           accessibilityState={selectMode && selectable ? { selected } : undefined}
           leading={selectMode && selectable ? <SelectionCheckbox selected={selected} /> : undefined}
-          right={
-            <Text
-              style={[
-                styles.accountBalance,
-                {
-                  color: isBalanceHidden ? c.textSecondary : (item.balance >= 0 ? c.green : c.red),
-                  fontSize: fs(15),
-                },
-              ]}
-            >
-              {isBalanceHidden
+          middle={(
+            <AmountText
+              text={isBalanceHidden
                 ? HIDDEN_BALANCE
                 : formatSignedCurrency(item.balance, config.currency, config.decimalSeparator)}
-            </Text>
-          }
+              size={fs(FONT_SIZES.label)}
+              color={isBalanceHidden ? c.textSecondary : (item.balance >= 0 ? c.green : c.red)}
+              style={styles.accountBalance}
+            />
+          )}
           style={[
             styles.accountRow,
             { backgroundColor: isTotal ? withAlpha(c.primary, 8) : c.surface },
@@ -235,38 +221,51 @@ export default function AccountsScreen() {
   }, [c, config, navigation, isBalanceHidden, fs, selectMode, selectedIds, toggleItem]);
 
   const renderEmpty = useCallback(() => (
-    <EmptyState icon="wallet-outline" message={labels.accounts_empty} />
+    <EmptyState icon={ICONS.wallet} message={labels.accounts_empty} />
   ), [labels.accounts_empty]);
 
   const searchingNoResults = searchActive && searchText.trim()
     && !filteredAccounts.some(a => !isTotalAccount(a));
 
   const renderSearchFooter = useCallback(() => (
-    <EmptyState icon="search-outline" message={labels.filter_no_results} />
+    <EmptyState icon={ICONS.search} message={labels.filter_no_results} />
   ), [labels.filter_no_results]);
+
+  if (loading) {
+    return (
+      <ScreenShell>
+        <View style={styles.loading}>
+          <ActivityIndicator size="large" color={c.primary} testID={TEST_IDS.listLoading} />
+        </View>
+      </ScreenShell>
+    );
+  }
+
+  if (error) {
+    return (
+      <ScreenShell>
+        <LoadErrorState onRetry={retry} />
+      </ScreenShell>
+    );
+  }
 
   return (
     <ScreenShell>
       {/* Stays visible while selecting: the Select-all row is inserted below it,
           like every other list screen keeps its header block. */}
       <View style={[styles.totalSection, { backgroundColor: c.surface, borderBottomColor: c.border }]}>
-        <Text style={[styles.totalLabel, { color: c.textSecondary, fontSize: fs(14) }]}>
+        <Text style={[styles.totalLabel, { color: c.textSecondary, fontSize: fs(FONT_SIZES.body) }]}>
           {labels.accounts_total}:
         </Text>
         <View style={styles.totalRow}>
-          <Text
-            style={[
-              styles.totalValue,
-              {
-                color: isBalanceHidden ? c.textSecondary : (total >= 0 ? c.green : c.red),
-                fontSize: fs(22),
-              },
-            ]}
-          >
-            {isBalanceHidden
+          <AmountText
+            text={isBalanceHidden
               ? HIDDEN_BALANCE
               : formatSignedCurrency(total, config.currency, config.decimalSeparator)}
-          </Text>
+            size={fs(FONT_SIZES.balance)}
+            color={isBalanceHidden ? c.textSecondary : (total >= 0 ? c.green : c.red)}
+            style={styles.totalValue}
+          />
           <EyeToggle isHidden={isBalanceHidden} onToggle={toggleReveal} color={c.textSecondary} />
         </View>
       </View>
@@ -345,9 +344,14 @@ export default function AccountsScreen() {
 }
 
 const styles = StyleSheet.create({
+  loading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   totalSection: {
     paddingHorizontal: 20,
-    paddingVertical: 16,
+    paddingVertical: SPACING.lg,
     borderBottomWidth: 1,
     alignItems: 'center',
   },
@@ -358,13 +362,13 @@ const styles = StyleSheet.create({
   totalRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: SPACING.sm,
   },
   totalValue: {
     fontWeight: '700',
   },
   list: {
-    padding: 16,
+    padding: SPACING.lg,
     ...LIST_BOTTOM_FAB_PADDING,
   },
   accountRow: {
@@ -374,10 +378,12 @@ const styles = StyleSheet.create({
   },
   separator: {
     height: 1,
-    marginHorizontal: 16,
+    marginHorizontal: SPACING.lg,
     marginBottom: 10,
   },
   accountBalance: {
     fontWeight: '700',
+    alignSelf: 'flex-end',
+    marginTop: 2,
   },
 });

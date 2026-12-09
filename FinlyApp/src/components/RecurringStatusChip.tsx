@@ -6,10 +6,14 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useResetOnOpen } from '../hooks/useResetOnOpen';
 import { t } from '../i18n';
 import { RECURRING_STATUSES, type RecurringStatus } from '../constants/types';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import ModalFooter from './ModalFooter';
 import CheckboxRow from './settings/CheckboxRow';
+import { CHIP_BORDER_RADIUS } from './componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   /** Selected statuses; an empty list means "All". */
@@ -70,15 +74,15 @@ export default function RecurringStatusChip({ selected, onChange }: Props) {
         accessibilityRole="button"
         accessibilityLabel={chipLabel}
       >
-        <Ionicons name="funnel-outline" size={14} color={c.primary} />
-        <Text style={[styles.chipText, { color: c.text, fontSize: fs(13) }]} numberOfLines={1}>
+        <Ionicons name={ICONS.filter} size={ICON_SIZES.inline} color={c.primary} />
+        <Text style={[styles.chipText, { color: c.text, fontSize: fs(FONT_SIZES.compact) }]} numberOfLines={1}>
           {chipLabel}
         </Text>
-        <Ionicons name="chevron-down" size={14} color={c.textSecondary} />
+        <Ionicons name={ICONS.chevronDown} size={ICON_SIZES.inline} color={c.textSecondary} />
       </TouchableOpacity>
 
       <ModalShell visible={visible} onClose={() => setVisible(false)} maxHeight="70%">
-        <ModalHeader title={labels.recurring_status_title} icon="funnel-outline" />
+        <ModalHeader title={labels.recurring_status_title} icon={ICONS.filter} />
         <View style={styles.options}>
           <CheckboxRow checked={temp.length === 0} onToggle={() => setTemp([])} label={labels.tab_all} />
           {ALL_STATUSES.map(status => (
@@ -106,15 +110,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 6,
-    borderRadius: 16,
+    borderRadius: CHIP_BORDER_RADIUS,
   },
   chipText: {
     fontWeight: '500',
     maxWidth: 160,
   },
   options: {
-    marginTop: 4,
+    marginTop: SPACING.xs,
   },
 });

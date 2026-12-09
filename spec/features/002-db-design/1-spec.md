@@ -1,7 +1,7 @@
 # 002 — Local database design
 
 - **Goal**
-  Design and implement the local SQLite database used on every platform — `expo-sqlite` on native and sql.js (WASM) persisted to IndexedDB on web — that stores users, accounts, categories, transactions, tags, recurring rules, and configuration. The schema is versioned (`PRAGMA user_version`, `SCHEMA_VERSION 4`) and seeded with default data, and a config table holds user preferences. Referential integrity is guaranteed with foreign keys and `ON DELETE CASCADE`.
+  Design and implement the local SQLite database used on every platform — `expo-sqlite` on native and sql.js (WASM) persisted to IndexedDB on web — that stores users, accounts, categories, transactions, tags, recurring rules, and configuration. The schema is versioned (`PRAGMA user_version`, `SCHEMA_VERSION 5`) and seeded with default data, and a config table holds user preferences. Referential integrity is guaranteed with foreign keys and `ON DELETE CASCADE`.
 
 - **Functional requirements**
   1. Local user (single default user, `id = 1`) with name, email, avatar, and currency.
@@ -15,7 +15,7 @@
    9. Initial loading of default data (one user, two accounts "My Wallet" and "Total", 31 universal categories, empty transactions and tags) when the database is created for the first time. The default account name "My Wallet" is stored in English and translated at display time via `getDisplayAccountName` (key `account_my_wallet`, translated into all 9 languages). The Total account (`is_total=1`) is a special aggregate account whose name "Total" is also translated at display time (key `account_total`).
   10. Bulk deletion methods for DataScreen: `deleteAllTransactions()` clears `transactions` + `transaction_tags`; `deleteAll()` clears all rows from `accounts`, `categories`, or `tags`. After bulk deletes, `resetAll()` in AppContext re-fetches all data and re-applies home defaults.
   11. Recurring rules (`recurring_rules`), their tag links (`recurring_rule_tags`), and the generated-transaction link (`transactions.recurring_rule_id` + `transactions.recurrence_date`), added by `004_recurring`.
-  12. Versioned migrations: `initDatabase()` reads `PRAGMA user_version` and applies each pending step once inside a transaction — `001_initial` (schema), `002_seed` (seed data), `003_config` (config defaults), `004_recurring` (recurring rules). `SCHEMA_VERSION = 4`.
+  12. Versioned migrations: `initDatabase()` reads `PRAGMA user_version` and applies each pending step once inside a transaction — `001_initial` (schema), `002_seed` (seed data), `003_config` (config defaults), `004_recurring` (recurring rules), `005_transaction_date_index` (`idx_transactions_date` for the paged date-sorted lists). `SCHEMA_VERSION = 5`.
   13. Seed self-heal: on every launch `ensureSeedData()` re-seeds `users`/`accounts`/`categories`/`config` when any of those tables is empty, using `INSERT OR IGNORE`, so an interrupted wipe repairs itself without modifying existing rows.
   14. One transaction queue: every explicit SQLite transaction (migrations, reconciliation, rule edits, config saves, wipes, imports) goes through `runExclusiveDb`, because the app uses one connection. A task never starts a nested transaction.
 
@@ -24,7 +24,7 @@
 
 - **Non-functional requirements**
   - The database is created when the app starts for the first time (`initDatabase()` in `database.ts`).
-  - Schema changes are versioned: `initDatabase()` applies the pending migrations from `PRAGMA user_version` up to `SCHEMA_VERSION = 4`, each step once inside a transaction. There is no manual reset requirement for schema upgrades.
+  - Schema changes are versioned: `initDatabase()` applies the pending migrations from `PRAGMA user_version` up to `SCHEMA_VERSION = 5`, each step once inside a transaction. There is no manual reset requirement for schema upgrades.
   - Queries run through the shared `DatabaseHandle` async API — `expo-sqlite` on native, sql.js (WASM) on web — and screens never call synchronous storage APIs.
   - Data is persisted locally without an internet connection. On web, the exported SQLite bytes are stored in IndexedDB (sql.js), so the same schema, migrations, and repositories run on every platform.
   - A failed IndexedDB snapshot write rejects the originating database operation after one retry; it never reports success. A later successful write snapshots the full current database and restores durability.
@@ -36,6 +36,7 @@
   - `configRepository.get()` applies `sanitizeConfig()`, which validates every key separately and falls back per field to `DEFAULT_CONFIG`.
   - `backup.ts` reads and writes all 9 tables (including recurring rules) in one transaction; imported snapshots are validated before any write (see 025).
   - Dates are stored in TEXT format with the pattern `YYYY-MM-DD HH:MM:SS`.
+  - Date filters are whole-day: the start boundary keeps the date part and a date-only end expands to `23:59:59`, so legacy `YYYY-MM-DD` rows (e.g. upgraded v2.1.0 data) are included on the period's first and last day. The `transactions(date)` index still serves the range.
   - TypeScript type names match those in the code: `User`, `Account`, `Category`, `Transaction`, `Tag`, `TransactionTag`, `Config`.
   - Indexes are created on frequently queried columns to optimize performance.
 
@@ -219,7 +220,9 @@ CREATE UNIQUE INDEX ux_transactions_recurrence ON transactions(recurring_rule_id
   - [x] Insertions and queries do not block the user interface.
   - [x] TypeScript type names match the code: `User`, `Account`, `Category`, `Transaction`, `Tag`, `TransactionTag`, `Config`.
   - [x] The `photo` column in transactions stores an optional file URI or data URI (TEXT, nullable) for attached receipt images.
-  - [x] `initDatabase()` applies pending migrations from `PRAGMA user_version` up to `SCHEMA_VERSION = 4`, each step once inside a transaction.
+  - [x] `initDatabase()` applies pending migrations from `PRAGMA user_version` up to `SCHEMA_VERSION = 5`, each step once inside a transaction.
+  - [x] The `transactions(date)` index (`idx_transactions_date`) is created by migration 005, so paged date-sorted lists do not scan and sort the whole table.
+  - [x] Legacy date-only transactions are included in period lists, totals, breakdowns and client filters on the first and last day of the period.
   - [x] An interrupted wipe is repaired on launch: `ensureSeedData()` re-seeds empty `users`/`accounts`/`categories`/`config` tables with `INSERT OR IGNORE`.
   - [x] Every explicit transaction is serialized through `runExclusiveDb`, and a task never nests a transaction.
   - [x] `sanitizeConfig()` keeps valid fields and resets only the corrupt ones; one bad value never resets the whole configuration.

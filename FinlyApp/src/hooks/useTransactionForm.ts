@@ -66,6 +66,9 @@ type UseTransactionFormProps = {
   repeatScope?: RecurrenceScope;
 };
 
+/** Let the newly created category card mount before scrolling the grid to the top. */
+const CATEGORY_SCROLL_DELAY_MS = 100;
+
 export function useTransactionForm({
   initialType,
   initialAccountId,
@@ -196,7 +199,7 @@ export function useTransactionForm({
       setReorderedCategory(pending.categoryId);
       setTimeout(() => {
         scrollRef.current?.scrollTo({ y: 0, animated: false });
-      }, 100);
+      }, CATEGORY_SCROLL_DELAY_MS);
     }
     const loadUsage = async () => {
       if (accountId === undefined) return;

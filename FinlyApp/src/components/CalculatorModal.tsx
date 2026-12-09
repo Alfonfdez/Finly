@@ -10,15 +10,18 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useResetOnOpen } from '../hooks/useResetOnOpen';
+import { ICONS } from '../constants/icons';
 import { t } from '../i18n';
 import { evaluate } from '../utils/calculator';
 import { isWeb } from '../utils/platform';
-import { BUTTON_BORDER_RADIUS } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
 import { CALC_KEYS } from '../constants/types';
 import { WHITE } from '../constants/themes';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import FullScreenModalHeader from './FullScreenModalHeader';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   visible: boolean;
@@ -58,7 +61,7 @@ export default function CalculatorModal({ visible, onAccept, onCancel }: Props) 
   }, []);
   useResetOnOpen(visible, resetCalculator);
 
-  const displayHeight = fs(16) * 1.4 * 2 + fs(28) * 1.4 + 32;
+  const displayHeight = fs(FONT_SIZES.title) * 1.4 * 2 + fs(FONT_SIZES.display) * 1.4 + 32;
 
   const resultDisplay = useMemo(() => {
     if (!expression) return null;
@@ -150,10 +153,11 @@ export default function CalculatorModal({ visible, onAccept, onCancel }: Props) 
         ]}
         onPress={() => handleButton(btn)}
         disabled={disabled}
-        activeOpacity={0.7}
+        activeOpacity={PRESSED_OPACITY}
+        accessibilityRole="button"
         accessibilityLabel={btn}
       >
-        <Text style={[styles.buttonText, { color: getButtonFg(btn), fontSize: fs(20) }]}>
+        <Text style={[styles.buttonText, { color: getButtonFg(btn), fontSize: fs(FONT_SIZES.button) }]}>
           {label}
         </Text>
       </TouchableOpacity>
@@ -162,7 +166,7 @@ export default function CalculatorModal({ visible, onAccept, onCancel }: Props) 
 
   const content = (
     <>
-      <FullScreenModalHeader title={labels.calc_title} icon="calculator-outline" />
+      <FullScreenModalHeader title={labels.calc_title} icon={ICONS.calculator} />
 
       <View
         style={[
@@ -171,7 +175,7 @@ export default function CalculatorModal({ visible, onAccept, onCancel }: Props) 
         ]}
       >
         <Text
-          style={[styles.expression, { color: c.textSecondary, fontSize: fs(16) }]}
+          style={[styles.expression, { color: c.textSecondary, fontSize: fs(FONT_SIZES.title) }]}
           numberOfLines={2}
         >
           {expression || ' '}
@@ -181,7 +185,7 @@ export default function CalculatorModal({ visible, onAccept, onCancel }: Props) 
             styles.result,
             {
               color: hasError ? c.red : c.text,
-              fontSize: fs(28),
+              fontSize: fs(FONT_SIZES.display),
             },
           ]}
           numberOfLines={1}
@@ -240,12 +244,12 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     alignItems: 'flex-end',
     paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 12,
+    paddingTop: SPACING.lg,
+    paddingBottom: SPACING.md,
   },
   expression: {
     textAlign: 'right',
-    marginBottom: 4,
+    marginBottom: SPACING.xs,
   },
   result: {
     fontWeight: '700',
@@ -262,12 +266,12 @@ const styles = StyleSheet.create({
 const mobileStyles = StyleSheet.create({
   container: { flex: 1 },
   keyboard: {
-    paddingHorizontal: 12,
-    paddingBottom: 8,
+    paddingHorizontal: SPACING.md,
+    paddingBottom: SPACING.sm,
   },
   row: {
     flexDirection: 'row',
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
   },
   button: {
     flex: 1,
@@ -275,22 +279,22 @@ const mobileStyles = StyleSheet.create({
     borderRadius: BUTTON_BORDER_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
-    marginHorizontal: 4,
+    marginHorizontal: SPACING.xs,
   },
   emptyCell: {
     flex: 1,
-    marginHorizontal: 4,
+    marginHorizontal: SPACING.xs,
   },
 });
 
 const webStyles = StyleSheet.create({
   keyboard: {
-    paddingHorizontal: 16,
-    paddingBottom: 8,
+    paddingHorizontal: SPACING.lg,
+    paddingBottom: SPACING.sm,
   },
   row: {
     flexDirection: 'row',
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
     justifyContent: 'center',
   },
   button: {
@@ -299,11 +303,11 @@ const webStyles = StyleSheet.create({
     borderRadius: BUTTON_BORDER_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
-    marginHorizontal: 4,
+    marginHorizontal: SPACING.xs,
   },
   emptyCell: {
     width: 72,
     height: 52,
-    marginHorizontal: 4,
+    marginHorizontal: SPACING.xs,
   },
 });

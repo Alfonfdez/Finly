@@ -1,11 +1,12 @@
-import { type ComponentProps, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { View, Text, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { SECTION_GAP } from '../componentStyles';
-
-type IconName = ComponentProps<typeof Ionicons>['name'];
+import type { IconName } from '../../constants/types';
+import { ICON_SIZES } from '../../constants/icons';
+import { FONT_SIZES } from '../../constants/fontSizes';
 
 interface Props {
   title: string;
@@ -22,13 +23,13 @@ export default function FormSectionHeader({ title, icon, right, style }: Props) 
     <View style={[styles.row, style]}>
       <Ionicons
         name={icon}
-        size={16}
+        size={ICON_SIZES.body}
         color={c.text}
         accessible={false}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       />
-      <Text accessibilityRole="header" style={[styles.title, { color: c.text, fontSize: fs(15) }]}>{title}</Text>
+      <Text accessibilityRole="header" style={[styles.title, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>{title}</Text>
       {right}
     </View>
   );

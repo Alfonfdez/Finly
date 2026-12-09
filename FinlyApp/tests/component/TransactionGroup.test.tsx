@@ -56,6 +56,26 @@ describe('TransactionRow', () => {
     expect(view.getByText('Lunch').props.numberOfLines).toBe(2);
   });
 
+  it('exposes one readable label with every row detail and no glyphs', async () => {
+    const view = await render(
+      <TransactionRow
+        tx={makeTx({ recurring_rule_id: 7 })}
+        category={category}
+        tags={[{ tag_id: 7, name: 'lunch' }]}
+        recurringName="MyRule"
+      />,
+    );
+
+    expect(view.getByRole('button').props.accessibilityLabel)
+      .toBe('Restaurants, Lunch, lunch, MyRule, -12,50 €');
+  });
+
+  it('omits the optional parts from the label', async () => {
+    const view = await render(<TransactionRow tx={makeTx({})} category={category} />);
+
+    expect(view.getByRole('button').props.accessibilityLabel).toBe('Restaurants, Lunch, -12,50 €');
+  });
+
   it('formats an expense with a minus sign and the red color', async () => {
     const view = await render(<TransactionRow tx={makeTx({ amount: 12.5 })} category={category} />);
 

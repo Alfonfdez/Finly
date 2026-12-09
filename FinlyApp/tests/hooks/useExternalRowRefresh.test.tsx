@@ -74,4 +74,14 @@ describe('useExternalRowRefresh', () => {
     expect(result.current.formKey).toBe(0);
     expect(result.current.updated).toBe(false);
   });
+
+  it('detects a rewrite that only differs in milliseconds', async () => {
+    const { result, rerender } = await renderHook(use, {
+      initialProps: { updatedAt: '2026-10-14 10:00:00.100' },
+    });
+    await act(async () => {});
+    await act(async () => { rerender({ updatedAt: '2026-10-14 10:00:00.200' }); });
+    expect(result.current.formKey).toBe(1);
+    expect(result.current.updated).toBe(false);
+  });
 });

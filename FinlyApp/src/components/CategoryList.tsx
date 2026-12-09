@@ -1,15 +1,20 @@
 import { useCallback, memo } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet } from 'react-native';
 import { type CategoryWithTotal, MAX_VISIBLE_TAGS } from '../constants/types';
+import { ICON_SIZES } from '../constants/icons';
 import { isUntaggedTag } from '../utils/tagFilter';
 import { formatAmount, formatPercentage, HIDDEN_BALANCE } from '../utils/formatters';
 import { badgeShapeFor } from '../utils/badgeShape';
 import { LIST_BOTTOM_FAB_PADDING } from '../constants/layout';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { ariaStateFrom } from '../utils/accessibility';
 import { t, getDisplayCategoryName } from '../i18n';
 import ListItemRow from './ListItemRow';
 import TagChip from './TagChip';
+import AmountText, { fitsRowSlot } from './AmountText';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface TagBreakdown {
   tag_id: number;
@@ -60,8 +65,13 @@ function CategoryListInner({
           })}
         </View>
         {hasMore && (
-          <TouchableOpacity onPress={() => onToggleExpand(categoryId)}>
-            <Text style={[styles.viewAll, { color: c.primary, fontSize: fs(11) }]}>
+          <TouchableOpacity
+            onPress={() => onToggleExpand(categoryId)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: isExpanded }}
+            {...ariaStateFrom({ expanded: isExpanded })}
+          >
+            <Text style={[styles.viewAll, { color: c.primary, fontSize: fs(FONT_SIZES.tiny) }]}>
               {isExpanded ? labels.home_tag_show_less : labels.home_tag_view_all(tags.length)}
             </Text>
           </TouchableOpacity>
@@ -74,6 +84,10 @@ function CategoryListInner({
 
   const renderItem = useCallback(({ item }: { item: CategoryWithTotal }) => {
     const displayName = getDisplayCategoryName(item);
+    const totalText = hidden ? HIDDEN_BALANCE : formatAmount(item.total, config);
+    // A total wider than the right slot gets its own line under the bar: the
+    // percentage keeps the slot and the number is never split in half.
+    const wideTotal = !fitsRowSlot(totalText, fs(FONT_SIZES.body));
     return (
       <View style={[styles.itemWrapper, { borderBottomColor: c.border }]}>
         <ListItemRow
@@ -82,19 +96,35 @@ function CategoryListInner({
           color={item.color}
           shape={badgeShapeFor(config, 'category')}
           badgeSize={40}
-          badgeIconSize={20}
+          badgeIconSize={ICON_SIZES.control}
           badgeRadius={12}
-          middle={
-            <View style={[styles.barBackground, { backgroundColor: c.surface }]}>
-              <View style={[styles.barFill, { width: `${Math.min(item.percentage, 100)}%`, backgroundColor: item.color }]} />
-            </View>
-          }
+          middle={(
+            <>
+              <View style={[styles.barBackground, { backgroundColor: c.surface }]}>
+                <View style={[styles.barFill, { width: `${Math.min(item.percentage, 100)}%`, backgroundColor: item.color }]} />
+              </View>
+              {wideTotal && (
+                <AmountText
+                  text={totalText}
+                  size={fs(FONT_SIZES.body)}
+                  color={hidden ? c.textSecondary : c.text}
+                  style={styles.totalOwnLine}
+                  lines={1}
+                />
+              )}
+            </>
+          )}
           right={
             <View style={styles.amounts}>
-              <Text style={[styles.total, { color: hidden ? c.textSecondary : c.text, fontSize: fs(14) }]}>
-                {hidden ? HIDDEN_BALANCE : formatAmount(item.total, config)}
-              </Text>
-              <Text style={[styles.percentage, { color: c.textSecondary, fontSize: fs(12) }]}>{formatPercentage(item.percentage, config.decimalSeparator)}%</Text>
+              {!wideTotal && (
+                <AmountText
+                  text={totalText}
+                  size={fs(FONT_SIZES.body)}
+                  color={hidden ? c.textSecondary : c.text}
+                  style={styles.total}
+                />
+              )}
+              <Text style={[styles.percentage, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>{formatPercentage(item.percentage, config.decimalSeparator)}%</Text>
             </View>
           }
           onPress={() => onPress?.(item)}
@@ -122,12 +152,13 @@ const styles = StyleSheet.create({
   },
   barBackground: { height: 4, borderRadius: 2, overflow: 'hidden', marginTop: 6 },
   barFill: { height: '100%', borderRadius: 2 },
-  amounts: { alignItems: 'flex-end', marginLeft: 12 },
+  amounts: { alignItems: 'flex-end', marginLeft: SPACING.md },
   total: { fontWeight: '600' },
+  totalOwnLine: { fontWeight: '600', alignSelf: 'flex-end', marginTop: SPACING.xs },
   percentage: { marginTop: 2 },
   tagSection: {
-    paddingHorizontal: 16,
-    paddingBottom: 12,
+    paddingHorizontal: SPACING.lg,
+    paddingBottom: SPACING.md,
   },
   tagChips: {
     flexDirection: 'row',

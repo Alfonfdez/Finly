@@ -12,6 +12,7 @@ import { t } from '../i18n';
 import { useApp } from '../context/AppContext';
 import { tagRepository } from '../database';
 import { type RootStackParamList, type NavigationProp, USER_ID, MAX_TAG_NAME_LENGTH } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
 import ModalEntitySubject from '../components/ModalEntitySubject';
 import LabeledTextField from '../components/form/LabeledTextField';
@@ -20,6 +21,7 @@ import PrimaryButton from '../components/form/PrimaryButton';
 import FormActions from '../components/form/FormActions';
 import { ERROR_PREFIXES, runWithErrorAlert } from '../utils/errors';
 import { CARD_BORDER_RADIUS } from '../components/componentStyles';
+import { SPACING } from '../constants/spacing';
 
 type ModifyTagRouteProp = RouteProp<RootStackParamList, 'ModifyTag'>;
 
@@ -108,7 +110,7 @@ export default function ModifyTagScreen() {
       <View style={styles.content}>
         <LabeledTextField
           label={labels.form_name}
-          labelIcon="id-card-outline"
+          labelIcon={ICONS.idCard}
           labelStyle={formStyles.firstSection}
           placeholder={labels.create_tag_name_placeholder}
           accessibilityLabel={labels.create_tag_name_placeholder}
@@ -141,7 +143,7 @@ export default function ModifyTagScreen() {
       <DeleteConfirmationModal
         visible={deleteModalVisible}
         title={labels.tags_bulk_delete_confirm_title(1)}
-        subject={tag ? <ModalEntitySubject name={tag.name} icon="pricetag-outline" /> : undefined}
+        subject={tag ? <ModalEntitySubject name={tag.name} icon={ICONS.tag} /> : undefined}
         message={labels.modify_tag_delete_confirm_message}
         onConfirm={confirmDelete}
         onCancel={closeDeleteModal}
@@ -154,8 +156,8 @@ export default function ModifyTagScreen() {
 const styles = StyleSheet.create({
   content: {
     flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.lg,
   },
   input: {
     borderRadius: CARD_BORDER_RADIUS,

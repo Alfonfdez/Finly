@@ -4,6 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useResetOnOpen } from '../hooks/useResetOnOpen';
 import { t } from '../i18n';
+import { matchesAllTerms } from '../utils/search';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import ListItemRow from './ListItemRow';
@@ -12,6 +13,9 @@ import ModalFooter from './ModalFooter';
 import RadioButton from './RadioButton';
 import type { Option } from './SelectorInline';
 import type { IconName } from '../constants/types';
+import { ICONS } from '../constants/icons';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props<T extends string> {
   visible: boolean;
@@ -27,7 +31,7 @@ interface Props<T extends string> {
 export default function OptionPickerModal<T extends string>({
   visible,
   title,
-  icon = 'options-outline',
+  icon = ICONS.personalization,
   options,
   selected,
   onSelect,
@@ -50,8 +54,7 @@ export default function OptionPickerModal<T extends string>({
 
   const filtered = useMemo(() => {
     if (!search.trim()) return options;
-    const lower = search.toLowerCase();
-    return options.filter(op => op.label.toLowerCase().includes(lower));
+    return options.filter(op => matchesAllTerms(search, op.label));
   }, [options, search]);
 
   const handleConfirm = useCallback(() => {
@@ -92,7 +95,7 @@ export default function OptionPickerModal<T extends string>({
         />
       )}
       {filtered.length === 0 ? (
-        <Text style={[styles.empty, { color: c.textSecondary, fontSize: fs(14) }]}>
+        <Text style={[styles.empty, { color: c.textSecondary, fontSize: fs(FONT_SIZES.body) }]}>
           {labels.settings_picker_no_results}
         </Text>
       ) : (
@@ -114,7 +117,7 @@ export default function OptionPickerModal<T extends string>({
 
 const styles = StyleSheet.create({
   row: { paddingHorizontal: 0 },
-  leadingRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  leadingRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
   iconWrap: { justifyContent: 'center', alignItems: 'center' },
-  empty: { textAlign: 'center', paddingVertical: 24 },
+  empty: { textAlign: 'center', paddingVertical: SPACING.xl },
 });

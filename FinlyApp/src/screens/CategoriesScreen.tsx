@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import ScreenShell from '../components/ScreenShell';
 import { COUNTER_STYLE, LIMIT_TEXT_STYLE } from '../components/componentStyles';
@@ -7,12 +7,13 @@ import { useNavigation } from '@react-navigation/native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useSelectAndSearch } from '../hooks/useSelectAndSearch';
-import { useSelectableScreen } from '../hooks/useSelectableScreen';
+import { useSelectableList } from '../hooks/useSelectableList';
 import { useSearchFilter } from '../hooks/useSearchFilter';
 import { useCategoryUsage } from '../hooks/useCategoryUsage';
 import { useSortPreference } from '../hooks/useSortPreference';
 import { useApp } from '../context/AppContext';
 import { t, getDisplayCategoryName } from '../i18n';
+import { ICONS } from '../constants/icons';
 import TabBar, { typeTabs } from '../components/TabBar';
 import CategoryGrid from '../components/CategoryGrid';
 import ScreenSearchBar from '../components/ScreenSearchBar';
@@ -33,6 +34,8 @@ import { countAtLimit } from '../utils/limits';
 import { useCategoryBulkDelete } from '../hooks/useCategoryBulkDelete';
 import SelectSearchHeader from '../components/SelectSearchHeader';
 import GuardModal from '../components/GuardModal';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 export default function CategoriesScreen() {
   const { activeColors: c, config, updateConfig } = useConfig();
@@ -58,35 +61,24 @@ export default function CategoriesScreen() {
     onChange: next => updateConfig({ categoriesSortBy: next.by, categoriesSortDirection: next.direction }),
   });
 
-  const select = useSelectAndSearch({ hasItems: categoriesByType.length > 1 });
+  const select = useSelectAndSearch<number>();
 
   const {
     searchActive, searchText, setSearchText,
     selectMode, selectedIds,
-    toggleItem, reconcileSelection, exitSelectMode,
-    toggleSelectMode, toggleSearch, closeSearch,
+    toggleItem, exitSelectMode,
+    closeSearch,
   } = select;
-
-  useSelectableScreen({
-    navigation,
-    showHeader: categoriesByType.length > 1,
-    selectMode,
-    headerRight: () => (
-      <SelectSearchHeader
-        selectMode={selectMode}
-        onToggleSelect={toggleSelectMode}
-        onToggleSearch={toggleSearch}
-      />
-    ),
-  });
 
   const filteredCategories = useSearchFilter(categoriesByType, searchText, (cat) => [getDisplayCategoryName(cat)]);
 
   const visibleIds = useMemo(() => filteredCategories.map((cat) => cat.id), [filteredCategories]);
 
-  useEffect(() => {
-    reconcileSelection(visibleIds);
-  }, [visibleIds, reconcileSelection]);
+  useSelectableList({
+    navigation, select, visibleIds,
+    showHeader: categoriesByType.length > 1,
+    headerRight: () => <SelectSearchHeader select={select} />,
+  });
 
   const typeCount = countCategoriesOfType(categories, activeType);
   const atCategoryLimit = countAtLimit(typeCount, MAX_CATEGORIES_PER_TYPE);
@@ -173,7 +165,7 @@ export default function CategoriesScreen() {
       <View style={styles.listArea}>
         <ListOrEmpty
           empty={filteredCategories.length === 0}
-          emptyState={<EmptyState {...emptyStateProps(searchActive, 'grid-outline', labels.add_cat_no_results)} />}
+          emptyState={<EmptyState {...emptyStateProps(searchActive, ICONS.grid, labels.add_cat_no_results)} />}
         >
           <ScrollView
             testID={TEST_IDS.categoriesGrid}
@@ -195,7 +187,7 @@ export default function CategoriesScreen() {
               hideTitle
             />
             {atCategoryLimit && !selectMode && (
-              <Text style={[LIMIT_TEXT_STYLE, { color: c.textSecondary, fontSize: fs(13) }]}>
+              <Text style={[LIMIT_TEXT_STYLE, { color: c.textSecondary, fontSize: fs(FONT_SIZES.compact) }]}>
                 {labels.create_cat_error_limit(MAX_CATEGORIES_PER_TYPE)}
               </Text>
             )}
@@ -249,11 +241,11 @@ export default function CategoriesScreen() {
 
 const styles = StyleSheet.create({
   header: {
-    paddingHorizontal: 16,
+    paddingHorizontal: SPACING.lg,
   },
   listArea: {
     flex: 1,
-    paddingHorizontal: 16,
+    paddingHorizontal: SPACING.lg,
   },
   searchBarWrap: {
     paddingHorizontal: 0,

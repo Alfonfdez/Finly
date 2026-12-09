@@ -6,6 +6,8 @@ import { getDisplayCategoryName } from '../i18n';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { CARD_BORDER_RADIUS } from './componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   data: CategoryWithTotal[];
@@ -23,7 +25,7 @@ function BarChartInner({ data, total = 0, hidden = false }: Props) {
 
   const formatted = hidden ? HIDDEN_BALANCE : formatAmount(total, config);
   // Same style as the donut centre: fit the total to the available width.
-  const totalFontSize = width > 0 ? fitFontSize(formatted, fs(18), width - H_PADDING * 2) : fs(18);
+  const totalFontSize = width > 0 ? fitFontSize(formatted, fs(FONT_SIZES.heading), width - H_PADDING * 2) : fs(FONT_SIZES.heading);
 
   const handleLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
   const accessibleLabel = hidden
@@ -31,8 +33,8 @@ function BarChartInner({ data, total = 0, hidden = false }: Props) {
     : `${formatted}: ${data.map(item => `${getDisplayCategoryName(item)} ${formatPercentage(item.percentage, config.decimalSeparator)}%`).join(', ')}`;
 
   return (
-    <View style={styles.container} onLayout={handleLayout} accessible accessibilityLabel={accessibleLabel}>
-      <Text style={[styles.total, { color: hidden ? c.textSecondary : c.text, fontSize: totalFontSize }]} numberOfLines={1}>
+    <View style={styles.container} onLayout={handleLayout} accessible accessibilityRole="image" accessibilityLabel={accessibleLabel}>
+      <Text style={[styles.total, { color: hidden ? c.textSecondary : c.text, fontSize: totalFontSize }]} numberOfLines={1} ellipsizeMode="middle">
         {formatted}
       </Text>
 
@@ -52,8 +54,8 @@ function BarChartInner({ data, total = 0, hidden = false }: Props) {
         {data.map((item) => (
           <View key={item.id} style={styles.legendItem}>
             <View style={[styles.legendColor, { backgroundColor: item.color }]} />
-            <Text style={{ color: c.text, fontSize: fs(12) }}>{getDisplayCategoryName(item)}</Text>
-            <Text style={{ color: c.textSecondary, fontSize: fs(11) }}>{formatPercentage(item.percentage, config.decimalSeparator)}%</Text>
+            <Text style={{ color: c.text, fontSize: fs(FONT_SIZES.small) }}>{getDisplayCategoryName(item)}</Text>
+            <Text style={{ color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }}>{formatPercentage(item.percentage, config.decimalSeparator)}%</Text>
           </View>
         ))}
       </View>
@@ -65,23 +67,23 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
     paddingHorizontal: H_PADDING,
-    paddingVertical: 12,
+    paddingVertical: SPACING.md,
   },
   total: {
     fontWeight: '700',
     textAlign: 'center',
-    marginBottom: 12,
+    marginBottom: SPACING.md,
   },
   barBackground: {
     height: 24,
     borderRadius: CARD_BORDER_RADIUS,
     overflow: 'hidden',
     flexDirection: 'row',
-    marginBottom: 12,
+    marginBottom: SPACING.md,
   },
   segment: { height: '100%' },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs },
   legendColor: { width: 10, height: 10, borderRadius: 5 },
 });
 

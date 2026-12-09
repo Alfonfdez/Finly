@@ -15,6 +15,7 @@ import { ERROR_PREFIXES } from '../utils/errors';
 import { t, getDisplayCategoryName, getDisplayAccountName } from '../i18n';
 import { transactionRepository, recurringRepository } from '../database';
 import { type RootStackParamList, type NavigationProp, TRANSACTION_TYPES } from '../constants/types';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TEST_IDS } from '../constants/testIds';
 import { badgeShapeFor } from '../utils/badgeShape';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
@@ -22,10 +23,13 @@ import EmptyState from '../components/EmptyState';
 import LoadErrorState from '../components/LoadErrorState';
 import IconBadge from '../components/IconBadge';
 import TagChip from '../components/TagChip';
+import AmountText from '../components/AmountText';
 import DataRow from '../components/DataRow';
 import DateIcon from '../components/DateIcon';
 import PhotoViewer from '../components/PhotoViewer';
 import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, CONTROL_BORDER_RADIUS } from '../components/componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 type DetailsRouteProp = RouteProp<RootStackParamList, 'TransactionDetails'>;
 
@@ -151,13 +155,16 @@ export default function TransactionDetailsScreen() {
     <ScreenShell>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.dataSection}>
-          <DataRow label={labels.details_amount} icon="cash-outline">
-            <Text style={[styles.dataValue, { color: typeColor, fontSize: fs(15) }]}>
-              {`${isExpense ? AMOUNT_SIGNS.negative : AMOUNT_SIGNS.positive}${formatAmount(transaction.amount, config)}`}
-            </Text>
+          <DataRow label={labels.details_amount} icon={ICONS.cash}>
+            <AmountText
+              text={`${isExpense ? AMOUNT_SIGNS.negative : AMOUNT_SIGNS.positive}${formatAmount(transaction.amount, config)}`}
+              size={fs(FONT_SIZES.label)}
+              color={typeColor}
+              style={styles.dataValue}
+            />
           </DataRow>
 
-          <DataRow label={labels.details_account} icon="wallet-outline">
+          <DataRow label={labels.details_account} icon={ICONS.wallet}>
             {account && (
               <NamedEntityBadge
                 icon={account.icon}
@@ -170,7 +177,7 @@ export default function TransactionDetailsScreen() {
             )}
           </DataRow>
 
-          <DataRow label={labels.details_category} icon="grid-outline">
+          <DataRow label={labels.details_category} icon={ICONS.grid}>
             {category && (
               <NamedEntityBadge
                 icon={category.icon}
@@ -183,19 +190,19 @@ export default function TransactionDetailsScreen() {
             )}
           </DataRow>
 
-          <DataRow label={labels.details_date} icon="calendar-outline">
-            <Text style={[styles.dataValue, { color: c.text, fontSize: fs(15) }]}>
+          <DataRow label={labels.details_date} icon={ICONS.calendar}>
+            <Text style={[styles.dataValue, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>
               {transactionDate ? formatDateLong(transactionDate, config.language) : ''}
             </Text>
           </DataRow>
 
-          <DataRow label={labels.details_comment} icon="chatbubble-ellipses-outline">
-            <Text style={[styles.dataValue, { color: transaction.description ? c.text : c.textSecondary, fontSize: fs(15) }]}>
+          <DataRow label={labels.details_comment} icon={ICONS.comments}>
+            <Text style={[styles.dataValue, { color: transaction.description ? c.text : c.textSecondary, fontSize: fs(FONT_SIZES.label) }]}>
               {transaction.description || labels.details_none}
             </Text>
           </DataRow>
 
-          <DataRow label={labels.details_tags} icon="pricetag-outline">
+          <DataRow label={labels.details_tags} icon={ICONS.tag}>
             {tagNames.length > 0 ? (
               <View style={styles.tagsContainer} testID={TEST_IDS.detailsTags}>
                 {tagNames.map(tag => (
@@ -203,7 +210,7 @@ export default function TransactionDetailsScreen() {
                 ))}
               </View>
             ) : (
-              <Text style={[styles.dataValue, { color: c.textSecondary, fontSize: fs(15) }]}>
+              <Text style={[styles.dataValue, { color: c.textSecondary, fontSize: fs(FONT_SIZES.label) }]}>
                 {labels.details_none}
               </Text>
             )}
@@ -211,21 +218,21 @@ export default function TransactionDetailsScreen() {
 
           <DataRow
             label={labels.recurring_chip}
-            icon="repeat-outline"
+            icon={ICONS.repeat}
             onPress={ruleId != null ? () => navigation.navigate('ModifyRecurring', { ruleId }) : undefined}
             accessibilityLabel={ruleId != null ? labels.recurring_edit_rule : undefined}
           >
             <View style={styles.iconRow}>
               <Text
-                style={[styles.nameValue, { color: ruleName ? c.text : c.textSecondary, fontSize: fs(15) }]}
+                style={[styles.nameValue, { color: ruleName ? c.text : c.textSecondary, fontSize: fs(FONT_SIZES.label) }]}
               >
                 {ruleName ?? labels.details_none}
               </Text>
-              {ruleId != null && <Ionicons name="create-outline" size={18} color={c.primary} />}
+              {ruleId != null && <Ionicons name={ICONS.edit} size={ICON_SIZES.action} color={c.primary} />}
             </View>
           </DataRow>
 
-          <DataRow label={labels.details_photo} icon="image-outline" noBorder>
+          <DataRow label={labels.details_photo} icon={ICONS.image} noBorder>
             {hasPhoto ? (
               <View style={styles.photoGrid}>
                 {parsedPhotos.map((uri, index) => (
@@ -240,7 +247,7 @@ export default function TransactionDetailsScreen() {
                 ))}
               </View>
             ) : (
-              <Text style={[styles.dataValue, { color: c.textSecondary, fontSize: fs(15) }]}>
+              <Text style={[styles.dataValue, { color: c.textSecondary, fontSize: fs(FONT_SIZES.label) }]}>
                 {labels.details_none}
               </Text>
             )}
@@ -251,9 +258,11 @@ export default function TransactionDetailsScreen() {
           <TouchableOpacity
             style={[styles.actionButton, { borderColor: c.red }]}
             onPress={openDeleteModal}
+            accessibilityRole="button"
+            accessibilityLabel={labels.details_delete}
           >
-            <Ionicons name="trash-outline" size={18} color={c.red} />
-            <Text style={[styles.actionButtonText, { color: c.red, fontSize: fs(15) }]}>
+            <Ionicons name={ICONS.trash} size={ICON_SIZES.action} color={c.red} />
+            <Text style={[styles.actionButtonText, { color: c.red, fontSize: fs(FONT_SIZES.label) }]}>
               {labels.details_delete}
             </Text>
           </TouchableOpacity>
@@ -261,9 +270,11 @@ export default function TransactionDetailsScreen() {
           <TouchableOpacity
             style={[styles.actionButton, { borderColor: c.primary }]}
             onPress={() => navigation.navigate('ModifyTransaction', { transactionId })}
+            accessibilityRole="button"
+            accessibilityLabel={labels.details_edit}
           >
-            <Ionicons name="create-outline" size={18} color={c.primary} />
-            <Text style={[styles.actionButtonText, { color: c.primary, fontSize: fs(15) }]}>
+            <Ionicons name={ICONS.edit} size={ICON_SIZES.action} color={c.primary} />
+            <Text style={[styles.actionButtonText, { color: c.primary, fontSize: fs(FONT_SIZES.label) }]}>
               {labels.details_edit}
             </Text>
           </TouchableOpacity>
@@ -272,16 +283,16 @@ export default function TransactionDetailsScreen() {
         <View style={styles.timestamps}>
           {createdDate && (
             <View style={styles.timestampRow}>
-              <DateIcon kind="time" size={11} />
-              <Text style={[styles.timestampText, { color: c.textSecondary, fontSize: fs(11) }]}>
+              <DateIcon kind="time" size={ICON_SIZES.meta} />
+              <Text style={[styles.timestampText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]}>
                 {createdDate}
               </Text>
             </View>
           )}
           {updatedDate && (
             <View style={styles.timestampRow}>
-              <DateIcon kind="updated" size={11} />
-              <Text style={[styles.timestampText, { color: c.textSecondary, fontSize: fs(11) }]}>
+              <DateIcon kind="updated" size={ICON_SIZES.meta} />
+              <Text style={[styles.timestampText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]}>
                 {updatedDate}
               </Text>
             </View>
@@ -309,28 +320,28 @@ export default function TransactionDetailsScreen() {
 
 const styles = StyleSheet.create({
   content: { flex: 1 },
-  scrollContent: { paddingBottom: 32 },
+  scrollContent: { paddingBottom: SPACING.xxl },
   dataSection: {
-    marginHorizontal: 16,
-    marginTop: 16,
+    marginHorizontal: SPACING.lg,
+    marginTop: SPACING.lg,
     borderRadius: CARD_BORDER_RADIUS,
     overflow: 'hidden',
   },
   dataValue: { fontWeight: '600', flex: 2, textAlign: 'right' },
   nameValue: { fontWeight: '600', flexShrink: 1, textAlign: 'right' },
-  iconRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 2, justifyContent: 'flex-end' },
+  iconRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, flex: 2, justifyContent: 'flex-end' },
   actionSection: {
     flexDirection: 'row',
-    gap: 12,
-    marginHorizontal: 16,
-    marginTop: 24,
+    gap: SPACING.md,
+    marginHorizontal: SPACING.lg,
+    marginTop: SPACING.xl,
   },
   actionButton: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: SPACING.sm,
     paddingVertical: 14,
     borderRadius: BUTTON_BORDER_RADIUS,
     borderWidth: 1,
@@ -347,7 +358,7 @@ const styles = StyleSheet.create({
   },
   photoGrid: {
     flexDirection: 'row',
-    gap: 8,
+    gap: SPACING.sm,
   },
   photoThumbnail: {
     width: 48,
@@ -355,14 +366,14 @@ const styles = StyleSheet.create({
     borderRadius: CONTROL_BORDER_RADIUS,
   },
   timestamps: {
-    marginHorizontal: 16,
-    marginTop: 24,
+    marginHorizontal: SPACING.lg,
+    marginTop: SPACING.xl,
     gap: 2,
   },
   timestampRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: SPACING.xs,
   },
   timestampText: {
     flexShrink: 1,
@@ -381,8 +392,8 @@ interface NamedEntityBadgeProps {
 function NamedEntityBadge({ icon, color, shape, name, c, fs }: NamedEntityBadgeProps) {
   return (
     <View style={styles.iconRow}>
-      <IconBadge icon={icon} color={color} shape={shape} size={28} iconSize={18} roundedRadius={4} />
-      <Text style={[styles.nameValue, { color: c.text, fontSize: fs(15) }]}>{name}</Text>
+      <IconBadge icon={icon} color={color} shape={shape} size={28} iconSize={ICON_SIZES.action} roundedRadius={4} />
+      <Text style={[styles.nameValue, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>{name}</Text>
     </View>
   );
 }

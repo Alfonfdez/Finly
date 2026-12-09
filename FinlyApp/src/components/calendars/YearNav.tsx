@@ -4,6 +4,7 @@ import { useToday } from '../../hooks/useToday';
 import { t } from '../../i18n';
 import { resolveDateBounds } from '../../utils/calendarBounds';
 import CalendarNavRow from './CalendarNavRow';
+import { FONT_SIZES } from '../../constants/fontSizes';
 
 interface Props {
   year: number;
@@ -26,7 +27,7 @@ export default function YearNav({ year, onChange, minDate, maxDate }: Props) {
   return (
     <CalendarNavRow
       title={String(year)}
-      titleSize={fs(18)}
+      titleSize={fs(FONT_SIZES.heading)}
       color={c.text}
       onPrev={() => onChange(year - 1)}
       onNext={() => onChange(year + 1)}

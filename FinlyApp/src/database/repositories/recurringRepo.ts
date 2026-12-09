@@ -1,4 +1,5 @@
 import { and, asc, eq, gte, inArray, isNotNull, isNull, lte, or, sql } from 'drizzle-orm';
+import { DB_NOW } from '../drizzle/timestamps';
 import { getDrizzle, withTransaction, type DrizzleDb } from '../drizzle/engine';
 import { recurringRules, recurringRuleTags, transactionTags, transactions } from '../drizzle/schema';
 import { runResultOf } from '../drizzle/proxy';
@@ -6,7 +7,9 @@ import type { RecurringRule } from '../types';
 import { recurringRuleSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
-import { RULE_ACTIVE, RULE_INACTIVE } from '../../constants/types';
+import { dateOnlyToTimestamp } from '../../utils/dbDates';
+import { chunkArray } from '../../utils/chunks';
+import { MAX_SQL_INSERT_ROWS, MAX_SQL_PARAM_BATCH, RULE_ACTIVE, RULE_INACTIVE } from '../../constants/types';
 import { serializeWrites } from '../transactionQueue';
 import { pickDefined } from './repoHelpers';
 
@@ -61,7 +64,7 @@ async function writeRuleFields(
   const db = await getDrizzle();
   await db
     .update(recurringRules)
-    .set({ ...patch, updated_at: sql`datetime('now', 'localtime')` })
+    .set({ ...patch, updated_at: DB_NOW })
     .where(eq(recurringRules.id, id))
     .run();
 }
@@ -164,7 +167,7 @@ const recurringRepoBase = {
       if (Object.keys(set).length > 0) {
         await db
           .update(recurringRules)
-          .set({ ...set, updated_at: sql`datetime('now', 'localtime')` })
+          .set({ ...set, updated_at: DB_NOW })
           .where(eq(recurringRules.id, id))
           .run();
       }
@@ -247,7 +250,7 @@ const recurringRepoBase = {
         amount: rule.amount,
         description: rule.description,
         photo: null,
-        date: `${date} 00:00:00`,
+        date: dateOnlyToTimestamp(date),
         recurring_rule_id: rule.id,
         recurrence_date: date,
       })
@@ -284,7 +287,7 @@ const recurringRepoBase = {
       if (Object.keys(set).length > 0 || patch.tagIds) {
         const result = await db
           .update(transactions)
-          .set({ ...set, updated_at: sql`datetime('now', 'localtime')` })
+          .set({ ...set, updated_at: DB_NOW })
           .where(where)
           .run();
         changes = runResultOf(result).changes;
@@ -298,13 +301,16 @@ const recurringRepoBase = {
           .all();
         const ids = rows.map(r => r.id);
         if (ids.length > 0) {
-          await db.delete(transactionTags).where(inArray(transactionTags.transaction_id, ids)).run();
+          for (const batch of chunkArray(ids, MAX_SQL_PARAM_BATCH)) {
+            await db.delete(transactionTags).where(inArray(transactionTags.transaction_id, batch)).run();
+          }
           const tagIds = patch.tagIds;
           if (tagIds.length > 0) {
-            await db
-              .insert(transactionTags)
-              .values(ids.flatMap(transactionId => tagIds.map(tagId => ({ transaction_id: transactionId, tag_id: tagId }))))
-              .run();
+            const links = ids.flatMap(transactionId =>
+              tagIds.map(tagId => ({ transaction_id: transactionId, tag_id: tagId })));
+            for (const batch of chunkArray(links, MAX_SQL_INSERT_ROWS)) {
+              await db.insert(transactionTags).values(batch).run();
+            }
           }
         }
       }

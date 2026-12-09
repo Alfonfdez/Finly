@@ -6,12 +6,15 @@ import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
 import { MAX_PHOTOS } from '../constants/types';
 import { WHITE } from '../constants/themes';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { isNative } from '../utils/platform';
 import DeleteConfirmationModal from './DeleteConfirmationModal';
 import FormSectionHeader from './form/FormSectionHeader';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import { CARD_BORDER_RADIUS, BUTTON_BORDER_RADIUS, CONTROL_BORDER_RADIUS } from './componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   photos: string[];
@@ -55,7 +58,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
 
   return (
     <View style={styles.container}>
-      <FormSectionHeader title={labels.add_photos} icon="image-outline" />
+      <FormSectionHeader title={labels.add_photos} icon={ICONS.image} />
       <View style={styles.photoRow}>
         {photos.map((uri, index) => (
           <View key={`${uri}-${index}`} style={styles.photoWrapper}>
@@ -69,7 +72,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
               accessibilityLabel={labels.photo_remove}
               hitSlop={12}
             >
-              <Ionicons name="close" size={14} color={WHITE} accessible={false} />
+              <Ionicons name={ICONS.close} size={ICON_SIZES.inline} color={WHITE} accessible={false} />
             </TouchableOpacity>
           </View>
         ))}
@@ -80,7 +83,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
             accessibilityRole="button"
             accessibilityLabel={labels.add_photo_title}
           >
-            <Ionicons name="add" size={28} color={c.textSecondary} accessible={false} />
+            <Ionicons name={ICONS.add} size={ICON_SIZES.fab} color={c.textSecondary} accessible={false} />
           </TouchableOpacity>
         )}
       </View>
@@ -90,15 +93,15 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
         onClose={() => setSourceModalVisible(false)}
         backgroundColor={c.background}
       >
-        <ModalHeader title={labels.add_photo_title} icon="image-outline" />
+        <ModalHeader title={labels.add_photo_title} icon={ICONS.image} />
         {isNative && (
           <TouchableOpacity
             style={[styles.modalOption, { backgroundColor: c.surface }]}
             onPress={() => handleSourceOption(onTakePhoto)}
             accessibilityRole="button"
           >
-            <Ionicons name="camera-outline" size={24} color={c.primary} accessible={false} />
-            <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(15) }]}>
+            <Ionicons name={ICONS.camera} size={ICON_SIZES.large} color={c.primary} accessible={false} />
+            <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>
               {labels.add_photo_camera}
             </Text>
           </TouchableOpacity>
@@ -108,8 +111,8 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
           onPress={() => handleSourceOption(onPickFromGallery)}
           accessibilityRole="button"
         >
-          <Ionicons name="images-outline" size={24} color={c.primary} accessible={false} />
-          <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(15) }]}>
+          <Ionicons name={ICONS.gallery} size={ICON_SIZES.large} color={c.primary} accessible={false} />
+          <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>
             {labels.add_photo_gallery}
           </Text>
         </TouchableOpacity>
@@ -119,7 +122,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
           accessibilityRole="button"
           accessibilityLabel={labels.cancel}
         >
-          <Text style={[styles.modalCancelText, { color: c.text, fontSize: fs(14) }]}>
+          <Text style={[styles.modalCancelText, { color: c.text, fontSize: fs(FONT_SIZES.body) }]}>
             {labels.cancel}
           </Text>
         </TouchableOpacity>
@@ -138,7 +141,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 16,
+    marginBottom: SPACING.lg,
   },
   photoRow: {
     flexDirection: 'row',
@@ -178,19 +181,19 @@ const styles = StyleSheet.create({
   modalOption: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 12,
+    padding: SPACING.md,
     borderRadius: CONTROL_BORDER_RADIUS,
-    marginBottom: 8,
-    gap: 12,
+    marginBottom: SPACING.sm,
+    gap: SPACING.md,
   },
   modalOptionText: {
     fontWeight: '500',
   },
   modalCancelButton: {
-    padding: 12,
+    padding: SPACING.md,
     borderRadius: CONTROL_BORDER_RADIUS,
     alignItems: 'center',
-    marginTop: 8,
+    marginTop: SPACING.sm,
     width: '100%',
   },
   modalCancelText: {

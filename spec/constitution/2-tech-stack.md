@@ -4,9 +4,9 @@
 - **React Native** (Expo managed workflow, SDK 57) — main framework for iOS and Android.
 - **TypeScript** — static typing for the codebase.
 - **React Navigation** (native-stack + drawer) — screen navigation.
-- **SQLite** (expo-sqlite) — local persistence on native. Versioned migrations (`PRAGMA user_version`, `SCHEMA_VERSION 4`): initial schema (`001_initial`), seed (`002_seed`), config defaults (`003_config`), and recurring rules (`004_recurring`), each applied once inside a transaction.
+- **SQLite** (expo-sqlite) — local persistence on native. Versioned migrations (`PRAGMA user_version`, `SCHEMA_VERSION 5`): initial schema (`001_initial`), seed (`002_seed`), config defaults (`003_config`), recurring rules (`004_recurring`) and the transaction date index (`005_transaction_date_index`), each applied once inside a transaction.
 - **Drizzle ORM** (`drizzle-orm/sqlite-proxy` over the shared `DatabaseHandle`) — repository query layer on native and web; migrations stay on `PRAGMA user_version` (no `drizzle-kit`).
-  - **Migration policy:** adding a feature creates a new **additive** migration (next available number) and bumps `SCHEMA_VERSION`; existing user data is never rewritten or deleted. Schema changes must use only SQLite-safe forms (new tables; `ALTER TABLE ... ADD COLUMN` nullable or with a constant default; new indexes). Every schema surface is updated in lockstep — `schemas.ts` (Zod), `types.ts` (`z.infer`), `drizzle/schema.ts` — and the drift tests (`dbDrift`/`drizzleDrift`) plus `backup.ts` and `resetDatabase`/`clearDataKeepSettings` are updated in the same change. Feature **028-recurring-transactions** applied this policy with `004_recurring` (raising `SCHEMA_VERSION` to 4).
+  - **Migration policy:** adding a feature creates a new **additive** migration (next available number) and bumps `SCHEMA_VERSION`; existing user data is never rewritten or deleted. Schema changes must use only SQLite-safe forms (new tables; `ALTER TABLE ... ADD COLUMN` nullable or with a constant default; new indexes). Every schema surface is updated in lockstep — `schemas.ts` (Zod), `types.ts` (`z.infer`), `drizzle/schema.ts` — and the drift tests (`dbDrift`/`drizzleDrift`) plus `backup.ts` and `resetDatabase`/`clearDataKeepSettings` are updated in the same change. Feature **028-recurring-transactions** applied this policy with `004_recurring` (raising `SCHEMA_VERSION` to 4); the paged transaction lists added `005_transaction_date_index` (raising it to 5).
 - **@expo/vector-icons** (Ionicons) — icon library used throughout the app.
 - **react-native-svg** — custom donut chart and bar chart.
 - **reanimated-color-picker** — dynamic color picker (CreateCategoryScreen).
@@ -20,7 +20,7 @@
 
 ```
 FinlyApp/
-+-- app.json                          <- Expo config (name, version 2.2.1, package com.finly.app)
++-- app.json                          <- Expo config (name, version 2.3.0, package com.finly.app)
 +-- App.tsx                           <- main entry: DB init + splash + providers
 +-- tsconfig.json
 +-- package.json
@@ -108,7 +108,7 @@ FinlyApp/
 |   |   +-- ConfigContext.tsx         <- user preferences (theme, currency, language)
 |   |
 |   +-- database/
-|   |   +-- database.ts               <- shared init: applies migrations (PRAGMA user_version, SCHEMA_VERSION 4)
+|   |   +-- database.ts               <- shared init: applies migrations (PRAGMA user_version, SCHEMA_VERSION 5)
 |   |   +-- engine.ts                 <- native engine: opens the expo-sqlite database
 |   |   +-- engine.web.ts             <- web engine: sql.js (WASM) + IndexedDB persistence
 |   |   +-- sqliteWeb.ts              <- sql.js engine with autocommit + export/import
@@ -130,6 +130,7 @@ FinlyApp/
 |   |   |   +-- 002_seed.ts           <- default user, 2 accounts (My Wallet + Total), 31 categories
 |   |   |   +-- 003_config.ts         <- config default values (table created in 001)
 |   |   |   +-- 004_recurring.ts      <- recurring_rules + recurring_rule_tags; transactions.recurring_rule_id / recurrence_date + unique occurrence index
+|   |   |   +-- 005_transaction_date_index.ts <- idx_transactions_date for the paged date-sorted lists
 |   |   +-- repositories/
 |   |       +-- accountRepo.ts        <- account CRUD + balance calculation + deleteAll()
 |   |       +-- categoryRepo.ts       <- category CRUD + deleteAll()

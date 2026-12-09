@@ -4,6 +4,9 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
 import type { IconName } from '../constants/types';
+import { ICONS, ICON_SIZES } from '../constants/icons';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   icon?: IconName;
@@ -12,7 +15,7 @@ interface Props {
 
 export function emptyStateProps(searchActive: boolean, idleIcon: IconName, idleMessage: string) {
   return searchActive
-    ? { icon: 'search-outline' as IconName, message: t().filter_no_results }
+    ? { icon: ICONS.search, message: t().filter_no_results }
     : { icon: idleIcon, message: idleMessage };
 }
 
@@ -22,8 +25,8 @@ export default function EmptyState({ icon, message }: Props) {
 
   return (
     <View style={styles.container}>
-      {icon && <Ionicons name={icon} size={64} color={c.textSecondary} />}
-      <Text style={[styles.text, { color: c.textSecondary, fontSize: fs(16) }]}>{message}</Text>
+      {icon && <Ionicons name={icon} size={ICON_SIZES.hero} color={c.textSecondary} />}
+      <Text style={[styles.text, { color: c.textSecondary, fontSize: fs(FONT_SIZES.title) }]}>{message}</Text>
     </View>
   );
 }
@@ -33,10 +36,10 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 16,
+    gap: SPACING.lg,
   },
   text: {
     textAlign: 'center',
-    marginTop: 4,
+    marginTop: SPACING.xs,
   },
 });

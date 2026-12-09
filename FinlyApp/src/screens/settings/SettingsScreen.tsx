@@ -5,15 +5,25 @@ import { t } from '../../i18n';
 import SettingsRow from '../../components/settings/SettingsRow';
 import { settingsStyles } from '../../components/settings/settingsStyles';
 import type { NavigationProp, IconName } from '../../constants/types';
+import { ICONS } from '../../constants/icons';
 
 type Props = {
   navigation: NavigationProp<'Settings'>;
 };
 
+const SETTINGS_SECTIONS = {
+  appearance: 'SettingsAppearance',
+  regional: 'SettingsRegional',
+  personalization: 'SettingsPersonalization',
+  data: 'SettingsData',
+} as const;
+
+type SettingsSection = (typeof SETTINGS_SECTIONS)[keyof typeof SETTINGS_SECTIONS];
+
 type Subsection = {
   icon: IconName;
   label: string;
-  screen: 'SettingsAppearance' | 'SettingsRegional' | 'SettingsPersonalization' | 'SettingsData';
+  screen: SettingsSection;
 };
 
 export default function SettingsScreen({ navigation }: Props) {
@@ -21,10 +31,10 @@ export default function SettingsScreen({ navigation }: Props) {
   const labels = t();
 
   const subsections: Subsection[] = [
-    { icon: 'color-palette-outline', label: labels.settings_appearance, screen: 'SettingsAppearance' },
-    { icon: 'globe-outline', label: labels.settings_regional, screen: 'SettingsRegional' },
-    { icon: 'options-outline', label: labels.settings_personalization, screen: 'SettingsPersonalization' },
-    { icon: 'server-outline', label: labels.settings_data, screen: 'SettingsData' },
+    { icon: ICONS.appearance, label: labels.settings_appearance, screen: SETTINGS_SECTIONS.appearance },
+    { icon: ICONS.regional, label: labels.settings_regional, screen: SETTINGS_SECTIONS.regional },
+    { icon: ICONS.personalization, label: labels.settings_personalization, screen: SETTINGS_SECTIONS.personalization },
+    { icon: ICONS.data, label: labels.settings_data, screen: SETTINGS_SECTIONS.data },
   ];
 
   return (

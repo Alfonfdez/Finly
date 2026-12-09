@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useCallback } from 'react';
+import { useMemo, useCallback } from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import ScreenShell from '../components/ScreenShell';
 import { CONTROLS_GROUP_TOP_GAP } from '../components/componentStyles';
@@ -11,9 +11,10 @@ import { useBalanceVisibility } from '../hooks/useBalanceVisibility';
 import { useFocusLoad } from '../hooks/useFocusLoad';
 import { useRecurringRuleNames } from '../hooks/useRecurringRuleNames';
 import { useSelectAndSearch } from '../hooks/useSelectAndSearch';
-import { useSelectableScreen } from '../hooks/useSelectableScreen';
+import { useSelectableList } from '../hooks/useSelectableList';
 import { useTransactionListScreen } from '../hooks/useTransactionListScreen';
 import { PERIODS, TRANSACTION_SORT_SCOPES, type RootStackParamList, type NavigationProp, type IconName } from '../constants/types';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import type { Transaction } from '../database/types';
 import { transactionRepository } from '../database';
 import { formatSignedCurrency, formatDateLong, parseDbDate, getMonthName, HIDDEN_BALANCE } from '../utils/formatters';
@@ -23,6 +24,7 @@ import { showErrorAlert } from '../utils/errors';
 import { isWeb } from '../utils/platform';
 import { getDisplayCategoryName, t } from '../i18n';
 import AccountTrigger from '../components/AccountTrigger';
+import AmountText from '../components/AmountText';
 import EyeToggle from '../components/EyeToggle';
 import SortToggle, { transactionSortFields } from '../components/SortToggle';
 import SortRow from '../components/SortRow';
@@ -31,6 +33,8 @@ import Fab from '../components/Fab';
 import SelectSearchHeader from '../components/SelectSearchHeader';
 import TransactionListBody from '../components/TransactionListBody';
 import LoadErrorState from '../components/LoadErrorState';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 type TransactionsRouteProp = RouteProp<RootStackParamList, 'Transactions'>;
 
@@ -61,13 +65,12 @@ export default function TransactionsScreen() {
     data: allTransactions, setData, loading, error, retry,
   } = useFocusLoad(loadTransactions, [] as Transaction[]);
 
-  const select = useSelectAndSearch<number>({ hasItems: allTransactions.length > 0 });
+  const select = useSelectAndSearch<number>();
 
   const {
     searchText,
     selectMode, selectedIds,
-    toggleItem, reconcileSelection, exitSelectMode,
-    toggleSelectMode, toggleSearch,
+    toggleItem, exitSelectMode,
   } = select;
 
   const list = useTransactionListScreen({
@@ -87,6 +90,7 @@ export default function TransactionsScreen() {
       recurringNames,
       tags,
       tagsLoaded: !appLoading,
+      searchLanguage: config.language,
       initialTagIds: tagIds ?? [],
       onError: () => showErrorAlert(),
       sortScope: TRANSACTION_SORT_SCOPES.transactions,
@@ -96,22 +100,11 @@ export default function TransactionsScreen() {
   });
   const { filters, visibleIds } = list;
 
-  useEffect(() => {
-    if (loading || appLoading) return;
-    reconcileSelection(visibleIds);
-  }, [visibleIds, loading, appLoading, reconcileSelection]);
-
-  useSelectableScreen({
-    navigation,
+  useSelectableList({
+    navigation, select, visibleIds,
     showHeader: !loading && filters.sections.length > 0,
-    selectMode,
-    headerRight: () => (
-      <SelectSearchHeader
-        selectMode={selectMode}
-        onToggleSelect={toggleSelectMode}
-        onToggleSearch={toggleSearch}
-      />
-    ),
+    ready: !loading && !appLoading,
+    headerRight: () => <SelectSearchHeader select={select} />,
   });
 
   const category = categories.find(ct => ct.id === categoryId);
@@ -162,26 +155,29 @@ export default function TransactionsScreen() {
         tags={tags}
         accountsWithBalance={accountsWithBalance}
         onSelectAccount={filters.selectAccount}
-        emptyIcon="document-text-outline"
+        emptyIcon={ICONS.document}
         emptyMessage={labels.transactions_empty}
         header={category ? (
           <View style={[styles.categoryInfo, { borderBottomColor: c.border }]}>
             <View style={styles.categoryRow}>
               <View style={[styles.categoryIcon, { backgroundColor: withAlpha(category.color, 19) }]}>
-                <Ionicons name={category.icon as IconName} size={22} color={category.color} />
+                <Ionicons name={category.icon as IconName} size={ICON_SIZES.header} color={category.color} />
               </View>
-              <Text style={[styles.categoryName, { color: c.text, fontSize: fs(16) }]} numberOfLines={2}>
+              <Text style={[styles.categoryName, { color: c.text, fontSize: fs(FONT_SIZES.title) }]} numberOfLines={2}>
                 {getDisplayCategoryName(category)}
               </Text>
             </View>
             <View style={styles.categoryTotalRow}>
-              <Text style={[styles.categoryTotal, { color: isBalanceHidden ? c.textSecondary : categoryTotal >= 0 ? c.green : c.red, fontSize: fs(22) }]}>
-                {isBalanceHidden ? HIDDEN_BALANCE : formatSignedCurrency(categoryTotal, config.currency, config.decimalSeparator)}
-              </Text>
+              <AmountText
+                text={isBalanceHidden ? HIDDEN_BALANCE : formatSignedCurrency(categoryTotal, config.currency, config.decimalSeparator)}
+                size={fs(FONT_SIZES.balance)}
+                color={isBalanceHidden ? c.textSecondary : categoryTotal >= 0 ? c.green : c.red}
+                style={styles.categoryTotal}
+              />
               <EyeToggle isHidden={isBalanceHidden} onToggle={toggleReveal} color={c.textSecondary} />
             </View>
             {periodLabel ? (
-              <Text style={[styles.categoryPeriod, { color: c.textSecondary, fontSize: fs(13) }]}>
+              <Text style={[styles.categoryPeriod, { color: c.textSecondary, fontSize: fs(FONT_SIZES.compact) }]}>
                 {periodLabel}
               </Text>
             ) : null}
@@ -227,14 +223,14 @@ export default function TransactionsScreen() {
 const styles = StyleSheet.create({
   categoryInfo: {
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    paddingVertical: SPACING.md,
+    paddingHorizontal: SPACING.lg,
     borderBottomWidth: 1,
   },
   categoryRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 4,
+    marginBottom: SPACING.xs,
   },
   categoryIcon: {
     width: 28,
@@ -242,13 +238,13 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 8,
+    marginRight: SPACING.sm,
   },
   categoryName: { fontWeight: '600' },
   categoryTotalRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: SPACING.sm,
   },
   categoryTotal: { fontWeight: '700' },
   categoryPeriod: { marginTop: 2, textAlign: 'center' },
@@ -259,9 +255,9 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 8,
+    gap: SPACING.sm,
   },
   controlsRowWebContent: {
-    paddingBottom: 8,
+    paddingBottom: SPACING.sm,
   },
 });

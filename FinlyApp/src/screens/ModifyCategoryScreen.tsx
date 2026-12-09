@@ -19,7 +19,8 @@ import { type RootStackParamList, type NavigationProp, type IconName, TRANSACTIO
 import { ERROR_PREFIXES, runWithErrorAlert } from '../utils/errors';
 import { badgeShapeFor } from '../utils/badgeShape';
 import { BUTTON_BORDER_RADIUS } from '../components/componentStyles';
-import { CATEGORY_ICONS } from '../components/IconGrid';
+import { CATEGORY_ICONS } from '../constants/categoryIcons';
+import { ICONS } from '../constants/icons';
 import { QUICK_COLORS } from '../constants/colors';
 import IconColorSection from '../components/IconColorSection';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
@@ -31,6 +32,8 @@ import FormActions from '../components/form/FormActions';
 import CharCounter from '../components/form/CharCounter';
 import FormScrollView from '../components/form/FormScrollView';
 import { formStyles } from '../components/form/formStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 type ModifyCategoryRouteProp = RouteProp<RootStackParamList, 'ModifyCategory'>;
 
@@ -206,7 +209,7 @@ export default function ModifyCategoryScreen() {
     return (
       <ScreenShell>
         <View style={[styles.content, { justifyContent: 'center', alignItems: 'center' }]}>
-          <Text style={{ color: c.textSecondary, fontSize: fs(16) }}>
+          <Text style={{ color: c.textSecondary, fontSize: fs(FONT_SIZES.title) }}>
             {labels.add_cat_no_results}
           </Text>
         </View>
@@ -220,7 +223,7 @@ export default function ModifyCategoryScreen() {
         <FormScrollView>
           <FormSectionHeader
             title={labels.form_name}
-            icon="id-card-outline"
+            icon={ICONS.idCard}
             style={formStyles.firstSection}
             right={<CharCounter value={name.length} maxLength={MAX_CATEGORY_NAME_LENGTH} />}
           />
@@ -231,7 +234,7 @@ export default function ModifyCategoryScreen() {
                 backgroundColor: c.surface,
                 color: c.text,
                 borderColor: nameTouched && validationError ? c.red : c.border,
-                fontSize: fs(14),
+                fontSize: fs(FONT_SIZES.body),
               },
             ]}
             placeholder={labels.create_cat_name_placeholder}
@@ -244,8 +247,8 @@ export default function ModifyCategoryScreen() {
             autoCorrect={false}
           />
 
-          <FormSectionHeader title={labels.modify_cat_type} icon="swap-horizontal-outline" />
-          <Text style={[styles.typeText, { color: c.textSecondary, fontSize: fs(14) }]}>
+          <FormSectionHeader title={labels.modify_cat_type} icon={ICONS.transfer} />
+          <Text style={[styles.typeText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.body) }]}>
             {category.type === TRANSACTION_TYPES.expense ? labels.tab_expenses : labels.tab_income}
           </Text>
 
@@ -326,9 +329,9 @@ const styles = StyleSheet.create({
   input: {
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-    padding: 12,
+    padding: SPACING.md,
   },
   typeText: {
-    marginLeft: 4,
+    marginLeft: SPACING.xs,
   },
 });

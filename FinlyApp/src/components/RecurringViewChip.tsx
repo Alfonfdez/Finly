@@ -5,7 +5,11 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
 import { RECURRING_VIEWS, type RecurringView } from '../constants/types';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import OptionPickerModal from './OptionPickerModal';
+import { CHIP_BORDER_RADIUS } from './componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   value: RecurringView;
@@ -33,17 +37,17 @@ export default function RecurringViewChip({ value, onChange }: Props) {
         accessibilityRole="button"
         accessibilityLabel={currentLabel}
       >
-        <Ionicons name="repeat-outline" size={14} color={c.primary} />
-        <Text style={[styles.chipText, { color: c.text, fontSize: fs(13) }]} numberOfLines={1}>
+        <Ionicons name={ICONS.repeat} size={ICON_SIZES.inline} color={c.primary} />
+        <Text style={[styles.chipText, { color: c.text, fontSize: fs(FONT_SIZES.compact) }]} numberOfLines={1}>
           {currentLabel}
         </Text>
-        <Ionicons name="chevron-down" size={14} color={c.textSecondary} />
+        <Ionicons name={ICONS.chevronDown} size={ICON_SIZES.inline} color={c.textSecondary} />
       </TouchableOpacity>
 
       <OptionPickerModal
         visible={visible}
         title={labels.recurring_chip}
-        icon="repeat-outline"
+        icon={ICONS.repeat}
         options={options}
         selected={value}
         onSelect={onChange}
@@ -58,9 +62,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 6,
-    borderRadius: 16,
+    borderRadius: CHIP_BORDER_RADIUS,
   },
   chipText: {
     fontWeight: '500',

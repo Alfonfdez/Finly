@@ -7,7 +7,11 @@ import { t } from '../i18n';
 import type { Tag } from '../database/types';
 import { UNTAGGED_ID } from '../database/helpers';
 import { withAlpha } from '../utils/color';
+import { ariaPressed } from '../utils/accessibility';
 import { TRANSPARENT } from '../constants/themes';
+import { CHIP_BORDER_RADIUS } from './componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   tags: Tag[];
@@ -38,13 +42,14 @@ function TagFilterBarInner({ tags, activeTagIds, onToggle, onClear, style }: Pro
       onPress={onPress ?? (() => onToggle(id))}
       accessibilityRole="button"
       accessibilityState={{ selected: isSelected }}
+      {...ariaPressed(isSelected)}
     >
       <Text
         style={[
           styles.chipText,
           {
             color: isSelected && isSpecial ? withAlpha(c.background, 80) : isSelected ? c.background : isSpecial ? c.textSecondary : c.primary,
-            fontSize: fs(13),
+            fontSize: fs(FONT_SIZES.compact),
           },
         ]}
       >
@@ -72,19 +77,19 @@ function TagFilterBarInner({ tags, activeTagIds, onToggle, onClear, style }: Pro
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
   },
   scrollContent: {
-    paddingHorizontal: 16,
-    gap: 8,
+    paddingHorizontal: SPACING.lg,
+    gap: SPACING.sm,
   },
   webScrollContent: {
-    paddingBottom: 16,
+    paddingBottom: SPACING.lg,
   },
   chip: {
     paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: 16,
+    borderRadius: CHIP_BORDER_RADIUS,
   },
   chipText: {
     fontWeight: '500',

@@ -2,30 +2,29 @@ import { useState, useMemo, useCallback, useEffect } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import ScreenShell from '../components/ScreenShell';
-import { CONTROLS_GROUP_TOP_GAP } from '../components/componentStyles';
+import { CONTROLS_GROUP_TOP_GAP, CHIP_BORDER_RADIUS } from '../components/componentStyles';
 import { useNavigation } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
 import { useConfig, type Config } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useBalanceVisibility } from '../hooks/useBalanceVisibility';
-import { useFocusLoad } from '../hooks/useFocusLoad';
 import { useRecurringRuleNames } from '../hooks/useRecurringRuleNames';
 import { useSelectAndSearch } from '../hooks/useSelectAndSearch';
-import { useSelectableScreen } from '../hooks/useSelectableScreen';
-import { useTransactionListScreen } from '../hooks/useTransactionListScreen';
+import { useSelectableList } from '../hooks/useSelectableList';
+import { usePaginatedTransactionListScreen } from '../hooks/usePaginatedTransactionListScreen';
 import { usePeriodNavigation } from '../hooks/usePeriodNavigation';
 import { TRANSACTION_TYPES, TYPE_FILTERS, TRANSACTION_SORT_SCOPES, type NavigationProp, type TransactionTypeFilter } from '../constants/types';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TEST_IDS } from '../constants/testIds';
-import type { Transaction } from '../database/types';
 import { transactionRepository } from '../database';
 import { formatSignedCurrency, HIDDEN_BALANCE, resolvePeriodRange } from '../utils/formatters';
-import { netTransactionTotal } from '../utils/calculator';
 import { showErrorAlert } from '../utils/errors';
 import { isWeb } from '../utils/platform';
 import { CATEGORY_SELECTION_KINDS, classifyCategorySelection, normalizeCategorySelectionForTab } from '../utils/categoryFilterSelection';
 import { areIdListsEqual } from '../utils/arrays';
 import { t } from '../i18n';
 import AccountTrigger from '../components/AccountTrigger';
+import AmountText from '../components/AmountText';
 import EyeToggle from '../components/EyeToggle';
 import SortToggle, { transactionSortFields } from '../components/SortToggle';
 import SortRow from '../components/SortRow';
@@ -38,6 +37,8 @@ import CalendarPicker from '../components/CalendarPicker';
 import SelectSearchHeader from '../components/SelectSearchHeader';
 import TransactionListBody from '../components/TransactionListBody';
 import LoadErrorState from '../components/LoadErrorState';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 type CategoryIdsByTab = Record<TransactionTypeFilter, number[]>;
 
@@ -88,14 +89,6 @@ export default function AllTransactionsScreen() {
     [activePeriod, selectedDate, customDate, config.firstDayOfWeek],
   );
 
-  const loadTransactions = useCallback(async () => {
-    return await transactionRepository.list({});
-  }, []);
-
-  const {
-    data: allTransactions, setData: setAllTransactions, loading, error, retry,
-  } = useFocusLoad(loadTransactions, [] as Transaction[]);
-
   useEffect(() => {
     if (configLoading || appLoading || dataRefreshing || categories.length === 0) return;
     const updates: Partial<Config> = {};
@@ -114,64 +107,42 @@ export default function AllTransactionsScreen() {
 
   const selectedCategoryIds = categoryIdsByTab[typeTab];
 
-  const select = useSelectAndSearch<number>({ hasItems: allTransactions.length > 0 });
+  const select = useSelectAndSearch<number>();
 
-  const {
-    searchText,
-    selectMode, selectedIds,
-    toggleItem, reconcileSelection, exitSelectMode,
-    toggleSelectMode, toggleSearch,
-  } = select;
+  const accountsById = useMemo(() => new Map(accounts.map(account => [account.id, account])), [accounts]);
 
-  const list = useTransactionListScreen({
+  const list = usePaginatedTransactionListScreen({
     navigation,
-    selectMode,
-    toggleItem,
-    selectedIds,
-    exitSelectMode,
-    searchText,
-    loadTransactions,
-    setTransactions: setAllTransactions,
-    filters: {
-      transactions: allTransactions,
+    select,
+    query: {
       accounts,
       activeAccount,
-      categoriesById,
-      recurringNames,
       tags,
       tagsLoaded: !appLoading,
-      typeTab,
-      selectedCategoryIds,
-      periodDates,
       sortScope: TRANSACTION_SORT_SCOPES.allTransactions,
-      onError: () => showErrorAlert(),
     },
+    typeTab,
+    selectedCategoryIds,
+    periodDates,
+    categoriesById,
+    accountsById,
+    recurringNames,
+    searchLanguage: config.language,
+    enabled: !configLoading && !appLoading,
     deleteFn: (ids) => transactionRepository.deleteMany(ids),
     onAfterDelete: refresh,
+    onError: () => showErrorAlert(),
   });
-  const { filters, visibleIds } = list;
+  const { filters, loading, error, retry } = list;
 
-  useEffect(() => {
-    if (loading || appLoading) return;
-    reconcileSelection(visibleIds);
-  }, [visibleIds, loading, appLoading, reconcileSelection]);
-
-  useSelectableScreen({
-    navigation,
+  useSelectableList({
+    navigation, select, visibleIds: list.visibleIds,
     showHeader: !loading && filters.sections.length > 0,
-    selectMode,
-    headerRight: () => (
-      <SelectSearchHeader
-        selectMode={selectMode}
-        onToggleSelect={toggleSelectMode}
-        onToggleSearch={toggleSearch}
-      />
-    ),
+    ready: !loading && !appLoading,
+    headerRight: () => <SelectSearchHeader select={select} />,
   });
 
-  const accountBalance = useMemo(() => {
-    return netTransactionTotal(filters.filtered);
-  }, [filters.filtered]);
+  const accountBalance = list.balance;
 
   const categoryButtonLabel = useMemo(() => {
     // The pill names the applied filter: a full type set reads as "All expenses/income"
@@ -219,8 +190,9 @@ export default function AllTransactionsScreen() {
           const account = accountsWithBalance.find(a => a.id === id);
           if (account) selectAccount(account);
         }}
-        emptyIcon="receipt-outline"
+        emptyIcon={ICONS.receipt}
         emptyMessage={labels.transactions_empty}
+        pagination={list.pagination}
         header={
           <TabBar
             tabs={[
@@ -239,9 +211,12 @@ export default function AllTransactionsScreen() {
               onPress={filters.openAccountModal}
             />
             <View style={styles.balanceRow}>
-              <Text style={[styles.accountBalance, { color: isBalanceHidden ? c.textSecondary : accountBalance >= 0 ? c.green : c.red, fontSize: fs(22) }]}>
-                {isBalanceHidden ? HIDDEN_BALANCE : formatSignedCurrency(accountBalance, config.currency, config.decimalSeparator)}
-              </Text>
+              <AmountText
+                text={isBalanceHidden ? HIDDEN_BALANCE : formatSignedCurrency(accountBalance, config.currency, config.decimalSeparator)}
+                size={fs(FONT_SIZES.balance)}
+                color={isBalanceHidden ? c.textSecondary : accountBalance >= 0 ? c.green : c.red}
+                style={styles.accountBalance}
+              />
               <EyeToggle isHidden={isBalanceHidden} onToggle={toggleReveal} color={c.textSecondary} />
             </View>
             <ScrollView
@@ -255,12 +230,14 @@ export default function AllTransactionsScreen() {
                 style={[styles.categoryButton, { backgroundColor: c.surface }]}
                 onPress={() => setCategoryModalVisible(true)}
                 testID={TEST_IDS.allTransactionsCategoryFilter}
+                accessibilityRole="button"
+                accessibilityLabel={categoryButtonLabel}
               >
-                <Ionicons name="grid-outline" size={14} color={c.primary} />
-                <Text style={[styles.categoryButtonText, { color: c.text, fontSize: fs(13) }]} numberOfLines={1}>
+                <Ionicons name={ICONS.grid} size={ICON_SIZES.inline} color={c.primary} />
+                <Text style={[styles.categoryButtonText, { color: c.text, fontSize: fs(FONT_SIZES.compact) }]} numberOfLines={1}>
                   {categoryButtonLabel}
                 </Text>
-                <Ionicons name="chevron-down" size={14} color={c.textSecondary} />
+                <Ionicons name={ICONS.chevronDown} size={ICON_SIZES.inline} color={c.textSecondary} />
               </TouchableOpacity>
             </ScrollView>
             <SortRow>
@@ -315,7 +292,7 @@ const styles = StyleSheet.create({
   balanceRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: SPACING.sm,
     alignSelf: 'center',
   },
   accountBalance: { fontWeight: '700' },
@@ -326,18 +303,18 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 8,
+    gap: SPACING.sm,
   },
   controlsRowWebContent: {
-    paddingBottom: 8,
+    paddingBottom: SPACING.sm,
   },
   categoryButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 6,
-    borderRadius: 16,
+    borderRadius: CHIP_BORDER_RADIUS,
   },
   categoryButtonText: {
     fontWeight: '500',

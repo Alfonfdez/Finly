@@ -1663,3 +1663,536 @@ Release preparation for 2.2.1, applied 2026-11-26:
 - Gate: `npm run test:all` green (195 files / 1700 tests).
 
 Spec: spec/features/004-add-transaction-screen/, spec/features/005-add-category-screen/.
+
+## 2.2.1 release verification and GitHub release
+Status: completed.
+
+Applied 2026-11-26:
+- Published GitHub release `v2.2.1` from `main` (`b7213fe`) with the Android preview APK and the iOS simulator archive.
+- Android EAS 2.2.0 (`versionCode 3`) upgraded in place to EAS 2.2.1 (`versionCode 4`) without uninstalling; the existing data survived, the drawer footer shows `v2.2.1`, and the category picked in "Add category" returned selected in the first grid position (Family and Games, both outside the usage top 7).
+- iOS simulator build completed; device testing, device signing and App Store readiness were not tested.
+- `npm run test:all` green (195 files / 1700 tests).
+
+Spec: spec/features/004-add-transaction-screen/, spec/features/005-add-category-screen/.
+
+## Database statement queue and silent refresh failures
+Status: completed.
+
+Applied 2026-12-04:
+- Every single statement now shares the queue with explicit transactions (`runStatement` in `transactionQueue.ts`, wired into both engines), so two expo-sqlite `prepareAsync`/`finalizeAsync` pairs can no longer overlap on the one SQLite connection. The race surfaced on device as `ERR_USING_RELEASED_SHARED_OBJECT` ("Cannot use shared object that was already released") in the Home refresh, followed by the generic error modal even though the transaction had been saved.
+- Statements run inline while a queued task holds the queue (a transaction's own statements, or a read issued while one is open); that keeps expo-sqlite's "statements join the open transaction" semantics and avoids a self-queue deadlock. Standalone writes keep going through `withTransaction`/`serializeWrites`, so an external write waits for an open transaction instead of joining it.
+- A statement that fails with `ERR_USING_RELEASED_SHARED_OBJECT` (raised while preparing, before any SQL runs) is retried once and logged with the new `ERROR_PREFIXES.statementRetry` prefix.
+- `AppContext`'s background refresh no longer shows the generic error modal: it logs the failure and keeps the last good data, so a transient refresh error can no longer look like a failed save. The initial load (`loadError`) and user-initiated refreshes keep their alerts.
+- Tests: statements never overlap, a transaction's statements run inline, an external write waits for the open transaction, one retry for the released-object code and none for other errors; `AppContext` now asserts the refresh failure is logged without a modal.
+- `npm run test:all` green (195 files / 1705 tests).
+
+Spec: none (database concurrency fix).
+
+## Transaction filter: prune a deleted account
+Status: completed.
+
+Applied 2026-12-05:
+- `useTransactionFilters` reconciles the selected account with the account list: when the filtered account disappears (deleted), it falls back to the active account, the first regular account or Total, so the list never goes silently empty.
+- The reconciliation waits for the account list to load: an empty list during boot keeps the current selection.
+- Test: the account list loading empty, the filtered account being deleted and only Total remaining all resolve to a valid selection with the matching rows visible.
+
+Spec: spec/features/014-transactions-screen-from-home/, spec/features/015-all-transactions-screen/.
+
+## Hooks and dead-code cleanup
+Status: completed.
+
+Applied 2026-12-05:
+- `useFontSize` now returns a `useCallback` keyed on `config.textSize`, so `fs` keeps a stable identity between renders (it feeds dependency lists in 83 places) and only changes when the text size does.
+- Removed `formatDate` from `utils/formatters` (no production caller) together with its test.
+- Removed the write-only `hasItems` option and the `setSelectedIds` return from `useSelectAndSearch`; the seven list screens now call it argument-free with an explicit id type.
+- Stable React keys: comment suggestions key by their text (`searchComments` is a `selectDistinct` query) and week rows key by the week start.
+- Deliberately kept: `isAndroidPlatform()` is a call-time check used by the Android export flow and its platform-switching tests, not a pure duplicate of the `isAndroid` constant.
+- `npm run test:all` green (195 files / 1706 tests).
+
+Spec: none (internal cleanup; `isAndroidPlatform` documented as intentional).
+
+## Backup file name uses the local date
+Status: completed.
+
+Applied 2026-12-05:
+- `backupFileName()` builds the stamp from the local date (`datePart(formatDateForDB(now))`) instead of `new Date().toISOString()`, which is UTC and named an early-morning export with the previous day (and a late-night one with the next day west of UTC).
+- The function takes an optional `now` for deterministic tests; every existing caller is unchanged.
+- Tests: a real local date with a stubbed `toISOString` (fails on any host with the old implementation), a late-night case and the no-argument shape.
+- `npm run test:all` green (195 files / 1709 tests).
+
+Spec: spec/features/025-data-backup/.
+
+## `updated_at` with millisecond precision
+Status: completed.
+
+Applied 2026-12-05:
+- New `DB_NOW` (`src/database/drizzle/timestamps.ts`) writes the local timestamp with milliseconds (`strftime('%Y-%m-%d %H:%M:%f', 'now', 'localtime')`) and replaces the seven duplicated `datetime('now', 'localtime')` literals in `recurringRepo` and `transactionRepo.writes`.
+- `useExternalRowRefresh` compares `updated_at` by value: a rewrite in the same second now changes the stamp, so an open modify form notices the "Future + past" rule edit instead of keeping a stale draft. `recurringService`'s bump test stops being timing-dependent.
+- `parseDbDate` accepts the optional `.SSS` (the transaction-details "Updated" line would otherwise fall back to 1970 for rows written after this change).
+- `created_at` and the migration defaults stay at second precision on purpose: changing the SQL default needs a table rebuild, and no code compares the two columns.
+- Tests: transaction update stamps `.SSS` (contract suite, runs on the sql.js engine too), a second write in the same second changes the value, the hook detects a millisecond-only change and `parseDbDate` keeps the milliseconds.
+- `npm run test:all` green (195 files / 1712 tests).
+
+Spec: spec/features/017-modify-transaction-screen/.
+
+## Font size tokens
+Status: completed.
+
+Applied 2026-12-05:
+- New `src/constants/fontSizes.ts` with `FONT_SIZES` (14 values, 1:1 with the sizes in use: `micro` 9 … `hero` 34). A one-off codemod replaced all 182 `fs(<number>)` call sites across 71 files with `fs(FONT_SIZES.<name>)` and their relative import; no pixels changed.
+- New `tests/tooling/fontSizes.test.ts` enforces the convention: no raw `fs(<number>)` anywhere in `src/`, unique ascending values and every token referenced at least once.
+- Out of scope on purpose: the 7 raw `fontSize:` literals in `ErrorBoundary`, `WebTabBlocked` and the `AppearanceScreen` previews (they render without `useFontSize`), and icon sizes (`Ionicons size`).
+- Collapsing the dense 13/14/15 and 16/17/18 steps is a design task for a later PR, not a mechanical refactor.
+- `npm run test:all` green (196 files / 1715 tests).
+
+Spec: none (internal refactor; the scale collapse is documented as a follow-up).
+
+## Spacing tokens in components
+Status: completed.
+
+Applied 2026-12-05:
+- New `src/constants/spacing.ts` with the 4px grid (`SPACING.xs/sm/md/lg/xl/xxl` = 4/8/12/16/24/32). A codemod replaced 254 spacing values in 66 files under `src/components`, and `componentStyles.ts` now derives `SECTION_GAP`/`SECTION_GAP_SM` from the tokens.
+- Half-steps (2/6/10/14), layout insets (44/112) and `0` stay literal: they are optical adjustments, not scale steps. Radii keep their existing semantic tokens; the raw radii and border widths are a later micro-pass.
+- New `tests/tooling/spacingTokens.test.ts` (scoped to components): no raw grid value on a spacing property, unique ascending values and every token used. The screens pass widens it.
+- `npm run test:all` green (197 files / 1718 tests).
+
+Spec: none (internal refactor; the 4px grid and the half-step exceptions are documented here).
+
+## Spacing tokens in screens and app shell
+Status: completed.
+
+Applied 2026-12-05:
+- Extended the 4px grid to `src/screens`, `src/navigation`, `App.tsx` and `src/constants/layout.ts`: 73 spacing values in 20 files now use `SPACING` (one-off codemod).
+- Widened `tests/tooling/spacingTokens.test.ts` to scan all of `src/` plus `App.tsx`, so a raw grid value fails the gate anywhere in the UI.
+- Half-steps (2/6/10/14), layout insets (20/80/112/128) and 0 stay literal.
+- `npm run test:all` green (197 files / 1718 tests).
+
+Spec: none (internal refactor; the 4px grid now covers the whole UI).
+
+## Literal colours and modal metrics
+Status: completed.
+
+Applied 2026-12-05:
+- `WebTabBlocked` (the pre-config fallback) now uses `WHITE`, `darkColors.textSecondary`, `FONT_SIZES` and `BUTTON_BORDER_RADIUS`; it was the last component with hardcoded colours (`'white'`, `#94A3B8`). The flag drawings and the DB `DEFAULT` colours stay as intentional exceptions.
+- `CategoryFilterModal`'s one-tap preset identifiers (`all`/`expenses`/`income`) moved into a colocated `PRESET_KEYS` vocabulary.
+- New `MODAL_SIZING` (`componentStyles.ts`): modal width 360, box padding 24, overlay padding 32, 70% max height and the 12px footer gap, plus `modalBoxHeight(windowHeight, percent)`. `ModalShell` takes its defaults from there and `ConfirmationModal` derives its scroll height/footer clearance from it, with the header budget named (`HEADER_LINE_RATIO`, `HEADER_LINES`, `HEADER_CHROME`, `SCROLL_SLACK`). Every computed value is unchanged, so no modal changes size.
+- Tests: `tests/component/componentStyles.test.ts` covers the helper (default 70%, rounding, custom percentage).
+- `npm run test:all` green (198 files / 1721 tests).
+
+Spec: none (no visual change; the documented colour exceptions stay).
+
+## Accounts screen: shared focus load
+Status: completed.
+
+Applied 2026-12-05:
+- `AccountsScreen` now uses `useFocusLoad` instead of an ad-hoc focus effect plus two states: it gets the shared `loading`/`error`/`retry` and one `{ accounts, total }` snapshot (`AccountListData`).
+- The first load renders the shared `ActivityIndicator` (`TEST_IDS.listLoading`) instead of the empty state and the `0,00 €` flash; a failed load renders `LoadErrorState` instead of a blocking alert.
+- Bulk delete writes the fresh snapshot through `setData`, which also keeps the hook's comparison baseline in sync.
+- Tests: the loading indicator shows until the first result resolves; a failed load shows the retry state and retrying loads the accounts.
+- `npm run test:all` green (198 files / 1723 tests).
+
+Spec: spec/features/011-accounts-screen/.
+
+## Shared list selection wiring
+Status: completed.
+
+Applied 2026-12-05:
+- New `useSelectableList`: takes the screen's `useSelectAndSearch` controller plus `visibleIds`/`showHeader`/`ready` and installs the shared header actions and the prune effect that drops selections hidden by a filter.
+- `SelectSearchHeader` now takes the controller (`select`) instead of three callbacks, so each screen passes a one-line header.
+- Applied to Accounts, Categories, Comments, Recurring, Tags, Transactions and All Transactions; the per-screen loading guard is preserved through `ready` (`!loading` or `!loading && !appLoading`).
+- Bulk-delete wiring stays per screen (`useBulkDelete`, `useCategoryBulkDelete`, `TransactionListBody`) because the flows differ.
+- The hook receives the header node from the screen instead of importing the component, keeping the `boundaries` layering (hooks cannot depend on components).
+- Tests: header installation, pruning on a filter change and the `ready` guard; the seven screen suites cover the call sites.
+- `npm run test:all` green (199 files / 1726 tests).
+
+Spec: none (internal refactor; selection behaviour unchanged).
+
+## App context split
+Status: completed.
+
+Applied 2026-12-05:
+- `AppContext` (479 lines) now composes three context-layer hooks:
+  - `useTransactionWindow`: the Home window query, tag links, lifetime totals and account balances, the refresh effect and a `clear()` used by `resetAll`;
+  - `useAppFilters`: the filtered transactions, income/expense totals and the category breakdown;
+  - `useRecurringMaterialization`: the foreground listener and the midnight timer, notifying through the stable `refresh` callback.
+- The modules live in `src/context/` because the boundaries rule forbids `context → hooks`. The provider keeps reference-data loading, home defaults, active-account validity, tag filters, `resetAll` and the unchanged `AppContextType` contract.
+- Tests: focused suites for the window, the filters and the recurring listener, on top of the 15 existing provider tests.
+- `npm run test:all` green (202 files / 1735 tests).
+
+Spec: none (internal refactor; the context contract and behaviour are unchanged).
+
+## SQL batches for large id lists
+Status: completed.
+
+Applied 2026-12-05:
+- New `chunkArray` helper plus `MAX_SQL_PARAM_BATCH` (500) and `MAX_SQL_INSERT_ROWS` (200) limits.
+- Batched the four places that built one host parameter per transaction id: `getTagsByTransactionIds` (long histories), `deleteMany` ("Select all" on a long history), `selectPhotoRows` (photo collection, which silently returned no URIs when the `IN` failed) and the recurring rule's tag-link rewrite (delete + multi-row insert).
+- On SQLite builds whose host-parameter ceiling is 999 (minSdk 24), a 1 000+ row list no longer throws `too many SQL variables`, and a delete of that size no longer skips photo cleanup and leaks files.
+- Tests: the `chunkArray` batching contract and a 1 200-id end-to-end case (tag lookup, photo collection, bulk delete) on the sql.js engine.
+- `npm run test:all` green (204 files / 1740 tests).
+
+Spec: none (internal limit fix; no UI change).
+
+## Transaction query paging (data layer)
+Status: completed.
+
+Applied 2026-12-05:
+- `transactionRepo.list` accepts `limit`/`offset`, a server-side sort (`sortBy` date/amount + `sortDirection`) with an `id` tiebreaker so pages never overlap or skip a row, and a `recurring_view` filter (all / recurring / one-time).
+- New `transactionRepo.netByFilters(filters)` returns the signed total (income positive, expenses negative) of the filtered set, so a paginated screen can show the balance without loading every row.
+- The filters are built once (`buildTransactionConditions`) and shared by `list` and `netByFilters`, so the aggregate can never drift from the list.
+- New `TRANSACTION_PAGE_SIZE = 50`; the contract test types carry the new filter fields.
+- No UI change in this pass: existing callers keep their client-side filters. The paginated All Transactions screen is the follow-up.
+- Tests: stable paging without overlap, amount sorting in both directions, the signed aggregate, and recurring-view filtering.
+- `npm run test:all` green (205 files / 1744 tests).
+
+Spec: none yet (data layer; 015 gets the pagination requirements in the UI pass).
+
+## Transaction query state extraction
+Status: completed.
+
+Applied 2026-12-05:
+- New `useTransactionQueryState` owns the query half of a transaction list (selected account + modal, sort field/direction per scope, recurring view, tag selection) with its handlers and effects (active-account sync, deleted-account fallback, route tag sync, deleted-tag pruning).
+- `useTransactionFilters` is now a composition: it spreads the query state and keeps only the row-dependent work (`tagsByTransaction`, client filtering, sections). Its public shape is unchanged, so `TransactionListBody` and both list screens need no edits.
+- The split is the prerequisite for the paginated All Transactions screen: that screen can build SQL filters from the query state without loading the whole history.
+- Tests: the 26 existing `useTransactionFilters` cases stay unchanged and green, plus a direct suite for the moved state (account fallback, scoped sort and recurring view, tag param sync and pruning).
+- `npm run test:all` green (206 files / 1753 tests).
+
+Spec: none (internal refactor; UI behaviour unchanged).
+
+## All Transactions pagination
+Status: completed.
+
+Applied 2026-12-05:
+- The screen now pages the database instead of loading the whole history: `useTransactionPage` requests one `TRANSACTION_PAGE_SIZE` (50) page with every filter and the sort in SQL, appends the next page at the end of the list, and guards against stale responses.
+- The header balance comes from `transactionRepo.netByFilters`, so it covers the whole filtered set before all pages are loaded; it sums the matched rows only while searching (SQL cannot match localized names).
+- Search keeps its exact semantics: an active term loads the full filtered set and reuses the client matcher for description, category, tag, account and rule names.
+- `useTransactionQueryState` (15b) provides the account/sort/recurring/tag state; `usePaginatedTransactionListScreen` composes it with `useBulkDelete` and keeps the controller shape `TransactionListBody` already understands. Select all and bulk delete cover the loaded rows.
+- `TransactionListBody` gained an optional `pagination` footer (SectionList and FlatList); Home and Transactions are unchanged.
+- Tests: paging/append/search/balance/stale responses for the new hook, the shared section builder, and the screen suite now uses a query-aware fake (plus a 60-row case proving a 50-row page with a full-set balance).
+- `npm run test:all` green (208 files / 1766 tests).
+
+Spec: `spec/features/015-all-transactions-screen/1-spec.md` (§3 balance, §8 search, §9 paging + acceptance criteria).
+
+## Transaction date index (schema 5)
+Status: completed.
+
+Applied 2026-12-05:
+- New additive migration `005_transaction_date_index` creates `idx_transactions_date` (`CREATE INDEX IF NOT EXISTS`), and `SCHEMA_VERSION` goes 4 → 5 with its own branch inside the existing migration transaction. No table, column or row changes.
+- The index lets the paged lists walk `ORDER BY date DESC, id DESC LIMIT n` backwards (rowid = `id`, so the index also supplies the tiebreak) instead of scanning and sorting the whole `transactions` table — the case the All Transactions screen hits when the Total account is selected and no type/category filter narrows the composite indexes.
+- Existing installs run only the new branch on their next launch; fresh installs run 001→005. The web (sql.js/IndexedDB) database migrates identically.
+- Tests: the harness applies 001-005, `dbDrift` asserts `user_version` 5 plus the index on a fresh DB, `upgrade` asserts a schema-3 v2.1.0 database reaches 5 with the index and stays byte-identical row-wise, and the version literals in the backup/retry tests are 5.
+- `npm run test:all` green (208 files / 1766 tests).
+
+Spec: `spec/features/002-db-design/1-spec.md` (versioned migrations + index acceptance criterion); constitution docs and AGENTS updated to schema 5.
+
+## Accessibility state parity (ARIA)
+Status: completed.
+
+Applied 2026-12-05:
+- New `src/utils/accessibility.ts`: `ariaStateFrom()` maps `accessibilityState` onto `aria-selected`/`aria-checked`/`aria-disabled`/`aria-busy`/`aria-expanded`, and `ariaPressed()` emits the web-only `aria-pressed` for selectable `role="button"` controls.
+- Reason: `react-native-web` forwards `aria-*` but ignores `accessibilityState`, so the active tab, checked switch, radio and selected chip were announced on native but not exposed in the browser. React Native 0.71+ maps `aria-*` back onto the native state, so both props are passed: `accessibilityState` keeps native behaviour and RNTL role queries, the aliases reach the DOM.
+- Applied to the tabs, segmented selectors, checkbox/switch/radio rows, selectable chips/tiles/grids, calendar grids, disabled/busy buttons and expand/collapse controls (~30 components); `ListItemRow` derives the aliases from its generic state so every row built on it is covered.
+- `ToggleRow` now hides the inner native `Switch` from the accessibility tree (the labeled wrapper is the only announced switch) and `CheckboxRow` has an explicit label, removing the icon glyph from its accessible name.
+- Tests: helper unit tests; the existing component suites (role/state assertions) stay green.
+- Browser verification at 375 px: every tab exposes `aria-selected`, filter chips `aria-pressed`, checkboxes/switches `aria-checked`; 0 unnamed interactive elements and 0 console errors.
+- `npm run test:all` green (209 files / 1771 tests).
+
+Spec: none (accessibility attributes only; no visual or behavioural change). Next: 17b (accessible names for composite rows, icon-only target sizes, full-screen verification).
+
+## Accessibility names, targets and headings
+Status: completed.
+
+Applied 2026-12-05:
+- **Names:** `SettingsRow` labels itself (label + description), `TransactionRow` composes one readable label (`category, description, tags, rule, signed amount`), and the Tags/Comments rows include their usage and dates. `IconBadge` is hidden from the accessibility tree, and the drawer/navigation-title icons carry `aria-hidden`, so no accessible name leaks an Ionicons glyph or runs the parts together.
+- **Headings:** `SettingsSection` titles are `accessibilityRole="header"`, so Settings screens expose a heading outline on web (`Tema`, `Tamaño del texto`, …).
+- **Targets:** `MIN_TOUCH_TARGET = 44` + `TOUCH_TARGET_STYLE` in `componentStyles`; applied to the icon-only controls (eye toggle, drawer menu, sort direction, calendar arrows/jump, header close/search/select, clear button). `SortToggle` field buttons are at least 24 high; the two-button calendar nav row stays 30×44 so it does not overlap the title.
+- **Charts:** `DonutChart`/`BarChart` expose `accessibilityRole="image"` with their existing summary label.
+- **Verification (375 px, Home / All Transactions / Settings / Appearance):** 0 unnamed interactives, 0 glyph names, 0 targets below 24×24, icon-only controls 44×44 where the layout allows, settings headings present, clean row names (`Alimentación, Weekly groceries, food, -125,00 €`), layouts unchanged, 0 console errors. Native VoiceOver/TalkBack is not checkable in this environment.
+- Tests: `TransactionRow` label composition, new `SettingsRow` suite; `npm run test:all` green (211 files / 1778 tests).
+- **Device pass (Galaxy S24 Ultra, Android 17, local release APK):** the APK upgraded the installed 2.2.1 in place (schema 4 → 5) with data intact. The native navigation and modal titles still merged the icon glyph into their text (`<glyph>. Add transaction`), so TalkBack and Maestro could not read the title; `HeaderTitle` and `ModalTitle` now set an explicit `accessibilityLabel` and a `ModalTitle` test covers it. Device checks: Maestro smoke/add/modify flows pass, 81-transaction import + pagination (50 + 31, select-all `81 elementos`, aggregate balance), 1 200-row import + full-set search (`1200 elementos`, chunked tag lookup) and restore of the original backup.
+
+Spec: none (accessibility attributes only). The staged audit queue is complete; next step is a release (version bump + EAS build) when requested.
+
+## Transaction paging robustness
+Status: completed.
+
+Applied 2026-12-06:
+- **Debounced search:** `useTransactionPage` now debounces the typed term (300 ms, `DEBOUNCE_MS`) and clears immediately; typing no longer runs the whole filtered query plus the tag lookup on every keystroke. A new `useDebouncedValue` hook backs it.
+- **Search context:** an active search re-runs when the category/account/recurring-rule name maps arrive or change (a search-context key), so searching by a rule name before the names load or after a rename now finds the rows.
+- **Aggregate once:** appending a page no longer repeats `netByFilters`; the balance is fetched on the first page / filter change and kept while paging.
+- **Silent failures:** a failed silent focus/delete refresh keeps the loaded rows and only alerts; a page-0/filter failure owns the error state; an append failure alerts without hiding the list.
+- **Robust appends:** appended rows are deduped by id, and a second `onEndReached` in the same tick (or while a silent replace is in flight) is ignored.
+- Tests: `useDebouncedValue` suite plus page-hook cases for debounce, late name maps, one aggregate across pages, silent/first/append failures, overlapping pages and duplicate load-more.
+- `npm run test:all` green (212 files / 1789 tests).
+
+Spec: none (search semantics and the 50-row page size are unchanged).
+
+## Legacy date-only transaction ranges
+Status: completed.
+
+Applied 2026-12-06:
+- `transactions.date` is TEXT and SQLite compares it lexicographically, so a legacy date-only value (`YYYY-MM-DD`) sorted before the same day at `00:00:00` and was excluded from a period starting that day. Verified directly in SQLite (`'2026-10-05' >= '2026-10-05 00:00:00'` → 0).
+- New `dbDayStart`/`dbDayEnd` helpers normalize the comparison boundaries: the start keeps the date part, and a date-only end expands to `23:59:59`; full timestamps are untouched. No migration and no data rewrite, so the v2.1.0 upgrade rows stay byte-identical and `idx_transactions_date` still serves the range.
+- Applied to the shared `list`/`netByFilters` conditions, `totalByPeriod`, both category/tag breakdown queries and `getCategoryUsageCounts`, plus the client filter used by Home/Transactions.
+- Tests: helper cases, a date-only range suite (list/net/usage/breakdown with rows on the first, middle and last days), the client filter and the real v2.1.0 upgrade path querying its date-only October rows.
+- `npm run test:all` green (214 files / 1799 tests).
+
+Spec: `spec/features/002-db-design/1-spec.md` (whole-day date-filter requirement + acceptance criterion).
+
+## Localized account-name search
+Status: completed.
+
+Applied 2026-12-06:
+- Transaction search matched the **stored** account name, while the UI renders the localized default (`My Wallet` -> `Mi Cartera` via `getDisplayAccountName`), so searching the visible name in any non-English language returned no rows. `matchesTransactionSearch` now takes the account and matches both the stored name and the current-language display name; custom names are unchanged.
+- `useTransactionPage` and `useTransactionFilters` pass the account object, and a new `searchLanguage` option (fed from `config.language` on All transactions and the Transactions drill-down) is part of the search context key / filter dependencies, so switching language re-runs an active search against the new display names (categories included).
+- Tests: search context (stored + localized + custom names), the page hook re-running on a language change, the client filter and an All transactions screen search for `Cartera`.
+- `npm run test:all` green (214 files / 1804 tests).
+
+Spec: `spec/features/015-all-transactions-screen/1-spec.md` and `spec/features/014-transactions-screen-from-home/1-spec.md` (account name stored + displayed, language change re-runs the search).
+
+## Missing button roles on remaining controls
+Status: completed.
+
+Applied 2026-12-06:
+- A scan of every `src/**/*.tsx` that contains `TouchableOpacity`/`Pressable` found the last controls without `accessibilityRole`: the calendar period box, the calculator keypad (every key), the Home account row, the account trigger, the All transactions category pill, `DeleteButton` and the Delete/Edit action buttons on Transaction details.
+- All now expose `role="button"` (the category pill also takes its visible text as the explicit label, and the details buttons use their `labels.details_*` strings so the Ionicons glyphs do not leak into the accessible name). No state was missing: `DeleteButton` already had `accessibilityState` + `ariaStateFrom`.
+- Tests: role assertions added to the CalendarPicker, CalculatorModal, HomeScreen, All transactions, Transaction details and Modify comment suites; the delete-confirmation tests now pick the modal button with `getAllByRole(...).at(-1)` because the form Delete button is a button too.
+- The touchable-vs-role scan reports zero files. `npm run test:all` green (214 files / 1804 tests).
+
+Spec: none (accessibility attributes only).
+
+## Period arrows inside the side slot
+Status: completed.
+
+Applied 2026-12-06:
+- The right arrow group was `jump (44) + gap 12 + next (44) = 100` inside the fixed 76dp side slot, so it overflowed 24dp to the left, into the centred period box (visible with wide labels and stealing taps near the date).
+- The jump and next now split the slot in two 38dp boxes with no gap and the 12dp glyph spacing preserved visually; each keeps a 44dp target through a 6dp slop on its outer side (left for the jump, right for the next, which lands in the row padding). The date stays centred on the same 76dp slots.
+- Test: the CalendarPicker geometry case asserts the two boxes fit the slot and each reaches 44dp with its slop. The existing next/prev/jump behaviour tests are unchanged.
+- Browser at 375px: slot 283–359, jump 283–321, next 321–359, period box ends at 270 (no overlap); jump/next/prev still navigate. `npm run test:all` green (214 files / 1805 tests).
+
+Spec: `spec/features/001-home-screen/1-spec.md` (arrow requirement + 44dp criterion).
+
+## Maestro device pass and flow hardening
+Status: completed.
+
+Applied 2026-12-06 (build from `develop` after PRs 18–22, installed over the previous APK):
+- Rebuilt and installed the release APK on the Galaxy S24 Ultra (`versionCode 4`, 2.2.1) and ran the whole native suite: **14/14 flows pass** (20m41s).
+- The flows needed their keyboard and stale-label fixes: `hideKeyboard` after the text inputs and before bottom actions (`flow-004/016/017`, `helpers/create-daily-rule`, `forms-standard`); the details flow no longer asserts the OS-localized back label and uses the current `Cancel`/`Delete` confirmation; the category flow uses the scoped presets (`All categories/expenses/income`, `All expenses`) with the fully-selected default; the photo flow uses `Photos`/`Add photo`.
+- The phone's 30 s screen timeout was turning the display off mid-run (false failures with black screenshots); the pass ran with a longer timeout + stay-awake and restored both afterwards.
+- Targeted checks: localized account search (`Cartera` finds the `Alimentación` row in Spanish) and the period arrows (jump `839–938` + next `939–1039` px inside the 76 dp slot, no overlap with the period box ending at `712`; all three arrows navigate).
+- Observed, not addressed: the drawer hamburger (and some header actions) keep the previous language label after a runtime language switch until restart.
+
+Spec: none (test harness only).
+
+## Header labels follow a runtime language change
+Status: completed.
+
+Applied 2026-12-06:
+- The drawer hamburger in the stack headers read `t()` once inside a `memo` with no config subscription, so after switching language at runtime it kept the old label until a restart (device-verified). The new `HeaderMenuButton` derives its label from `tFor(config.language)` through a `useLanguage` hook, so a config change re-renders it.
+- `useSelectableScreen` re-registers the header actions when the language changes, so list screens that are already mounted get fresh labels too.
+- Tests: `HeaderMenuButton` (English -> Spanish relabel) and the `useSelectableScreen` re-registration. Web check: switching Spanish -> English -> Spanish relabels the hamburger without reloading; 0 console errors.
+- `npm run test:all` green (215 files / 1807 tests).
+
+Spec: `spec/features/003-settings-screen/1-spec.md` (runtime label change includes the header buttons).
+
+## Transaction list consistency
+Status: completed.
+
+Applied 2026-12-06:
+- `useTransactionPage.refresh()` (called after a bulk delete) no longer resets the displayed window: it reloads `max(pageSize, loadedLimit)`, so deleting a row from a 120-row list keeps the loaded rows instead of collapsing to 50. The focus reload already behaved this way.
+- Paging requests one look-ahead row and trims it, so `hasMore` is exact at page-size multiples: a 100-row set now ends after the second page instead of asking for a third empty page. The repository API and the 50-row page size are unchanged.
+- The client list (`useTransactionFilters`, Transactions drill-down) breaks equal date/amount ties by `id` in the same direction as the SQL lists, so equal rows cannot reorder between screens.
+- Tests: exact-multiple paging, refresh-after-delete keeps the window, and the sort tie-break; existing query assertions now expect the look-ahead (`pageSize + 1`).
+- `npm run test:all` green (215 files / 1810 tests).
+
+Spec: `spec/features/015-all-transactions-screen/1-spec.md` (paged loading + reset clarification and criterion).
+
+## Comments shared focus loader
+Status: completed.
+
+Applied 2026-12-06:
+- `CommentsScreen` was the last list with a hand-rolled focus loader: on failure it logged, emptied the list and showed an alert, with no retry, and it never showed a loading spinner. It now uses `useFocusLoad` like the other list screens: the shared list spinner on the first load, `LoadErrorState` + Retry on failure (no alert/empty-state confusion), and a silent reload after a bulk delete.
+- Removed the dead `.maestro/flow-debug.yaml` (a 4-line legacy debug flow).
+- Test: a rejected load shows the retry state and Retry reloads the comments.
+- `npm run test:all` green (215 files / 1811 tests).
+
+Spec: `spec/features/027-comments-management/1-spec.md` (loader + failure/retry requirement and criterion).
+
+## Design literals and date helpers consolidated
+Status: completed.
+
+Applied 2026-12-06:
+- One date implementation: `datePart` moved to `utils/dbDates.ts` (and re-exported from `formatters.ts`), `dbDayStart` delegates to it, and `dateOnlyToTimestamp` replaces the duplicated date-only padding in `backup.normalizeTransactionDate` and `recurringRepo.insertOccurrence`.
+- New `CHIP_BORDER_RADIUS` (16) shared by the six chip/tag styles; `PRESSED_OPACITY` used by the three `activeOpacity={0.7}` controls; `MIN_TOUCH_TARGET` replaces the `44`s in `CommentInput` and `CalendarNavRow`. Badge radii (8) stay component-owned.
+- `useTransactionForm`'s 100 ms scroll delay is a named constant; `useTransactionFilters` uses stable EMPTY maps and its doc no longer claims Home uses it.
+- Tests: `dateOnlyToTimestamp` (date-only expands, timestamps unchanged). `npm run test:all` green (215 files / 1813 tests).
+
+Spec: `spec/constitution/4-design-system.md` (radius line now covers chips).
+
+## Named constants for the remaining string unions
+Status: completed.
+
+Applied 2026-12-06:
+- Replaced the last raw string unions with named constant maps and derived types: page-load modes (`useTransactionPage`), badge kinds, tag-chip variants, modal-title alignment, settings subsections, drawer screens, seeded tables and the SQLite proxy methods. The values are unchanged, so navigation and DB behaviour are identical.
+- The drawer and `AppNavigator` share `DRAWER_SCREENS`; `SettingsScreen` rows use `SETTINGS_SECTIONS`; `database.countRows` uses `SEEDED_TABLES`; the proxy switch uses `PROXY_METHODS`.
+- Left as-is: `Pick<>` key lists and the ARIA `'mixed'` value (not union declarations).
+- `npm run test:all` green (215 files / 1813 tests); web smoke of the drawer, Settings subsections and All transactions with 0 console errors.
+
+Spec: none (types/constants only).
+
+## Home chart aggregates in SQL
+Status: completed.
+
+Applied 2026-12-06:
+- Home no longer loads the period's transaction rows (plus their tag links) to draw the chart. A new `transactionRepo.categoryTotals(accountId, start, end, tagIds?)` groups `SUM(amount)` by type and category in SQL, with the same date/materialized boundaries, account filter and tag conditions as the list.
+- The tag filter SQL was extracted into `tagFilterCondition` and shared with `buildTransactionConditions`; it uses subqueries (`IN`/`NOT EXISTS`), so a transaction with several tags is counted once (database test).
+- `useTransactionWindow` now stores the aggregate (and applies `activeTagIds` in the query), keeping the lifetime totals and balances. `useAppFilters` is a pure derivation of the active type's categories/percentages; `AppContext` dropped the unused `transactions`, `filteredTransactions` and `tagsByTransaction` fields.
+- `HomeScreen`'s tag-breakdown query takes all active-type category ids, so it no longer waits for the aggregate to arrive.
+- Tests: a new `categoryTotals` suite (type/category grouping, account/Total, date-only boundaries, regular/untagged/both tags, multi-tag no double count), rewritten window/AppContext/filters tests. `npm run test:all` green (216 files / 1821 tests).
+- Web check: Home Year shows the chart/categories and percentages, Expenses/Income switches, the tag filter updates the chart; 0 console errors.
+
+Spec: `spec/features/001-home-screen/1-spec.md` (SQL aggregate requirement + criterion).
+
+## Debounced drill-down search
+Status: completed.
+
+Applied 2026-12-06:
+- `useTransactionFilters` (the Transactions category/period drill-down) now debounces the typed term by `DEBOUNCE_MS` (300 ms) through the shared `useDebouncedValue`, instead of re-filtering and re-sorting the whole period list on every keystroke. Clearing applies immediately; the initial term is not delayed.
+- `TransactionsScreen` needs no change (default delay); tests that assert immediately pass `searchDebounceMs: 0`.
+- Test: typing shows the unfiltered list before the delay, filters after it, and clearing restores it at once.
+- `npm run test:all` green (216 files / 1822 tests).
+
+Spec: `spec/features/014-transactions-screen-from-home/1-spec.md` (debounced search requirement + criterion).
+
+## Amount sort index (measured, skipped)
+Status: completed (no code).
+
+Applied 2026-12-06:
+- Benchmarked the paged amount-sorted query on 20 000 rows with the test engine: `ORDER BY amount DESC, id DESC … LIMIT 51` runs in 5.2 ms at offset 0 and 15.9 ms at offset 10 000. SQLite uses `idx_transactions_date` + a temp B-tree; adding `idx_transactions_amount` did not change the plan or the timings (4.7 / 14.6 ms).
+- Decision: no migration 006 and no schema bump; the date index plus paging is enough at realistic sizes. Revisit only if a real dataset shows amount sorting as a bottleneck.
+
+Spec: none.
+
+## Accent-insensitive search
+Status: completed.
+
+Applied 2026-12-06:
+- New `normalizeSearchText` in `src/utils/search.ts`: lowercase, `NFD` decomposition + strip of the `U+0300–U+036F` combining marks, plus an explicit ligature map (`ß → ss`, `æ → ae`, `œ → oe`, `ø → o`). `searchTerms` and `matchesAllTerms` normalize both sides, so every client-side search box inherits the behaviour.
+- Wired the two places that filtered with raw `toLowerCase().includes`: the tag picker (`TagSection`) and the option picker (`OptionPickerModal`, used by Settings). Transaction/account search, Categories/Add category, the category filter modal, Tags, Comments and Recurring already go through the shared matcher.
+- Specs updated to "case- and accent-insensitive" for 004, 005, 008, 011, 014, 015, 018, 019, 021, 027 and 028. The SQL comment autocomplete (`searchComments` + `LIKE`) stays accent-sensitive and is documented as the known limitation.
+- Tests: accent/ligature folding in `searchTerms` and `matchesAllTerms`, accented matches in the transaction search and `useSearchFilter`, and an accented label in `OptionPickerModal`. `npm run test:all` green (216 files / 1829 tests).
+
+Spec: `spec/features/014-transactions-screen-from-home/1-spec.md` and `spec/features/015-all-transactions-screen/1-spec.md` (case- and accent-insensitive search requirement + criterion; sibling list specs updated in place).
+
+## Web arrow touch targets
+Status: completed.
+
+Applied 2026-12-06:
+- react-native-web ignores `hitSlop` (dropped in 0.13), so the calendar arrows were only 30–38px wide on web while their 44dp target existed only on native. The period `»`/`>` and the modal `‹ › »` now render a full 44px box inside the same 38/30/28px visual layout: negative horizontal margins absorb the difference, so the centred date, the equal side slots and the modal title width are unchanged.
+- Tests: the CalendarPicker geometry case asserts both boxes are 44 wide while their layout widths still fit the 76dp slot; a new `CalendarNavRow` suite asserts the prev/next/jump boxes are 44, the 66dp slot fit and that the enlarged boxes still step. `npm run test:all` green (217 files / 1832 tests).
+
+Spec: `spec/features/001-home-screen/1-spec.md`, `spec/constitution/6-screens.md`.
+
+## Typed icon registry
+Status: completed.
+
+Applied 2026-12-07:
+- New `src/constants/icons.ts` maps semantic tokens (`ICONS.add`, `ICONS.chevronForward`, `ICONS.calendar`…) to their Ionicons glyph names with `as const satisfies Record<string, IconName>`. The values are exactly the glyphs the components already rendered, so the UI is unchanged.
+- Migrated every icon literal under `src/components/**`: Ionicons `name` literals, `icon`/`labelIcon`/`emptyIcon` props, default props (`ConfirmationModal`, `DeleteConfirmationModal`, `ConfirmWithTextModal`, `OptionPickerModal`, `LabeledTextField`, `IconColorSection`), the `DATE_ICON_KINDS` map, `LOAD_ERROR_ICON`, the selection checkbox aliases and the sort arrows.
+- `CATEGORY_ICONS` moved out of `IconGrid` into `src/constants/categoryIcons.ts`, next to `ACCOUNT_ICONS`; `FormSectionHeader` imports the shared `IconName` instead of redeclaring it.
+- Test: `tests/constants/icons.test.ts` asserts every token maps to a real glyph and keys stay camelCase. `npm run test:all` green (218 files / 1834 tests).
+- Screens/navigation migration and the literal guard follow in the next two PRs.
+
+Spec: none (internal refactor, no behaviour change).
+
+## Screen and navigation icon tokens
+Status: completed.
+
+Applied 2026-12-07:
+- Migrated the 91 remaining icon literals in `src/screens/**` and `src/navigation/AppNavigator.tsx` to `ICONS.*`: drawer items and stack `ScreenDef`s, settings rows and option lists, transaction-details rows and actions, list empty states (including the `emptyStateProps` icon argument) and the create/modify forms' `labelIcon`.
+- `AppNavigator` uses the shared `IconName` type instead of four inline `keyof typeof Ionicons.glyphMap` annotations.
+- `npm run test:all` green (218 files / 1834 tests); no behaviour change (the rendered glyphs are identical).
+- The literal guard and the convention note land in the next PR.
+
+Spec: none (internal refactor, no behaviour change).
+
+## Icon literal guard
+Status: completed.
+
+Applied 2026-12-07:
+- Migrated the last conditional/multi-line glyphs the earlier passes missed: the balance eye toggle (`eye`/`eyeOff`), the select toggle (`closeOutline`/`checkboxOutline`), the clear button (`clearCircle`) and the recurring chevron in the transaction form.
+- Added `tests/tooling/iconLiterals.test.ts`: scans `src/**` (and `App.tsx`) for glyph literals inside `<Ionicons>` blocks, `*Icon` props/fields/defaults and `emptyStateProps(...)`, allowlisting only `constants/icons.ts`, `constants/accountIcons.ts`, `constants/categoryIcons.ts` and `database/seedData.ts`; it also fails on an unused `ICONS` token. Verified it fails on a temporary literal and passes again after reverting.
+- `npm run test:all` green (219 files / 1836 tests). `spec/constitution/6-screens.md` records the convention.
+
+Spec: `spec/constitution/6-screens.md` (icon source convention).
+
+## Home tag breakdown refresh
+Status: completed.
+
+Applied 2026-12-07:
+- The per-category tag breakdown is a separate query from the Home chart aggregate. After a transaction was added, edited or deleted it kept the old chips: the aggregate refreshes on `transactionsVersion`, but the breakdown's own inputs (period, account, category/tag lists) do not change.
+- `AppContext` now exposes the existing `transactionsVersion` refresh signal and the `HomeScreen` breakdown effect depends on it. The query still uses all active-type category ids, so the initial parallel load is preserved.
+- Tests: HomeScreen reloads the breakdown when the version moves; the AppContext refresh test also asserts the exposed version increments. `npm run test:all` green (220 files / 1840 tests).
+- Web check: adding an untagged expense to Alimentación made the row show the new "Untagged" chip; deleting it removed the chip, without touching any filter.
+
+Spec: `spec/features/020-tag-home-filter/1-spec.md` (breakdown refresh requirement + criterion).
+
+## Icon size tokens
+Status: completed.
+
+Applied 2026-12-07:
+- Added `ICON_SIZES` (`meta 11` … `hero 64`) next to `ICONS`; every value keeps its previous pixel size, so the UI is unchanged.
+- Migrated the 85 `Ionicons`/`DateIcon`/`iconSize`/`badgeIconSize` sizes and the five module constants (`PERIOD_ARROW_SIZE`, `ICON_SIZE`/`JUMP_ICON_SIZE`, `MODAL_CLOSE_ICON_SIZE`, `CLEAR_ICON_SIZE`); the `DateIcon` and `ListItemRow` defaults now use tokens. Non-icon sizes (`RadioButton`, `TagChip`, badge boxes) stay literal.
+- Guard: `tests/tooling/iconSizes.test.ts` rejects numeric `size` inside `<Ionicons>`/`<DateIcon>`, numeric `iconSize`/`badgeIconSize`, local `*_ICON_SIZE`/`*_ARROW_SIZE` declarations, duplicate/non-ascending token values and unused tokens. `npm run test:all` green (220 files / 1839 tests).
+
+Spec: none (internal refactor, no behaviour change).
+
+## Deprecated API lint guard
+Status: completed.
+
+Applied 2026-12-07:
+- Enabled type-aware `@typescript-eslint/no-deprecated` for `src/**` and `tests/**` and banned the deprecated `pointerEvents` JSX prop with `no-restricted-syntax`.
+- Moved the three `pointerEvents` usages into styles: `HEADER_SPACER_STYLE` (shared by `HeaderSpacer` and `useSelectableScreen`) and a wrapper View around the `Switch` in `ToggleRow`.
+- The first lint run reported the react-native-svg `Rect` `x`/`y` type collision (same as Listly's FlagIcon) and deprecated React Navigation object-form `navigate` assertions in two tests. The svg case has a scoped suppression with a reason; the tests now assert the raw mocks instead of the typed `navigate` property.
+- Verified both guards fail on a temporary `pointerEvents` prop and a `toThrowError` alias, then pass again. `npm run test:all` green (220 files / 1839 tests); `npm run lint` ~8s warm (was ~6.5s).
+
+Spec: none (tooling refactor, no behaviour change).
+
+## Amount labels keep their space
+Status: completed.
+
+Applied 2026-12-07:
+- Added `src/components/AmountText.tsx` as the single money renderer, with a **fixed size per screen**: a row with a small balance must not look different from one with a huge balance. On list screens a value wider than the right slot (`fitsRowSlot`, measured against the row slot) takes a line of its own, right-aligned, instead of being shrunk or split mid-number; the currency only wraps when the value exceeds the full row. The full value stays in the text (screen readers read it whole) and on the details screens.
+- The first draft of this change shrank the font per value with `fitFontSize` and a window-ratio width; the device review rejected it (a small amount at 15 px next to a huge one at 10 px on the same screen, and `adjustsFontSizeToFit` is iOS-only, so the ratio was only a guess). The component now keeps the size fixed and rows move a too-wide value to its own line; the Home summary row wraps its two items when they do not fit.
+- Every money label goes through it: Home header (balance and income/expense summary), All transactions summary, category rows, transaction rows, recurring rows, account picker, transaction details and the 014 category header.
+- `ListItemRow` caps the right slot (`flexShrink: 0`, `maxWidth: 48%`) so a value can no longer starve the title/subtitle. Accounts moves the balance to its own right-aligned line under the note, which keeps its three lines.
+- The donut and bar chart centres are the one exception: they keep their pre-existing fit-to-width size, because the donut hole (119 dp) cannot hold a 13-digit value at the normal size.
+- The Home hero balance uses `FONT_SIZES.amount` (24 px) instead of the display size: measured on device, 28 px only fitted 24 characters (and ~21 with the Large text size), so a 1.1e13 balance broke mid-number on a large-text phone. At 24 px it fits ~28 characters at the default size and ~25 at Large.
+- Tests: `AmountText` keeps one size for any length (2-line budget, 1-line pin), `fitsRowSlot` picks the own-line fallback, the `ListItemRow` right-slot cap, and an AccountsScreen case with a 13-digit balance (fixed size, note still three lines). `npm run test:all` green (221 files / 1847 tests).
+- New `flow-035-huge-amount` with `.maestro/fixtures/huge-amount.json` (schema 5, one 13-digit expense) and a parameterised `helpers/import-backup.yaml`. Device check on the Galaxy S24 Ultra release APK: the flow passes and the Accounts/Home/All transactions screenshots show the shrunk amount beside intact labels.
+
+Spec: `spec/features/011-accounts-screen/1-spec.md` (balance on its own line + the shared AmountText rule).
+
+## 2.3.0 release-readiness
+Status: completed.
+
+Release preparation for 2.3.0, applied 2026-12-09:
+- Version 2.3.0 in `app.json`, `package.json` and `package-lock.json`; `android.versionCode` 5 (was 4) and `ios.buildNumber` 2.3.0, so the build installs in place over 2.2.1. The Drawer footer (`Constants.expoConfig?.version`) picks it up automatically.
+- Version references updated in the 9 READMEs, `2-tech-stack.md`, `6-screens.md` and the tag/release/semver examples in `docs/programming-concepts.md`.
+- Minor release contents (43 non-merge commits since v2.2.1): paginated All transactions (50-row pages over the new `idx_transactions_date`, schema 4 -> 5), accent-insensitive search everywhere plus a debounced drill-down search, readable native screen titles and the missing button roles, shared icon/font/spacing tokens with their tooling guards, a deprecated-API lint gate, and the fixed-size amount labels that no longer squeeze or split row text (own-line fallback for wide values, 24 px hero balance).
+- Native suite: 20 Maestro flows (was 14) with 7 helpers, including the 2.3.0 pagination/search/language/filter/period flows and the huge-amount flow.
+- Gate: `npm run test:all` green (222 files / 1850 tests).
+
+Spec: spec/features/001-home-screen/, spec/features/011-accounts-screen/, spec/features/015-all-transactions-screen/, spec/features/025-data-backup/.
+
+## 2.3.0 release verification
+Status: completed.
+
+Applied 2026-12-09:
+- EAS 2.2.1 (`versionCode 4`) upgraded in place to EAS 2.3.0 (`versionCode 5`) without uninstalling; the existing data survived and the drawer footer shows `v2.3.0`.
+- A schema-5 backup exported by a development build imports on 2.3.0, while 2.2.1 refuses it with "Newer backup" (expected: 2.2.1 runs schema 4).
+- iOS simulator build compiled successfully; device and App Store readiness were not tested.
+- Native suite: 20/20 Maestro flows pass on the EAS APK.
+- The drawer version footer now reserves the bottom safe-area inset (PR #418), verified on the Galaxy S24 Ultra.
+
+Spec: spec/constitution/6-screens.md (drawer version footer).

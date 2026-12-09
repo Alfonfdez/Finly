@@ -4,27 +4,31 @@ import { useConfig } from '../context/ConfigContext';
 import { HEADER_BUTTONS } from './componentStyles';
 import SelectToggleButton from './SelectToggleButton';
 import { t } from '../i18n';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 
 interface Props {
-  selectMode: boolean;
-  onToggleSelect: () => void;
-  onToggleSearch: () => void;
+  select: {
+    selectMode: boolean;
+    toggleSelectMode: () => void;
+    toggleSearch: () => void;
+  };
 }
 
-export default function SelectSearchHeader({ selectMode, onToggleSelect, onToggleSearch }: Props) {
+export default function SelectSearchHeader({ select }: Props) {
+  const { selectMode, toggleSelectMode, toggleSearch } = select;
   const { activeColors: c } = useConfig();
   const labels = t();
 
   return (
     <View style={HEADER_BUTTONS}>
-      <SelectToggleButton active={selectMode} onToggle={onToggleSelect} color={c.primary} />
+      <SelectToggleButton active={selectMode} onToggle={toggleSelectMode} color={c.primary} />
       <TouchableOpacity
-        onPress={onToggleSearch}
+        onPress={toggleSearch}
         style={HEADER_BUTTONS}
         accessibilityRole="button"
         accessibilityLabel={labels.a11y_search}
       >
-        <Ionicons name="search-outline" size={22} color={c.text} />
+        <Ionicons name={ICONS.search} size={ICON_SIZES.header} color={c.text} />
       </TouchableOpacity>
     </View>
   );

@@ -1,10 +1,11 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { renderHook, act } from '@testing-library/react-native';
+import { renderHook, act, waitFor } from '@testing-library/react-native';
 import { useTransactionFilters } from '../../src/hooks/useTransactionFilters';
 import type { Transaction, Account, Category, Tag } from '../../src/database/types';
 import { TYPE_FILTERS, SORT_BY, SORT_DIRECTIONS, RECURRING_VIEWS, TRANSACTION_SORT_SCOPES } from '../../src/constants/types';
 import { UNTAGGED_ID } from '../../src/database/helpers';
 import { getConfigStub, resetStub, setConfig } from '../component/helpers/configStub';
+import { setLanguage } from '../../src/i18n';
 
 const getTagsByTransactionIds = vi.fn(async () => [] as { transaction_id: number; tag_id: number; name: string }[]);
 
@@ -71,6 +72,7 @@ describe('useTransactionFilters', () => {
     getTagsByTransactionIds.mockReset();
     getTagsByTransactionIds.mockResolvedValue([]);
     resetStub();
+    setLanguage('en');
   });
 
   it('defaults selectedAccountId to the first non-total account', async () => {
@@ -199,6 +201,18 @@ describe('useTransactionFilters', () => {
     expect(result.current.filtered.map(t => t.id)).toEqual([1]);
   });
 
+  it('includes a legacy date-only transaction on the first day of the period', async () => {
+    const transactions = [
+      tx(1, { id: 1, date: '2026-01-01', account_id: 3 }),
+      tx(2, { id: 2, date: '2026-01-15 10:00:00', account_id: 3 }),
+      tx(3, { id: 3, date: '2026-02-01', account_id: 3 }),
+    ];
+    const { result } = await renderAll(transactions, {
+      periodDates: { start: new Date(2026, 0, 1), end: new Date(2026, 0, 31) },
+    });
+    expect(result.current.filtered.map(t => t.id).sort()).toEqual([1, 2]);
+  });
+
   it('filters by a tag, including the untagged pseudo-tag', async () => {
     const transactions = [
       tx(1, { id: 1, account_id: 3 }),
@@ -230,7 +244,22 @@ describe('useTransactionFilters', () => {
       tx(1, { id: 1, category_id: 1, account_id: 3 }),
       tx(2, { id: 2, category_id: 2, account_id: 3 }),
     ];
-    const { result } = await renderAll(transactions, { searchTerm: 'Food' });
+    const { result } = await renderAll(transactions, { searchTerm: 'Food', searchDebounceMs: 0 });
+    expect(result.current.filtered.map(t => t.id)).toEqual([1]);
+  });
+
+  it('matches the localized default account name', async () => {
+    setLanguage('es');
+    const transactions = [
+      tx(1, { id: 1, account_id: 1, description: 'Coffee' }),
+      tx(2, { id: 2, account_id: 2, description: 'Coffee' }),
+    ];
+    const { result } = await renderAll(transactions, {
+      accounts: [{ ...account1, name: 'My Wallet' }, account2, totalAccount],
+      searchTerm: 'cartera',
+      searchLanguage: 'es',
+      searchDebounceMs: 0,
+    });
     expect(result.current.filtered.map(t => t.id)).toEqual([1]);
   });
 
@@ -257,18 +286,68 @@ describe('useTransactionFilters', () => {
       selectedCategoryIds: [1],
       initialTagIds: [10],
       searchTerm: 'team',
+      searchDebounceMs: 0,
       periodDates: { start: new Date(2026, 0, 1), end: new Date(2026, 0, 31) },
     });
 
     // Only #1 is an expense, in Food, in Wallet, tagged Work, matching 'team' in January.
     expect(result.current.filtered.map(t => t.id)).toEqual([1]);
   });
+
+  it('debounces typing and clears immediately', async () => {
+    const transactions = [
+      tx(1, { id: 1, description: 'Rent' }),
+      tx(2, { id: 2, description: 'Coffee' }),
+    ];
+    const options = { ...baseOptions(transactions), activeAccount: totalAccount };
+
+    const { result, rerender } = await renderHook(
+      (props: { term: string }) => useTransactionFilters({
+        ...options,
+        searchTerm: props.term,
+        searchDebounceMs: 50,
+      }),
+      { initialProps: { term: '' } },
+    );
+    await act(async () => {});
+    expect(result.current.filtered.map(t => t.id)).toEqual([2, 1]);
+
+    await act(async () => { rerender({ term: 'rent' }); });
+    // Not applied before the delay.
+    expect(result.current.filtered.map(t => t.id)).toEqual([2, 1]);
+
+    await waitFor(() => expect(result.current.filtered.map(t => t.id)).toEqual([1]));
+
+    // Clearing bypasses the delay.
+    await act(async () => { rerender({ term: '' }); });
+    expect(result.current.filtered.map(t => t.id)).toEqual([2, 1]);
+  });
+
   it('sorts by date descending by default', async () => {
     const transactions = [
       tx(1, { id: 1, date: '2026-01-10 00:00:00', account_id: 3 }),
       tx(2, { id: 2, date: '2026-02-10 00:00:00', account_id: 3 }),
     ];
     const { result } = await renderAll(transactions);
+    expect(result.current.filtered.map(t => t.id)).toEqual([2, 1]);
+  });
+
+  it('breaks sort ties by id in the active direction, like the SQL lists', async () => {
+    const transactions = [
+      tx(1, { id: 1, amount: 20, date: '2026-01-10 00:00:00', account_id: 3 }),
+      tx(2, { id: 2, amount: 20, date: '2026-01-10 00:00:00', account_id: 3 }),
+    ];
+    const { result } = await renderAll(transactions, {
+      sortScope: TRANSACTION_SORT_SCOPES.allTransactions,
+    });
+
+    // Equal date/amount: the default date desc falls back to id desc.
+    expect(result.current.filtered.map(t => t.id)).toEqual([2, 1]);
+
+    setConfig({ allTransactionsSortBy: SORT_BY.amount, allTransactionsSortDirection: SORT_DIRECTIONS.asc });
+    expect(result.current.filtered.map(t => t.id)).toEqual([1, 2]);
+
+    await update(() => result.current.handleToggleDirection());
     expect(result.current.filtered.map(t => t.id)).toEqual([2, 1]);
   });
 
@@ -402,6 +481,38 @@ describe('useTransactionFilters', () => {
 
     await act(async () => { rerender({ tagsLoaded: true }); });
     expect(result.current.localTagIds).toEqual([]);
+  });
+
+  it('falls back to a valid account when the selected account disappears', async () => {
+    const transactions = [
+      tx(1, { id: 1, account_id: 1 }),
+      tx(2, { id: 2, account_id: 2 }),
+    ];
+    const { result, rerender } = await renderHook(
+      (props: { accounts: Account[] }) => useTransactionFilters({
+        ...baseOptions(transactions),
+        accounts: props.accounts,
+      }),
+      { initialProps: { accounts: [account1, account2, totalAccount] } },
+    );
+    await act(async () => {});
+    expect(result.current.selectedAccountId).toBe(1);
+    expect(result.current.filtered.map(t => t.id)).toEqual([1]);
+
+    // The account list is still loading: keep the current selection.
+    await act(async () => { rerender({ accounts: [] }); });
+    expect(result.current.selectedAccountId).toBe(1);
+
+    // The filtered account is gone: fall back to the first regular account.
+    await act(async () => { rerender({ accounts: [account2, totalAccount] }); });
+    expect(result.current.selectedAccountId).toBe(2);
+    expect(result.current.filtered.map(t => t.id)).toEqual([2]);
+
+    // Only Total remains: show every account instead of an empty list.
+    await act(async () => { rerender({ accounts: [totalAccount] }); });
+    expect(result.current.selectedAccountId).toBe(3);
+    expect(result.current.isTotal).toBe(true);
+    expect(result.current.filtered.map(t => t.id).sort()).toEqual([1, 2]);
   });
 
   it('groups filtered transactions into sections by date', async () => {

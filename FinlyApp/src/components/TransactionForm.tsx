@@ -6,6 +6,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { ariaStateFrom } from '../utils/accessibility';
 import { useTransactionForm, type TransactionDraft, type RecurrenceDraft } from '../hooks/useTransactionForm';
 import { useKeyboardReveal, type RevealAction } from '../hooks/useKeyboardReveal';
 import { t, getDisplayAccountName } from '../i18n';
@@ -23,6 +24,7 @@ import FormSectionHeader from './form/FormSectionHeader';
 import CalendarModal from './CalendarModal';
 import CalculatorModal from './CalculatorModal';
 import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, SECTION_GAP } from './componentStyles';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TRANSACTION_TYPES, type TransactionType, type RecurrenceFrequency, type RecurrenceScope, type RootStackParamList, RECURRENCE_SCOPES } from '../constants/types';
 import { withAlpha } from '../utils/color';
 import { parseAmountInput } from '../utils/amountInput';
@@ -31,6 +33,8 @@ import { formFieldVisibility, FORM_MODES, type FormMode } from '../utils/formFie
 import { isWeb } from '../utils/platform';
 import { showErrorAlert } from '../utils/errors';
 import { getTransactionFormHintText } from '../utils/formHints';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface TransactionFormProps {
   initialType: TransactionType;
@@ -284,10 +288,10 @@ export default function TransactionForm(props: TransactionFormProps) {
             onChangeRaw={setAmountRaw}
             onOpenCalculator={() => setCalculatorVisible(true)}
             error={amountRaw.length > 0 && (numericAmount === null || numericAmount <= 0)}
-            header={<FormSectionHeader title={labels.add_amount} icon="cash-outline" style={styles.amountHeader} />}
+            header={<FormSectionHeader title={labels.add_amount} icon={ICONS.cash} style={styles.amountHeader} />}
           />
 
-          <FormSectionHeader title={labels.add_account} icon="wallet-outline" />
+          <FormSectionHeader title={labels.add_account} icon={ICONS.wallet} />
           <TouchableOpacity
             style={[styles.accountContainer, { backgroundColor: c.surface }]}
             onPress={() => setModalAccountVisible(true)}
@@ -297,12 +301,12 @@ export default function TransactionForm(props: TransactionFormProps) {
               : labels.add_account}
           >
             <View style={styles.accountRow}>
-              <Text style={[styles.accountName, { color: c.text, fontSize: fs(15) }]}>
+              <Text style={[styles.accountName, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>
                 {selectedAccount ? getDisplayAccountName(selectedAccount) : ''}
               </Text>
               <Ionicons
-                name="chevron-down"
-                size={16}
+                name={ICONS.chevronDown}
+                size={ICON_SIZES.body}
                 color={c.textSecondary}
                 accessible={false}
                 accessibilityElementsHidden
@@ -412,8 +416,9 @@ export default function TransactionForm(props: TransactionFormProps) {
               accessibilityRole="button"
               accessibilityLabel={props.submitLabel}
               accessibilityState={{ disabled: saveDisabled, busy: submitting }}
+              {...ariaStateFrom({ disabled: saveDisabled, busy: submitting })}
             >
-              <Text style={[styles.submitButtonText, { color: saveDisabled ? c.text : c.background, fontSize: fs(15) }]}>
+              <Text style={[styles.submitButtonText, { color: saveDisabled ? c.text : c.background, fontSize: fs(FONT_SIZES.label) }]}>
                 {submitting ? '...' : props.submitLabel}
               </Text>
             </TouchableOpacity>
@@ -460,19 +465,19 @@ export default function TransactionForm(props: TransactionFormProps) {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   keyboardAvoid: { flex: 1 },
-  container: { flex: 1, paddingHorizontal: 16 },
+  container: { flex: 1, paddingHorizontal: SPACING.lg },
   scrollContent: { paddingBottom: 112 },
-  amountHeader: { marginTop: 8 },
+  amountHeader: { marginTop: SPACING.sm },
   accountContainer: {
     borderRadius: CARD_BORDER_RADIUS,
-    padding: 16,
+    padding: SPACING.lg,
     marginTop: 0,
     marginBottom: 0,
   },
   accountRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: SPACING.sm,
   },
   accountName: {
     flex: 1,

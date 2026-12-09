@@ -10,10 +10,13 @@ import { useToday } from '../../hooks/useToday';
 import { t } from '../../i18n';
 import { calendarStyles, DISABLED_OPACITY } from './calendarStyles';
 import { resolveDateBounds } from '../../utils/calendarBounds';
+import { ariaPressed, ariaStateFrom } from '../../utils/accessibility';
 import { type FirstDay } from '../../constants/types';
 import { CONTROL_BORDER_RADIUS } from '../componentStyles';
 import { DAYS_PER_WEEK, CALENDAR_GRID_CELLS } from '../../constants/calendar';
 import { TEST_IDS } from '../../constants/testIds';
+import { FONT_SIZES } from '../../constants/fontSizes';
+import { SPACING } from '../../constants/spacing';
 
 interface Props extends CalendarBaseProps {
   minDate?: Date | null;
@@ -103,7 +106,7 @@ export default function WeekPicker({ date, onSelect, minDate, maxDate }: Props) 
                 accessibilityElementsHidden
                 importantForAccessibility="no-hide-descendants"
               >
-                <Text style={{ fontSize: fs(14), opacity: 0 }}>{'\u00A0'}</Text>
+                <Text style={{ fontSize: fs(FONT_SIZES.body), opacity: 0 }}>{'\u00A0'}</Text>
               </View>
             );
           }
@@ -111,7 +114,7 @@ export default function WeekPicker({ date, onSelect, minDate, maxDate }: Props) 
           const isSelected = sameWeek(week.start, date, firstDay);
           return (
             <TouchableOpacity
-              key={i}
+              key={week.start.getTime()}
               testID={TEST_IDS.weekPickerRow}
               style={[styles.weekRow, { backgroundColor: c.surface }, isSelected && { backgroundColor: c.primary }, isOutOfBounds && { opacity: DISABLED_OPACITY }]}
               onPress={() => {
@@ -123,8 +126,10 @@ export default function WeekPicker({ date, onSelect, minDate, maxDate }: Props) 
               accessibilityRole="button"
               accessibilityLabel={formatWeekRange(week.start, labels.months_short, firstDay)}
               accessibilityState={{ selected: isSelected, disabled: isOutOfBounds }}
+              {...ariaPressed(isSelected)}
+              {...ariaStateFrom({ disabled: isOutOfBounds })}
             >
-              <Text style={{ color: isSelected ? c.background : c.text, fontWeight: isSelected ? '700' : '400', fontSize: fs(14) }}>
+              <Text style={{ color: isSelected ? c.background : c.text, fontWeight: isSelected ? '700' : '400', fontSize: fs(FONT_SIZES.body) }}>
                 {formatWeekRange(week.start, labels.months_short, firstDay)}
               </Text>
             </TouchableOpacity>
@@ -136,6 +141,6 @@ export default function WeekPicker({ date, onSelect, minDate, maxDate }: Props) 
 }
 
 const styles = StyleSheet.create({
-  weekRow: { paddingVertical: 10, paddingHorizontal: 12, borderRadius: CONTROL_BORDER_RADIUS, marginBottom: 4 },
+  weekRow: { paddingVertical: 10, paddingHorizontal: SPACING.md, borderRadius: CONTROL_BORDER_RADIUS, marginBottom: SPACING.xs },
   weekRowEmpty: { backgroundColor: 'transparent' },
 });

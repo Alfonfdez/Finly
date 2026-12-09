@@ -1,20 +1,22 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
-import { View, Text, FlatList, StyleSheet } from 'react-native';
+import { useCallback, useMemo } from 'react';
+import { View, Text, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
 import ScreenShell from '../components/ScreenShell';
 import { COUNTER_STYLE } from '../components/componentStyles';
 import CharCounter from '../components/form/CharCounter';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { useFocusLoad } from '../hooks/useFocusLoad';
 import { useSelectAndSearch } from '../hooks/useSelectAndSearch';
-import { useSelectableScreen } from '../hooks/useSelectableScreen';
+import { useSelectableList } from '../hooks/useSelectableList';
 import { useSearchFilter } from '../hooks/useSearchFilter';
 import { useSortPreference } from '../hooks/useSortPreference';
 import { t } from '../i18n';
 import { transactionRepository } from '../database';
 import type { CommentUsage } from '../database/repositories/transactionRepo';
 import { type NavigationProp } from '../constants/types';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TEST_IDS } from '../constants/testIds';
 import { parseDbDate } from '../utils/formatters';
 import { defaultCommentSortDirection, sortComments } from '../utils/commentSort';
@@ -23,8 +25,9 @@ import ListItemRow from '../components/ListItemRow';
 import SelectionCheckbox from '../components/SelectionCheckbox';
 import DateIcon from '../components/DateIcon';
 import ListOrEmpty from '../components/ListOrEmpty';
+import LoadErrorState from '../components/LoadErrorState';
 import { useBulkDelete } from '../hooks/useBulkDelete';
-import { ERROR_PREFIXES, logError, showErrorAlert } from '../utils/errors';
+import { ERROR_PREFIXES } from '../utils/errors';
 import SelectionActionBar from '../components/SelectionActionBar';
 import SelectAllRow from '../components/SelectAllRow';
 import SortToggle, { commentSortFields } from '../components/SortToggle';
@@ -32,6 +35,8 @@ import SortRow from '../components/SortRow';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
 import SelectSearchHeader from '../components/SelectSearchHeader';
 import ScreenSearchBar from '../components/ScreenSearchBar';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 export default function CommentsScreen() {
   const { activeColors: c, config, updateConfig } = useConfig();
@@ -39,57 +44,19 @@ export default function CommentsScreen() {
   const labels = t();
   const navigation = useNavigation<NavigationProp<'Comments'>>();
 
-  const [comments, setComments] = useState<CommentUsage[]>([]);
-  const [loading, setLoading] = useState(true);
+  const loadComments = useCallback(() => transactionRepository.getDistinctComments(), []);
+  const {
+    data: comments, setData: setComments, loading, error, retry,
+  } = useFocusLoad(loadComments, [] as CommentUsage[]);
 
-  const select = useSelectAndSearch<string>({ hasItems: comments.length > 0 });
+  const select = useSelectAndSearch<string>();
 
   const {
     searchActive, searchText, setSearchText,
     selectMode, selectedIds: selectedComments,
-    toggleItem, reconcileSelection, exitSelectMode,
-    toggleSelectMode, toggleSearch, closeSearch,
+    toggleItem, exitSelectMode,
+    closeSearch,
   } = select;
-
-  useSelectableScreen({
-    navigation,
-    showHeader: comments.length > 0,
-    selectMode,
-    headerRight: () => (
-      <SelectSearchHeader
-        selectMode={selectMode}
-        onToggleSelect={toggleSelectMode}
-        onToggleSearch={toggleSearch}
-      />
-    ),
-  });
-
-  const loadComments = useCallback(() => {
-    let active = true;
-    setLoading(true);
-    transactionRepository.getDistinctComments()
-      .then(rows => {
-        if (active) setComments(rows);
-      })
-      .catch((error) => {
-        logError(ERROR_PREFIXES.commentsLoad, error);
-        if (active) {
-          setComments([]);
-          showErrorAlert();
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useFocusEffect(useCallback(() => {
-    const cleanup = loadComments();
-    return cleanup;
-  }, [loadComments]));
 
   const filteredComments = useSearchFilter(comments, searchText, (c) => [c.description]);
 
@@ -110,10 +77,12 @@ export default function CommentsScreen() {
 
   const visibleIds = useMemo(() => sortedComments.map((c) => c.description), [sortedComments]);
 
-  useEffect(() => {
-    if (loading) return;
-    reconcileSelection(visibleIds);
-  }, [visibleIds, loading, reconcileSelection]);
+  useSelectableList({
+    navigation, select, visibleIds,
+    showHeader: comments.length > 0,
+    ready: !loading,
+    headerRight: () => <SelectSearchHeader select={select} />,
+  });
 
   const {
     deleteModalVisible, busy, openDeleteModal, closeDeleteModal, confirmBulkDelete,
@@ -122,7 +91,8 @@ export default function CommentsScreen() {
     visibleIds,
     exitSelectMode,
     deleteFn: (ids) => transactionRepository.deleteComments(ids),
-    afterDelete: () => { loadComments(); },
+    // Reload silently after a delete: no full-screen spinner, the list stays put.
+    afterDelete: async () => { setComments(await loadComments()); },
     errorPrefix: ERROR_PREFIXES.commentsDelete,
   });
 
@@ -138,16 +108,17 @@ export default function CommentsScreen() {
         subtitle={labels.comments_used_in(item.count)}
         middle={
           <View style={styles.dateRow}>
-            <DateIcon kind="time" size={12} />
-            <Text style={[styles.dateText, { color: c.textSecondary, fontSize: fs(12) }]}>
+            <DateIcon kind="time" size={ICON_SIZES.mark} />
+            <Text style={[styles.dateText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
               {labels.comments_last_used(lastUsedText)}
             </Text>
           </View>
         }
         leading={selectMode ? <SelectionCheckbox selected={selected} /> : undefined}
-        right={!selectMode ? <Ionicons name="chevron-forward" size={18} color={c.textSecondary} /> : undefined}
+        right={!selectMode ? <Ionicons name={ICONS.chevronForward} size={ICON_SIZES.action} color={c.textSecondary} /> : undefined}
         divider
         accessibilityState={selectMode ? { selected } : undefined}
+        accessibilityLabel={`${item.description}, ${labels.comments_used_in(item.count)}, ${labels.comments_last_used(lastUsedText)}`}
         style={[styles.row, { backgroundColor: c.surface }]}
         onPress={() => (selectMode ? toggleItem(item.description) : navigation.navigate('ModifyComment', { comment: item.description }))}
       />
@@ -155,8 +126,26 @@ export default function CommentsScreen() {
   }, [selectedComments, selectMode, toggleItem, navigation, c, labels, fs]);
 
   const renderEmpty = () => (
-    <EmptyState {...emptyStateProps(searchActive, 'chatbubble-ellipses-outline', labels.comments_empty)} />
+    <EmptyState {...emptyStateProps(searchActive, ICONS.comments, labels.comments_empty)} />
   );
+
+  if (loading) {
+    return (
+      <ScreenShell>
+        <View style={styles.loading}>
+          <ActivityIndicator size="large" color={c.primary} testID={TEST_IDS.listLoading} />
+        </View>
+      </ScreenShell>
+    );
+  }
+
+  if (error) {
+    return (
+      <ScreenShell>
+        <LoadErrorState onRetry={retry} />
+      </ScreenShell>
+    );
+  }
 
   return (
     <ScreenShell>
@@ -197,7 +186,7 @@ export default function CommentsScreen() {
 
         <ListOrEmpty
           empty={sortedComments.length === 0}
-          emptyState={loading ? null : renderEmpty()}
+          emptyState={renderEmpty()}
         >
           <FlatList
             testID={TEST_IDS.commentsList}
@@ -235,13 +224,18 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
   },
+  loading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   list: {
-    padding: 16,
-    paddingBottom: 24,
+    padding: SPACING.lg,
+    paddingBottom: SPACING.xl,
   },
   row: {
     padding: 14,
   },
-  dateRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+  dateRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, marginTop: 2 },
   dateText: { flexShrink: 1 },
 });

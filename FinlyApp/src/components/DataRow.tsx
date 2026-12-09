@@ -3,6 +3,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import type { IconName } from '../constants/types';
+import { ICON_SIZES } from '../constants/icons';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 export default function DataRow({
   label, icon, children, noBorder, onPress, accessibilityLabel,
@@ -24,14 +27,14 @@ export default function DataRow({
         {icon && (
           <Ionicons
             name={icon}
-            size={15}
+            size={ICON_SIZES.detail}
             color={c.primary}
             accessible={false}
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
           />
         )}
-        <Text style={[styles.dataLabel, { color: c.textSecondary, fontSize: fs(13) }]}>{label}</Text>
+        <Text style={[styles.dataLabel, { color: c.textSecondary, fontSize: fs(FONT_SIZES.compact) }]}>{label}</Text>
       </View>
       {children}
     </>
@@ -63,12 +66,12 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     paddingVertical: 14,
-    paddingHorizontal: 16,
+    paddingHorizontal: SPACING.lg,
   },
   labelWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: SPACING.sm,
     flex: 1,
   },
   dataLabel: { fontWeight: '500', flexShrink: 1 },

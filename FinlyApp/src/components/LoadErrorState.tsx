@@ -3,9 +3,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { BUTTON_BORDER_RADIUS } from './componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
-const LOAD_ERROR_ICON = 'cloud-offline-outline' as const;
+const LOAD_ERROR_ICON = ICONS.offline;
 
 interface Props {
   onRetry: () => void;
@@ -19,9 +22,9 @@ export default function LoadErrorState({ onRetry }: Props) {
 
   return (
     <View style={styles.container}>
-      <Ionicons name={LOAD_ERROR_ICON} size={56} color={c.textSecondary} />
-      <Text style={[styles.title, { color: c.text, fontSize: fs(18) }]}>{labels.error_title}</Text>
-      <Text style={[styles.message, { color: c.textSecondary, fontSize: fs(14) }]}>
+      <Ionicons name={LOAD_ERROR_ICON} size={ICON_SIZES.error} color={c.textSecondary} />
+      <Text style={[styles.title, { color: c.text, fontSize: fs(FONT_SIZES.heading) }]}>{labels.error_title}</Text>
+      <Text style={[styles.message, { color: c.textSecondary, fontSize: fs(FONT_SIZES.body) }]}>
         {labels.error_generic}
       </Text>
       <TouchableOpacity
@@ -29,7 +32,7 @@ export default function LoadErrorState({ onRetry }: Props) {
         onPress={onRetry}
         accessibilityRole="button"
       >
-        <Text style={[styles.buttonText, { color: c.background, fontSize: fs(14) }]}>
+        <Text style={[styles.buttonText, { color: c.background, fontSize: fs(FONT_SIZES.body) }]}>
           {labels.error_boundary_retry}
         </Text>
       </TouchableOpacity>
@@ -42,8 +45,8 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 32,
-    gap: 12,
+    padding: SPACING.xxl,
+    gap: SPACING.md,
   },
   title: {
     fontWeight: '700',
@@ -51,11 +54,11 @@ const styles = StyleSheet.create({
   },
   message: {
     textAlign: 'center',
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
   },
   button: {
-    paddingHorizontal: 24,
-    paddingVertical: 12,
+    paddingHorizontal: SPACING.xl,
+    paddingVertical: SPACING.md,
     borderRadius: BUTTON_BORDER_RADIUS,
   },
   buttonText: {

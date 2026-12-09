@@ -4,8 +4,11 @@ import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { t } from '../../i18n';
 import { DELETE_ALL_CONFIRMATION, type IconName } from '../../constants/types';
+import { ICONS } from '../../constants/icons';
 import { isWeb } from '../../utils/platform';
 import { BUTTON_BORDER_RADIUS } from '../componentStyles';
+import { FONT_SIZES } from '../../constants/fontSizes';
+import { SPACING } from '../../constants/spacing';
 
 export interface ConfirmWithTextModalProps {
   visible: boolean;
@@ -25,7 +28,7 @@ export default function ConfirmWithTextModal({
   visible,
   title,
   message,
-  icon = 'warning-outline',
+  icon = ICONS.warning,
   confirmLabel,
   cancelLabel,
   text,
@@ -51,7 +54,7 @@ export default function ConfirmWithTextModal({
       busy={busy}
     >
       <TextInput
-        style={[styles.input, { backgroundColor: c.background, color: c.text, borderColor: c.border, fontSize: fs(14) }, webInputFocusReset]}
+        style={[styles.input, { backgroundColor: c.background, color: c.text, borderColor: c.border, fontSize: fs(FONT_SIZES.body) }, webInputFocusReset]}
         placeholder={labels.settings_delete_data_confirm_placeholder}
         placeholderTextColor={c.textSecondary}
         value={text}
@@ -71,7 +74,7 @@ const styles = StyleSheet.create({
   input: {
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-    padding: 12,
-    marginBottom: 16,
+    padding: SPACING.md,
+    marginBottom: SPACING.lg,
   },
 });

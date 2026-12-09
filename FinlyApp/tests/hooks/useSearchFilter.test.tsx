@@ -29,6 +29,12 @@ describe('useSearchFilter', () => {
     expect(result.current.map((i) => i.id)).toEqual([1]);
   });
 
+  it('matches an accented haystack without the accent', async () => {
+    const accented = [{ id: 1, name: 'Alimentación', note: '' }];
+    const { result } = await renderHook(() => useSearchFilter(accented, 'alimentacion', getHaystacks));
+    expect(result.current.map((i) => i.id)).toEqual([1]);
+  });
+
   it('requires every whitespace-separated term to match', async () => {
     const { result } = await renderHook(() => useSearchFilter(items, 'weekend gym', getHaystacks));
     expect(result.current.map((i) => i.id)).toEqual([3]);

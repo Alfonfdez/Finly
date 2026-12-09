@@ -16,6 +16,7 @@ interface AppStubState {
   loading: boolean;
   loadError: boolean;
   dataRefreshing: boolean;
+  transactionsVersion: number;
   categoriesById: Map<number, Category>;
   refresh: ReturnType<typeof vi.fn>;
   retryInitialLoad: ReturnType<typeof vi.fn>;
@@ -55,6 +56,7 @@ function createStub(): AppStubState {
     loading: false,
     loadError: false,
     dataRefreshing: false,
+    transactionsVersion: 0,
     categoriesById: new Map(),
     refresh: vi.fn(),
     retryInitialLoad: vi.fn(async () => {}),
@@ -85,6 +87,7 @@ function createStub(): AppStubState {
       state.loading = fresh.loading;
       state.loadError = fresh.loadError;
       state.dataRefreshing = fresh.dataRefreshing;
+      state.transactionsVersion = fresh.transactionsVersion;
       state.categoriesById = fresh.categoriesById;
       state.refresh.mockClear();
       state.retryInitialLoad.mockClear();
@@ -114,8 +117,6 @@ g.__finlyAppStub__ = createStub();
 // infinite render loop in tests.
 const EMPTY_ACTIVE_CATEGORIES: CategoryWithTotal[] = [];
 const EMPTY_TAG_IDS: number[] = [];
-const EMPTY_FILTERED: Transaction[] = [];
-const EMPTY_TAGS_BY_TX = new Map<number, number[]>();
 
 // Returns the value of useApp(). Referenced lazily inside a vi.mock factory
 // (e.g. `useApp: () => buildAppMock()`) so the factory has no top-level
@@ -136,6 +137,7 @@ export function buildAppMock() {
     loading: s.loading,
     loadError: s.loadError,
     dataRefreshing: s.dataRefreshing,
+    transactionsVersion: s.transactionsVersion,
     categoriesById: s.categoriesById,
     refresh: s.refresh,
     retryInitialLoad: s.retryInitialLoad,
@@ -152,10 +154,8 @@ export function buildAppMock() {
     toggleTagId: s.toggleTagId,
     clearTagFilter: s.clearTagFilter,
     accountsWithBalance: accountsWithBalance as (Account & { balance: number })[],
-    tagsByTransaction: EMPTY_TAGS_BY_TX,
     activeCategories: EMPTY_ACTIVE_CATEGORIES,
     activeTagIds: EMPTY_TAG_IDS,
-    filteredTransactions: EMPTY_FILTERED,
     totalIncome: 0,
     totalExpenses: 0,
     totalIncomeAll: 0,

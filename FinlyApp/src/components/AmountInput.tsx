@@ -3,11 +3,15 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-nativ
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TRANSPARENT } from '../constants/themes';
 import { getCurrencySymbol } from '../constants/currencies';
 import { t } from '../i18n';
 import { parseAmountInput, formatAmountDisplay, parseAmountValue } from '../utils/amountInput';
+import { ariaPressed, ariaStateFrom } from '../utils/accessibility';
 import { CARD_BORDER_RADIUS } from './componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   raw: string;
@@ -46,7 +50,7 @@ export default function AmountInput({ raw, onChangeRaw, onOpenCalculator, label,
     <>
       {header}
       {label && (
-        <Text style={[styles.label, { color: c.textSecondary, fontSize: fs(12) }]}>
+        <Text style={[styles.label, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
           {label}
         </Text>
       )}
@@ -57,7 +61,7 @@ export default function AmountInput({ raw, onChangeRaw, onOpenCalculator, label,
             {
               backgroundColor: c.surface,
               color: showError ? c.red : raw ? c.text : c.textSecondary,
-              fontSize: fs(24),
+              fontSize: fs(FONT_SIZES.amount),
               borderColor: invalid ? c.red : focused ? c.primary : TRANSPARENT,
             },
           ]}
@@ -80,7 +84,7 @@ export default function AmountInput({ raw, onChangeRaw, onOpenCalculator, label,
           keyboardType="decimal-pad"
           accessibilityLabel={accessibilityLabel ?? labels.a11y_amount}
         />
-        <Text accessible={false} style={[styles.currencySymbol, { color: c.textSecondary, fontSize: fs(18) }]}>
+        <Text accessible={false} style={[styles.currencySymbol, { color: c.textSecondary, fontSize: fs(FONT_SIZES.heading) }]}>
           {getCurrencySymbol(config.currency)}
         </Text>
         {allowNegative && (
@@ -95,8 +99,10 @@ export default function AmountInput({ raw, onChangeRaw, onOpenCalculator, label,
             accessibilityRole="button"
             accessibilityLabel={labels.a11y_toggle_sign}
             accessibilityState={{ selected: isNegative, disabled: !canToggleSign }}
+            {...ariaPressed(isNegative)}
+            {...ariaStateFrom({ disabled: !canToggleSign })}
           >
-            <Text style={[styles.signText, { color: c.primary, fontSize: fs(18) }]}>
+            <Text style={[styles.signText, { color: c.primary, fontSize: fs(FONT_SIZES.heading) }]}>
               {isNegative ? '+' : '-'}
             </Text>
           </TouchableOpacity>
@@ -108,12 +114,12 @@ export default function AmountInput({ raw, onChangeRaw, onOpenCalculator, label,
             accessibilityRole="button"
             accessibilityLabel={labels.a11y_calculator}
           >
-            <Ionicons name="calculator-outline" size={24} color={c.primary} accessible={false} />
+            <Ionicons name={ICONS.calculator} size={ICON_SIZES.large} color={c.primary} accessible={false} />
           </TouchableOpacity>
         )}
       </View>
       {showError && (
-        <Text style={[styles.errorText, { color: c.red, fontSize: fs(12) }]}>
+        <Text style={[styles.errorText, { color: c.red, fontSize: fs(FONT_SIZES.small) }]}>
           {labels.add_amount_error}
         </Text>
       )}
@@ -123,8 +129,8 @@ export default function AmountInput({ raw, onChangeRaw, onOpenCalculator, label,
 
 const styles = StyleSheet.create({
   label: {
-    marginTop: 16,
-    marginBottom: 4,
+    marginTop: SPACING.lg,
+    marginBottom: SPACING.xs,
     fontWeight: '600',
   },
   amountRowAfterHeader: {
@@ -134,21 +140,21 @@ const styles = StyleSheet.create({
   amountRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 16,
-    marginBottom: 4,
-    gap: 8,
+    marginTop: SPACING.lg,
+    marginBottom: SPACING.xs,
+    gap: SPACING.sm,
   },
   amountInput: {
     flex: 1,
     minWidth: 0,
-    paddingVertical: 16,
-    paddingHorizontal: 16,
+    paddingVertical: SPACING.lg,
+    paddingHorizontal: SPACING.lg,
     borderRadius: CARD_BORDER_RADIUS,
     borderWidth: 1,
     fontWeight: '700',
   },
   currencySymbol: {
-    marginRight: 8,
+    marginRight: SPACING.sm,
     fontWeight: '600',
   },
   signButton: {
@@ -166,9 +172,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   calculatorButton: {
-    padding: 8,
+    padding: SPACING.sm,
   },
   errorText: {
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
   },
 });

@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 
 export const DATE_ICON_KINDS = {
-  calendar: 'calendar-outline',
-  time: 'time-outline',
-  updated: 'refresh-outline',
+  calendar: ICONS.calendar,
+  time: ICONS.time,
+  updated: ICONS.refresh,
 } as const;
 
 export type DateIconKind = keyof typeof DATE_ICON_KINDS;
@@ -16,7 +17,7 @@ interface Props {
 }
 
 /** Decorative icon for date labels: calendar for scheduled dates, time for history. */
-export default function DateIcon({ kind, size = 12, color }: Props) {
+export default function DateIcon({ kind, size = ICON_SIZES.mark, color }: Props) {
   const { activeColors: c } = useConfig();
   return (
     <Ionicons

@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 
 interface Props {
   selected: boolean;
@@ -11,8 +12,8 @@ function SelectionCheckbox({ selected }: Props) {
   const { activeColors: c } = useConfig();
   return (
     <Ionicons
-      name={selected ? 'checkbox' : 'checkbox-outline'}
-      size={22}
+      name={selected ? ICONS.checkbox : ICONS.checkboxOutline}
+      size={ICON_SIZES.header}
       color={selected ? c.primary : c.textSecondary}
     />
   );

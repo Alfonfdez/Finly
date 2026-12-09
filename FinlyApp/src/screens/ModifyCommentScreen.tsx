@@ -10,6 +10,7 @@ import { useKeyboardReveal } from '../hooks/useKeyboardReveal';
 import { t } from '../i18n';
 import { transactionRepository } from '../database';
 import { type RootStackParamList, type NavigationProp, MAX_COMMENT_LENGTH } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
 import LabeledTextField from '../components/form/LabeledTextField';
 import { formStyles } from '../components/form/formStyles';
@@ -18,6 +19,8 @@ import FormActions from '../components/form/FormActions';
 import FormScrollView from '../components/form/FormScrollView';
 import { CARD_BORDER_RADIUS } from '../components/componentStyles';
 import { ERROR_PREFIXES, runWithErrorAlert, showErrorAlert } from '../utils/errors';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 type ModifyCommentRouteProp = RouteProp<RootStackParamList, 'ModifyComment'>;
 
@@ -77,7 +80,7 @@ export default function ModifyCommentScreen() {
       <FormScrollView scrollRef={scrollRef} onLayout={onScrollLayout}>
         <LabeledTextField
           label={labels.add_comment}
-          labelIcon="chatbubble-ellipses-outline"
+          labelIcon={ICONS.comments}
           labelStyle={formStyles.firstSection}
           placeholder={labels.add_comment}
           value={comment}
@@ -109,7 +112,7 @@ export default function ModifyCommentScreen() {
           />
         </FormActions>
 
-        <Text style={[styles.mergeHint, { color: c.textSecondary, fontSize: fs(12) }]}>
+        <Text style={[styles.mergeHint, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
           {labels.comments_merge_hint}
         </Text>
       </FormScrollView>
@@ -134,7 +137,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   mergeHint: {
-    marginTop: 12,
+    marginTop: SPACING.md,
     textAlign: 'center',
   },
 });

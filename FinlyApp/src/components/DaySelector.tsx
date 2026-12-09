@@ -4,11 +4,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useToday } from '../hooks/useToday';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { t } from '../i18n';
 import { isSameDay } from '../utils/formatters';
 import { withAlpha } from '../utils/color';
+import { ariaPressed } from '../utils/accessibility';
 import FormSectionHeader from './form/FormSectionHeader';
 import { CARD_BORDER_RADIUS } from './componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   selectedDate: Date;
@@ -62,11 +66,12 @@ export default function DaySelector({ selectedDate, onSelect, onOpenCalendar, ti
       onPress={() => onSelect(date)}
       accessibilityRole="button"
       accessibilityState={{ selected: isSelected }}
+      {...ariaPressed(isSelected)}
     >
-      <Text style={[styles.date, { color: c.text, fontSize: fs(14) }]}>
+      <Text style={[styles.date, { color: c.text, fontSize: fs(FONT_SIZES.body) }]}>
         {isDynamic ? formatLongDate(date) : formatShortDate(date)}
       </Text>
-      <Text style={[styles.label, { color: isSelected ? c.primary : c.textSecondary, fontSize: fs(12) }]}>
+      <Text style={[styles.label, { color: isSelected ? c.primary : c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
         {label}
       </Text>
     </TouchableOpacity>
@@ -76,7 +81,7 @@ export default function DaySelector({ selectedDate, onSelect, onOpenCalendar, ti
     <View style={styles.container}>
       <FormSectionHeader
         title={title ?? labels.add_date}
-        icon="calendar-outline"
+        icon={ICONS.calendar}
         right={
           <TouchableOpacity
             style={styles.calendarButton}
@@ -85,7 +90,7 @@ export default function DaySelector({ selectedDate, onSelect, onOpenCalendar, ti
             accessibilityLabel={labels.cal_select_day}
             hitSlop={8}
           >
-            <Ionicons name="calendar-outline" size={20} color={c.primary} accessible={false} />
+            <Ionicons name={ICONS.calendar} size={ICON_SIZES.control} color={c.primary} accessible={false} />
           </TouchableOpacity>
         }
       />
@@ -106,17 +111,17 @@ export default function DaySelector({ selectedDate, onSelect, onOpenCalendar, ti
 const styles = StyleSheet.create({
   container: {},
   calendarButton: {
-    padding: 4,
+    padding: SPACING.xs,
   },
   grid: {
     flexDirection: 'row',
-    gap: 8,
+    gap: SPACING.sm,
   },
   option: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 12,
+    paddingVertical: SPACING.md,
     borderRadius: CARD_BORDER_RADIUS,
   },
   date: {

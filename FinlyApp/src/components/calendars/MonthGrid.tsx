@@ -8,7 +8,9 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { useToday } from '../../hooks/useToday';
 import { calendarStyles, DISABLED_OPACITY } from './calendarStyles';
 import { resolveDateBounds } from '../../utils/calendarBounds';
+import { ariaPressed, ariaStateFrom } from '../../utils/accessibility';
 import { MONTHS_PER_YEAR } from '../../constants/calendar';
+import { FONT_SIZES } from '../../constants/fontSizes';
 
 const MONTHS = Array.from({ length: MONTHS_PER_YEAR }, (_, i) => i + 1);
 
@@ -60,10 +62,13 @@ export default function MonthGrid({ date, onSelect, minDate, maxDate }: Props) {
               onPress={() => !isOutOfBounds && onSelect(monthDate)}
               disabled={isOutOfBounds}
               accessibilityLabel={getMonthName(m)}
+              accessibilityRole="button"
               accessibilityState={{ selected: isActive, disabled: isOutOfBounds }}
+              {...ariaPressed(isActive)}
+              {...ariaStateFrom({ disabled: isOutOfBounds })}
             >
               <View style={[calendarStyles.gridItemInner, { backgroundColor: c.surface }, isActive && { backgroundColor: c.primary }]}>
-                <Text style={[calendarStyles.gridItemText, { color: c.text, fontSize: fs(14) }, isActive && { color: c.background, fontWeight: '700' }, isOutOfBounds && { color: c.textSecondary }]}>
+                <Text style={[calendarStyles.gridItemText, { color: c.text, fontSize: fs(FONT_SIZES.body) }, isActive && { color: c.background, fontWeight: '700' }, isOutOfBounds && { color: c.textSecondary }]}>
                   {getMonthName(m).slice(0, 3)}
                 </Text>
               </View>

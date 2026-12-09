@@ -9,12 +9,14 @@ import { isWeb } from '../../utils/platform';
 import { LANGUAGES, isCatalan, isGalician, isBasque, type Language } from '../../utils/language';
 import { flagColors } from '../../constants/flagColors';
 import { CURRENCY_OPTIONS } from '../../constants/currencies';
+import { ICONS } from '../../constants/icons';
 import { DECIMAL_SEPARATORS, FIRST_DAYS, type FirstDay } from '../../constants/types';
 import type { Option } from '../../components/SelectorInline';
 import SettingsSelectRow from '../../components/settings/SettingsSelectRow';
 import SettingsPickerRow from '../../components/settings/SettingsPickerRow';
 import SettingsSection from '../../components/settings/SettingsSection';
 import { settingsStyles } from '../../components/settings/settingsStyles';
+import { FONT_SIZES } from '../../constants/fontSizes';
 
 function SenyeraIcon({ size = 16 }: { size?: number }) {
   return (
@@ -56,6 +58,7 @@ function BasqueFlag({ size = 16 }: { size?: number }) {
   );
 }
 
+/* eslint-disable @typescript-eslint/no-deprecated -- react-native-svg merges the deprecated TransformProps x/y into Rect's shape props; these are SVG coordinates. */
 function UKFlagWeb({ size = 16 }: { size?: number }) {
   const w = size;
   const h = size * 0.75;
@@ -75,6 +78,7 @@ function UKFlagWeb({ size = 16 }: { size?: number }) {
     </Svg>
   );
 }
+/* eslint-enable @typescript-eslint/no-deprecated */
 
 function SpainFlagWeb({ size = 16 }: { size?: number }) {
   const h = size * 0.75;
@@ -193,12 +197,12 @@ export default function RegionalScreen() {
   const CURRENCIES: Option<Config['currency']>[] = CURRENCY_OPTIONS.map(option => ({
     label: labels[option.labelKey],
     value: option.labelKey as Config['currency'],
-    icon: <Text style={[styles.currencyIcon, { color: c.text, fontSize: fs(16) }]}>{option.symbol}</Text>,
+    icon: <Text style={[styles.currencyIcon, { color: c.text, fontSize: fs(FONT_SIZES.title) }]}>{option.symbol}</Text>,
   }));
 
   const SEPARATORS: Option<Config['decimalSeparator']>[] = [
-    { label: labels.sep_comma, value: DECIMAL_SEPARATORS.comma, icon: <Text style={[styles.currencyIcon, { color: c.text, fontSize: fs(16) }]}>{DECIMAL_SEPARATORS.comma}</Text> },
-    { label: labels.sep_dot, value: DECIMAL_SEPARATORS.dot, icon: <Text style={[styles.currencyIcon, { color: c.text, fontSize: fs(16) }]}>{DECIMAL_SEPARATORS.dot}</Text> },
+    { label: labels.sep_comma, value: DECIMAL_SEPARATORS.comma, icon: <Text style={[styles.currencyIcon, { color: c.text, fontSize: fs(FONT_SIZES.title) }]}>{DECIMAL_SEPARATORS.comma}</Text> },
+    { label: labels.sep_dot, value: DECIMAL_SEPARATORS.dot, icon: <Text style={[styles.currencyIcon, { color: c.text, fontSize: fs(FONT_SIZES.title) }]}>{DECIMAL_SEPARATORS.dot}</Text> },
   ];
 
   const FIRST_DAY_OPTIONS: Option[] = [
@@ -216,7 +220,7 @@ export default function RegionalScreen() {
             selected={config.language}
             onSelect={(v) => updateConfig({ language: v })}
             title={labels.settings_language}
-            icon="language-outline"
+            icon={ICONS.language}
           />
         </SettingsSection>
 
@@ -227,7 +231,7 @@ export default function RegionalScreen() {
             selected={config.currency}
             onSelect={(v) => updateConfig({ currency: v })}
             title={labels.settings_currency}
-            icon="cash-outline"
+            icon={ICONS.cash}
             searchable
           />
           <SettingsSelectRow

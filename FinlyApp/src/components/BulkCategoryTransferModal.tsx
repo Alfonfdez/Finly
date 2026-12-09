@@ -3,6 +3,7 @@ import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { t, getDisplayCategoryName } from '../i18n';
 import { badgeShapeFor } from '../utils/badgeShape';
 import type { Category } from '../database/types';
@@ -15,6 +16,8 @@ import ModalFooter from './ModalFooter';
 import { CATEGORY_TRANSFER_TARGETS, type IconName, type TransferTargetId } from '../constants/types';
 import type { BulkCategoryItem } from '../hooks/useCategoryBulkDelete';
 import { WHITE } from '../constants/themes';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   visible: boolean;
@@ -64,7 +67,7 @@ export default function BulkCategoryTransferModal({
     <ModalShell visible={visible} onClose={pickerFor !== null ? () => setPickerFor(null) : onCancel}>
       {pickerFor !== null ? (
         <>
-          <ModalHeader title={labels.categories_bulk_move_title} icon="swap-horizontal-outline" />
+          <ModalHeader title={labels.categories_bulk_move_title} icon={ICONS.transfer} />
           {pickerCategory ? (
             <View style={styles.subject}>
               <ModalEntitySubject
@@ -95,7 +98,7 @@ export default function BulkCategoryTransferModal({
         </>
       ) : (
         <>
-          <ModalHeader title={labels.categories_bulk_move_title} icon="swap-horizontal-outline" />
+          <ModalHeader title={labels.categories_bulk_move_title} icon={ICONS.transfer} />
           <ScrollView style={styles.list}>
             {categories.map(({ category, txCount, ruleCount }) => {
               const decision = decisions[category.id] ?? null;
@@ -108,7 +111,7 @@ export default function BulkCategoryTransferModal({
                   color={category.color}
                   shape={badgeShapeFor(config, 'category')}
                   badgeSize={36}
-                  badgeIconSize={20}
+                  badgeIconSize={ICON_SIZES.control}
                   badgeRadius={8}
                   badgeAlpha={20}
                   badgeGap={12}
@@ -119,14 +122,14 @@ export default function BulkCategoryTransferModal({
                           styles.decisionText,
                           {
                             color: decision == null ? c.textSecondary : c.primary,
-                            fontSize: fs(13),
+                            fontSize: fs(FONT_SIZES.compact),
                           },
                         ]}
                         numberOfLines={1}
                       >
                         {decisionLabel(category.id)}
                       </Text>
-                      <Ionicons name="chevron-forward" size={16} color={c.textSecondary} />
+                      <Ionicons name={ICONS.chevronForward} size={ICON_SIZES.body} color={c.textSecondary} />
                     </View>
                   }
                   onPress={() => setPickerFor(category.id)}
@@ -136,7 +139,7 @@ export default function BulkCategoryTransferModal({
                 />
               );
             })}
-            <Text style={[styles.note, { color: c.textSecondary, fontSize: fs(13) }]}>
+            <Text style={[styles.note, { color: c.textSecondary, fontSize: fs(FONT_SIZES.compact) }]}>
               {labels.categories_bulk_move_note}
             </Text>
           </ScrollView>
@@ -158,17 +161,17 @@ export default function BulkCategoryTransferModal({
 
 const styles = StyleSheet.create({
   subject: {
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
   },
   list: {
     maxHeight: 300,
-    marginBottom: 16,
+    marginBottom: SPACING.lg,
   },
   decision: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginLeft: 12,
+    gap: SPACING.xs,
+    marginLeft: SPACING.md,
     maxWidth: 140,
   },
   decisionText: {
@@ -176,8 +179,8 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   note: {
-    paddingVertical: 12,
-    paddingHorizontal: 8,
+    paddingVertical: SPACING.md,
+    paddingHorizontal: SPACING.sm,
     lineHeight: 18,
   },
 });
