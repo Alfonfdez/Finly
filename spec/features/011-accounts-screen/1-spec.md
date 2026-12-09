@@ -24,8 +24,9 @@
 - Below the total, a list (FlatList or ScrollView) is displayed with one row per account, **including the Total account** (id=2, `is_total=1`).
 - The Total account always appears **first** in the list (sorted by `is_total DESC, name`).
 - Each row contains:
-  - **First row** (always visible): account icon with its background color on the left, account name in the center, current balance formatted with the active currency on the right.
+  - **First row** (always visible): account icon with its background color on the left, account name, and — on its own line under the note — the current balance formatted with the active currency.
   - **Second row** (only if the account has a note): note text below the name, in `textoSuave` color and reduced size, spanning the available width; it shows up to **3 lines** and then ellipsizes.
+  - The balance uses the shared `AmountText` (`src/components/AmountText.tsx`) at a **fixed size per screen**: a row with a small balance looks exactly like a row with a huge one. On the list screens a value wider than the row's right slot takes a **line of its own** (right-aligned, `fitsRowSlot` decides) instead of being shrunk or split mid-number; the currency symbol only wraps when the value exceeds the full row width. The full value stays in the row's accessibility label. A 13-digit balance (reachable through an imported backup, since the input caps at `MAX_AMOUNT`) never squeezes the name or the note. The same rule applies to every other money label in the app (Home header, category rows, transaction rows, recurring rows, account picker, details). Only the chart centre keeps a fit-to-width size, because the donut hole is too small for the digits at the normal size.
 - The full row is a `TouchableOpacity` that navigates to `ModifyAccountScreen` (012) with `accountId` as a parameter when pressed.
 - If there are no accounts (except the Total account), an empty state is shown with an icon and message. The Total account is always present in the seed data.
 - While the first load runs, the screen shows the shared loading indicator instead of the empty state (no `0,00 €` flash). A failed load shows the shared retry state (`LoadErrorState`), which reloads the list on retry.
@@ -130,3 +131,4 @@
 - [x] A Select all / Deselect all row above the list selects every visible non-Total account in one tap.
 - [x] All texts change when switching language.
 - [x] The screen respects the active theme and text size.
+- [x] A 13-digit balance renders on its own line at the same fixed size as a small one, and the account note keeps its three lines instead of being squeezed.

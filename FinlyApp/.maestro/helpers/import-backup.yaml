@@ -1,0 +1,45 @@
+appId: com.finly.app
+---
+# Imports a backup that is already on the device.
+# Requires `BACKUP_FILE` (the file name under /sdcard/Download) from the caller:
+#   - runFlow:
+#       file: "helpers/import-backup.yaml"
+#       env:
+#         BACKUP_FILE: "fixture-2.1.0.json"
+# The system picker opens in Downloads; a file further down the list (it keeps
+# its own modification date) needs a scroll first.
+# Leaves the app on the Data screen with the backup's settings applied.
+- runFlow:
+    file: "open-drawer.yaml"
+- tapOn: "Settings"
+- waitForAnimationToEnd
+- tapOn: "Data"
+- waitForAnimationToEnd
+- tapOn: "Import data"
+- waitForAnimationToEnd
+- repeat:
+    times: 8
+    commands:
+      - runFlow:
+          when:
+            notVisible: "Import data?"
+          commands:
+            - runFlow:
+                when:
+                  visible: "${BACKUP_FILE}"
+                commands:
+                  - tapOn: "${BACKUP_FILE}"
+            - runFlow:
+                when:
+                  notVisible: "${BACKUP_FILE}"
+                commands:
+                  - scroll
+- extendedWaitUntil:
+    visible: "Import data?"
+    timeout: 10000
+- tapOn: "Import"
+- extendedWaitUntil:
+    visible: "Import complete"
+    timeout: 30000
+- tapOn: "OK"
+- waitForAnimationToEnd

@@ -2157,3 +2157,17 @@ Applied 2026-12-07:
 - Verified both guards fail on a temporary `pointerEvents` prop and a `toThrowError` alias, then pass again. `npm run test:all` green (220 files / 1839 tests); `npm run lint` ~8s warm (was ~6.5s).
 
 Spec: none (tooling refactor, no behaviour change).
+
+## Amount labels keep their space
+Status: completed.
+
+Applied 2026-12-07:
+- Added `src/components/AmountText.tsx` as the single money renderer, with a **fixed size per screen**: a row with a small balance must not look different from one with a huge balance. On list screens a value wider than the right slot (`fitsRowSlot`, measured against the row slot) takes a line of its own, right-aligned, instead of being shrunk or split mid-number; the currency only wraps when the value exceeds the full row. The full value stays in the text (screen readers read it whole) and on the details screens.
+- The first draft of this change shrank the font per value with `fitFontSize` and a window-ratio width; the device review rejected it (a small amount at 15 px next to a huge one at 10 px on the same screen, and `adjustsFontSizeToFit` is iOS-only, so the ratio was only a guess). The component now keeps the size fixed and rows move a too-wide value to its own line; the Home summary row wraps its two items when they do not fit.
+- Every money label goes through it: Home header (balance and income/expense summary), All transactions summary, category rows, transaction rows, recurring rows, account picker, transaction details and the 014 category header.
+- `ListItemRow` caps the right slot (`flexShrink: 0`, `maxWidth: 48%`) so a value can no longer starve the title/subtitle. Accounts moves the balance to its own right-aligned line under the note, which keeps its three lines.
+- The donut and bar chart centres are the one exception: they keep their pre-existing fit-to-width size, because the donut hole (119 dp) cannot hold a 13-digit value at the normal size.
+- Tests: `AmountText` keeps one size for any length (2-line budget, 1-line pin), `fitsRowSlot` picks the own-line fallback, the `ListItemRow` right-slot cap, and an AccountsScreen case with a 13-digit balance (fixed size, note still three lines). `npm run test:all` green (221 files / 1847 tests).
+- New `flow-035-huge-amount` with `.maestro/fixtures/huge-amount.json` (schema 5, one 13-digit expense) and a parameterised `helpers/import-backup.yaml`. Device check on the Galaxy S24 Ultra release APK: the flow passes and the Accounts/Home/All transactions screenshots show the shrunk amount beside intact labels.
+
+Spec: `spec/features/011-accounts-screen/1-spec.md` (balance on its own line + the shared AmountText rule).

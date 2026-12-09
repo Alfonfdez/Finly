@@ -24,6 +24,7 @@ import { CATEGORY_SELECTION_KINDS, classifyCategorySelection, normalizeCategoryS
 import { areIdListsEqual } from '../utils/arrays';
 import { t } from '../i18n';
 import AccountTrigger from '../components/AccountTrigger';
+import AmountText from '../components/AmountText';
 import EyeToggle from '../components/EyeToggle';
 import SortToggle, { transactionSortFields } from '../components/SortToggle';
 import SortRow from '../components/SortRow';
@@ -210,9 +211,12 @@ export default function AllTransactionsScreen() {
               onPress={filters.openAccountModal}
             />
             <View style={styles.balanceRow}>
-              <Text style={[styles.accountBalance, { color: isBalanceHidden ? c.textSecondary : accountBalance >= 0 ? c.green : c.red, fontSize: fs(FONT_SIZES.balance) }]}>
-                {isBalanceHidden ? HIDDEN_BALANCE : formatSignedCurrency(accountBalance, config.currency, config.decimalSeparator)}
-              </Text>
+              <AmountText
+                text={isBalanceHidden ? HIDDEN_BALANCE : formatSignedCurrency(accountBalance, config.currency, config.decimalSeparator)}
+                size={fs(FONT_SIZES.balance)}
+                color={isBalanceHidden ? c.textSecondary : accountBalance >= 0 ? c.green : c.red}
+                style={styles.accountBalance}
+              />
               <EyeToggle isHidden={isBalanceHidden} onToggle={toggleReveal} color={c.textSecondary} />
             </View>
             <ScrollView

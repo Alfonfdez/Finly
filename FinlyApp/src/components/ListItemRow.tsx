@@ -41,6 +41,8 @@ interface Props {
   divider?: boolean;
   badgeGap?: number;
   style?: StyleProp<ViewStyle>;
+  /** Extra layout for the right slot (it is capped and never shrinks). */
+  rightStyle?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
   accessibilityState?: AccessibilityState;
 }
@@ -69,6 +71,7 @@ function ListItemRow({
   divider = false,
   badgeGap = 12,
   style,
+  rightStyle,
   accessibilityLabel,
   accessibilityState,
 }: Props) {
@@ -106,7 +109,7 @@ function ListItemRow({
         ) : null}
         {middle}
       </View>
-      {right != null && <View>{right}</View>}
+      {right != null && <View style={[styles.right, rightStyle]}>{right}</View>}
     </>
   );
 
@@ -147,4 +150,9 @@ const styles = StyleSheet.create({
   info: { flex: 1 },
   title: { fontWeight: '500' },
   subtitle: { marginTop: 2 },
+  /**
+   * The right slot keeps its share of the row instead of growing until the
+   * title/subtitle column collapses (a 13-digit balance used to eat it).
+   */
+  right: { flexShrink: 0, maxWidth: '48%', alignItems: 'flex-end' },
 });

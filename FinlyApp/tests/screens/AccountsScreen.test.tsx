@@ -137,6 +137,21 @@ describe('AccountsScreen', () => {
     expect(view.getByText('A long account note').props.numberOfLines).toBe(3);
   });
 
+  it('keeps the note readable when the balance is huge', async () => {
+    list.mockResolvedValue([{ ...account(1, 'Wallet'), description: 'A long account note' }]);
+    getBalances.mockResolvedValue([{ account_id: 1, balance: -11009000014473.95 }]);
+    const view = await render(<AccountsScreen />);
+    await view.findByText('Wallet');
+
+    // The amount keeps its fixed size on its own line and the note keeps its three.
+    const balances = view.getAllByText('-11.009.000.014.473,95 €');
+    expect(balances.length).toBeGreaterThan(0);
+    for (const balance of balances) {
+      expect(balance.props.numberOfLines).toBe(2);
+    }
+    expect(view.getByText('A long account note').props.numberOfLines).toBe(3);
+  });
+
   it('sorts by balance on demand with the Total account pinned first', async () => {
     list.mockResolvedValue([account(1, 'Wallet'), account(2, 'Cash'), totalAccount]);
     getBalances.mockResolvedValue([
