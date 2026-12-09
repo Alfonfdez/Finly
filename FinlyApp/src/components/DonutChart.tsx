@@ -79,7 +79,7 @@ function DonutChartInner({ data, total, hidden = false }: Props) {
         </G>
       </Svg>
       <View style={styles.totalContainer}>
-        <Text style={[styles.total, { color: hidden ? c.textSecondary : c.text, fontSize: totalFontSize }]} numberOfLines={1}>
+        <Text style={[styles.total, { color: hidden ? c.textSecondary : c.text, fontSize: totalFontSize }]} numberOfLines={1} ellipsizeMode="middle">
           {formatted}
         </Text>
       </View>

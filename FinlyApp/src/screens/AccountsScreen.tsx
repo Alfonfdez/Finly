@@ -32,6 +32,7 @@ import EmptyState from '../components/EmptyState';
 import ListOrEmpty from '../components/ListOrEmpty';
 import LoadErrorState from '../components/LoadErrorState';
 import ListItemRow from '../components/ListItemRow';
+import AmountText from '../components/AmountText';
 import SelectionCheckbox from '../components/SelectionCheckbox';
 import SelectSearchHeader from '../components/SelectSearchHeader';
 import ScreenSearchBar from '../components/ScreenSearchBar';
@@ -191,21 +192,16 @@ export default function AccountsScreen() {
           badgeAlpha={13}
           accessibilityState={selectMode && selectable ? { selected } : undefined}
           leading={selectMode && selectable ? <SelectionCheckbox selected={selected} /> : undefined}
-          right={
-            <Text
-              style={[
-                styles.accountBalance,
-                {
-                  color: isBalanceHidden ? c.textSecondary : (item.balance >= 0 ? c.green : c.red),
-                  fontSize: fs(FONT_SIZES.label),
-                },
-              ]}
-            >
-              {isBalanceHidden
+          middle={(
+            <AmountText
+              text={isBalanceHidden
                 ? HIDDEN_BALANCE
                 : formatSignedCurrency(item.balance, config.currency, config.decimalSeparator)}
-            </Text>
-          }
+              size={fs(FONT_SIZES.label)}
+              color={isBalanceHidden ? c.textSecondary : (item.balance >= 0 ? c.green : c.red)}
+              style={styles.accountBalance}
+            />
+          )}
           style={[
             styles.accountRow,
             { backgroundColor: isTotal ? withAlpha(c.primary, 8) : c.surface },
@@ -262,19 +258,14 @@ export default function AccountsScreen() {
           {labels.accounts_total}:
         </Text>
         <View style={styles.totalRow}>
-          <Text
-            style={[
-              styles.totalValue,
-              {
-                color: isBalanceHidden ? c.textSecondary : (total >= 0 ? c.green : c.red),
-                fontSize: fs(FONT_SIZES.balance),
-              },
-            ]}
-          >
-            {isBalanceHidden
+          <AmountText
+            text={isBalanceHidden
               ? HIDDEN_BALANCE
               : formatSignedCurrency(total, config.currency, config.decimalSeparator)}
-          </Text>
+            size={fs(FONT_SIZES.balance)}
+            color={isBalanceHidden ? c.textSecondary : (total >= 0 ? c.green : c.red)}
+            style={styles.totalValue}
+          />
           <EyeToggle isHidden={isBalanceHidden} onToggle={toggleReveal} color={c.textSecondary} />
         </View>
       </View>
@@ -392,5 +383,7 @@ const styles = StyleSheet.create({
   },
   accountBalance: {
     fontWeight: '700',
+    alignSelf: 'flex-end',
+    marginTop: 2,
   },
 });

@@ -34,7 +34,7 @@ function BarChartInner({ data, total = 0, hidden = false }: Props) {
 
   return (
     <View style={styles.container} onLayout={handleLayout} accessible accessibilityRole="image" accessibilityLabel={accessibleLabel}>
-      <Text style={[styles.total, { color: hidden ? c.textSecondary : c.text, fontSize: totalFontSize }]} numberOfLines={1}>
+      <Text style={[styles.total, { color: hidden ? c.textSecondary : c.text, fontSize: totalFontSize }]} numberOfLines={1} ellipsizeMode="middle">
         {formatted}
       </Text>
 

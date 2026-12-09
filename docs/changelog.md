@@ -5085,3 +5085,28 @@
 - Added flow-034-period-arrows: Year tab jump-control visibility and the year grid Previous/Next years paging.
 - Added helpers/import-fixture.yaml (drives the DocumentsUI picker by text) and helpers/fixture-english.yaml (restores English after a Spanish backup).
 - All five flows PASS on the Galaxy S24 Ultra release APK; docs/harnesses.md records the fixture push precondition and the swipe / Show amounts notes.
+
+[2026-12-07] fix | FinlyApp/src/components/AmountText.tsx, FinlyApp/src/components/ListItemRow.tsx, FinlyApp/src/components/HomeHeader.tsx, FinlyApp/src/components/AccountModal.tsx, FinlyApp/src/components/CategoryList.tsx, FinlyApp/src/components/TransactionGroup.tsx, FinlyApp/src/components/RecurringRow.tsx, FinlyApp/src/components/DonutChart.tsx, FinlyApp/src/components/BarChart.tsx, FinlyApp/src/screens/AccountsScreen.tsx, FinlyApp/src/screens/AllTransactionsScreen.tsx, FinlyApp/src/screens/TransactionsScreen.tsx, FinlyApp/src/screens/TransactionDetailsScreen.tsx, FinlyApp/tests/component/AmountText.test.tsx, FinlyApp/tests/component/ListItemRow.test.tsx, FinlyApp/tests/screens/AccountsScreen.test.tsx, FinlyApp/.maestro/flow-035-huge-amount.yaml, FinlyApp/.maestro/fixtures/huge-amount.json, FinlyApp/.maestro/helpers/import-backup.yaml, FinlyApp/.maestro/helpers/import-fixture.yaml, spec/features/011-accounts-screen/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Added AmountText (font shrunk with fitFontSize to the width the caller allows, one line, middle ellipsis) and routed every money label through it: Home header and income/expense summary, All transactions summary, category rows, transaction rows, recurring rows, account picker, transaction details, the 014 category header and both chart totals.
+- ListItemRow caps the right slot (flexShrink 0, maxWidth 48%) so a value can no longer starve the title/subtitle; Accounts moves the balance to its own right-aligned line under the note, which keeps its three lines.
+- The Home income/expense summary now measures its row width so both amounts shrink to fit beside their labels.
+- Tests: AmountText sizing/floor/ellipsis, the ListItemRow right-slot cap and an AccountsScreen case with a 13-digit balance; npm run test:all green (221 files / 1847 tests).
+- New flow-035-huge-amount with .maestro/fixtures/huge-amount.json (schema 5, one 13-digit expense) and a parameterised helpers/import-backup.yaml (import-fixture delegates to it). The flow passes on the Galaxy S24 Ultra release APK.
+
+[2026-12-09] fix | FinlyApp/src/components/AmountText.tsx, FinlyApp/src/components/HomeHeader.tsx, FinlyApp/src/components/ListItemRow.tsx, FinlyApp/src/components/AccountModal.tsx, FinlyApp/src/components/CategoryList.tsx, FinlyApp/src/components/TransactionGroup.tsx, FinlyApp/src/components/RecurringRow.tsx, FinlyApp/src/screens/AccountsScreen.tsx, FinlyApp/src/screens/AllTransactionsScreen.tsx, FinlyApp/src/screens/TransactionsScreen.tsx, FinlyApp/src/screens/TransactionDetailsScreen.tsx, FinlyApp/tests/component/AmountText.test.tsx, FinlyApp/tests/screens/AccountsScreen.test.tsx, spec/features/011-accounts-screen/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Replaced the per-value font shrink with a fixed size per screen: AmountText keeps the size and lets the currency symbol fall to a second line, so a row with a small balance looks the same as one with a huge balance.
+- Removed the window-ratio sizing (AMOUNT_WIDTH) and the measured Home summary row; the summary now wraps its two items when they do not fit.
+- Kept the pre-existing fit-to-width size only in the donut and bar chart centres, where the 119 dp hole cannot hold a 13-digit value.
+- Tests updated: AmountText keeps one size for any length, 2-line budget and 1-line pin; npm run test:all green (221 files / 1846 tests).
+
+[2026-12-09] fix | FinlyApp/src/components/AmountText.tsx, FinlyApp/src/components/TransactionGroup.tsx, FinlyApp/src/components/AccountModal.tsx, FinlyApp/tests/component/AmountText.test.tsx, spec/features/011-accounts-screen/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- A value wider than a list row's right slot now takes a line of its own, right-aligned under the title (TransactionGroup and AccountModal), decided by the new fitsRowSlot helper; the platform was breaking 13-digit numbers in half inside the slot.
+- AmountText stays fixed-size and keeps the 2-line budget only for values wider than a full row; the Accounts row keeps its own-line balance as before.
+- Device check on the Galaxy S24 Ultra with 999,99 / 999.999.999,99 / 11.009.000.014.473,95 / 999.999.999.999.999,99: every balance renders at the same size, the huge transaction row shows its amount on its own line, and the picker rows do the same.
+- Tests: fitsRowSlot selection added to the AmountText suite; test:all green (221 files / 1847 tests).
+
+[2026-12-09] test | FinlyApp/tests/component/HomeHeader.test.tsx, spec/features/001-home-screen/1-spec.md
+- Added tests/component/HomeHeader.test.tsx: with two huge totals (900e12 income + 500e12 expenses) both amounts render at the fixed size and the summary row wraps, so Income keeps its line and Expenses the next one instead of shrinking.
+- Recorded the two-row fallback as a requirement and criterion in spec/features/001-home-screen/1-spec.md.
+- Device check: the same fixture renders as two centered rows on the Galaxy S24 Ultra (Downloads/finly-amount/06-home-both-huge.png).
+- npm run test:all green (222 files / 1849 tests).

@@ -40,7 +40,7 @@ Verified 2026-12-07: **220 test files / 1840 tests** (`npm run test:all`, vitest
 
 Dependency baseline (2026-10-29): `npx expo install --check` reports all dependencies up to date, `npx expo-doctor` passes 21/21 checks, and `npm audit` reports 8 remaining issues (5 low, 3 high), all in Expo CLI/tooling transitive dependencies. The direct high/critical issues in `zod`, `sharp`, `vitest`, `eslint-plugin-boundaries` and `happy-dom` were fixed.
 
-Native E2E baseline (2026-09-09, SDK 57 + v2.0.0 release package): the then-current 10 Maestro flows PASS on the `finly_test` emulator against `com.finly.app` after `expo prebuild` + `assembleDebug`. The suite now has 19 flows + 6 helpers; see the current inventory under Mobile mode.
+Native E2E baseline (2026-09-09, SDK 57 + v2.0.0 release package): the then-current 10 Maestro flows PASS on the `finly_test` emulator against `com.finly.app` after `expo prebuild` + `assembleDebug`. The suite now has 20 flows + 7 helpers; see the current inventory under Mobile mode.
 
 ## Verification loop (what "done" means)
 
@@ -203,10 +203,10 @@ on web, so Finly added a **Maestro** harness for the Android emulator:
   `flow-028-recurring`, `flow-028-recurring-dirty-form`, `flow-028-recurring-hints`,
   `flow-030-all-transactions-pagination`, `flow-031-search-accents`,
   `flow-032-language-relabel`, `flow-033-account-filter-prune`,
-  `flow-034-period-arrows`, `flow-forms-standard`, `flow-debug`)
+  `flow-034-period-arrows`, `flow-035-huge-amount`, `flow-forms-standard`, `flow-debug`)
   plus `helpers/`
   (`state-reset.yaml`, `open-drawer.yaml`, `dismiss-dev-menu.yaml`, `create-daily-rule.yaml`,
-  `import-fixture.yaml`, `fixture-english.yaml`).
+  `import-backup.yaml`, `import-fixture.yaml`, `fixture-english.yaml`).
 - The app is verified on the **dev-client debug build** (`com.finly.app`, built
   with `npx expo run:android`), not Expo Go — the dev-client does not register the
   `exp://` scheme, so every flow starts with `helpers/state-reset.yaml`
@@ -255,13 +255,21 @@ Ultra (Android 17) against a local release APK:
 - `flow-034-period-arrows` — Year tab: no jump control on the current period, it
   appears two periods back and returns to the current one; the year grid pages in
   both directions with Previous/Next years.
+- `flow-035-huge-amount` — imports `.maestro/fixtures/huge-amount.json` (schema 5,
+  one 13-digit expense) and walks Home, Accounts, All transactions and the details
+  screen: the amount keeps a fixed size, a value wider than the row slot moves to
+  its own line, and the labels next to it keep their text.
+  The typed input caps at `999.999.999,99`, so the import is the only way to reach
+  that range.
 
 Notes found while writing them:
 - The fixture flows need the file on the device:
-  `adb push FinlyApp/scripts/upgrade/fixture-2.1.0.json /sdcard/Download/`. The
-  DocumentsUI picker is driven by text (`fixture-2.1.0.json`), scrolling the Downloads
-  list until the file is visible; it keeps its own modification date, so it sits among
-  the older files.
+  `adb push FinlyApp/scripts/upgrade/fixture-2.1.0.json /sdcard/Download/` (legacy
+  fixture) and `adb push FinlyApp/.maestro/fixtures/huge-amount.json /sdcard/Download/`.
+  `helpers/import-backup.yaml` takes the file name as `BACKUP_FILE` from the caller;
+  `helpers/import-fixture.yaml` delegates to it with the legacy file. The DocumentsUI
+  picker is driven by text, scrolling the Downloads list until the file is visible; it
+  keeps its own modification date, so it sits among the older files.
 - A backup carries its own settings: the fixture restores Spanish + hidden balances, so
   `helpers/fixture-english.yaml` switches back to English and the flows toggle the eye
   (`Show amounts`) whenever they read an amount.

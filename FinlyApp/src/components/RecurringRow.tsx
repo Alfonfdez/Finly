@@ -6,6 +6,7 @@ import { t, getDisplayCategoryName } from '../i18n';
 import IconBadge from './IconBadge';
 import SelectionCheckbox from './SelectionCheckbox';
 import DateIcon from './DateIcon';
+import AmountText from './AmountText';
 import { DISABLED_CONTROL_OPACITY, switchColors } from './componentStyles';
 import { ariaPressed, ariaStateFrom } from '../utils/accessibility';
 import { BADGE_SHAPES, RECURRING_STATUSES, TRANSACTION_TYPES } from '../constants/types';
@@ -104,9 +105,12 @@ function RecurringRow({ rule, category, count, today, onPress, onToggleActive, b
         </View>
       </TouchableOpacity>
       <View style={styles.right}>
-        <Text style={[styles.amount, { color: isIncome ? c.green : c.red, fontSize: fs(FONT_SIZES.label) }]}>
-          {isIncome ? '+' : '-'}{formatAmount(rule.amount, config)}
-        </Text>
+        <AmountText
+          text={`${isIncome ? '+' : '-'}${formatAmount(rule.amount, config)}`}
+          size={fs(FONT_SIZES.label)}
+          color={isIncome ? c.green : c.red}
+          style={styles.amount}
+        />
         <View style={styles.activeRow}>
           <Text style={[styles.activeLabel, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]}>
             {ended ? labels.recurring_ended : active ? labels.recurring_active : labels.recurring_paused}
@@ -176,6 +180,8 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     gap: SPACING.xs,
     marginLeft: SPACING.sm,
+    flexShrink: 0,
+    maxWidth: '48%',
   },
   activeRow: {
     flexDirection: 'row',

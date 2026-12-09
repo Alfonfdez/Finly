@@ -1,0 +1,298 @@
+{
+  "app": "Finly",
+  "kind": "backup",
+  "formatVersion": 1,
+  "schema": 5,
+  "exportedAt": "2026-12-07T00:00:00.000Z",
+  "data": {
+    "users": [
+      {
+        "id": 1,
+        "name": "User",
+        "email": null,
+        "avatar": null,
+        "currency": "currency_euro",
+        "created_at": "2026-09-09 19:50:03"
+      }
+    ],
+    "accounts": [
+      {
+        "id": 1,
+        "user_id": 1,
+        "name": "My Wallet",
+        "initial_balance": 0,
+        "icon": "wallet-outline",
+        "color": "#22D3EE",
+        "description": "Your default account for everyday transactions",
+        "is_total": 0,
+        "created_at": "2026-09-09 19:50:03"
+      },
+      {
+        "id": 2,
+        "user_id": 1,
+        "name": "Total",
+        "initial_balance": 0,
+        "icon": "layers-outline",
+        "color": "#64748B",
+        "description": "Combined balance and transactions from all your accounts",
+        "is_total": 1,
+        "created_at": "2026-09-09 19:50:03"
+      },
+      {
+        "id": 3,
+        "user_id": 1,
+        "name": "Savings",
+        "initial_balance": 0,
+        "icon": "wallet-outline",
+        "color": "#8B5CF6",
+        "description": "Money set aside",
+        "is_total": 0,
+        "created_at": "2026-09-09 19:50:03"
+      }
+    ],
+    "categories": [
+      {
+        "id": 1,
+        "user_id": 1,
+        "name": "Salary",
+        "icon": "briefcase-outline",
+        "color": "#22D3EE",
+        "type": "income",
+        "created_at": "2026-09-09 19:50:03"
+      },
+      {
+        "id": 3,
+        "user_id": 1,
+        "name": "Groceries",
+        "icon": "basket-outline",
+        "color": "#097728",
+        "type": "expense",
+        "created_at": "2026-09-09 19:50:03"
+      },
+      {
+        "id": 16,
+        "user_id": 1,
+        "name": "Entertainment",
+        "icon": "film-outline",
+        "color": "#a60505",
+        "type": "expense",
+        "created_at": "2026-09-09 19:50:03"
+      },
+      {
+        "id": 19,
+        "user_id": 1,
+        "name": "Restaurants",
+        "icon": "restaurant-outline",
+        "color": "#f16d01",
+        "type": "expense",
+        "created_at": "2026-09-09 19:50:03"
+      }
+    ],
+    "transactions": [
+      {
+        "id": 1,
+        "account_id": 1,
+        "category_id": 3,
+        "type": "expense",
+        "amount": 11009000014473.95,
+        "description": "Huge purchase",
+        "photo": null,
+        "date": "2026-12-01 10:00:00",
+        "updated_at": null,
+        "created_at": "2026-12-01 10:00:00",
+        "recurring_rule_id": null,
+        "recurrence_date": null
+      }
+    ],
+    "tags": [],
+    "transaction_tags": [],
+    "recurring_rules": [],
+    "recurring_rule_tags": [],
+    "config": [
+      {
+        "key": "theme",
+        "value": "system"
+      },
+      {
+        "key": "first_day_of_week",
+        "value": "1"
+      },
+      {
+        "key": "currency",
+        "value": "currency_euro"
+      },
+      {
+        "key": "decimal_separator",
+        "value": ","
+      },
+      {
+        "key": "language",
+        "value": "en"
+      },
+      {
+        "key": "text_size",
+        "value": "medium"
+      },
+      {
+        "key": "category_icon_shape",
+        "value": "square"
+      },
+      {
+        "key": "account_icon_shape",
+        "value": "square"
+      },
+      {
+        "key": "home_default_account_id",
+        "value": "null"
+      },
+      {
+        "key": "home_default_period",
+        "value": "year"
+      },
+      {
+        "key": "add_default_account_id",
+        "value": "null"
+      },
+      {
+        "key": "add_show_labels",
+        "value": "true"
+      },
+      {
+        "key": "add_show_comments",
+        "value": "true"
+      },
+      {
+        "key": "add_show_photo",
+        "value": "true"
+      },
+      {
+        "key": "hide_balances",
+        "value": "false"
+      },
+      {
+        "key": "modify_show_labels",
+        "value": "true"
+      },
+      {
+        "key": "modify_show_comments",
+        "value": "true"
+      },
+      {
+        "key": "modify_show_photo",
+        "value": "true"
+      },
+      {
+        "key": "create_recurring_default_account_id",
+        "value": "null"
+      },
+      {
+        "key": "create_recurring_show_labels",
+        "value": "true"
+      },
+      {
+        "key": "create_recurring_show_comments",
+        "value": "true"
+      },
+      {
+        "key": "edit_recurring_show_labels",
+        "value": "true"
+      },
+      {
+        "key": "edit_recurring_show_comments",
+        "value": "true"
+      },
+      {
+        "key": "tags_sort_by",
+        "value": "name"
+      },
+      {
+        "key": "tags_sort_direction",
+        "value": "asc"
+      },
+      {
+        "key": "comments_sort_by",
+        "value": "name"
+      },
+      {
+        "key": "comments_sort_direction",
+        "value": "asc"
+      },
+      {
+        "key": "recurring_sort_by",
+        "value": "nextDue"
+      },
+      {
+        "key": "recurring_sort_direction",
+        "value": "asc"
+      },
+      {
+        "key": "transactions_sort_by",
+        "value": "date"
+      },
+      {
+        "key": "transactions_sort_direction",
+        "value": "desc"
+      },
+      {
+        "key": "all_transactions_sort_by",
+        "value": "date"
+      },
+      {
+        "key": "all_transactions_sort_direction",
+        "value": "desc"
+      },
+      {
+        "key": "accounts_sort_by",
+        "value": "name"
+      },
+      {
+        "key": "accounts_sort_direction",
+        "value": "asc"
+      },
+      {
+        "key": "categories_sort_by",
+        "value": "usage"
+      },
+      {
+        "key": "categories_sort_direction",
+        "value": "desc"
+      },
+      {
+        "key": "home_chart_type",
+        "value": "bar"
+      },
+      {
+        "key": "all_transactions_recurring_view",
+        "value": "all"
+      },
+      {
+        "key": "transactions_recurring_view",
+        "value": "all"
+      },
+      {
+        "key": "all_transactions_category_ids",
+        "value": "[]"
+      },
+      {
+        "key": "all_transactions_expense_category_ids",
+        "value": "[]"
+      },
+      {
+        "key": "all_transactions_income_category_ids",
+        "value": "[]"
+      },
+      {
+        "key": "recurring_status_filter",
+        "value": "[]"
+      },
+      {
+        "key": "add_category_sort_by",
+        "value": "usage"
+      },
+      {
+        "key": "add_category_sort_direction",
+        "value": "desc"
+      }
+    ]
+  }
+}

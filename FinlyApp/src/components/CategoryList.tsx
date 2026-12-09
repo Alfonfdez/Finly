@@ -12,6 +12,7 @@ import { ariaStateFrom } from '../utils/accessibility';
 import { t, getDisplayCategoryName } from '../i18n';
 import ListItemRow from './ListItemRow';
 import TagChip from './TagChip';
+import AmountText from './AmountText';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 
@@ -100,9 +101,12 @@ function CategoryListInner({
           }
           right={
             <View style={styles.amounts}>
-              <Text style={[styles.total, { color: hidden ? c.textSecondary : c.text, fontSize: fs(FONT_SIZES.body) }]}>
-                {hidden ? HIDDEN_BALANCE : formatAmount(item.total, config)}
-              </Text>
+              <AmountText
+                text={hidden ? HIDDEN_BALANCE : formatAmount(item.total, config)}
+                size={fs(FONT_SIZES.body)}
+                color={hidden ? c.textSecondary : c.text}
+                style={styles.total}
+              />
               <Text style={[styles.percentage, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>{formatPercentage(item.percentage, config.decimalSeparator)}%</Text>
             </View>
           }

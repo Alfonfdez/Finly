@@ -23,6 +23,7 @@ import EmptyState from '../components/EmptyState';
 import LoadErrorState from '../components/LoadErrorState';
 import IconBadge from '../components/IconBadge';
 import TagChip from '../components/TagChip';
+import AmountText from '../components/AmountText';
 import DataRow from '../components/DataRow';
 import DateIcon from '../components/DateIcon';
 import PhotoViewer from '../components/PhotoViewer';
@@ -155,9 +156,12 @@ export default function TransactionDetailsScreen() {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.dataSection}>
           <DataRow label={labels.details_amount} icon={ICONS.cash}>
-            <Text style={[styles.dataValue, { color: typeColor, fontSize: fs(FONT_SIZES.label) }]}>
-              {`${isExpense ? AMOUNT_SIGNS.negative : AMOUNT_SIGNS.positive}${formatAmount(transaction.amount, config)}`}
-            </Text>
+            <AmountText
+              text={`${isExpense ? AMOUNT_SIGNS.negative : AMOUNT_SIGNS.positive}${formatAmount(transaction.amount, config)}`}
+              size={fs(FONT_SIZES.label)}
+              color={typeColor}
+              style={styles.dataValue}
+            />
           </DataRow>
 
           <DataRow label={labels.details_account} icon={ICONS.wallet}>

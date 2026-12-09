@@ -24,6 +24,7 @@ import { showErrorAlert } from '../utils/errors';
 import { isWeb } from '../utils/platform';
 import { getDisplayCategoryName, t } from '../i18n';
 import AccountTrigger from '../components/AccountTrigger';
+import AmountText from '../components/AmountText';
 import EyeToggle from '../components/EyeToggle';
 import SortToggle, { transactionSortFields } from '../components/SortToggle';
 import SortRow from '../components/SortRow';
@@ -167,9 +168,12 @@ export default function TransactionsScreen() {
               </Text>
             </View>
             <View style={styles.categoryTotalRow}>
-              <Text style={[styles.categoryTotal, { color: isBalanceHidden ? c.textSecondary : categoryTotal >= 0 ? c.green : c.red, fontSize: fs(FONT_SIZES.balance) }]}>
-                {isBalanceHidden ? HIDDEN_BALANCE : formatSignedCurrency(categoryTotal, config.currency, config.decimalSeparator)}
-              </Text>
+              <AmountText
+                text={isBalanceHidden ? HIDDEN_BALANCE : formatSignedCurrency(categoryTotal, config.currency, config.decimalSeparator)}
+                size={fs(FONT_SIZES.balance)}
+                color={isBalanceHidden ? c.textSecondary : categoryTotal >= 0 ? c.green : c.red}
+                style={styles.categoryTotal}
+              />
               <EyeToggle isHidden={isBalanceHidden} onToggle={toggleReveal} color={c.textSecondary} />
             </View>
             {periodLabel ? (

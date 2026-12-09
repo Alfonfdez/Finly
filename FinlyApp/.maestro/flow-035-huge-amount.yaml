@@ -1,0 +1,53 @@
+appId: com.finly.app
+---
+# 035 - Huge amounts keep their labels readable (2.3.0)
+# Covers: the shared AmountText rule (fixed size, the currency wraps to a second
+# line when the value does not fit, labels beside it keep their text).
+# on every screen that shows money. The UI caps a typed amount at
+# 999.999.999,99, so the fixture is the only way to reach a 13-digit balance.
+# Precondition: adb push FinlyApp/.maestro/fixtures/huge-amount.json /sdcard/Download/
+- runFlow:
+    file: "helpers/state-reset.yaml"
+- runFlow:
+    file: "helpers/dismiss-dev-menu.yaml"
+- runFlow:
+    file: "helpers/import-backup.yaml"
+    env:
+      BACKUP_FILE: "huge-amount.json"
+# Data -> Settings -> Home (the backup restores English + visible balances).
+- back
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+- assertVisible: "Open menu"
+# Home, Year + Total: the header balance and the category row.
+- assertVisible: "-11.009.000.014.473,95 €"
+- assertVisible: "Groceries"
+- assertVisible: "11.009.000.014.473,95 €"
+# Accounts: the row amount lives on its own line, the note keeps its width.
+- runFlow:
+    file: "helpers/open-drawer.yaml"
+- tapOn: "Accounts"
+- waitForAnimationToEnd
+- assertVisible: "Total:"
+- assertVisible: "-11.009.000.014.473,95 €"
+- assertVisible: "Combined balance and transactions from all your accounts"
+- assertVisible: "Your default account for everyday transactions"
+# All transactions: the row, its category and the aggregate.
+- runFlow:
+    file: "helpers/open-drawer.yaml"
+- tapOn: "All transactions"
+- waitForAnimationToEnd
+- tapOn: "Year"
+- waitForAnimationToEnd
+- assertVisible: "Huge purchase"
+- assertVisible: "Groceries"
+- assertVisible: "-11.009.000.014.473,95 €"
+# Transaction details keeps the full value on its own row.
+- tapOn: "Huge purchase"
+- waitForAnimationToEnd
+- assertVisible: "Transaction details"
+- assertVisible: "-11.009.000.014.473,95 €"
+- back
+- waitForAnimationToEnd
+- assertVisible: "All transactions"

@@ -9,6 +9,7 @@ import { getDisplayCategoryName } from '../i18n';
 import { BADGE_SHAPES, TRANSACTION_TYPES } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import ListItemRow from './ListItemRow';
+import AmountText, { fitsRowSlot } from './AmountText';
 import SelectionCheckbox from './SelectionCheckbox';
 import DateIcon from './DateIcon';
 import TagChip from './TagChip';
@@ -38,6 +39,9 @@ export const TransactionRow = memo(function TransactionRow({ tx, category, tags,
   const hasRecurring = tx.recurring_rule_id != null;
   const hasTags = !!tags && tags.length > 0;
   const signedAmount = `${tx.type === TRANSACTION_TYPES.income ? AMOUNT_SIGNS.positive : AMOUNT_SIGNS.negative}${formatAmount(tx.amount, config)}`;
+  // A value wider than the right slot gets its own line, right-aligned under
+  // the category: the platform would otherwise break the number in half.
+  const wideAmount = !fitsRowSlot(signedAmount, fs(FONT_SIZES.label));
   // One readable sentence: badge/chevron glyphs stay out and the parts are separated.
   const accessibilityLabel = [
     category ? getDisplayCategoryName(category) : '',
@@ -70,7 +74,7 @@ export const TransactionRow = memo(function TransactionRow({ tx, category, tags,
       accessibilityState={selectMode ? { selected } : undefined}
       accessibilityLabel={accessibilityLabel}
       leading={checkbox}
-      middle={(hasRecurring || hasTags) ? (
+      middle={(hasRecurring || hasTags || wideAmount) ? (
         <>
           {hasTags && (
             <View style={styles.tagsRow}>
@@ -89,13 +93,25 @@ export const TransactionRow = memo(function TransactionRow({ tx, category, tags,
               ) : null}
             </View>
           )}
+          {wideAmount && (
+            <AmountText
+              text={signedAmount}
+              size={fs(FONT_SIZES.label)}
+              color={tx.type === TRANSACTION_TYPES.income ? c.green : c.red}
+              style={styles.amountOwnLine}
+              lines={1}
+            />
+          )}
         </>
       ) : undefined}
-      right={
-        <Text style={[styles.amount, { color: tx.type === TRANSACTION_TYPES.income ? c.green : c.red, fontSize: fs(FONT_SIZES.label) }]}>
-          {tx.type === TRANSACTION_TYPES.income ? AMOUNT_SIGNS.positive : AMOUNT_SIGNS.negative}{formatAmount(tx.amount, config)}
-        </Text>
-      }
+      right={wideAmount ? undefined : (
+        <AmountText
+          text={signedAmount}
+          size={fs(FONT_SIZES.label)}
+          color={tx.type === TRANSACTION_TYPES.income ? c.green : c.red}
+          style={styles.amount}
+        />
+      )}
       divider
       activeOpacity={0.6}
       onPress={handlePress}
@@ -162,4 +178,5 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   amount: { fontWeight: '700' },
+  amountOwnLine: { fontWeight: '700', alignSelf: 'flex-end', marginTop: SPACING.xs },
 });
