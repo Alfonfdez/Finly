@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { StyleSheet } from 'react-native';
 import { render } from '@testing-library/react-native';
 import HomeHeader from '../../src/components/HomeHeader';
+import { FONT_SIZES } from '../../src/constants/fontSizes';
 import { resetStub } from './helpers/configStub';
 import type { Account } from '../../src/database/types';
 
@@ -72,5 +73,15 @@ describe('HomeHeader', () => {
     // the Expenses pair stays on the next one.
     const summary = findStyle(view.toJSON(), 'flexWrap');
     expect(summary?.flexWrap).toBe('wrap');
+  });
+
+  it('keeps the hero balance at the compact fixed size so a 24-digit value fits', async () => {
+    const view = await renderHeader();
+    const balance = view.getByText('+400.000.000.000.000,00 €');
+    const style = StyleSheet.flatten(balance.props.style as never) as { fontSize?: number };
+
+    // 24 px leaves room for ~28 characters at the default text size and ~25 at
+    // "Large"; the old 28 px display size only fitted 24.
+    expect(style.fontSize).toBe(FONT_SIZES.amount);
   });
 });

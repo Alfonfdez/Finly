@@ -11,6 +11,7 @@ A main screen in the app that displays the current Account, the Total (income/ex
 
 2. In the center of the header, a clickable "Total" text that opens a modal to select an account. Below the Total, a summary of Income and Expenses is displayed.
    - The summary amounts keep their **fixed size** (see `AmountText` in 011); when the two pairs do not fit side by side (both totals very large) the row wraps so Income keeps its own line and Expenses the next one, rather than shrinking the font.
+   - The hero balance uses `FONT_SIZES.amount` (24 px) instead of the display size (28 px): a 24-character total fits at the default text size and at "Large" (~25 characters), so the user's balance never breaks mid-number. Longer values wrap the currency to a second line.
    - Editing the active account's name/icon/color refreshes the header immediately after the accounts reload; a restart is not required.
    - Deleting the active account selects a replacement account but keeps the currently selected Home period; only bootstrap/reset re-applies the configured default period.
    - Deleting a tag selected in the Home tag filter prunes that id from the filter (the untagged pseudo-filter is preserved), so Home never stays invisibly empty.
@@ -81,4 +82,5 @@ Cloud sync, authentication, offline usage (AsyncStorage is already local).
 [x] The category list displays icon, name, percentage and total correctly.
 [x] The chart and category totals come from a SQL aggregate (no full row load); switching Expense/Income does not query again.
 [x] With two huge totals the Income and Expenses summary keeps its fixed size and wraps into two rows (Income first, Expenses next).
+[x] The hero balance stays at a fixed size that fits a 24-character total at the default and Large text sizes.
 [x] Tapping a category navigates to "Transactions" with that filter.
