@@ -60,7 +60,7 @@ export default function HomeHeader({
       <View style={styles.balanceRow}>
         <AmountText
           text={isBalanceHidden ? HIDDEN_BALANCE : formatSignedCurrency(total, config.currency, config.decimalSeparator)}
-          size={fs(FONT_SIZES.display)}
+          size={fs(FONT_SIZES.amount)}
           color={isBalanceHidden ? c.textSecondary : totalColor}
           style={styles.totalText}
         />

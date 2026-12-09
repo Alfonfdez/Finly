@@ -5110,3 +5110,14 @@
 - Recorded the two-row fallback as a requirement and criterion in spec/features/001-home-screen/1-spec.md.
 - Device check: the same fixture renders as two centered rows on the Galaxy S24 Ultra (Downloads/finly-amount/06-home-both-huge.png).
 - npm run test:all green (222 files / 1849 tests).
+
+[2026-12-09] fix | FinlyApp/src/components/HomeHeader.tsx, FinlyApp/tests/component/HomeHeader.test.tsx, spec/features/001-home-screen/1-spec.md, spec/constitution/3-roadmap.md
+- Home hero balance moved from the display size (28 px) to FONT_SIZES.amount (24 px): measured on device, 28 px fits 24 characters at the default text size and only ~21 at Large, so a 13-digit balance broke mid-number there.
+- At 24 px the header fits ~28 characters at the default size and ~25 at Large, covering the 2^53 cents ceiling at the default size; longer values still wrap the currency to a second line.
+- Tests: HomeHeader pins the hero size at FONT_SIZES.amount so a later change cannot silently shrink the capacity; test:all green (222 files / 1850 tests).
+- Spec 001 records the header size rule.
+
+[2026-12-09] fix | FinlyApp/src/components/CategoryList.tsx
+- CategoryList gives a total wider than its right slot a line of its own under the bar (fitsRowSlot, like transaction rows), so the percentage keeps the slot and a 13-digit category total is never split mid-number; seen at Large text on the device before the fix.
+- Device check on the Galaxy S24 Ultra: Home at the default text size and at Large shows the 24-character header on one line, the summary wrapped into two rows at Large, and the category total on its own line.
+- npm run test:all green (222 files / 1850 tests).
