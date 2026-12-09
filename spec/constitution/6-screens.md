@@ -153,8 +153,9 @@ The drawer is a custom `DrawerContentScrollView` in `AppNavigator.tsx` with this
 **Stack behavior:** Home, All transactions, Accounts, Categories, Tags, Comments and Recurring are primary drawer destinations: selecting one resets the stack, shows the hamburger and closes the drawer. Settings is a pushed screen: selecting it closes the drawer and shows the native back button; its subsections keep the back button too. Other pushed sub-screens have the back button only; Add category is the exception, with a header search action that reveals its body search field on demand.
 
 **Version footer:**
+- Rendered by `DrawerFooter` (`src/components/DrawerFooter.tsx`), the last element of the drawer content and outside its scroll view.
 - Reads version from `Constants.expoConfig?.version` (expo-constants, sourced from `app.json`).
-- Style: `fs(11)`, `c.textSecondary`, centered, pushed to bottom of scroll view.
+- Style: `fs(11)`, `c.textSecondary`, right-aligned. It adds the bottom safe-area inset (`useSafeAreaInsets`), so the Android gesture/navigation bar never covers it.
 - Format: `v{version}` (e.g., `v2.3.0`).
 
 ### Sub-screens (Create, Modify, Detail)

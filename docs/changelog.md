@@ -5127,3 +5127,8 @@
 - All 9 README version rows bumped to 2.3.0 and the current-version references updated in spec/constitution/2-tech-stack.md (app.json comment) and spec/constitution/6-screens.md (drawer footer diagram and format example). Added a 2.3.0 release-readiness entry to spec/constitution/3-roadmap.md and moved the tag/release/semver examples in docs/programming-concepts.md to 2.3.0/versionCode 5.
 - Minor release highlights: paginated All transactions (50-row pages over the new schema 5 date index), accent-insensitive search everywhere plus a debounced drill-down search, readable screen titles and the missing button roles, shared icon/font/spacing tokens with their guards, a deprecated-API lint gate, and fixed-size amount labels that never squeeze or split row text.
 - Refreshed the test baseline in docs/harnesses.md to 222 files / 1850 tests.
+
+[2026-12-09] fix | FinlyApp/src/components/DrawerFooter.tsx, FinlyApp/src/navigation/AppNavigator.tsx, FinlyApp/tests/component/DrawerFooter.test.tsx, spec/constitution/6-screens.md
+- Extract the drawer version footer into DrawerFooter and reserve the bottom safe-area inset there; the Android gesture/navigation bar no longer covers the version.
+- DrawerFooter takes the inset from useSafeAreaInsets and keeps the previous top padding, so web and 3-button navigation render exactly as before.
+- Tests: DrawerFooter renders the version and adds the inset to its bottom padding (24 dp inset and zero-inset cases).

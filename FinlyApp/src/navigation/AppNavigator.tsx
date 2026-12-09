@@ -2,7 +2,6 @@ import { Text, View, Image, StyleSheet, useWindowDimensions } from 'react-native
 import type { ComponentType } from 'react';
 import { useEffect, useMemo, memo } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import Constants from 'expo-constants';
 import { NavigationContainer, useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator, type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
@@ -14,6 +13,7 @@ import {
 import type { RootStackParamList, IconName } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { BUTTON_BORDER_RADIUS } from '../components/componentStyles';
+import DrawerFooter from '../components/DrawerFooter';
 import { HEADER_ACTION_WIDTH } from '../constants/layout';
 import HomeScreen from '../screens/HomeScreen';
 import AddTransactionScreen from '../screens/AddTransactionScreen';
@@ -165,9 +165,7 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
           ),
         )}
       </DrawerContentScrollView>
-      <Text style={[styles.drawerVersion, { color: c.textSecondary, fontSize: fs(FONT_SIZES.tiny) }]}>
-        v{Constants.expoConfig?.version}
-      </Text>
+      <DrawerFooter />
     </View>
   );
 }
@@ -303,11 +301,6 @@ const styles = StyleSheet.create({
     height: 1,
     marginVertical: SPACING.md,
     marginHorizontal: SPACING.lg,
-  },
-  drawerVersion: {
-    textAlign: 'right',
-    paddingVertical: SPACING.md,
-    paddingRight: SPACING.lg,
   },
   headerTitleText: {
     fontWeight: '600',
