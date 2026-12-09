@@ -100,13 +100,15 @@ Verified 2026-12-09 against the EAS preview build:
 - A schema-5 backup exported by a development build imports on 2.3.0. The 2.2.1
   release correctly refuses it with "Newer backup" because it still runs
   schema 4.
+- Android preview build: `4ababd15-b361-47a8-a54d-2a0b0f8fce55`.
+- iOS simulator build: `546ceaa1-5454-4aae-a068-eada61b0b1a4`.
 - The iOS simulator build compiled successfully; device testing, device
   signing and App Store readiness were not tested.
 - Native suite: 20/20 Maestro flows pass on the EAS APK (the 14 pre-existing
   flows plus pagination, accent search, language relabel, account-filter
   pruning, period arrows and huge amounts).
+- GitHub release: https://github.com/Alfonfdez/Finly/releases/tag/v2.3.0
 
 Not separately re-verified in this pass:
 
-- GitHub release and tag (not published when this entry was written);
 - iOS on a physical device.

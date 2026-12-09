@@ -5138,3 +5138,7 @@
 - Add the 2.3.0 release-verification entry to spec/constitution/3-roadmap.md, including the drawer footer safe-area fix from PR #418.
 - Regenerate the README screenshot set as v3.5: 30 captures from the committed fixture (375x812, English, dark, EUR, frozen clock), SET bumped in scripts/screenshots/manifest.mjs, the 9 READMEs and docs/screenshots.md repointed to the new files. The captures show the 2.3.0 UI (24 px hero balance, Accounts balance on its own line, drawer footer v2.3.0).
 - npm run test:all green (223 files / 1853 tests).
+
+[2026-12-09] docs | docs/upgrade-testing.md, spec/constitution/3-roadmap.md
+- Record the final 2.3.0 artifacts: Android preview build 4ababd15-b361-47a8-a54d-2a0b0f8fce55 and iOS simulator build 546ceaa1-5454-4aae-a068-eada61b0b1a4, both built from main commit 0281f61.
+- Link the published GitHub release v2.3.0 (https://github.com/Alfonfdez/Finly/releases/tag/v2.3.0) in docs/upgrade-testing.md and the roadmap verification entry.
