@@ -2192,6 +2192,7 @@ Applied 2026-12-09:
 - EAS 2.2.1 (`versionCode 4`) upgraded in place to EAS 2.3.0 (`versionCode 5`) without uninstalling; the existing data survived and the drawer footer shows `v2.3.0`.
 - A schema-5 backup exported by a development build imports on 2.3.0, while 2.2.1 refuses it with "Newer backup" (expected: 2.2.1 runs schema 4).
 - iOS simulator build compiled successfully; device and App Store readiness were not tested.
+- Built from `0281f61`: Android preview `4ababd15-b361-47a8-a54d-2a0b0f8fce55`, iOS simulator `546ceaa1-5454-4aae-a068-eada61b0b1a4`; published as GitHub release `v2.3.0` with both artifacts.
 - Native suite: 20/20 Maestro flows pass on the EAS APK.
 - The drawer version footer now reserves the bottom safe-area inset (PR #418), verified on the Galaxy S24 Ultra.
 
