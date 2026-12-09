@@ -89,3 +89,24 @@ Not separately re-verified in this pass:
 
 - full backup export and re-import;
 - sort-preference persistence after reload.
+
+## 2.3.0 verification result
+
+Verified 2026-12-09 against the EAS preview build:
+
+- EAS 2.2.1 (`versionCode 4`) was upgraded in place to EAS 2.3.0
+  (`versionCode 5`) without uninstalling. The same EAS signing key was used.
+- The existing data survived the upgrade and the drawer footer shows `v2.3.0`.
+- A schema-5 backup exported by a development build imports on 2.3.0. The 2.2.1
+  release correctly refuses it with "Newer backup" because it still runs
+  schema 4.
+- The iOS simulator build compiled successfully; device testing, device
+  signing and App Store readiness were not tested.
+- Native suite: 20/20 Maestro flows pass on the EAS APK (the 14 pre-existing
+  flows plus pagination, accent search, language relabel, account-filter
+  pruning, period arrows and huge amounts).
+
+Not separately re-verified in this pass:
+
+- GitHub release and tag (not published when this entry was written);
+- iOS on a physical device.

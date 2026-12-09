@@ -5132,3 +5132,9 @@
 - Extract the drawer version footer into DrawerFooter and reserve the bottom safe-area inset there; the Android gesture/navigation bar no longer covers the version.
 - DrawerFooter takes the inset from useSafeAreaInsets and keeps the previous top padding, so web and 3-button navigation render exactly as before.
 - Tests: DrawerFooter renders the version and adds the inset to its bottom padding (24 dp inset and zero-inset cases).
+
+[2026-12-09] docs | docs/upgrade-testing.md, spec/constitution/3-roadmap.md, docs/screenshots.md, FinlyApp/scripts/screenshots/manifest.mjs, README.md, README.es.md, README.ca.md, README.gl.md, README.eu.md, README.fr.md, README.de.md, README.pt.md, README.it.md, images/screenshots/v3.5-*.png (30 files)
+- Add the 2.3.0 verification section to docs/upgrade-testing.md: EAS 2.2.1 (versionCode 4) upgraded in place to EAS 2.3.0 (versionCode 5) with the data intact and the drawer footer at v2.3.0, a schema-5 backup accepted on 2.3.0 while 2.2.1 refuses it, the EAS build ids, 20/20 Maestro flows, and what was not tested.
+- Add the 2.3.0 release-verification entry to spec/constitution/3-roadmap.md, including the drawer footer safe-area fix from PR #418.
+- Regenerate the README screenshot set as v3.5: 30 captures from the committed fixture (375x812, English, dark, EUR, frozen clock), SET bumped in scripts/screenshots/manifest.mjs, the 9 READMEs and docs/screenshots.md repointed to the new files. The captures show the 2.3.0 UI (24 px hero balance, Accounts balance on its own line, drawer footer v2.3.0).
+- npm run test:all green (223 files / 1853 tests).
