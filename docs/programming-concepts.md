@@ -1045,11 +1045,11 @@ eas build --platform android --profile preview   # cloud build, download the res
 
 ## Git tag
 **Definition:** An immutable named pointer to a specific commit, used to mark release points.
-**Explanation:** A tag (e.g. `v2.2.1`) permanently labels the exact commit that was released, so the code can be reproduced later. In Finly's git flow the tag is created on the `main` merge commit AFTER `develop` is merged, so the released code matches what ships.
+**Explanation:** A tag (e.g. `v2.3.0`) permanently labels the exact commit that was released, so the code can be reproduced later. In Finly's git flow the tag is created on the `main` merge commit AFTER `develop` is merged, so the released code matches what ships.
 **Example:**
 ```bash
-git tag -a v2.2.1 -m "Finly 2.2.1 release"
-git push origin v2.2.1
+git tag -a v2.3.0 -m "Finly 2.3.0 release"
+git push origin v2.3.0
 ```
 
 ## GitHub Release
@@ -1057,7 +1057,7 @@ git push origin v2.2.1
 **Explanation:** Releases are how open-source/project apps hand installable builds to users. You point a Release at a tag, write the notes, and attach binaries. GitHub also archives the source at that tag so the release is fully reproducible.
 **Example:**
 ```text
-Tag v2.2.1 → GitHub Release "Finly 2.2.1" → notes + attached Finly-preview-2.2.1.apk
+Tag v2.3.0 → GitHub Release "Finly 2.3.0" → notes + attached Finly-preview-2.3.0.apk
 ```
 
 ## Release notes
@@ -1065,20 +1065,20 @@ Tag v2.2.1 → GitHub Release "Finly 2.2.1" → notes + attached Finly-preview-2
 **Explanation:** Release notes summarize new features, fixes, and assets for users comparing against the previous release. They are the description field on the GitHub Release page (not a file in the repo), and are written from the roadmap/changelog highlights.
 **Example:**
 ```markdown
-## Finly 2.2.1
-- Version 2.2.1 — android.versionCode 4 (updates 2.2.0 in place)
-- Add transaction: the category picked in "Add category" is pinned to the first grid position
-- Regression tests for a pending category outside the 7 most-used ones
-- Attached: Finly-preview-2.2.1.apk (sideload)
+## Finly 2.3.0
+- Version 2.3.0 — android.versionCode 5 (updates 2.2.1 in place)
+- All transactions: paged list (50 rows per page), accent-insensitive and debounced search
+- Amount labels keep one fixed size per screen and never squeeze the row text
+- Attached: Finly-preview-2.3.0.apk (sideload)
 ```
 
 ## Semantic versioning (semver)
 **Definition:** Versioning scheme `MAJOR.MINOR.PATCH` where each bump has a meaning.
-**Explanation:** MAJOR changes break compatibility (2.0 → new major), MINOR adds features backwards-compatibly, PATCH fixes bugs. The version also maps to Android identifiers (`versionName "2.2.1"`, `versionCode 4`) — `versionCode` is the unique integer Play uses to detect upgrades, while `versionName` is what users see.
+**Explanation:** MAJOR changes break compatibility (2.0 → new major), MINOR adds features backwards-compatibly, PATCH fixes bugs. The version also maps to Android identifiers (`versionName "2.3.0"`, `versionCode 5`) — `versionCode` is the unique integer Play uses to detect upgrades, while `versionName` is what users see.
 **Example:**
 ```json
 // app.json / android/app/build.gradle
-"version": "2.2.1"      →   versionName "2.2.1", versionCode 4
+"version": "2.3.0"      →   versionName "2.3.0", versionCode 5
 ```
 
 # Databases / ORM
