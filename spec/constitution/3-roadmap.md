@@ -2172,3 +2172,15 @@ Applied 2026-12-07:
 - New `flow-035-huge-amount` with `.maestro/fixtures/huge-amount.json` (schema 5, one 13-digit expense) and a parameterised `helpers/import-backup.yaml`. Device check on the Galaxy S24 Ultra release APK: the flow passes and the Accounts/Home/All transactions screenshots show the shrunk amount beside intact labels.
 
 Spec: `spec/features/011-accounts-screen/1-spec.md` (balance on its own line + the shared AmountText rule).
+
+## 2.3.0 release-readiness
+Status: completed.
+
+Release preparation for 2.3.0, applied 2026-12-09:
+- Version 2.3.0 in `app.json`, `package.json` and `package-lock.json`; `android.versionCode` 5 (was 4) and `ios.buildNumber` 2.3.0, so the build installs in place over 2.2.1. The Drawer footer (`Constants.expoConfig?.version`) picks it up automatically.
+- Version references updated in the 9 READMEs, `2-tech-stack.md`, `6-screens.md` and the tag/release/semver examples in `docs/programming-concepts.md`.
+- Minor release contents (43 non-merge commits since v2.2.1): paginated All transactions (50-row pages over the new `idx_transactions_date`, schema 4 -> 5), accent-insensitive search everywhere plus a debounced drill-down search, readable native screen titles and the missing button roles, shared icon/font/spacing tokens with their tooling guards, a deprecated-API lint gate, and the fixed-size amount labels that no longer squeeze or split row text (own-line fallback for wide values, 24 px hero balance).
+- Native suite: 20 Maestro flows (was 14) with 7 helpers, including the 2.3.0 pagination/search/language/filter/period flows and the huge-amount flow.
+- Gate: `npm run test:all` green (222 files / 1850 tests).
+
+Spec: spec/features/001-home-screen/, spec/features/011-accounts-screen/, spec/features/015-all-transactions-screen/, spec/features/025-data-backup/.
