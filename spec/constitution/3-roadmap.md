@@ -2184,3 +2184,15 @@ Release preparation for 2.3.0, applied 2026-12-09:
 - Gate: `npm run test:all` green (222 files / 1850 tests).
 
 Spec: spec/features/001-home-screen/, spec/features/011-accounts-screen/, spec/features/015-all-transactions-screen/, spec/features/025-data-backup/.
+
+## 2.3.0 release verification
+Status: completed.
+
+Applied 2026-12-09:
+- EAS 2.2.1 (`versionCode 4`) upgraded in place to EAS 2.3.0 (`versionCode 5`) without uninstalling; the existing data survived and the drawer footer shows `v2.3.0`.
+- A schema-5 backup exported by a development build imports on 2.3.0, while 2.2.1 refuses it with "Newer backup" (expected: 2.2.1 runs schema 4).
+- iOS simulator build compiled successfully; device and App Store readiness were not tested.
+- Native suite: 20/20 Maestro flows pass on the EAS APK.
+- The drawer version footer now reserves the bottom safe-area inset (PR #418), verified on the Galaxy S24 Ultra.
+
+Spec: spec/constitution/6-screens.md (drawer version footer).
