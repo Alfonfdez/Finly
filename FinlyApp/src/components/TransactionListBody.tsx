@@ -19,6 +19,7 @@ import SelectionActionBar from './SelectionActionBar';
 import DeleteConfirmationModal from './DeleteConfirmationModal';
 import { TransactionRow, TransactionDateHeader } from './TransactionGroup';
 import { SPACING } from '../constants/spacing';
+import { BORDER_WIDTH } from './componentStyles';
 
 type ListController = ReturnType<typeof useTransactionListScreen>;
 type SelectController = ReturnType<typeof useSelectAndSearch<number>>;
@@ -211,7 +212,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
-    borderBottomWidth: 1,
+    borderBottomWidth: BORDER_WIDTH.hairline,
     gap: SPACING.sm,
   },
   loading: {

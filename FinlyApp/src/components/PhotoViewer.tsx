@@ -4,6 +4,7 @@ import { WHITE } from '../constants/themes';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { t } from '../i18n';
 import { SPACING } from '../constants/spacing';
+import { VIEWER_BG } from './componentStyles';
 
 export default function PhotoViewer({
   photos, visible, selectedIndex, onClose,
@@ -31,7 +32,7 @@ export default function PhotoViewer({
 const styles = StyleSheet.create({
   viewerOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.95)',
+    backgroundColor: VIEWER_BG,
     justifyContent: 'center',
     alignItems: 'center',
   },

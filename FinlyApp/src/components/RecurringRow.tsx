@@ -7,7 +7,7 @@ import IconBadge from './IconBadge';
 import SelectionCheckbox from './SelectionCheckbox';
 import DateIcon from './DateIcon';
 import AmountText from './AmountText';
-import { DISABLED_CONTROL_OPACITY, switchColors } from './componentStyles';
+import { DISABLED_CONTROL_OPACITY, switchColors, BORDER_WIDTH } from './componentStyles';
 import { ariaPressed, ariaStateFrom } from '../utils/accessibility';
 import { BADGE_SHAPES, RECURRING_STATUSES, TRANSACTION_TYPES } from '../constants/types';
 import { formatAmount, formatDateLong, parseDbDate } from '../utils/formatters';
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: SPACING.md,
     paddingHorizontal: SPACING.lg,
-    borderBottomWidth: 1,
+    borderBottomWidth: BORDER_WIDTH.hairline,
   },
   left: {
     flex: 1,

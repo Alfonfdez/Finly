@@ -8,7 +8,7 @@ import { withAlpha } from '../utils/color';
 import { ariaPressed } from '../utils/accessibility';
 import { TRANSPARENT } from '../constants/themes';
 import { TEST_IDS } from '../constants/testIds';
-import { PILL_RADIUS } from './componentStyles';
+import { PILL_RADIUS, BORDER_WIDTH } from './componentStyles';
 import { SPACING } from '../constants/spacing';
 
 const GRID_COLS = 4;
@@ -46,7 +46,7 @@ export default function IconGrid({ icons, selectedIcon, selectedColor = null, sh
               styles.item,
               { width: cellSize, height: cellSize, borderRadius: round ? PILL_RADIUS : 12 },
               { backgroundColor: bgColor },
-              isSelected && { borderWidth: 2, borderColor },
+              isSelected && { borderWidth: BORDER_WIDTH.thick, borderColor },
             ]}
             onPress={() => onSelect(icon)}
             accessibilityRole="button"

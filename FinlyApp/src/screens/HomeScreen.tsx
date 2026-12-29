@@ -25,7 +25,7 @@ import TagFilterBar from '../components/TagFilterBar';
 import Fab from '../components/Fab';
 import HomeHeader from '../components/HomeHeader';
 import ScreenShell from '../components/ScreenShell';
-import { PRESSED_OPACITY } from '../components/componentStyles';
+import { PRESSED_OPACITY, BUTTON_BORDER_RADIUS } from '../components/componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
   errorContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: SPACING.xxl, gap: SPACING.smMid },
   errorTitle: { fontWeight: FONT_WEIGHTS.bold, textAlign: 'center' },
   errorMessage: { textAlign: 'center' },
-  retryButton: { marginTop: SPACING.sm, paddingHorizontal: SPACING.xxl, paddingVertical: SPACING.md, borderRadius: 10 },
+  retryButton: { marginTop: SPACING.sm, paddingHorizontal: SPACING.xxl, paddingVertical: SPACING.md, borderRadius: BUTTON_BORDER_RADIUS },
   retryText: { fontWeight: FONT_WEIGHTS.semibold },
   chartContainer: { alignItems: 'center', marginVertical: SPACING.sm },
 });

@@ -10,6 +10,7 @@ import IconBadge from './IconBadge';
 import { ICON_SIZES } from '../constants/icons';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
+import { BORDER_WIDTH } from './componentStyles';
 
 interface HitSlopLike {
   top?: number;
@@ -38,7 +39,7 @@ interface Props {
   right?: ReactNode;
   onPress?: () => void;
   activeOpacity?: number;
-  hitSlop?: HitSlopLike;
+  hitSlop?: number | HitSlopLike;
   divider?: boolean;
   badgeGap?: number;
   style?: StyleProp<ViewStyle>;
@@ -114,7 +115,7 @@ function ListItemRow({
     </>
   );
 
-  const rowStyle = [styles.row, divider && { borderBottomWidth: 1, borderBottomColor: c.border }, style];
+  const rowStyle = [styles.row, divider && { borderBottomWidth: BORDER_WIDTH.hairline, borderBottomColor: c.border }, style];
 
   if (!onPress) {
     return <View style={rowStyle}>{content}</View>;

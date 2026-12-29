@@ -18,6 +18,8 @@ import { darkColors } from './src/constants/themes';
 import { THEMES } from './src/constants/types';
 import { SPACING } from './src/constants/spacing';
 import { FONT_WEIGHTS } from './src/constants/fontWeights';
+import { BUTTON_BORDER_RADIUS } from './src/components/componentStyles';
+import { DAY_CELL_RADIUS } from './src/constants/calendar';
 
 enableFreeze(true);
 
@@ -168,7 +170,7 @@ const styles = StyleSheet.create({
   splashLogo: {
     width: 80,
     height: 80,
-    borderRadius: 20,
+    borderRadius: DAY_CELL_RADIUS,
   },
   error: {
     flex: 1,
@@ -187,7 +189,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   errorDetail: {
-    color: '#94A3B8',
+    color: darkColors.textSecondary,
     fontSize: 12,
   },
   retryButton: {
@@ -195,7 +197,7 @@ const styles = StyleSheet.create({
     marginTop: SPACING.sm,
     paddingHorizontal: SPACING.xl,
     paddingVertical: SPACING.smMid,
-    borderRadius: 10,
+    borderRadius: BUTTON_BORDER_RADIUS,
     backgroundColor: darkColors.primary,
   },
   retryText: {

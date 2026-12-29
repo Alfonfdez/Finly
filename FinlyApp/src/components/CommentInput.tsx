@@ -10,7 +10,7 @@ import { transactionRepository } from '../database';
 import { DEBOUNCE_MS, MAX_COMMENT_LENGTH, MIN_COMMENT_SUGGESTION_LENGTH } from '../constants/types';
 import CharCounter from './form/CharCounter';
 import FormSectionHeader from './form/FormSectionHeader';
-import { CONTROL_BORDER_RADIUS, MIN_TOUCH_TARGET } from './componentStyles';
+import { CONTROL_BORDER_RADIUS, MIN_TOUCH_TARGET, BORDER_WIDTH } from './componentStyles';
 import { isWeb } from '../utils/platform';
 import { ERROR_PREFIXES, logError, showErrorAlert } from '../utils/errors';
 import { FONT_SIZES } from '../constants/fontSizes';
@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
     minHeight: 80,
   },
   suggestionsPanel: {
-    borderWidth: 1,
+    borderWidth: BORDER_WIDTH.hairline,
     borderRadius: CONTROL_BORDER_RADIUS,
     marginBottom: SPACING.smMid,
     overflow: 'hidden',
@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
     gap: SPACING.xsMid,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
-    borderBottomWidth: 1,
+    borderBottomWidth: BORDER_WIDTH.hairline,
   },
   suggestionsTitle: {
     fontWeight: FONT_WEIGHTS.semibold,
@@ -237,11 +237,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.smMid,
-    borderBottomWidth: 1,
+    borderBottomWidth: BORDER_WIDTH.hairline,
     cursor: 'pointer',
   },
   suggestionItemLast: {
-    borderBottomWidth: 0,
+    borderBottomWidth: BORDER_WIDTH.none,
     borderBottomLeftRadius: CONTROL_BORDER_RADIUS,
     borderBottomRightRadius: CONTROL_BORDER_RADIUS,
   },

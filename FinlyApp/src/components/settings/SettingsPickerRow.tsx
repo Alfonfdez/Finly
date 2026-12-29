@@ -6,7 +6,7 @@ import { useFontSize } from '../../hooks/useFontSize';
 import OptionPickerModal from '../OptionPickerModal';
 import type { Option } from '../SelectorInline';
 import { settingsStyles } from './settingsStyles';
-import { CONTROL_BORDER_RADIUS, PRESSED_OPACITY } from '../componentStyles';
+import { CONTROL_BORDER_RADIUS, PRESSED_OPACITY, BORDER_WIDTH } from '../componentStyles';
 import type { IconName } from '../../constants/types';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { FONT_SIZES } from '../../constants/fontSizes';
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderWidth: 1,
+    borderWidth: BORDER_WIDTH.hairline,
     borderRadius: CONTROL_BORDER_RADIUS,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.smMid,

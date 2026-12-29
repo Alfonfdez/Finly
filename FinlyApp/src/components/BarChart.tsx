@@ -5,7 +5,7 @@ import { formatAmount, formatPercentage, fitFontSize, HIDDEN_BALANCE } from '../
 import { getDisplayCategoryName } from '../i18n';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { CARD_BORDER_RADIUS } from './componentStyles';
+import { CARD_BORDER_RADIUS, PILL_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
   segment: { height: '100%' },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs },
-  legendColor: { width: 10, height: 10, borderRadius: 5 },
+  legendColor: { width: 10, height: 10, borderRadius: PILL_RADIUS },
 });
 
 export default memo(BarChartInner);

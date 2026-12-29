@@ -10,7 +10,7 @@ import { buildRecurrenceSchedule, lastDayAnchorUseful, ruleEditCursorFrom, today
 import { recurrenceFrequencyLabels } from '../utils/recurrenceSummary';
 import { recurrenceInfoLines } from '../utils/recurrenceInfo';
 import { ariaPressed, ariaStateFrom } from '../utils/accessibility';
-import { CARD_BORDER_RADIUS, BUTTON_BORDER_RADIUS, CONTROL_BORDER_RADIUS, DISABLED_CONTROL_OPACITY, PILL_RADIUS, recurringCardColors, recurringCardErrorColors } from './componentStyles';
+import { CARD_BORDER_RADIUS, BUTTON_BORDER_RADIUS, CONTROL_BORDER_RADIUS, DISABLED_CONTROL_OPACITY, PILL_RADIUS, recurringCardColors, recurringCardErrorColors, BORDER_WIDTH } from './componentStyles';
 import { TEST_IDS } from '../constants/testIds';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import ClearButton from './ClearButton';
@@ -317,7 +317,7 @@ export default function RepeatSection({
 const styles = StyleSheet.create({
   container: {},
   options: {
-    borderWidth: 1,
+    borderWidth: BORDER_WIDTH.hairline,
     borderRadius: CARD_BORDER_RADIUS,
     padding: SPACING.mdMid,
   },
@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHTS.medium,
   },
   nameInput: {
-    borderWidth: 1,
+    borderWidth: BORDER_WIDTH.hairline,
     borderRadius: BUTTON_BORDER_RADIUS,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.smMid,
@@ -382,7 +382,7 @@ const styles = StyleSheet.create({
   },
   chip: {
     borderRadius: PILL_RADIUS,
-    borderWidth: 1,
+    borderWidth: BORDER_WIDTH.hairline,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.xsMid,
   },
@@ -402,7 +402,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: PILL_RADIUS,
-    borderWidth: 1,
+    borderWidth: BORDER_WIDTH.hairline,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
-    borderWidth: 1,
+    borderWidth: BORDER_WIDTH.hairline,
     borderRadius: BUTTON_BORDER_RADIUS,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.smMid,

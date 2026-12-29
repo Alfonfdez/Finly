@@ -4,7 +4,7 @@ import type { StyleProp, ViewStyle } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { ariaStateFrom } from '../../utils/accessibility';
-import { BUTTON_BORDER_RADIUS, DISABLED_CONTROL_OPACITY } from '../componentStyles';
+import { BUTTON_BORDER_RADIUS, DISABLED_CONTROL_OPACITY, BORDER_WIDTH } from '../componentStyles';
 import { TEST_IDS } from '../../constants/testIds';
 import { ICONS } from '../../constants/icons';
 import { SPACING } from '../../constants/spacing';
@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: SPACING.sm,
-    borderWidth: 1,
+    borderWidth: BORDER_WIDTH.hairline,
     borderRadius: BUTTON_BORDER_RADIUS,
     paddingVertical: SPACING.mdMid,
   },

@@ -18,10 +18,11 @@ import SettingsSection from '../../components/settings/SettingsSection';
 import { settingsStyles } from '../../components/settings/settingsStyles';
 import { FONT_SIZES } from '../../constants/fontSizes';
 import { FONT_WEIGHTS } from '../../constants/fontWeights';
+import { THIN_BORDER_RADIUS } from '../../components/componentStyles';
 
 function SenyeraIcon({ size = 16 }: { size?: number }) {
   return (
-    <View style={{ width: size, height: size * 0.75, borderRadius: 2, overflow: 'hidden' }}>
+    <View style={{ width: size, height: size * 0.75, borderRadius: THIN_BORDER_RADIUS, overflow: 'hidden' }}>
       <View style={{ flex: 1, backgroundColor: flagColors.senyeraYellow }} />
       <View style={{ height: 1, backgroundColor: flagColors.senyeraRed }} />
       <View style={{ flex: 1, backgroundColor: flagColors.senyeraYellow }} />
@@ -67,15 +68,15 @@ function UKFlagWeb({ size = 16 }: { size?: number }) {
   const dw = h * 0.075;
   return (
     <Svg width={w} height={h} viewBox={'0 0 ' + w + ' ' + h}>
-      <Rect width={w} height={h} fill="#012169" />
-      <Line x1={0} y1={0} x2={w} y2={h} stroke="#fff" strokeWidth={dw * 2.5} />
-      <Line x1={w} y1={0} x2={0} y2={h} stroke="#fff" strokeWidth={dw * 2.5} />
-      <Line x1={0} y1={0} x2={w} y2={h} stroke="#C8102E" strokeWidth={dw} />
-      <Line x1={w} y1={0} x2={0} y2={h} stroke="#C8102E" strokeWidth={dw} />
-      <Rect x={0} y={h / 2 - sw / 2} width={w} height={sw} fill="#fff" />
-      <Rect x={w / 2 - sw / 2} y={0} width={sw} height={h} fill="#fff" />
-      <Rect x={0} y={h / 2 - sw / 3} width={w} height={sw * 0.66} fill="#C8102E" />
-      <Rect x={w / 2 - sw / 3} y={0} width={sw * 0.66} height={h} fill="#C8102E" />
+      <Rect width={w} height={h} fill={flagColors.ukBlue} />
+      <Line x1={0} y1={0} x2={w} y2={h} stroke={flagColors.white} strokeWidth={dw * 2.5} />
+      <Line x1={w} y1={0} x2={0} y2={h} stroke={flagColors.white} strokeWidth={dw * 2.5} />
+      <Line x1={0} y1={0} x2={w} y2={h} stroke={flagColors.ukRed} strokeWidth={dw} />
+      <Line x1={w} y1={0} x2={0} y2={h} stroke={flagColors.ukRed} strokeWidth={dw} />
+      <Rect x={0} y={h / 2 - sw / 2} width={w} height={sw} fill={flagColors.white} />
+      <Rect x={w / 2 - sw / 2} y={0} width={sw} height={h} fill={flagColors.white} />
+      <Rect x={0} y={h / 2 - sw / 3} width={w} height={sw * 0.66} fill={flagColors.ukRed} />
+      <Rect x={w / 2 - sw / 3} y={0} width={sw * 0.66} height={h} fill={flagColors.ukRed} />
     </Svg>
   );
 }
@@ -84,7 +85,7 @@ function UKFlagWeb({ size = 16 }: { size?: number }) {
 function SpainFlagWeb({ size = 16 }: { size?: number }) {
   const h = size * 0.75;
   return (
-    <View style={{ width: size, height: h, borderRadius: 2, overflow: 'hidden' }}>
+    <View style={{ width: size, height: h, borderRadius: THIN_BORDER_RADIUS, overflow: 'hidden' }}>
       <View style={{ flex: 1, backgroundColor: flagColors.spainRed }} />
       <View style={{ flex: 2, backgroundColor: flagColors.spainYellow }} />
       <View style={{ flex: 1, backgroundColor: flagColors.spainRed }} />
@@ -95,7 +96,7 @@ function SpainFlagWeb({ size = 16 }: { size?: number }) {
 function VerticalTricolorWeb({ size = 16, colors }: { size?: number; colors: string[] }) {
   const h = size * 0.75;
   return (
-    <View style={{ width: size, height: h, borderRadius: 2, overflow: 'hidden', flexDirection: 'row' }}>
+    <View style={{ width: size, height: h, borderRadius: THIN_BORDER_RADIUS, overflow: 'hidden', flexDirection: 'row' }}>
       {colors.map((color, i) => (
         <View key={i} style={{ flex: 1, backgroundColor: color }} />
       ))}
@@ -106,7 +107,7 @@ function VerticalTricolorWeb({ size = 16, colors }: { size?: number; colors: str
 function HorizontalTricolorWeb({ size = 16, colors }: { size?: number; colors: string[] }) {
   const h = size * 0.75;
   return (
-    <View style={{ width: size, height: h, borderRadius: 2, overflow: 'hidden' }}>
+    <View style={{ width: size, height: h, borderRadius: THIN_BORDER_RADIUS, overflow: 'hidden' }}>
       {colors.map((color, i) => (
         <View key={i} style={{ flex: 1, backgroundColor: color }} />
       ))}
@@ -115,19 +116,19 @@ function HorizontalTricolorWeb({ size = 16, colors }: { size?: number; colors: s
 }
 
 function FranceFlagWeb({ size = 16 }: { size?: number }) {
-  return <VerticalTricolorWeb size={size} colors={['#0055A4', '#FFFFFF', '#EF4135']} />;
+  return <VerticalTricolorWeb size={size} colors={[flagColors.franceBlue, flagColors.white, flagColors.franceRed]} />;
 }
 
 function ItalyFlagWeb({ size = 16 }: { size?: number }) {
-  return <VerticalTricolorWeb size={size} colors={['#009246', '#FFFFFF', '#CE2B37']} />;
+  return <VerticalTricolorWeb size={size} colors={[flagColors.italyGreen, flagColors.white, flagColors.italyRed]} />;
 }
 
 function GermanyFlagWeb({ size = 16 }: { size?: number }) {
-  return <HorizontalTricolorWeb size={size} colors={['#000000', '#DD0000', '#FFCE00']} />;
+  return <HorizontalTricolorWeb size={size} colors={[flagColors.germanyBlack, flagColors.germanyRed, flagColors.germanyGold]} />;
 }
 
 function PortugalFlagWeb({ size = 16 }: { size?: number }) {
-  return <VerticalTricolorWeb size={size} colors={['#046A38', '#DA291C']} />;
+  return <VerticalTricolorWeb size={size} colors={[flagColors.portugalGreen, flagColors.portugalRed]} />;
 }
 
 const FLAG_WEB: Record<string, ReactNode> = {

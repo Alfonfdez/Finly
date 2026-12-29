@@ -3,7 +3,7 @@ import { View, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import ScreenShell from '../components/ScreenShell';
-import { CONTROLS_GROUP_TOP_GAP } from '../components/componentStyles';
+import { CONTROLS_GROUP_TOP_GAP, BORDER_WIDTH } from '../components/componentStyles';
 import Fab from '../components/Fab';
 import AccountTrigger from '../components/AccountTrigger';
 import AccountModal from '../components/AccountModal';
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
-    borderBottomWidth: 1,
+    borderBottomWidth: BORDER_WIDTH.hairline,
     gap: SPACING.sm,
   },
 });

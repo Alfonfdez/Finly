@@ -3,6 +3,7 @@ import { View, ScrollView, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { isWeb } from '../utils/platform';
 import { SPACING } from '../constants/spacing';
+import { BORDER_WIDTH } from './componentStyles';
 
 interface Props {
   children: ReactNode;
@@ -47,7 +48,7 @@ const styles = StyleSheet.create({
   },
   bordered: {
     alignSelf: 'stretch',
-    borderBottomWidth: 1,
+    borderBottomWidth: BORDER_WIDTH.hairline,
     paddingTop: SPACING.md,
     paddingBottom: SPACING.md,
   },

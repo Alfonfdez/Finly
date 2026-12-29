@@ -11,7 +11,7 @@ import { ariaPressed } from '../utils/accessibility';
 import { withAlpha } from '../utils/color';
 import { TRANSPARENT } from '../constants/themes';
 import IconBadge from './IconBadge';
-import { PILL_RADIUS } from './componentStyles';
+import { PILL_RADIUS, CONTROL_BORDER_RADIUS, BORDER_WIDTH } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
@@ -58,7 +58,7 @@ function CategoryTile({
           ? [styles.dashedItem, { borderColor: c.border }]
           : {
             backgroundColor: selected ? withAlpha(color, 20) : c.surface,
-            ...(selected && { borderWidth: 2, borderColor: color }),
+            ...(selected && { borderWidth: BORDER_WIDTH.thick, borderColor: color }),
           },
       ]}
       onPress={onPress}
@@ -116,11 +116,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.xsMid,
     paddingVertical: SPACING.sm,
     // Reserve the selected border so selecting a tile never changes its size.
-    borderWidth: 2,
+    borderWidth: BORDER_WIDTH.thick,
     borderColor: TRANSPARENT,
   },
   dashedItem: {
-    borderWidth: 1.5,
+    borderWidth: BORDER_WIDTH.thin,
     borderStyle: 'dashed',
     backgroundColor: TRANSPARENT,
   },
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     right: -2,
     width: 18,
     height: 18,
-    borderRadius: 9,
+    borderRadius: PILL_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -145,8 +145,8 @@ const styles = StyleSheet.create({
     minWidth: 16,
     height: 16,
     paddingHorizontal: SPACING.xs,
-    borderRadius: 8,
-    borderWidth: 1,
+    borderRadius: CONTROL_BORDER_RADIUS,
+    borderWidth: BORDER_WIDTH.hairline,
     alignItems: 'center',
     justifyContent: 'center',
   },

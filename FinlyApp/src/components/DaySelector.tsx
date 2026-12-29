@@ -10,7 +10,7 @@ import { isSameDay } from '../utils/formatters';
 import { withAlpha } from '../utils/color';
 import { ariaPressed } from '../utils/accessibility';
 import FormSectionHeader from './form/FormSectionHeader';
-import { CARD_BORDER_RADIUS } from './componentStyles';
+import { CARD_BORDER_RADIUS, HIT_SLOP, BORDER_WIDTH } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
@@ -62,7 +62,7 @@ export default function DaySelector({ selectedDate, onSelect, onOpenCalendar, ti
       style={[
         styles.option,
         { backgroundColor: isSelected ? withAlpha(c.primary, 14) : c.surface },
-        isSelected && { borderWidth: 2, borderColor: c.primary },
+        isSelected && { borderWidth: BORDER_WIDTH.thick, borderColor: c.primary },
       ]}
       onPress={() => onSelect(date)}
       accessibilityRole="button"
@@ -89,7 +89,7 @@ export default function DaySelector({ selectedDate, onSelect, onOpenCalendar, ti
             onPress={onOpenCalendar}
             accessibilityRole="button"
             accessibilityLabel={labels.cal_select_day}
-            hitSlop={8}
+            hitSlop={HIT_SLOP}
           >
             <Ionicons name={ICONS.calendar} size={ICON_SIZES.control} color={c.primary} accessible={false} />
           </TouchableOpacity>

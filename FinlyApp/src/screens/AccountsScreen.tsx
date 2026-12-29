@@ -42,7 +42,7 @@ import SortRow from '../components/SortRow';
 import SortToggle, { accountSortFields } from '../components/SortToggle';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
 import GuardModal from '../components/GuardModal';
-import { CARD_BORDER_RADIUS } from '../components/componentStyles';
+import { CARD_BORDER_RADIUS, BORDER_WIDTH } from '../components/componentStyles';
 import { defaultAccountSortDirection, sortAccounts, type AccountWithBalance } from '../utils/accountSort';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
   totalSection: {
     paddingHorizontal: SPACING.xl,
     paddingVertical: SPACING.lg,
-    borderBottomWidth: 1,
+    borderBottomWidth: BORDER_WIDTH.hairline,
     alignItems: 'center',
   },
   totalLabel: {

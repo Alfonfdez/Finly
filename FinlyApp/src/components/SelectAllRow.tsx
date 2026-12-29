@@ -1,7 +1,7 @@
 import { Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { DISABLED_CONTROL_OPACITY } from './componentStyles';
+import { DISABLED_CONTROL_OPACITY, BORDER_WIDTH } from './componentStyles';
 import { ariaStateFrom } from '../utils/accessibility';
 import SelectionCheckbox from './SelectionCheckbox';
 import { FONT_SIZES } from '../constants/fontSizes';
@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     gap: SPACING.md,
     paddingVertical: SPACING.md,
     paddingHorizontal: SPACING.lg,
-    borderBottomWidth: 1,
+    borderBottomWidth: BORDER_WIDTH.hairline,
   },
   label: {
     flex: 1,

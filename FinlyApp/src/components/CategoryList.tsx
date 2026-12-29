@@ -16,6 +16,7 @@ import AmountText, { fitsRowSlot } from './AmountText';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
+import { HIT_SLOP, THIN_BORDER_RADIUS, BORDER_WIDTH } from './componentStyles';
 
 interface TagBreakdown {
   tag_id: number;
@@ -130,7 +131,7 @@ function CategoryListInner({
           }
           onPress={() => onPress?.(item)}
           accessibilityLabel={`${labels.a11y_category} ${displayName}, ${formatPercentage(item.percentage, config.decimalSeparator)}%`}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          hitSlop={HIT_SLOP}
         />
         {renderTagChips(item.id)}
       </View>
@@ -149,10 +150,10 @@ function CategoryListInner({
 
 const styles = StyleSheet.create({
   itemWrapper: {
-    borderBottomWidth: 1,
+    borderBottomWidth: BORDER_WIDTH.hairline,
   },
-  barBackground: { height: 4, borderRadius: 2, overflow: 'hidden', marginTop: SPACING.xsMid },
-  barFill: { height: '100%', borderRadius: 2 },
+  barBackground: { height: 4, borderRadius: THIN_BORDER_RADIUS, overflow: 'hidden', marginTop: SPACING.xsMid },
+  barFill: { height: '100%', borderRadius: THIN_BORDER_RADIUS },
   amounts: { alignItems: 'flex-end', marginLeft: SPACING.md },
   total: { fontWeight: FONT_WEIGHTS.semibold },
   totalOwnLine: { fontWeight: FONT_WEIGHTS.semibold, alignSelf: 'flex-end', marginTop: SPACING.xs },

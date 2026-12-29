@@ -7,6 +7,7 @@ import { ICON_SIZES } from '../constants/icons';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
+import { BORDER_WIDTH } from './componentStyles';
 
 export default function DataRow({
   label, icon, children, noBorder, onPress, accessibilityLabel,
@@ -40,7 +41,7 @@ export default function DataRow({
       {children}
     </>
   );
-  const rowStyle = [styles.dataRow, noBorder ? null : { borderBottomWidth: 1, borderBottomColor: c.border }];
+  const rowStyle = [styles.dataRow, noBorder ? null : { borderBottomWidth: BORDER_WIDTH.hairline, borderBottomColor: c.border }];
 
   if (!onPress) {
     return <View style={rowStyle}>{content}</View>;

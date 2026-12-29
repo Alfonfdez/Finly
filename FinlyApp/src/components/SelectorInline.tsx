@@ -4,7 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { withAlpha } from '../utils/color';
 import { ariaPressed } from '../utils/accessibility';
-import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY, BORDER_WIDTH } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     gap: SPACING.xsMid,
     paddingVertical: SPACING.smMid,
     paddingHorizontal: SPACING.sm,
-    borderWidth: 1,
+    borderWidth: BORDER_WIDTH.hairline,
     borderRadius: BUTTON_BORDER_RADIUS,
   },
   optionText: { fontWeight: FONT_WEIGHTS.semibold },

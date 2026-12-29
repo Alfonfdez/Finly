@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, fireEvent } from '@testing-library/react-native';
 import { resetStub } from './helpers/configStub';
 import Fab from '../../src/components/Fab';
+import { FAB_ELEVATION, PILL_RADIUS } from '../../src/components/componentStyles';
 
 function flattenStyle(style: unknown): Record<string, unknown> {
   const out: Record<string, unknown> = {};
@@ -41,7 +42,7 @@ describe('Fab', () => {
     const style = flattenStyle(view.root!.props.style);
     expect(style.width).toBe(56);
     expect(style.height).toBe(56);
-    expect(style.borderRadius).toBe(28);
+    expect(style.borderRadius).toBe(PILL_RADIUS);
     expect(style.backgroundColor).toBe('#22D3EE');
   });
 
@@ -57,7 +58,7 @@ describe('Fab', () => {
     const view = await render(<Fab onPress={() => {}} accessibilityLabel="Add" />);
 
     const style = flattenStyle(view.root!.props.style);
-    expect(style.elevation).toBe(6);
+    expect(style.elevation).toBe(FAB_ELEVATION);
     expect(style.shadowColor).toBe('#000000');
   });
 });

@@ -3,12 +3,7 @@ import type { StyleProp, ViewStyle } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { ariaStateFrom } from '../utils/accessibility';
-import {
-  BUTTON_BORDER_RADIUS,
-  ACTION_BUTTON_HEIGHT,
-  COMPACT_FOOTER_BUTTON_WIDTH,
-  COMPACT_FOOTER_BUTTON_MAX_WIDTH,
-} from './componentStyles';
+import { BUTTON_BORDER_RADIUS, ACTION_BUTTON_HEIGHT, COMPACT_FOOTER_BUTTON_WIDTH, COMPACT_FOOTER_BUTTON_MAX_WIDTH, BORDER_WIDTH } from './componentStyles';
 import { WHITE } from '../constants/themes';
 import { FOOTER_LAYOUTS, type FooterLayout } from '../constants/types';
 import { SPACING } from '../constants/spacing';
@@ -289,7 +284,7 @@ const styles = StyleSheet.create({
     gap: SPACING.md,
   },
   borderTop: {
-    borderTopWidth: 1,
+    borderTopWidth: BORDER_WIDTH.hairline,
     paddingTop: SPACING.lg,
     marginTop: 0,
   },
@@ -298,7 +293,7 @@ const styles = StyleSheet.create({
     borderRadius: BUTTON_BORDER_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: BORDER_WIDTH.hairline,
     borderColor: 'transparent',
   },
   stretchButton: {
@@ -323,7 +318,7 @@ const styles = StyleSheet.create({
     borderRadius: BUTTON_BORDER_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: BORDER_WIDTH.hairline,
     borderColor: 'transparent',
   },
   stackedCancel: {

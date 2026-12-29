@@ -9,6 +9,7 @@ import IconBadge from './IconBadge';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
+import { CONTROL_BORDER_RADIUS } from './componentStyles';
 
 interface Props {
   name: string;
@@ -64,7 +65,7 @@ const styles = StyleSheet.create({
   plainBadge: {
     width: 36,
     height: 36,
-    borderRadius: 8,
+    borderRadius: CONTROL_BORDER_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
   },

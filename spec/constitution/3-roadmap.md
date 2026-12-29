@@ -2208,3 +2208,16 @@ Applied 2026-12-29:
 - No visual change: every value is numeric-identical. `npm run test:all` green (224 files / 1856 tests); fast Gradle APK installed and smoke/screenshots checked on the Galaxy S24 Ultra.
 
 Spec: spec/constitution/4-design-system.md (spacing scale + font weight tokens).
+
+## UI visual tokens
+Status: completed.
+
+Applied 2026-12-29:
+- Added corner-radius tokens `THIN_BORDER_RADIUS` (2), `SMALL_BORDER_RADIUS` (4) and `DAY_CELL_RADIUS` (20, in `constants/calendar.ts`); every raw numeric `borderRadius` now uses a token (perfect circles use `PILL_RADIUS`).
+- Added `BORDER_WIDTH` (`none 0`, `hairline 1`, `thin 1.5`, `thick 2`, `heavy 3`), `MUTED_OPACITY` (0.4), `HIT_SLOP` / `HIT_SLOP_MEDIUM` / `HIT_SLOP_LARGE` (8/10/12), and the shadow/overlay tokens (`VIEWER_BG`, `MODAL_SHADOW_COLOR`, `MODAL_WEB_SHADOW`, `MODAL_ELEVATION`, `FAB_SHADOW_COLOR`, `FAB_WEB_SHADOW`, `FAB_ELEVATION`, `FAB_SHADOW_OFFSET`, `FAB_SHADOW_OPACITY`, `FAB_SHADOW_RADIUS`) in `componentStyles.ts`.
+- Swept 20 radius literals, 56 border-width literals, 2 opacity literals and 11 hit-slop literals across components and screens; Fab, ModalShell and PhotoViewer now read the shared shadow/overlay tokens.
+- Moved the remaining flag hex colours into `constants/flagColors.ts` (UK, France, Italy, Germany, Portugal) and replaced the raw colour in `App.tsx` with `darkColors.textSecondary`.
+- Guard: new `tests/tooling/visualTokens.test.ts` rejects raw numeric radius, opacity, border width, hit slop and raw colour literals outside the palettes/tokens/seed data.
+- No visual change: every value is numeric-identical. `npm run test:all` green (225 files / 1861 tests); fast Gradle APK installed and smoke/screenshots checked on the Galaxy S24 Ultra.
+
+Spec: spec/constitution/4-design-system.md (corner radius, border widths, hit slop, opacity, shadows, flag palette).
