@@ -15,6 +15,7 @@ import { CHIP_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
+import { CHIP_TEXT_MAX_WIDTH } from '../constants/layout';
 
 interface Props {
   /** Selected statuses; an empty list means "All". */
@@ -117,7 +118,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontWeight: FONT_WEIGHTS.medium,
-    maxWidth: 160,
+    maxWidth: CHIP_TEXT_MAX_WIDTH,
   },
   options: {
     marginTop: SPACING.xs,

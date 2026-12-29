@@ -9,10 +9,11 @@ import { UNTAGGED_ID } from '../database/helpers';
 import { withAlpha } from '../utils/color';
 import { ariaPressed } from '../utils/accessibility';
 import { TRANSPARENT } from '../constants/themes';
-import { CHIP_BORDER_RADIUS } from './componentStyles';
+import { CHIP_BORDER_RADIUS, BORDER_WIDTH } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
+import { ALPHA_SPECIAL } from '../constants/alpha';
 
 interface Props {
   tags: Tag[];
@@ -35,8 +36,8 @@ function TagFilterBarInner({ tags, activeTagIds, onToggle, onClear, style }: Pro
       style={[
         styles.chip,
         {
-          backgroundColor: isSelected && isSpecial ? withAlpha(c.primary, 80) : isSelected ? c.primary : isSpecial ? TRANSPARENT : c.surface,
-          borderWidth: !isSelected && isSpecial ? 1 : 0,
+          backgroundColor: isSelected && isSpecial ? withAlpha(c.primary, ALPHA_SPECIAL) : isSelected ? c.primary : isSpecial ? TRANSPARENT : c.surface,
+          borderWidth: !isSelected && isSpecial ? BORDER_WIDTH.hairline : BORDER_WIDTH.none,
           borderColor: c.border,
         },
       ]}
@@ -49,7 +50,7 @@ function TagFilterBarInner({ tags, activeTagIds, onToggle, onClear, style }: Pro
         style={[
           styles.chipText,
           {
-            color: isSelected && isSpecial ? withAlpha(c.background, 80) : isSelected ? c.background : isSpecial ? c.textSecondary : c.primary,
+            color: isSelected && isSpecial ? withAlpha(c.background, ALPHA_SPECIAL) : isSelected ? c.background : isSpecial ? c.textSecondary : c.primary,
             fontSize: fs(FONT_SIZES.compact),
           },
         ]}

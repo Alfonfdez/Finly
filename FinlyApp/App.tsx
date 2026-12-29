@@ -18,8 +18,8 @@ import { darkColors } from './src/constants/themes';
 import { THEMES } from './src/constants/types';
 import { SPACING } from './src/constants/spacing';
 import { FONT_WEIGHTS } from './src/constants/fontWeights';
-import { BUTTON_BORDER_RADIUS } from './src/components/componentStyles';
-import { DAY_CELL_RADIUS } from './src/constants/calendar';
+import { BUTTON_BORDER_RADIUS, LARGE_BORDER_RADIUS } from './src/components/componentStyles';
+import { SPLASH_LOGO_SIZE } from './src/constants/layout';
 
 enableFreeze(true);
 
@@ -168,9 +168,9 @@ const styles = StyleSheet.create({
     gap: SPACING.lg,
   },
   splashLogo: {
-    width: 80,
-    height: 80,
-    borderRadius: DAY_CELL_RADIUS,
+    width: SPLASH_LOGO_SIZE,
+    height: SPLASH_LOGO_SIZE,
+    borderRadius: LARGE_BORDER_RADIUS,
   },
   error: {
     flex: 1,

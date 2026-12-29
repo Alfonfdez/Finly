@@ -19,6 +19,9 @@ import { WHITE } from '../constants/themes';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
+import { ALPHA_HIGHLIGHT } from '../constants/alpha';
+import { LIST_MODAL_MAX_HEIGHT } from '../constants/layout';
+import { LINE_HEIGHTS } from '../constants/typography';
 
 interface Props {
   visible: boolean;
@@ -114,7 +117,7 @@ export default function BulkCategoryTransferModal({
                   badgeSize={36}
                   badgeIconSize={ICON_SIZES.control}
                   badgeRadius={8}
-                  badgeAlpha={20}
+                  badgeAlpha={ALPHA_HIGHLIGHT}
                   badgeGap={12}
                   right={
                     <View style={styles.decision}>
@@ -160,12 +163,14 @@ export default function BulkCategoryTransferModal({
   );
 }
 
+const DECISION_MAX_WIDTH = 140;
+
 const styles = StyleSheet.create({
   subject: {
     marginBottom: SPACING.sm,
   },
   list: {
-    maxHeight: 300,
+    maxHeight: LIST_MODAL_MAX_HEIGHT,
     marginBottom: SPACING.lg,
   },
   decision: {
@@ -173,7 +178,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: SPACING.xs,
     marginLeft: SPACING.md,
-    maxWidth: 140,
+    maxWidth: DECISION_MAX_WIDTH,
   },
   decisionText: {
     fontWeight: FONT_WEIGHTS.semibold,
@@ -182,6 +187,6 @@ const styles = StyleSheet.create({
   note: {
     paddingVertical: SPACING.md,
     paddingHorizontal: SPACING.sm,
-    lineHeight: 18,
+    lineHeight: LINE_HEIGHTS.compact,
   },
 });

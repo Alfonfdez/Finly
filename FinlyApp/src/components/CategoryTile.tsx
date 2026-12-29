@@ -11,10 +11,11 @@ import { ariaPressed } from '../utils/accessibility';
 import { withAlpha } from '../utils/color';
 import { TRANSPARENT } from '../constants/themes';
 import IconBadge from './IconBadge';
-import { PILL_RADIUS, CONTROL_BORDER_RADIUS, BORDER_WIDTH } from './componentStyles';
+import { PILL_RADIUS, CONTROL_BORDER_RADIUS, BORDER_WIDTH, SELECTION_BADGE_SIZE, COUNT_BADGE_MIN_SIZE } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
+import { ALPHA_HIGHLIGHT, ALPHA_CHIP } from '../constants/alpha';
 
 interface Props {
   icon: string;
@@ -57,7 +58,7 @@ function CategoryTile({
         dashed
           ? [styles.dashedItem, { borderColor: c.border }]
           : {
-            backgroundColor: selected ? withAlpha(color, 20) : c.surface,
+            backgroundColor: selected ? withAlpha(color, ALPHA_HIGHLIGHT) : c.surface,
             ...(selected && { borderWidth: BORDER_WIDTH.thick, borderColor: color }),
           },
       ]}
@@ -75,7 +76,7 @@ function CategoryTile({
           size={40}
           iconSize={ICON_SIZES.large}
           roundedRadius={12}
-          backgroundAlpha={13}
+          backgroundAlpha={ALPHA_CHIP}
         />
         {checkmark && selected && (
           <View style={[styles.checkmark, { backgroundColor: color }]}>
@@ -107,10 +108,12 @@ function CategoryTile({
 
 export default memo(CategoryTile);
 
+const ITEM_MIN_HEIGHT = 80;
+
 const styles = StyleSheet.create({
   item: {
     width: '22%',
-    minHeight: 80,
+    minHeight: ITEM_MIN_HEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SPACING.xsMid,
@@ -130,20 +133,20 @@ const styles = StyleSheet.create({
   },
   checkmark: {
     position: 'absolute',
-    top: -2,
-    right: -2,
-    width: 18,
-    height: 18,
+    top: -SPACING.xxs,
+    right: -SPACING.xxs,
+    width: SELECTION_BADGE_SIZE,
+    height: SELECTION_BADGE_SIZE,
     borderRadius: PILL_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
   },
   countBadge: {
     position: 'absolute',
-    top: -4,
-    left: -8,
-    minWidth: 16,
-    height: 16,
+    top: -SPACING.xs,
+    left: -SPACING.sm,
+    minWidth: COUNT_BADGE_MIN_SIZE,
+    height: COUNT_BADGE_MIN_SIZE,
     paddingHorizontal: SPACING.xs,
     borderRadius: CONTROL_BORDER_RADIUS,
     borderWidth: BORDER_WIDTH.hairline,

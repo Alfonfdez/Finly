@@ -9,6 +9,7 @@ import { withAlpha } from '../utils/color';
 import { THEMES, type Theme } from '../constants/types';
 import { DEFAULT_CONFIG } from '../database/configDefaults';
 import { type Config } from '../database/types';
+import { ALPHA_STRONG, ALPHA_HOVER } from '../constants/alpha';
 
 export type { Config };
 
@@ -96,9 +97,9 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
     style.textContent = `
       ::-webkit-scrollbar { width: 6px; height: 6px; }
       ::-webkit-scrollbar-track { background: ${activeColors.background}; }
-      ::-webkit-scrollbar-thumb { background: ${withAlpha(activeColors.primary, 25)}; border-radius: 3px; }
-      ::-webkit-scrollbar-thumb:hover { background: ${withAlpha(activeColors.primary, 50)}; }
-      * { scrollbar-width: thin; scrollbar-color: ${withAlpha(activeColors.primary, 25)} ${activeColors.background}; }
+      ::-webkit-scrollbar-thumb { background: ${withAlpha(activeColors.primary, ALPHA_STRONG)}; border-radius: 3px; }
+      ::-webkit-scrollbar-thumb:hover { background: ${withAlpha(activeColors.primary, ALPHA_HOVER)}; }
+      * { scrollbar-width: thin; scrollbar-color: ${withAlpha(activeColors.primary, ALPHA_STRONG)} ${activeColors.background}; }
     `;
     return () => { style?.remove(); };
   }, [activeColors]);

@@ -18,6 +18,7 @@ import { FONT_SIZES } from '../../constants/fontSizes';
 import { SPACING } from '../../constants/spacing';
 import { FONT_WEIGHTS } from '../../constants/fontWeights';
 import { SMALL_BORDER_RADIUS, BORDER_WIDTH } from '../componentStyles';
+import { ALPHA_RANGE, ALPHA_STRONG } from '../../constants/alpha';
 
 interface Props extends CalendarBaseProps {
   rangeStart?: Date | null;
@@ -108,9 +109,9 @@ export default function DayPicker({ date, onSelect, rangeStart, rangeEnd, initia
                   styles.dayBg,
                   isToday && [styles.todayBorder, { borderColor: c.primary }],
                   isSelected && { backgroundColor: c.primary },
-                  withinRange && !isSelected && { backgroundColor: withAlpha(c.primary, 16), borderRadius: SMALL_BORDER_RADIUS },
-                  isStart && !isSelected && { backgroundColor: withAlpha(c.primary, 25) },
-                  isEnd && !isSelected && { backgroundColor: withAlpha(c.primary, 25) },
+                  withinRange && !isSelected && { backgroundColor: withAlpha(c.primary, ALPHA_RANGE), borderRadius: SMALL_BORDER_RADIUS },
+                  isStart && !isSelected && { backgroundColor: withAlpha(c.primary, ALPHA_STRONG) },
+                  isEnd && !isSelected && { backgroundColor: withAlpha(c.primary, ALPHA_STRONG) },
                 ]} />
                 <View style={styles.dayCenter}>
                   <Text style={[

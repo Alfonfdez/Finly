@@ -19,16 +19,17 @@ import { settingsStyles } from '../../components/settings/settingsStyles';
 import { FONT_SIZES } from '../../constants/fontSizes';
 import { FONT_WEIGHTS } from '../../constants/fontWeights';
 import { THIN_BORDER_RADIUS } from '../../components/componentStyles';
+import { HAIRLINE_THICKNESS } from '../../constants/layout';
 
 function SenyeraIcon({ size = 16 }: { size?: number }) {
   return (
     <View style={{ width: size, height: size * 0.75, borderRadius: THIN_BORDER_RADIUS, overflow: 'hidden' }}>
       <View style={{ flex: 1, backgroundColor: flagColors.senyeraYellow }} />
-      <View style={{ height: 1, backgroundColor: flagColors.senyeraRed }} />
+      <View style={{ height: HAIRLINE_THICKNESS, backgroundColor: flagColors.senyeraRed }} />
       <View style={{ flex: 1, backgroundColor: flagColors.senyeraYellow }} />
-      <View style={{ height: 1, backgroundColor: flagColors.senyeraRed }} />
+      <View style={{ height: HAIRLINE_THICKNESS, backgroundColor: flagColors.senyeraRed }} />
       <View style={{ flex: 1, backgroundColor: flagColors.senyeraYellow }} />
-      <View style={{ height: 1, backgroundColor: flagColors.senyeraRed }} />
+      <View style={{ height: HAIRLINE_THICKNESS, backgroundColor: flagColors.senyeraRed }} />
       <View style={{ flex: 1, backgroundColor: flagColors.senyeraYellow }} />
     </View>
   );

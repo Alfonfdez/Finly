@@ -69,6 +69,9 @@ export default function ColorPickerModal({ visible, selectedColor, onSelect, onC
   );
 }
 
+const PANEL_HEIGHT = 200;
+const SLIDER_HEIGHT = 30;
+
 const styles = StyleSheet.create({
   pickerContainer: {
     alignItems: 'center',
@@ -80,13 +83,13 @@ const styles = StyleSheet.create({
   },
   panel: {
     width: '100%',
-    height: 200,
+    height: PANEL_HEIGHT,
     borderRadius: CARD_BORDER_RADIUS,
     marginBottom: SPACING.md,
   },
   slider: {
     width: '100%',
-    height: 30,
+    height: SLIDER_HEIGHT,
     borderRadius: PILL_RADIUS,
     marginBottom: SPACING.md,
   },

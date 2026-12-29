@@ -50,7 +50,7 @@ describe('visual tokens', () => {
   });
 
   it('has no raw numeric border width in the UI', () => {
-    expect(offenders(/border(?:Top|Bottom|Left|Right)?Width:\s*[\d.]+(?=\s*[,};])/)).toEqual([]);
+    expect(offenders(/border(?:Top|Bottom|Left|Right)?Width\s*:[^,\n}]*\d/)).toEqual([]);
   });
 
   it('has no raw numeric hitSlop in the UI', () => {

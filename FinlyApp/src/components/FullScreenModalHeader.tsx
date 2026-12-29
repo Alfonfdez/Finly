@@ -27,10 +27,12 @@ export default function FullScreenModalHeader({ title, icon, right }: Props) {
   );
 }
 
+const HEADER_MIN_HEIGHT = 52;
+
 const styles = StyleSheet.create({
   header: {
     position: 'relative',
-    minHeight: 52,
+    minHeight: HEADER_MIN_HEIGHT,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: SPACING.lg,
@@ -43,7 +45,7 @@ const styles = StyleSheet.create({
   right: {
     position: 'absolute',
     top: 0,
-    right: 16,
+    right: SPACING.lg,
     bottom: 0,
     justifyContent: 'center',
   },

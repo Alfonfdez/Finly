@@ -2221,3 +2221,17 @@ Applied 2026-12-29:
 - No visual change: every value is numeric-identical. `npm run test:all` green (225 files / 1861 tests); fast Gradle APK installed and smoke/screenshots checked on the Galaxy S24 Ultra.
 
 Spec: spec/constitution/4-design-system.md (corner radius, border widths, hit slop, opacity, shadows, flag palette).
+
+## Geometry, alpha and line-height tokens
+Status: completed.
+
+Applied 2026-12-29:
+- Added `constants/alpha.ts` (`ALPHA_FAINT 8` … `ALPHA_SPECIAL 80`) and replaced every raw numeric `withAlpha` tint (22 calls, including the web scrollbar CSS in `ConfigContext`) plus the 4 `badgeAlpha` props, the 3 `backgroundAlpha` props and `IconBadge`'s default.
+- Added `constants/typography.ts` (`LINE_HEIGHTS` `compact 18 / body 20 / title 24`, `LETTER_SPACING.section 1`) and replaced the 4 `lineHeight` literals and the single `letterSpacing` literal.
+- Added geometry tokens: `constants/layout.ts` (`FAB_SIZE`, `FAB_BOTTOM_OFFSET`, `DRAWER_WIDTH`, `SPLASH_LOGO_SIZE`, `LIST_MODAL_MAX_HEIGHT`, `CHIP_TEXT_MAX_WIDTH`, `CHIP_TEXT_COMPACT_MAX_WIDTH`, `HAIRLINE_THICKNESS`, `Z_INDEX_RAISED`) and `componentStyles.ts` (`LARGE_BORDER_RADIUS`, `SMALL_CONTROL_SIZE`, `SELECTION_BADGE_SIZE`, `COUNT_BADGE_MIN_SIZE`, `LEGEND_DOT_SIZE`, `PHOTO_REMOVE_BADGE_SIZE`, `DETAIL_PHOTO_SIZE`, `PHOTO_TILE_SIZE`); one-off geometry lives in local named constants in the owning file.
+- Swept the raw numeric `width`/`height`/`min*`/`max*` literals, the nonzero `top`/`right`/`bottom`/`left` offsets (negative insets now use `-SPACING.*`), the 2 `zIndex` literals and the 2 remaining ternary `borderWidth` literals (`TagFilterBar`, `CategoryFilterModal`).
+- Fixed the PR 2 over-reach in `App.tsx`: the splash logo radius now uses `LARGE_BORDER_RADIUS` (`20`) instead of `DAY_CELL_RADIUS`.
+- Guard: new `tests/tooling/geometryTokens.test.ts` rejects raw numeric geometry, nonzero offsets, line heights, letter spacing, z-index, `withAlpha` alphas and alpha props; `visualTokens.test.ts` border-width check now also catches numeric ternary operands. `Fab` test pins `FAB_SIZE`/`FAB_ELEVATION`/`PILL_RADIUS`.
+- No visual change: every value is numeric-identical. `npm run test:all` green (226 files / 1866 tests); fast Gradle APK installed and smoke/screenshots checked on the Galaxy S24 Ultra.
+
+Spec: spec/constitution/4-design-system.md (geometry sizes, offsets, alpha tints, line heights and letter spacing).

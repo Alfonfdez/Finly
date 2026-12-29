@@ -27,7 +27,7 @@ import AmountText from '../components/AmountText';
 import DataRow from '../components/DataRow';
 import DateIcon from '../components/DateIcon';
 import PhotoViewer from '../components/PhotoViewer';
-import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, CONTROL_BORDER_RADIUS, BORDER_WIDTH } from '../components/componentStyles';
+import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, CONTROL_BORDER_RADIUS, BORDER_WIDTH, DETAIL_PHOTO_SIZE } from '../components/componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
@@ -362,8 +362,8 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   photoThumbnail: {
-    width: 48,
-    height: 48,
+    width: DETAIL_PHOTO_SIZE,
+    height: DETAIL_PHOTO_SIZE,
     borderRadius: CONTROL_BORDER_RADIUS,
   },
   timestamps: {

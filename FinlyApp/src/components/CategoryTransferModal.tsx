@@ -14,11 +14,13 @@ import ModalFooter from './ModalFooter';
 import ModalEntitySubject from './ModalEntitySubject';
 import { WHITE, TRANSPARENT } from '../constants/themes';
 import { CATEGORY_TRANSFER_TARGETS, type IconName, type TransferTargetId } from '../constants/types';
-import { CONTROL_BORDER_RADIUS } from './componentStyles';
+import { CONTROL_BORDER_RADIUS, SMALL_CONTROL_SIZE } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
+import { ALPHA_HIGHLIGHT } from '../constants/alpha';
+import { LIST_MODAL_MAX_HEIGHT, HAIRLINE_THICKNESS } from '../constants/layout';
 
 interface BodyProps {
   categories: Category[];
@@ -60,7 +62,7 @@ export function CategoryTransferBody({
               badgeSize={36}
               badgeIconSize={ICON_SIZES.control}
               badgeRadius={8}
-              badgeAlpha={20}
+              badgeAlpha={ALPHA_HIGHLIGHT}
               badgeGap={12}
               style={[styles.item, { backgroundColor: isSelected ? c.background : TRANSPARENT }]}
               onPress={() => onSelect(cat.id)}
@@ -166,7 +168,7 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
   },
   list: {
-    maxHeight: 300,
+    maxHeight: LIST_MODAL_MAX_HEIGHT,
     marginBottom: SPACING.lg,
   },
   item: {
@@ -176,7 +178,7 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.xs,
   },
   divider: {
-    height: 1,
+    height: HAIRLINE_THICKNESS,
     marginVertical: SPACING.sm,
   },
   deleteItem: {
@@ -184,8 +186,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   deleteIcon: {
-    width: 36,
-    height: 36,
+    width: SMALL_CONTROL_SIZE,
+    height: SMALL_CONTROL_SIZE,
     borderRadius: CONTROL_BORDER_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',

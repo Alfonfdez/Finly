@@ -36,6 +36,7 @@ import LoadErrorState from '../components/LoadErrorState';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
+import { ALPHA_BADGE } from '../constants/alpha';
 
 type TransactionsRouteProp = RouteProp<RootStackParamList, 'Transactions'>;
 
@@ -161,7 +162,7 @@ export default function TransactionsScreen() {
         header={category ? (
           <View style={[styles.categoryInfo, { borderBottomColor: c.border }]}>
             <View style={styles.categoryRow}>
-              <View style={[styles.categoryIcon, { backgroundColor: withAlpha(category.color, 19) }]}>
+              <View style={[styles.categoryIcon, { backgroundColor: withAlpha(category.color, ALPHA_BADGE) }]}>
                 <Ionicons name={category.icon as IconName} size={ICON_SIZES.header} color={category.color} />
               </View>
               <Text style={[styles.categoryName, { color: c.text, fontSize: fs(FONT_SIZES.title) }]} numberOfLines={2}>
@@ -221,6 +222,8 @@ export default function TransactionsScreen() {
   );
 }
 
+const CATEGORY_AVATAR_SIZE = 28;
+
 const styles = StyleSheet.create({
   categoryInfo: {
     alignItems: 'center',
@@ -234,8 +237,8 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.xs,
   },
   categoryIcon: {
-    width: 28,
-    height: 28,
+    width: CATEGORY_AVATAR_SIZE,
+    height: CATEGORY_AVATAR_SIZE,
     borderRadius: PILL_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',

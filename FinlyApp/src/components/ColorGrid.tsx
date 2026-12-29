@@ -7,7 +7,7 @@ import { useConfig } from '../context/ConfigContext';
 import { ariaPressed } from '../utils/accessibility';
 import { t } from '../i18n';
 import { SPACING } from '../constants/spacing';
-import { BORDER_WIDTH, PILL_RADIUS } from './componentStyles';
+import { BORDER_WIDTH, PILL_RADIUS, SMALL_CONTROL_SIZE } from './componentStyles';
 
 interface Props {
   selectedColor: string | null;
@@ -82,8 +82,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   circle: {
-    width: 36,
-    height: 36,
+    width: SMALL_CONTROL_SIZE,
+    height: SMALL_CONTROL_SIZE,
     borderRadius: PILL_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',

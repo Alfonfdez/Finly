@@ -36,6 +36,7 @@ import { getTransactionFormHintText } from '../utils/formHints';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
+import { ALPHA_DISABLED } from '../constants/alpha';
 
 interface TransactionFormProps {
   initialType: TransactionType;
@@ -410,7 +411,7 @@ export default function TransactionForm(props: TransactionFormProps) {
             <TouchableOpacity
               style={[
                 styles.submitButton,
-                { backgroundColor: saveDisabled ? withAlpha(c.textSecondary, 38) : c.primary },
+                { backgroundColor: saveDisabled ? withAlpha(c.textSecondary, ALPHA_DISABLED) : c.primary },
               ]}
               onPress={handleSubmit}
               disabled={saveDisabled}

@@ -5,7 +5,7 @@ import { formatAmount, formatPercentage, fitFontSize, HIDDEN_BALANCE } from '../
 import { getDisplayCategoryName } from '../i18n';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { CARD_BORDER_RADIUS, PILL_RADIUS } from './componentStyles';
+import { CARD_BORDER_RADIUS, PILL_RADIUS, LEGEND_DOT_SIZE } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
@@ -64,6 +64,8 @@ function BarChartInner({ data, total = 0, hidden = false }: Props) {
   );
 }
 
+const BAR_BACKGROUND_HEIGHT = 24;
+
 const styles = StyleSheet.create({
   container: {
     width: '100%',
@@ -76,7 +78,7 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   barBackground: {
-    height: 24,
+    height: BAR_BACKGROUND_HEIGHT,
     borderRadius: CARD_BORDER_RADIUS,
     overflow: 'hidden',
     flexDirection: 'row',
@@ -85,7 +87,7 @@ const styles = StyleSheet.create({
   segment: { height: '100%' },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs },
-  legendColor: { width: 10, height: 10, borderRadius: PILL_RADIUS },
+  legendColor: { width: LEGEND_DOT_SIZE, height: LEGEND_DOT_SIZE, borderRadius: PILL_RADIUS },
 });
 
 export default memo(BarChartInner);

@@ -5,6 +5,7 @@ import { ICONS, ICON_SIZES } from '../constants/icons';
 import { t } from '../i18n';
 import { SPACING } from '../constants/spacing';
 import { VIEWER_BG } from './componentStyles';
+import { Z_INDEX_RAISED } from '../constants/layout';
 
 export default function PhotoViewer({
   photos, visible, selectedIndex, onClose,
@@ -29,6 +30,8 @@ export default function PhotoViewer({
   );
 }
 
+const CLOSE_TOP_OFFSET = 48;
+
 const styles = StyleSheet.create({
   viewerOverlay: {
     flex: 1,
@@ -38,9 +41,9 @@ const styles = StyleSheet.create({
   },
   viewerClose: {
     position: 'absolute',
-    top: 48,
-    right: 24,
-    zIndex: 1,
+    top: CLOSE_TOP_OFFSET,
+    right: SPACING.xl,
+    zIndex: Z_INDEX_RAISED,
     padding: SPACING.sm,
   },
   viewerImage: {

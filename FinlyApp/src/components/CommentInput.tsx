@@ -203,13 +203,15 @@ const CommentInput = forwardRef<TextInput, Props>(({ comment, onChange, onFocus,
 export default CommentInput;
 
 CommentInput.displayName = 'CommentInput';
+const INPUT_MIN_HEIGHT = 80;
+
 const styles = StyleSheet.create({
   container: {},
   input: {
     paddingHorizontal: SPACING.md,
     paddingTop: SPACING.smMid,
     borderRadius: CONTROL_BORDER_RADIUS,
-    minHeight: 80,
+    minHeight: INPUT_MIN_HEIGHT,
   },
   suggestionsPanel: {
     borderWidth: BORDER_WIDTH.hairline,

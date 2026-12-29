@@ -12,9 +12,9 @@ import {
 } from '@react-navigation/drawer';
 import type { RootStackParamList, IconName } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
-import { BUTTON_BORDER_RADIUS, BORDER_WIDTH } from '../components/componentStyles';
+import { BUTTON_BORDER_RADIUS, BORDER_WIDTH, SMALL_CONTROL_SIZE } from '../components/componentStyles';
 import DrawerFooter from '../components/DrawerFooter';
-import { HEADER_ACTION_WIDTH } from '../constants/layout';
+import { HEADER_ACTION_WIDTH, DRAWER_WIDTH, HAIRLINE_THICKNESS } from '../constants/layout';
 import HomeScreen from '../screens/HomeScreen';
 import AddTransactionScreen from '../screens/AddTransactionScreen';
 import AddCategoryScreen from '../screens/AddCategoryScreen';
@@ -51,6 +51,7 @@ import { openDrawerScreen, DRAWER_SCREENS, type DrawerScreenName } from './drawe
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
+import { LINE_HEIGHTS } from '../constants/typography';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Drawer = createDrawerNavigator();
@@ -81,7 +82,10 @@ const HeaderTitle = memo(function HeaderTitle({
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const { width } = useWindowDimensions();
-  const maxWidth = Math.max(140, width - (wide ? 100 : 150) - (reserveRight ? HEADER_ACTION_WIDTH : 0));
+  const maxWidth = Math.max(
+    HEADER_TITLE_MIN_WIDTH,
+    width - (wide ? HEADER_TITLE_RESERVED_WIDE : HEADER_TITLE_RESERVED_NARROW) - (reserveRight ? HEADER_ACTION_WIDTH : 0),
+  );
   return (
     <Text
       accessibilityLabel={label}
@@ -248,7 +252,7 @@ function AppDrawer() {
     <Drawer.Navigator
       drawerContent={(props) => <CustomDrawerContent {...props} />}
       screenOptions={{
-        drawerStyle: { backgroundColor: c.surface, width: 260 },
+        drawerStyle: { backgroundColor: c.surface, width: DRAWER_WIDTH },
         drawerLabelStyle: { color: c.text, fontSize: fs(FONT_SIZES.title) },
         drawerActiveTintColor: c.primary,
         drawerInactiveTintColor: c.textSecondary,
@@ -274,12 +278,16 @@ export default function AppNavigator() {
   );
 }
 
+const HEADER_TITLE_MIN_WIDTH = 140;
+const HEADER_TITLE_RESERVED_WIDE = 100;
+const HEADER_TITLE_RESERVED_NARROW = 150;
+
 const styles = StyleSheet.create({
   // Two lines keep long translations (e.g. "Todas las transacciones") readable;
   // the library clamps string labels to one line, so the label is a node.
   drawerItemLabel: {
     fontWeight: FONT_WEIGHTS.medium,
-    lineHeight: 24,
+    lineHeight: LINE_HEIGHTS.title,
     textAlignVertical: 'center',
   },
   drawerHeader: {
@@ -291,15 +299,15 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
   },
   drawerLogo: {
-    width: 36,
-    height: 36,
+    width: SMALL_CONTROL_SIZE,
+    height: SMALL_CONTROL_SIZE,
     borderRadius: BUTTON_BORDER_RADIUS,
   },
   drawerTitle: {
     fontWeight: FONT_WEIGHTS.bold,
   },
   separator: {
-    height: 1,
+    height: HAIRLINE_THICKNESS,
     marginVertical: SPACING.md,
     marginHorizontal: SPACING.lg,
   },

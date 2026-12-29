@@ -18,6 +18,7 @@ import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { ICON_SIZES } from '../constants/icons';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
+import { ALPHA_BADGE } from '../constants/alpha';
 
 interface Props {
   rule: RecurringRule;
@@ -67,7 +68,7 @@ function RecurringRow({ rule, category, count, today, onPress, onToggleActive, b
             shape={BADGE_SHAPES.circle}
             size={36}
             iconSize={ICON_SIZES.action}
-            backgroundAlpha={19}
+            backgroundAlpha={ALPHA_BADGE}
             style={styles.badge}
           />
         )}

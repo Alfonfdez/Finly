@@ -11,6 +11,7 @@ import { CHIP_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
+import { CHIP_TEXT_COMPACT_MAX_WIDTH } from '../constants/layout';
 
 interface Props {
   value: RecurringView;
@@ -69,6 +70,6 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontWeight: FONT_WEIGHTS.medium,
-    maxWidth: 120,
+    maxWidth: CHIP_TEXT_COMPACT_MAX_WIDTH,
   },
 });

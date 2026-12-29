@@ -240,6 +240,9 @@ export default function CalculatorModal({ visible, onAccept, onCancel }: Props) 
   );
 }
 
+const KEY_WIDTH = 72;
+const KEY_HEIGHT = 52;
+
 const styles = StyleSheet.create({
   displayArea: {
     justifyContent: 'flex-end',
@@ -299,16 +302,16 @@ const webStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   button: {
-    width: 72,
-    height: 52,
+    width: KEY_WIDTH,
+    height: KEY_HEIGHT,
     borderRadius: BUTTON_BORDER_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
     marginHorizontal: SPACING.xs,
   },
   emptyCell: {
-    width: 72,
-    height: 52,
+    width: KEY_WIDTH,
+    height: KEY_HEIGHT,
     marginHorizontal: SPACING.xs,
   },
 });

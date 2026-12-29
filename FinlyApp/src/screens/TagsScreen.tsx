@@ -18,7 +18,7 @@ import { type Tag } from '../database/types';
 import { type NavigationProp, MAX_TAGS } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TEST_IDS } from '../constants/testIds';
-import { LIST_BOTTOM_FAB_PADDING } from '../constants/layout';
+import { LIST_BOTTOM_FAB_PADDING, FAB_BOTTOM_OFFSET } from '../constants/layout';
 import { countAtLimit } from '../utils/limits';
 import { parseDbDate } from '../utils/formatters';
 import { useBulkDelete } from '../hooks/useBulkDelete';
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
   dateText: { flexShrink: 1 },
   limitWrap: {
     position: 'absolute',
-    bottom: 56,
+    bottom: FAB_BOTTOM_OFFSET,
     alignSelf: 'center',
     paddingHorizontal: SPACING.lg,
   },

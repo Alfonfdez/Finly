@@ -16,6 +16,7 @@ import TagChip from './TagChip';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
+import { ALPHA_BADGE } from '../constants/alpha';
 
 interface TransactionRowProps {
   tx: Transaction;
@@ -71,7 +72,7 @@ export const TransactionRow = memo(function TransactionRow({ tx, category, tags,
       shape={BADGE_SHAPES.circle}
       badgeSize={36}
       badgeIconSize={ICON_SIZES.action}
-      badgeAlpha={19}
+      badgeAlpha={ALPHA_BADGE}
       accessibilityState={selectMode ? { selected } : undefined}
       accessibilityLabel={accessibilityLabel}
       leading={checkbox}

@@ -47,11 +47,13 @@ export default function AccountTrigger({ accountId, accounts, onPress }: Props) 
   );
 }
 
+const NAME_MAX_WIDTH = 180;
+
 const styles = StyleSheet.create({
   accountTrigger: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
   },
-  accountTriggerName: { fontWeight: FONT_WEIGHTS.semibold, maxWidth: 180, flexShrink: 1 },
+  accountTriggerName: { fontWeight: FONT_WEIGHTS.semibold, maxWidth: NAME_MAX_WIDTH, flexShrink: 1 },
 });

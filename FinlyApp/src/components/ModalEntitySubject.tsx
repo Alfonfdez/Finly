@@ -9,7 +9,8 @@ import IconBadge from './IconBadge';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
-import { CONTROL_BORDER_RADIUS } from './componentStyles';
+import { CONTROL_BORDER_RADIUS, SMALL_CONTROL_SIZE } from './componentStyles';
+import { ALPHA_HIGHLIGHT } from '../constants/alpha';
 
 interface Props {
   name: string;
@@ -33,7 +34,7 @@ export default function ModalEntitySubject({ name, icon, color, shape, subtitle 
           size={36}
           iconSize={ICON_SIZES.control}
           roundedRadius={8}
-          backgroundAlpha={20}
+          backgroundAlpha={ALPHA_HIGHLIGHT}
         />
       ) : (
         <View style={[styles.plainBadge, { backgroundColor: c.surface }]}>
@@ -63,8 +64,8 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.sm,
   },
   plainBadge: {
-    width: 36,
-    height: 36,
+    width: SMALL_CONTROL_SIZE,
+    height: SMALL_CONTROL_SIZE,
     borderRadius: CONTROL_BORDER_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',

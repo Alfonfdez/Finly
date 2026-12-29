@@ -14,6 +14,7 @@ import { CARD_BORDER_RADIUS, HIT_SLOP, BORDER_WIDTH } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
+import { ALPHA_SOFT } from '../constants/alpha';
 
 interface Props {
   selectedDate: Date;
@@ -61,7 +62,7 @@ export default function DaySelector({ selectedDate, onSelect, onOpenCalendar, ti
     <TouchableOpacity
       style={[
         styles.option,
-        { backgroundColor: isSelected ? withAlpha(c.primary, 14) : c.surface },
+        { backgroundColor: isSelected ? withAlpha(c.primary, ALPHA_SOFT) : c.surface },
         isSelected && { borderWidth: BORDER_WIDTH.thick, borderColor: c.primary },
       ]}
       onPress={() => onSelect(date)}

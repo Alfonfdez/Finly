@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { BADGE_SHAPES, type BadgeShape, type IconName } from '../constants/types';
 import { withAlpha } from '../utils/color';
+import { ALPHA_BADGE } from '../constants/alpha';
 
 interface Props {
   icon: string;
@@ -30,7 +31,7 @@ export default function IconBadge({
   size,
   iconSize,
   roundedRadius,
-  backgroundAlpha = 19,
+  backgroundAlpha = ALPHA_BADGE,
   style,
 }: Props) {
   return (

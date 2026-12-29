@@ -143,6 +143,8 @@ export default function SortToggle<T extends string>({
   );
 }
 
+const FIELD_MIN_HEIGHT = 24;
+
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
@@ -158,7 +160,7 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHTS.semibold,
   },
   fieldButton: {
-    minHeight: 24,
+    minHeight: FIELD_MIN_HEIGHT,
     justifyContent: 'center',
   },
 });
