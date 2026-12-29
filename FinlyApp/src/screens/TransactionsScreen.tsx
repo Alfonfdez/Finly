@@ -35,6 +35,7 @@ import TransactionListBody from '../components/TransactionListBody';
 import LoadErrorState from '../components/LoadErrorState';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 type TransactionsRouteProp = RouteProp<RootStackParamList, 'Transactions'>;
 
@@ -240,14 +241,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: SPACING.sm,
   },
-  categoryName: { fontWeight: '600' },
+  categoryName: { fontWeight: FONT_WEIGHTS.semibold },
   categoryTotalRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
   },
-  categoryTotal: { fontWeight: '700' },
-  categoryPeriod: { marginTop: 2, textAlign: 'center' },
+  categoryTotal: { fontWeight: FONT_WEIGHTS.bold },
+  categoryPeriod: { marginTop: SPACING.xxs, textAlign: 'center' },
   controlsRow: {
     alignSelf: 'stretch',
   },

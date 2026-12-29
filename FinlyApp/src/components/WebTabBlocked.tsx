@@ -4,6 +4,7 @@ import { darkColors, WHITE } from '../constants/themes';
 import { SPACING } from '../constants/spacing';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { BUTTON_BORDER_RADIUS } from './componentStyles';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface Props {
   onRetry: () => void;
@@ -33,14 +34,14 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: SPACING.xl,
-    gap: 10,
+    paddingHorizontal: SPACING.xxl,
+    gap: SPACING.smMid,
     backgroundColor: darkColors.background,
   },
   title: {
     color: WHITE,
     fontSize: FONT_SIZES.heading,
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHTS.bold,
     textAlign: 'center',
   },
   message: {
@@ -50,7 +51,7 @@ const styles = StyleSheet.create({
   },
   button: {
     marginTop: SPACING.sm,
-    paddingHorizontal: SPACING.xl,
+    paddingHorizontal: SPACING.xxl,
     paddingVertical: SPACING.md,
     borderRadius: BUTTON_BORDER_RADIUS,
     backgroundColor: darkColors.primary,
@@ -58,6 +59,6 @@ const styles = StyleSheet.create({
   buttonText: {
     color: darkColors.background,
     fontSize: FONT_SIZES.label,
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
   },
 });

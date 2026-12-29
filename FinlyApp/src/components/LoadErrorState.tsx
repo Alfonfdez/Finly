@@ -7,6 +7,7 @@ import { ICONS, ICON_SIZES } from '../constants/icons';
 import { BUTTON_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 const LOAD_ERROR_ICON = ICONS.offline;
 
@@ -45,11 +46,11 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: SPACING.xxl,
+    padding: SPACING.xxxl,
     gap: SPACING.md,
   },
   title: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHTS.bold,
     textAlign: 'center',
   },
   message: {
@@ -57,11 +58,11 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
   },
   button: {
-    paddingHorizontal: SPACING.xl,
+    paddingHorizontal: SPACING.xxl,
     paddingVertical: SPACING.md,
     borderRadius: BUTTON_BORDER_RADIUS,
   },
   buttonText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
   },
 });

@@ -6,6 +6,7 @@ import { ariaStateFrom } from '../../utils/accessibility';
 import { MIN_TOUCH_TARGET } from '../componentStyles';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { SPACING } from '../../constants/spacing';
+import { FONT_WEIGHTS } from '../../constants/fontWeights';
 
 interface Props {
   title: string;
@@ -144,7 +145,7 @@ const styles = StyleSheet.create({
   title: {
     flex: 1,
     textAlign: 'center',
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHTS.bold,
   },
   jumpIcons: {
     flexDirection: 'row',

@@ -35,6 +35,7 @@ import { showErrorAlert } from '../utils/errors';
 import { getTransactionFormHintText } from '../utils/formHints';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface TransactionFormProps {
   initialType: TransactionType;
@@ -481,17 +482,17 @@ const styles = StyleSheet.create({
   },
   accountName: {
     flex: 1,
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
   },
   submitButton: {
     borderRadius: BUTTON_BORDER_RADIUS,
-    paddingVertical: 14,
+    paddingVertical: SPACING.mdMid,
     alignItems: 'center',
     marginTop: 0,
     borderWidth: 1,
     borderColor: 'transparent',
   },
   submitButtonText: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHTS.bold,
   },
 });

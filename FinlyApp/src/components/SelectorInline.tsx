@@ -7,6 +7,7 @@ import { ariaPressed } from '../utils/accessibility';
 import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 export type Option<T extends string = string> = { label: string; value: T; icon?: ReactNode };
 
@@ -57,12 +58,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 10,
+    gap: SPACING.xsMid,
+    paddingVertical: SPACING.smMid,
     paddingHorizontal: SPACING.sm,
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
   },
-  optionText: { fontWeight: '600' },
+  optionText: { fontWeight: FONT_WEIGHTS.semibold },
   iconWrap: { height: 20, justifyContent: 'center', alignItems: 'center' },
 });

@@ -7,6 +7,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface Props {
   data: CategoryWithTotal[];
@@ -101,7 +102,7 @@ const styles = StyleSheet.create({
     height: HOLE_SIZE,
   },
   total: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHTS.bold,
   },
 });
 

@@ -12,6 +12,7 @@ import {
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 export interface SortField<T extends string> {
   key: T;
@@ -154,7 +155,7 @@ const styles = StyleSheet.create({
     gap: SPACING.xs,
   },
   label: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
   },
   fieldButton: {
     minHeight: 24,

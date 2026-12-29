@@ -5,6 +5,8 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { ariaStateFrom } from '../../utils/accessibility';
 import { FONT_SIZES } from '../../constants/fontSizes';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
+import { FONT_WEIGHTS } from '../../constants/fontWeights';
+import { SPACING } from '../../constants/spacing';
 
 interface Props {
   checked: boolean;
@@ -36,6 +38,6 @@ export default function CheckboxRow({ checked, onToggle, label, style }: Props) 
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
-  label: { fontWeight: '500', flexShrink: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: SPACING.smMid, paddingVertical: SPACING.xsMid },
+  label: { fontWeight: FONT_WEIGHTS.medium, flexShrink: 1 },
 });

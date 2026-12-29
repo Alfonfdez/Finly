@@ -21,6 +21,7 @@ import { CARD_BORDER_RADIUS } from '../components/componentStyles';
 import { ERROR_PREFIXES, runWithErrorAlert, showErrorAlert } from '../utils/errors';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 type ModifyCommentRouteProp = RouteProp<RootStackParamList, 'ModifyComment'>;
 
@@ -132,9 +133,9 @@ export default function ModifyCommentScreen() {
 const styles = StyleSheet.create({
   input: {
     borderRadius: CARD_BORDER_RADIUS,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
-    fontWeight: '500',
+    paddingHorizontal: SPACING.mdMid,
+    paddingVertical: SPACING.mdMid,
+    fontWeight: FONT_WEIGHTS.medium,
   },
   mergeHint: {
     marginTop: SPACING.md,

@@ -30,6 +30,7 @@ import PhotoViewer from '../components/PhotoViewer';
 import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, CONTROL_BORDER_RADIUS } from '../components/componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 type DetailsRouteProp = RouteProp<RootStackParamList, 'TransactionDetails'>;
 
@@ -320,21 +321,21 @@ export default function TransactionDetailsScreen() {
 
 const styles = StyleSheet.create({
   content: { flex: 1 },
-  scrollContent: { paddingBottom: SPACING.xxl },
+  scrollContent: { paddingBottom: SPACING.xxxl },
   dataSection: {
     marginHorizontal: SPACING.lg,
     marginTop: SPACING.lg,
     borderRadius: CARD_BORDER_RADIUS,
     overflow: 'hidden',
   },
-  dataValue: { fontWeight: '600', flex: 2, textAlign: 'right' },
-  nameValue: { fontWeight: '600', flexShrink: 1, textAlign: 'right' },
+  dataValue: { fontWeight: FONT_WEIGHTS.semibold, flex: 2, textAlign: 'right' },
+  nameValue: { fontWeight: FONT_WEIGHTS.semibold, flexShrink: 1, textAlign: 'right' },
   iconRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, flex: 2, justifyContent: 'flex-end' },
   actionSection: {
     flexDirection: 'row',
     gap: SPACING.md,
     marginHorizontal: SPACING.lg,
-    marginTop: SPACING.xl,
+    marginTop: SPACING.xxl,
   },
   actionButton: {
     flex: 1,
@@ -342,18 +343,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: SPACING.sm,
-    paddingVertical: 14,
+    paddingVertical: SPACING.mdMid,
     borderRadius: BUTTON_BORDER_RADIUS,
     borderWidth: 1,
   },
-  actionButtonText: { fontWeight: '600' },
+  actionButtonText: { fontWeight: FONT_WEIGHTS.semibold },
   tagsContainer: {
     // Same 1:2 split as the other values: the chip block wraps inside the value
     // column instead of demanding the full row width (which collapsed the label).
     flex: 2,
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
+    gap: SPACING.xsMid,
     justifyContent: 'flex-end',
   },
   photoGrid: {
@@ -367,8 +368,8 @@ const styles = StyleSheet.create({
   },
   timestamps: {
     marginHorizontal: SPACING.lg,
-    marginTop: SPACING.xl,
-    gap: 2,
+    marginTop: SPACING.xxl,
+    gap: SPACING.xxs,
   },
   timestampRow: {
     flexDirection: 'row',

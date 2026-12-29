@@ -82,11 +82,14 @@ interface ColorPalette {
 
 ### Font Weights
 
-| fontWeight | Usage | Examples |
-|------------|-------|----------|
-| `'500'` | Normal body text, item names | AccountSelector modal names, CategoryList |
-| `'600'` | **Most used** — names, buttons, trigger text, headers | AccountSelector trigger, SortToggle, TypeTabs, headerTitle |
-| `'700'` | Monetary totals, modal titles, active labels, HomeScreen total | Modal titles, categoryTotal, DayPicker selected, HomeScreen totalText |
+Every `fontWeight` uses `FONT_WEIGHTS` (`src/constants/fontWeights.ts`) — never a raw string literal (guard: `tests/tooling/fontWeights.test.ts`):
+
+| Token | Value | Usage | Examples |
+|-------|-------|-------|----------|
+| `FONT_WEIGHTS.regular` | `'400'` | Plain settings rows | `SettingsRow` label |
+| `FONT_WEIGHTS.medium` | `'500'` | Normal body text, item names | AccountSelector modal names, CategoryList |
+| `FONT_WEIGHTS.semibold` | `'600'` | **Most used** — names, buttons, trigger text, headers | AccountSelector trigger, SortToggle, TypeTabs, headerTitle |
+| `FONT_WEIGHTS.bold` | `'700'` | Monetary totals, modal titles, active labels, HomeScreen total | Modal titles, categoryTotal, DayPicker selected, HomeScreen totalText |
 
 ### Currency Format Conventions
 - All totals and balances show a `+` (positive) or `-` (negative) prefix.
@@ -113,16 +116,17 @@ Three distinct patterns — never mix them:
 - Variants: the full-bleed photo viewer uses a white `close` (28) on its always-dark overlay (`PhotoViewer`); `SelectToggleButton`'s `close-outline` is a select-mode toggle, not a clear.
 
 ## Layout & Spacing
-- **Screen padding:** `paddingHorizontal: 16`
-- **Section spacing:** `marginTop: 16` between sections
-- **Border radius:** `10` for inputs/buttons, `12` for cards, `16` for modals and chips (`MODAL_BORDER_RADIUS` / `CHIP_BORDER_RADIUS`), `999` for pill/circle
-- **Grid gap:** `12` for icon/color grids
+- **Spacing scale:** `SPACING` (`src/constants/spacing.ts`) mirrors Listly's vocabulary — `xxs 2`, `xs 4`, `xsMid 6`, `sm 8`, `smMid 10`, `md 12`, `mdMid 14`, `lg 16`, `xl 20`, `xxl 24`, `xxxl 32`. Every `padding*`, `margin*`, `gap`, `rowGap` and `columnGap` uses a token, never a raw number (guard: `tests/tooling/spacingTokens.test.ts`). Layout insets (`44/56/80/112/128`) stay literal on purpose: they are component sizes, not gaps.
+- **Screen padding:** `paddingHorizontal: SPACING.lg` (16)
+- **Section spacing:** `marginTop: SPACING.lg` (16) between sections
+- **Border radius:** `BUTTON_BORDER_RADIUS` (10) for inputs/buttons, `CARD_BORDER_RADIUS` (12) for cards, `MODAL_BORDER_RADIUS` / `CHIP_BORDER_RADIUS` (16), `PILL_RADIUS` (999) for pill/circle
+- **Grid gap:** `SPACING.md` (12) for icon/color grids
 - **Horizontal chip/filter rows** (e.g., `TagFilterBar`, the transaction controls row) scroll horizontally when they don't fit; on web show the scrollbar (`showsHorizontalScrollIndicator={isWeb}` + a web-only content `paddingBottom`) so overflow stays reachable with a mouse — see `spec/constitution/7-platform-differences.md`.
 
 ## Buttons
-- **Full-width action buttons** (Save / Delete / Edit on screens): `paddingVertical: 14`, `borderRadius: BUTTON_BORDER_RADIUS` (10), `fontWeight: '600'`, `fontSize: fs(15)`; outlined variants add `borderWidth: 1`.
+- **Full-width action buttons** (Save / Delete / Edit on screens): `paddingVertical: SPACING.mdMid` (14), `borderRadius: BUTTON_BORDER_RADIUS` (10), `fontWeight: FONT_WEIGHTS.semibold`, `fontSize: fs(15)`; outlined variants add `borderWidth: 1`.
 - Use the shared components `components/form/PrimaryButton.tsx` (filled) and `components/form/DeleteButton.tsx` (outlined, red) — never override their `borderRadius`/`paddingVertical` per screen, so a Save and a Delete next to each other always match.
-- **Compact buttons** (modal footers, calendar/period pickers) are a separate, smaller variant (`paddingVertical` ~10–12, radius 8–10).
+- **Compact buttons** (modal footers, calendar/period pickers) are a separate, smaller variant (`paddingVertical` ~`SPACING.smMid`–`SPACING.md`, radius 8–10).
 
 ## Header
 - All stack navigator header titles are centered (`headerTitleAlign: 'center'` in `screenOptions`).

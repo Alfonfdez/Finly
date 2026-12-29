@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
   },
   message: {
-    marginBottom: 20,
+    marginBottom: SPACING.xl,
     textAlign: 'center',
     lineHeight: 20,
   },
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    paddingHorizontal: SPACING.xl,
-    paddingBottom: SPACING.xl,
+    paddingHorizontal: SPACING.xxl,
+    paddingBottom: SPACING.xxl,
   },
 });

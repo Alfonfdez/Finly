@@ -23,6 +23,7 @@ import CategoryTile from './CategoryTile';
 import { TEST_IDS } from '../constants/testIds';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface Props {
   visible: boolean;
@@ -156,7 +157,7 @@ export default function CategoryFilterModal({ visible, categories, selectedIds, 
           style={{
             color: active ? c.background : c.text,
             fontSize: fs(FONT_SIZES.body),
-            fontWeight: '600',
+            fontWeight: FONT_WEIGHTS.semibold,
           }}
         >
           {preset.label}
@@ -282,7 +283,7 @@ const styles = StyleSheet.create({
     paddingBottom: SPACING.lg,
   },
   sectionHeader: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
     marginTop: SPACING.lg,
     marginBottom: SPACING.sm,
   },
@@ -295,11 +296,11 @@ const styles = StyleSheet.create({
   applyButton: {
     marginHorizontal: SPACING.lg,
     marginVertical: SPACING.md,
-    paddingVertical: 14,
+    paddingVertical: SPACING.mdMid,
     borderRadius: CARD_BORDER_RADIUS,
     alignItems: 'center',
   },
   applyText: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHTS.bold,
   },
 });

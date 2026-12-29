@@ -39,6 +39,7 @@ import SelectSearchHeader from '../components/SelectSearchHeader';
 import ScreenSearchBar from '../components/ScreenSearchBar';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 export default function TagsScreen() {
   const { activeColors: c, config, updateConfig } = useConfig();
@@ -223,9 +224,9 @@ const styles = StyleSheet.create({
     ...LIST_BOTTOM_FAB_PADDING,
   },
   row: {
-    padding: 14,
+    padding: SPACING.mdMid,
   },
-  dateRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, marginTop: 2 },
+  dateRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, marginTop: SPACING.xxs },
   dateText: { flexShrink: 1 },
   limitWrap: {
     position: 'absolute',
@@ -234,7 +235,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
   },
   limitText: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHTS.medium,
     textAlign: 'center',
   },
 });

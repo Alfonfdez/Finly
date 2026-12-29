@@ -20,6 +20,7 @@ import LoadErrorState from '../components/LoadErrorState';
 import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, SECTION_GAP, recurringCardColors } from '../components/componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 type ModifyRouteProp = RouteProp<RootStackParamList, 'ModifyTransaction'>;
 
@@ -164,13 +165,13 @@ const styles = StyleSheet.create({
   noticeTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: SPACING.xsMid,
   },
   noticeTitle: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
   },
   noticeText: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHTS.medium,
   },
   noticeButton: {
     flexDirection: 'row',
@@ -182,6 +183,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   noticeButtonText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
   },
 });

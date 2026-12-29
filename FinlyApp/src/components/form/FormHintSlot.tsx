@@ -5,6 +5,7 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { TEST_IDS } from '../../constants/testIds';
 import { FONT_SIZES } from '../../constants/fontSizes';
 import { SPACING } from '../../constants/spacing';
+import { FONT_WEIGHTS } from '../../constants/fontWeights';
 
 /** Line height factor of the 12px hint text; used to size the reserved band. */
 const LINE_HEIGHT = 1.4;
@@ -62,6 +63,6 @@ const styles = StyleSheet.create({
   },
   text: {
     textAlign: 'center',
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHTS.medium,
   },
 });

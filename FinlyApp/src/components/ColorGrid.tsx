@@ -6,6 +6,7 @@ import { ICONS, ICON_SIZES } from '../constants/icons';
 import { useConfig } from '../context/ConfigContext';
 import { ariaPressed } from '../utils/accessibility';
 import { t } from '../i18n';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   selectedColor: string | null;
@@ -76,7 +77,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
+    gap: SPACING.smMid,
     alignItems: 'center',
   },
   circle: {

@@ -15,6 +15,7 @@ import TagChip from './TagChip';
 import AmountText, { fitsRowSlot } from './AmountText';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface TagBreakdown {
   tag_id: number;
@@ -150,12 +151,12 @@ const styles = StyleSheet.create({
   itemWrapper: {
     borderBottomWidth: 1,
   },
-  barBackground: { height: 4, borderRadius: 2, overflow: 'hidden', marginTop: 6 },
+  barBackground: { height: 4, borderRadius: 2, overflow: 'hidden', marginTop: SPACING.xsMid },
   barFill: { height: '100%', borderRadius: 2 },
   amounts: { alignItems: 'flex-end', marginLeft: SPACING.md },
-  total: { fontWeight: '600' },
-  totalOwnLine: { fontWeight: '600', alignSelf: 'flex-end', marginTop: SPACING.xs },
-  percentage: { marginTop: 2 },
+  total: { fontWeight: FONT_WEIGHTS.semibold },
+  totalOwnLine: { fontWeight: FONT_WEIGHTS.semibold, alignSelf: 'flex-end', marginTop: SPACING.xs },
+  percentage: { marginTop: SPACING.xxs },
   tagSection: {
     paddingHorizontal: SPACING.lg,
     paddingBottom: SPACING.md,
@@ -163,11 +164,11 @@ const styles = StyleSheet.create({
   tagChips: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
+    gap: SPACING.xsMid,
   },
   viewAll: {
-    marginTop: 6,
-    fontWeight: '500',
+    marginTop: SPACING.xsMid,
+    fontWeight: FONT_WEIGHTS.medium,
   },
 });
 

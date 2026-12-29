@@ -9,6 +9,7 @@ import { badgeShapeFor } from '../utils/badgeShape';
 import IconBadge from './IconBadge';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface Props {
   accountId: number | undefined;
@@ -52,5 +53,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: SPACING.sm,
   },
-  accountTriggerName: { fontWeight: '600', maxWidth: 180, flexShrink: 1 },
+  accountTriggerName: { fontWeight: FONT_WEIGHTS.semibold, maxWidth: 180, flexShrink: 1 },
 });

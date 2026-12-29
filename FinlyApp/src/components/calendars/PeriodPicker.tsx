@@ -12,6 +12,7 @@ import { shiftPeriod } from '../../utils/periodNavigation';
 import { PERIODS } from '../../constants/types';
 import { FONT_SIZES } from '../../constants/fontSizes';
 import { SPACING } from '../../constants/spacing';
+import { FONT_WEIGHTS } from '../../constants/fontWeights';
 
 const PICKING_PHASE = {
   start: 'start',
@@ -128,6 +129,6 @@ export default function PeriodPicker({ tempStart, tempEnd, onTempRangeChange, on
 
 const styles = StyleSheet.create({
   presetGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: SPACING.md, marginTop: SPACING.md, marginBottom: SPACING.md },
-  presetCell: { width: '45%', paddingVertical: 2 },
-  hint: { marginTop: SPACING.sm, marginBottom: SPACING.sm, paddingHorizontal: SPACING.sm, fontWeight: '500', textAlign: 'left' },
+  presetCell: { width: '45%', paddingVertical: SPACING.xxs },
+  hint: { marginTop: SPACING.sm, marginBottom: SPACING.sm, paddingHorizontal: SPACING.sm, fontWeight: FONT_WEIGHTS.medium, textAlign: 'left' },
 });

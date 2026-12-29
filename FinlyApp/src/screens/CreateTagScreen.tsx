@@ -20,6 +20,7 @@ import FormActions from '../components/form/FormActions';
 import { CARD_BORDER_RADIUS } from '../components/componentStyles';
 import { ERROR_PREFIXES, runWithErrorAlert } from '../utils/errors';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 export default function CreateTagScreen() {
   const { activeColors: c } = useConfig();
@@ -105,8 +106,8 @@ const styles = StyleSheet.create({
   },
   input: {
     borderRadius: CARD_BORDER_RADIUS,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
-    fontWeight: '500',
+    paddingHorizontal: SPACING.mdMid,
+    paddingVertical: SPACING.mdMid,
+    fontWeight: FONT_WEIGHTS.medium,
   },
 });

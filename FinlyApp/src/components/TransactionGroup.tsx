@@ -15,6 +15,7 @@ import DateIcon from './DateIcon';
 import TagChip from './TagChip';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface TransactionRowProps {
   tx: Transaction;
@@ -149,12 +150,12 @@ const styles = StyleSheet.create({
   dateHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: SPACING.xsMid,
     paddingVertical: SPACING.sm,
     paddingHorizontal: SPACING.lg,
   },
   dateHeader: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
     flexShrink: 1,
   },
   tagsRow: {
@@ -171,12 +172,12 @@ const styles = StyleSheet.create({
     marginTop: SPACING.xs,
     maxWidth: '100%',
   },
-  dateMeta: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, marginTop: 2 },
-  rowDate: { fontWeight: '600' },
+  dateMeta: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, marginTop: SPACING.xxs },
+  rowDate: { fontWeight: FONT_WEIGHTS.semibold },
   recurringName: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHTS.medium,
     flexShrink: 1,
   },
-  amount: { fontWeight: '700' },
-  amountOwnLine: { fontWeight: '700', alignSelf: 'flex-end', marginTop: SPACING.xs },
+  amount: { fontWeight: FONT_WEIGHTS.bold },
+  amountOwnLine: { fontWeight: FONT_WEIGHTS.bold, alignSelf: 'flex-end', marginTop: SPACING.xs },
 });

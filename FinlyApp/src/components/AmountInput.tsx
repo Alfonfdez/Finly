@@ -12,6 +12,7 @@ import { ariaPressed, ariaStateFrom } from '../utils/accessibility';
 import { CARD_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface Props {
   raw: string;
@@ -131,7 +132,7 @@ const styles = StyleSheet.create({
   label: {
     marginTop: SPACING.lg,
     marginBottom: SPACING.xs,
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
   },
   amountRowAfterHeader: {
     marginTop: 0,
@@ -151,11 +152,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     borderRadius: CARD_BORDER_RADIUS,
     borderWidth: 1,
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHTS.bold,
   },
   currencySymbol: {
     marginRight: SPACING.sm,
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
   },
   signButton: {
     width: 36,
@@ -169,7 +170,7 @@ const styles = StyleSheet.create({
     opacity: 0.4,
   },
   signText: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHTS.bold,
   },
   calculatorButton: {
     padding: SPACING.sm,

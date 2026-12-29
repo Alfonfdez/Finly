@@ -11,6 +11,7 @@ import { resolveDateBounds } from '../../utils/calendarBounds';
 import { ariaPressed, ariaStateFrom } from '../../utils/accessibility';
 import { CALENDAR_MIN_YEAR, YEARS_PER_PAGE } from '../../constants/calendar';
 import { FONT_SIZES } from '../../constants/fontSizes';
+import { FONT_WEIGHTS } from '../../constants/fontWeights';
 
 interface Props extends CalendarBaseProps {
   minDate?: Date | null;
@@ -73,7 +74,7 @@ export default function YearGrid({ date, onSelect, minDate, maxDate }: Props) {
               {...ariaStateFrom({ disabled: isOutOfBounds })}
             >
               <View style={[calendarStyles.gridItemInner, { backgroundColor: c.surface }, isActive && { backgroundColor: c.primary }]}>
-                <Text style={[calendarStyles.gridItemText, { color: c.text, fontSize: fs(FONT_SIZES.body) }, isActive && { color: c.background, fontWeight: '700' }, isOutOfBounds && { color: c.textSecondary }]}>
+                <Text style={[calendarStyles.gridItemText, { color: c.text, fontSize: fs(FONT_SIZES.body) }, isActive && { color: c.background, fontWeight: FONT_WEIGHTS.bold }, isOutOfBounds && { color: c.textSecondary }]}>
                   {y}
                 </Text>
               </View>

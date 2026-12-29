@@ -11,6 +11,7 @@ import { resolveDateBounds } from '../../utils/calendarBounds';
 import { ariaPressed, ariaStateFrom } from '../../utils/accessibility';
 import { MONTHS_PER_YEAR } from '../../constants/calendar';
 import { FONT_SIZES } from '../../constants/fontSizes';
+import { FONT_WEIGHTS } from '../../constants/fontWeights';
 
 const MONTHS = Array.from({ length: MONTHS_PER_YEAR }, (_, i) => i + 1);
 
@@ -68,7 +69,7 @@ export default function MonthGrid({ date, onSelect, minDate, maxDate }: Props) {
               {...ariaStateFrom({ disabled: isOutOfBounds })}
             >
               <View style={[calendarStyles.gridItemInner, { backgroundColor: c.surface }, isActive && { backgroundColor: c.primary }]}>
-                <Text style={[calendarStyles.gridItemText, { color: c.text, fontSize: fs(FONT_SIZES.body) }, isActive && { color: c.background, fontWeight: '700' }, isOutOfBounds && { color: c.textSecondary }]}>
+                <Text style={[calendarStyles.gridItemText, { color: c.text, fontSize: fs(FONT_SIZES.body) }, isActive && { color: c.background, fontWeight: FONT_WEIGHTS.bold }, isOutOfBounds && { color: c.textSecondary }]}>
                   {getMonthName(m).slice(0, 3)}
                 </Text>
               </View>

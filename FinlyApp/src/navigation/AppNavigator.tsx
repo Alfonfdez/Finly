@@ -50,6 +50,7 @@ import HeaderSpacer from '../components/HeaderSpacer';
 import { openDrawerScreen, DRAWER_SCREENS, type DrawerScreenName } from './drawerNavigation';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Drawer = createDrawerNavigator();
@@ -277,7 +278,7 @@ const styles = StyleSheet.create({
   // Two lines keep long translations (e.g. "Todas las transacciones") readable;
   // the library clamps string labels to one line, so the label is a node.
   drawerItemLabel: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHTS.medium,
     lineHeight: 24,
     textAlignVertical: 'center',
   },
@@ -285,7 +286,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.md,
-    padding: 20,
+    padding: SPACING.xl,
     borderBottomWidth: 1,
     marginBottom: SPACING.sm,
   },
@@ -295,7 +296,7 @@ const styles = StyleSheet.create({
     borderRadius: BUTTON_BORDER_RADIUS,
   },
   drawerTitle: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHTS.bold,
   },
   separator: {
     height: 1,
@@ -303,7 +304,7 @@ const styles = StyleSheet.create({
     marginHorizontal: SPACING.lg,
   },
   headerTitleText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
     flexShrink: 1,
   },
 });

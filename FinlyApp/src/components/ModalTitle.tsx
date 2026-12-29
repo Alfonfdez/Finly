@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import type { IconName } from '../constants/types';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 export const MODAL_TITLE_ALIGNS = {
   center: 'center',
@@ -50,6 +51,6 @@ export default function ModalTitle({ title, icon, align = MODAL_TITLE_ALIGNS.cen
 
 const styles = StyleSheet.create({
   title: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHTS.bold,
   },
 });

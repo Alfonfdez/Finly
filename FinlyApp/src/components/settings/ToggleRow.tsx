@@ -5,6 +5,7 @@ import { switchColors } from '../componentStyles';
 import { ariaStateFrom } from '../../utils/accessibility';
 import { FONT_SIZES } from '../../constants/fontSizes';
 import { SPACING } from '../../constants/spacing';
+import { FONT_WEIGHTS } from '../../constants/fontWeights';
 
 interface Props {
   checked: boolean;
@@ -43,6 +44,6 @@ export default function ToggleRow({ checked, onToggle, label }: Props) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  label: { fontWeight: '500', flex: 1, paddingRight: SPACING.md },
+  label: { fontWeight: FONT_WEIGHTS.medium, flex: 1, paddingRight: SPACING.md },
   switchTouchArea: { pointerEvents: 'none' },
 });

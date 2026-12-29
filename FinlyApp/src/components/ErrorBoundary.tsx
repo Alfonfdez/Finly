@@ -5,6 +5,7 @@ import { BUTTON_BORDER_RADIUS } from './componentStyles';
 import { t } from '../i18n';
 import { ERROR_PREFIXES, logError } from '../utils/errors';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface ThemeColors {
   background: string;
@@ -84,25 +85,25 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: SPACING.xxl,
+    padding: SPACING.xxxl,
   },
   title: {
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHTS.bold,
     marginBottom: SPACING.sm,
   },
   message: {
     fontSize: 15,
     textAlign: 'center',
-    marginBottom: SPACING.xl,
+    marginBottom: SPACING.xxl,
   },
   button: {
-    paddingHorizontal: SPACING.xl,
+    paddingHorizontal: SPACING.xxl,
     paddingVertical: SPACING.md,
     borderRadius: BUTTON_BORDER_RADIUS,
   },
   buttonText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
   },
 });

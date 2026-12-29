@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
   info: { width: '100%' },
   body: { flexShrink: 1 },
   bodyContent: { flexGrow: 1 },
-  title: { marginBottom: 2 },
+  title: { marginBottom: SPACING.xxs },
   infoLine: { textAlign: 'left' },
   buttons: {
     marginTop: SPACING.md,

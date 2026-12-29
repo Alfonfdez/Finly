@@ -6,6 +6,7 @@ import type { IconName } from '../constants/types';
 import { ICON_SIZES } from '../constants/icons';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 export default function DataRow({
   label, icon, children, noBorder, onPress, accessibilityLabel,
@@ -65,7 +66,7 @@ const styles = StyleSheet.create({
     // visually unchanged.
     alignItems: 'flex-start',
     justifyContent: 'space-between',
-    paddingVertical: 14,
+    paddingVertical: SPACING.mdMid,
     paddingHorizontal: SPACING.lg,
   },
   labelWrap: {
@@ -74,5 +75,5 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
     flex: 1,
   },
-  dataLabel: { fontWeight: '500', flexShrink: 1 },
+  dataLabel: { fontWeight: FONT_WEIGHTS.medium, flexShrink: 1 },
 });

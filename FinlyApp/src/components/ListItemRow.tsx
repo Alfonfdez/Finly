@@ -9,6 +9,7 @@ import { ariaPressed, ariaStateFrom } from '../utils/accessibility';
 import IconBadge from './IconBadge';
 import { ICON_SIZES } from '../constants/icons';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface HitSlopLike {
   top?: number;
@@ -148,8 +149,8 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   info: { flex: 1 },
-  title: { fontWeight: '500' },
-  subtitle: { marginTop: 2 },
+  title: { fontWeight: FONT_WEIGHTS.medium },
+  subtitle: { marginTop: SPACING.xxs },
   /**
    * The right slot keeps its share of the row instead of growing until the
    * title/subtitle column collapses (a 13-digit balance used to eat it).

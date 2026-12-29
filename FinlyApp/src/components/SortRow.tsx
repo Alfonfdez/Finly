@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     gap: SPACING.sm,
-    paddingVertical: 10,
+    paddingVertical: SPACING.smMid,
   },
   webContent: {
     paddingBottom: SPACING.sm,

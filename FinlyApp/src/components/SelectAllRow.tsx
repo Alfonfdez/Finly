@@ -6,6 +6,7 @@ import { ariaStateFrom } from '../utils/accessibility';
 import SelectionCheckbox from './SelectionCheckbox';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface Props {
   allSelected: boolean;
@@ -56,9 +57,9 @@ const styles = StyleSheet.create({
   },
   label: {
     flex: 1,
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
   },
   count: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHTS.medium,
   },
 });

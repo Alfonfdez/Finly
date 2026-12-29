@@ -18,6 +18,7 @@ import { CONTROL_BORDER_RADIUS } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface BodyProps {
   categories: Category[];
@@ -190,11 +191,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   deleteText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
     flex: 1,
   },
   empty: {
     textAlign: 'center',
-    paddingVertical: SPACING.xl,
+    paddingVertical: SPACING.xxl,
   },
 });

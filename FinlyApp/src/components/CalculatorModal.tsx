@@ -22,6 +22,7 @@ import ModalFooter from './ModalFooter';
 import FullScreenModalHeader from './FullScreenModalHeader';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface Props {
   visible: boolean;
@@ -243,7 +244,7 @@ const styles = StyleSheet.create({
   displayArea: {
     justifyContent: 'flex-end',
     alignItems: 'flex-end',
-    paddingHorizontal: 20,
+    paddingHorizontal: SPACING.xl,
     paddingTop: SPACING.lg,
     paddingBottom: SPACING.md,
   },
@@ -252,11 +253,11 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.xs,
   },
   result: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHTS.bold,
     textAlign: 'right',
   },
   buttonText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
   },
   buttonDisabled: {
     opacity: 0.4,
