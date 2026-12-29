@@ -2247,3 +2247,16 @@ Applied 2026-12-29:
 - No behaviour change. `npm run test:all` green (231 files / 1868 tests); fast Gradle APK installed; targeted Maestro flows passed on the Galaxy S24 Ultra.
 
 Spec: spec/constitution/2-tech-stack.md (utils/constants tree, barrel convention), spec/features/028-recurring-transactions/1-spec.md (pure-logic paths).
+
+## Vitest projects, forks pool and runner cleanup
+Status: completed.
+
+Applied 2026-12-30:
+- Split the single happy-dom run into three Vitest projects: `unit` (Node; constants, database, i18n, tooling and pure utils with a tiny `react-native` Node stand-in), `app` (Node + `vitest-native` native engine + RNTL + `configStub` setup; component/context/hooks/navigation/screens) and `web` (happy-dom; only `tests/utils/*.web.test.ts`). Added `test:unit` / `test:app` / `test:web` scripts and split project config files (`vitest.unit.config.mts`, `vitest.app.config.mts`, `vitest.web.config.mts`).
+- Pinned `pool: 'forks'` in every project: `vitest-native` otherwise defaults to `threads`, which hit the Node 24 + Vite 8/rolldown V8 GC segfault in CI. This eliminates the rerun-only SIGSEGV flake.
+- Root `vitest.config.mts` now only orchestrates projects and filters React Native's import-time deprecation warnings via root-only `onConsoleLog`, cutting CI log noise.
+- CI pins Node from `FinlyApp/.nvmrc` (`24.18.0`) and runs typecheck, lint and test as separate steps; upgraded `vitest-native` 0.9.0 -> 0.16.2 and `vite` 8.4.1 -> 8.4.6 (Vitest 5.1.2 / rolldown 1.6.0).
+- Measured: full suite ~23 s -> ~11-13 s locally (environment/setup overhead removed for 96 unit files and 133 app files); all 231 files / 1868 tests pass. No app source changes (no APK/device rebuild needed).
+- Docs: AGENTS verification note, `docs/harnesses.md` runner/CI sections.
+
+Spec: none (test tooling; no behaviour change).

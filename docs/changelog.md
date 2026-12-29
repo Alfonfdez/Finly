@@ -5177,3 +5177,12 @@
 - Split tests/utils/formatters.test.ts into currencyFormat/dateMath/dateFormat/textScale/backupFileName suites, fold DB date tests into dbDates.test.ts, split recurrence tests into recurrence.test.ts and recurrenceEdit.test.ts, and add escapeLikePattern tests to search.test.ts.
 - Update spec/constitution/2-tech-stack.md (tree + barrel convention), spec/features/028-recurring-transactions/1-spec.md (pure-logic paths), AGENTS.md conventions, docs/harnesses.md test map and baseline (231 files / 1868 tests), and roadmap entry.
 - No behaviour change; npm run test:all green (231 files / 1868 tests); fast Gradle APK installed and targeted Maestro flows passed on the Galaxy S24 Ultra.
+
+[2026-12-30] chore | .github/workflows/ci.yml, AGENTS.md, FinlyApp/.nvmrc, FinlyApp/eslint.config.mjs, FinlyApp/package-lock.json, FinlyApp/package.json, FinlyApp/vitest.config.mts, docs/harnesses.md, spec/constitution/3-roadmap.md, FinlyApp/tests/mocks/react-native-node.ts, FinlyApp/vitest.app.config.mts, FinlyApp/vitest.unit.config.mts, FinlyApp/vitest.web.config.mts
+- Split Vitest into three projects: unit (Node; constants/database/i18n/tooling/utils minus *.web.test.ts, react-native aliased to tests/mocks/react-native-node.ts), app (Node + vitest-native/RNTL + configStub; component/context/hooks/navigation/screens) and web (happy-dom; tests/utils/*.web.test.ts); added test:unit, test:app and test:web scripts.
+- Pin pool: forks in every project because vitest-native defaults to threads, which segfaults under Node 24 + Vite 8/rolldown worker threads in CI.
+- Root vitest.config.mts now only orchestrates projects and filters React Native import-time deprecation warnings via onConsoleLog.
+- Add vitest.unit.config.mts, vitest.app.config.mts, vitest.web.config.mts and tests/mocks/react-native-node.ts; update eslint config to classify the project config files.
+- Pin CI Node to FinlyApp/.nvmrc (24.18.0) and split CI into typecheck, lint and test steps.
+- Upgrade vitest-native 0.9.0 -> 0.16.2 and vite 8.4.1 -> 8.4.6 (Vitest 5.1.2, rolldown 1.6.0).
+- Full suite ~23 s -> ~11-13 s locally; 231 files / 1868 tests pass. Update AGENTS verification notes, docs/harnesses.md runner/CI sections and roadmap entry.

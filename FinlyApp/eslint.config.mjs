@@ -107,6 +107,8 @@ export default defineConfig([
       'index.ts',
       'metro.config.js',
       'eslint.config.mjs',
+      'vitest.config.mts',
+      'vitest.*.config.mts',
     ],
     rules: {
       'boundaries/no-unknown-files': 'off',
