@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { render } from '@testing-library/react-native';
 import { resetStub, setConfig } from './helpers/configStub';
 import BarChart from '../../src/components/BarChart';
-import { formatAmount, HIDDEN_BALANCE } from '../../src/utils/formatters';
+import { formatAmount, HIDDEN_BALANCE } from '../../src/utils/currencyFormat';
 import type { CategoryWithTotal } from '../../src/constants/types';
 
 function flattenStyle(style: unknown): Record<string, unknown> {

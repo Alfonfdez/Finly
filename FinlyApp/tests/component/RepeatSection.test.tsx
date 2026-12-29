@@ -9,8 +9,8 @@ import { TEST_IDS } from '../../src/constants/testIds';
 import { REPEAT_NAME_MAX_LENGTH } from '../../src/constants/types';
 
 // Pin "today" so the summary info block is deterministic.
-vi.mock('../../src/utils/recurrence', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../src/utils/recurrence')>();
+vi.mock('../../src/utils/dateMath', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../src/utils/dateMath')>();
   return { ...actual, todayDateOnly: () => '2026-10-06' };
 });
 

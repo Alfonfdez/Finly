@@ -1,13 +1,9 @@
 import { describe, it, expect, beforeAll, vi } from 'vitest';
 import type { RecurringRule } from '../../src/database/types';
 import type { RecurrenceScope } from '../../src/constants/types';
-import {
-  buildRecurrenceSchedule,
-  fromDateOnly,
-  listDueOccurrences,
-  recurrencePreview,
-  todayDateOnly,
-} from '../../src/utils/recurrence';
+import { buildRecurrenceSchedule, listDueOccurrences } from '../../src/utils/recurrence';
+import { fromDateOnly, todayDateOnly } from '../../src/utils/dateMath';
+import { recurrencePreview } from '../../src/utils/recurrenceEdit';
 import { initSqliteHarness, bootSqliteDb as boot } from './helpers/sqliteHarness';
 
 vi.mock('../../src/database/photoCleanup', () => ({

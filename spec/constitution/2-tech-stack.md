@@ -113,7 +113,11 @@ FinlyApp/
 |   |   +-- engine.web.ts             <- web engine: sql.js (WASM) + IndexedDB persistence
 |   |   +-- sqliteWeb.ts              <- sql.js engine with autocommit + export/import
 |   |   +-- storage/indexedDb.ts      <- IndexedDB persistence for the exported SQLite bytes
-|   |   +-- types.ts                  <- TypeScript entity interfaces
+|   |   +-- types.ts                 <- barrel re-exporting domainTokens / uiTokens / limits / routes
+|   |   +-- domainTokens.ts          <- domain vocabularies, IconName, IDs, drafts (Period, TransactionType)
+|   |   +-- uiTokens.ts              <- presentation vocabularies (badge shapes, chart types, footer layouts)
+|   |   +-- limits.ts                <- MAX_* limits, counts, intervals, timings
+|   |   +-- routes.ts                <- RootStackParamList + NavigationProp
 |   |   +-- index.ts                  <- exports repositories for all platforms (single DatabaseHandle)
 |   |   +-- schemas.ts                <- Zod row schemas (types derived with z.infer)
 |   |   +-- seedData.ts               <- seed entities (accounts, categories, tags)
@@ -175,15 +179,21 @@ FinlyApp/
 |   |   +-- layout.ts                <- layout constants
 |   |
 |   +-- utils/
-|       +-- formatters.ts            <- format currency, dates, etc.
+|       +-- currencyFormat.ts       <- formatCurrency / formatAmount / formatPercentage, signs + hidden marker
+|       +-- dateMath.ts             <- date-only strings, day/week/period math, bounds, dayAfter
+|       +-- dateFormat.ts           <- localized date and period formatting
+|       +-- dbDates.ts              <- DB date/timestamp formatting, parsing and compare boundaries
+|       +-- textScale.ts            <- font scaling + text fitting
+|       +-- backupFileName.ts       <- local-date backup file name
 |       +-- calendarBounds.ts        <- shared min/max calendar date-bound convention
-|       +-- recurrence.ts            <- recurrence date math (advance / catch-up)
+|       +-- recurrence.ts            <- recurrence schedule core (advance / catch-up / status)
+|       +-- recurrenceEdit.ts        <- recurrence edit anchor / preview / planEdit
 |       +-- recurrenceSummary.ts     <- recurrence human-readable summary
 |       +-- calculator.ts            <- calculator logic
 |       +-- platform.ts              <- centralized platform checks
 |       +-- language.ts              <- language re-exports + isCatalan() / isGalician() / isBasque()
 |       +-- amountInput.ts           <- amount input parsing / formatting
-|       +-- search.ts                <- generic search helpers
+|       +-- search.ts                <- accent-insensitive search helpers + SQL LIKE escaping
 |       +-- photoUtils.ts            <- photo helpers (web)
 |       +-- backupIO.ts (+ .web.ts)  <- platform backup import/export
 |
@@ -206,4 +216,4 @@ See **`4-design-system.md`** for colors, typography, icons, and layout conventio
   export const TRANSACTION_TYPES = { expense: 'expense', income: 'income' } as const;
   export type TransactionType = keyof typeof TRANSACTION_TYPES;
   ```
-  Domain-wide vocabularies live in `constants/types.ts` (`TRANSACTION_TYPES`, `RECURRENCE_SCOPES`, `RECURRING_NAME_ERRORS`, `SORT_BY`, …); a union owned by one component is colocated with it (`PICKING_PHASE` in `calendars/PeriodPicker.tsx`, `HINT_TONES` in `components/form/FormHintSlot.tsx`, `ShareResult` in `utils/shareResult.ts`). Limits (max lengths, max counts) follow the same rule: define the constant once, consume it — never a literal at the call site.
+  Domain-wide vocabularies live in `constants/domainTokens.ts` (re-exported through the `constants/types.ts` barrel; UI shapes in `constants/uiTokens.ts`, limits in `constants/limits.ts`, routes in `constants/routes.ts`) (`TRANSACTION_TYPES`, `RECURRENCE_SCOPES`, `RECURRING_NAME_ERRORS`, `SORT_BY`, …); a union owned by one component is colocated with it (`PICKING_PHASE` in `calendars/PeriodPicker.tsx`, `HINT_TONES` in `components/form/FormHintSlot.tsx`, `ShareResult` in `utils/shareResult.ts`). Limits (max lengths, max counts) follow the same rule: define the constant once, consume it — never a literal at the call site.

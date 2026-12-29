@@ -4,7 +4,7 @@ import { getDrizzle, withTransaction } from '../drizzle/engine';
 import { transactionTags, transactions } from '../drizzle/schema';
 import { runResultOf } from '../drizzle/proxy';
 import type { Transaction } from '../types';
-import { dbTimestamp } from '../../utils/formatters';
+import { dbTimestamp } from '../../utils/dbDates';
 import { chunkArray } from '../../utils/chunks';
 import { MAX_SQL_PARAM_BATCH } from '../../constants/types';
 import { collectTransactionPhotos, collectAllTransactionPhotos, deleteUnreferencedPhotoUris } from '../photoCleanup';

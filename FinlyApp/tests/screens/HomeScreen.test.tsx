@@ -5,7 +5,7 @@ import HomeScreen from '../../src/screens/HomeScreen';
 import { buildAppMock, setAppData, setAppState, resetAppStub, getAppStub } from '../component/helpers/appStub';
 import { resetStub, setConfig, getConfigStub } from '../component/helpers/configStub';
 import { CHART_TYPES } from '../../src/constants/types';
-import { HIDDEN_BALANCE } from '../../src/utils/formatters';
+import { HIDDEN_BALANCE } from '../../src/utils/currencyFormat';
 import type { Account, Category } from '../../src/database/types';
 
 vi.mock('react-native-svg', () => {

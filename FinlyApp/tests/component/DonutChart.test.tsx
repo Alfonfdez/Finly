@@ -3,7 +3,7 @@ import { render } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { resetStub, setConfig } from './helpers/configStub';
 import DonutChart from '../../src/components/DonutChart';
-import { formatAmount, HIDDEN_BALANCE } from '../../src/utils/formatters';
+import { formatAmount, HIDDEN_BALANCE } from '../../src/utils/currencyFormat';
 import type { CategoryWithTotal } from '../../src/constants/types';
 
 function flattenStyle(style: unknown): Record<string, unknown> {

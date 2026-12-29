@@ -5,7 +5,7 @@ import { accountRepository as accountRepo, categoryRepository as categoryRepo, t
 import { materializeDueRecurring } from '../database/recurringService';
 import { toggleTagInArray } from '../utils/tagFilter';
 import { useConfig, type Config } from './ConfigContext';
-import { endOfDay } from '../utils/formatters';
+import { endOfDay } from '../utils/dateMath';
 import { ERROR_PREFIXES, logError, showErrorAlert } from '../utils/errors';
 import { useAppFilters } from './useAppFilters';
 import { useRecurringMaterialization } from './useRecurringMaterialization';

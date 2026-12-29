@@ -1,7 +1,8 @@
 import { memo, useState } from 'react';
 import { View, Text, StyleSheet, type LayoutChangeEvent } from 'react-native';
 import type { CategoryWithTotal } from '../constants/types';
-import { formatAmount, formatPercentage, fitFontSize, HIDDEN_BALANCE } from '../utils/formatters';
+import { formatAmount, formatPercentage, HIDDEN_BALANCE } from '../utils/currencyFormat';
+import { fitFontSize } from '../utils/textScale';
 import { getDisplayCategoryName } from '../i18n';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';

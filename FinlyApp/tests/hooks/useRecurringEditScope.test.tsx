@@ -3,8 +3,8 @@ import { renderHook } from '@testing-library/react-native';
 import { useRecurringEditScope } from '../../src/hooks/useRecurringEditScope';
 
 // Pin "today" so the gate is deterministic (2026-10-06).
-vi.mock('../../src/utils/recurrence', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../src/utils/recurrence')>();
+vi.mock('../../src/utils/dateMath', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../src/utils/dateMath')>();
   return { ...actual, todayDateOnly: () => '2026-10-06' };
 });
 

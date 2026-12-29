@@ -18,8 +18,9 @@ import {
   MAX_VISIBLE_CATEGORIES,
   RECURRENCE_SCOPES,
 } from '../constants/types';
-import { formatDateForDB } from '../utils/formatters';
-import { isRuleUnmaterialized, lastDayAnchorUseful, toDateOnly } from '../utils/recurrence';
+import { formatDateForDB } from '../utils/dbDates';
+import { isRuleUnmaterialized, lastDayAnchorUseful } from '../utils/recurrence';
+import { toDateOnly } from '../utils/dateMath';
 import { categoriesOfType } from '../utils/categoryUtils';
 import { parseAmountValue } from '../utils/amountInput';
 import { areIdListsEqual } from '../utils/arrays';

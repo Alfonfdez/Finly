@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import TransactionsScreen from '../../src/screens/TransactionsScreen';
 import { buildAppMock, setAppData, resetAppStub } from '../component/helpers/appStub';
 import { setConfig, getConfigStub, resetStub } from '../component/helpers/configStub';
-import { formatSignedCurrency, HIDDEN_BALANCE } from '../../src/utils/formatters';
+import { formatSignedCurrency, HIDDEN_BALANCE } from '../../src/utils/currencyFormat';
 import type { Account, Category, Transaction } from '../../src/database/types';
 
 function flattenStyle(style: unknown): Record<string, unknown> {

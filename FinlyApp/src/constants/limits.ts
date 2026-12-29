@@ -1,0 +1,37 @@
+export const MAX_VISIBLE_CATEGORIES = 7;
+export const DEBOUNCE_MS = 300;
+export const MAX_PHOTOS = 3;
+
+/** Backup import guards (bytes, total rows, per-photo URI, config value). */
+export const MAX_BACKUP_BYTES = 50 * 1024 * 1024;
+export const MAX_BACKUP_ROWS = 250_000;
+export const MAX_PHOTO_URI_LENGTH = 8 * 1024 * 1024;
+export const MAX_CONFIG_VALUE_LENGTH = 100_000;
+
+export const MAX_CATEGORY_NAME_LENGTH = 30;
+export const MAX_ACCOUNT_NAME_LENGTH = 30;
+export const MAX_TAG_NAME_LENGTH = 20;
+export const MAX_CATEGORIES_PER_TYPE = 30;
+export const MAX_TAGS = 100;
+export const MAX_NOTE_LENGTH = 200;
+export const MAX_COMMENT_LENGTH = 4096;
+export const MIN_COMMENT_SUGGESTION_LENGTH = 2;
+export const MAX_VISIBLE_TAGS = 3;
+export const MAX_SUGGESTIONS = 5;
+/** Rows fetched per "load more" page on the transaction lists. */
+export const TRANSACTION_PAGE_SIZE = 50;
+export const DECIMAL_PLACES = 2;
+
+export const MAX_AMOUNT = 999999999.99;
+export const MAX_AMOUNT_INTEGER_DIGITS = String(Math.trunc(MAX_AMOUNT)).length;
+
+/** SQLite caps host parameters (~999 on older builds): large id lists must be chunked. */
+export const MAX_SQL_PARAM_BATCH = 500;
+/** Multi-row INSERTs spend one parameter per column, so they batch lower. */
+export const MAX_SQL_INSERT_ROWS = 200;
+
+export const REPEAT_MIN_INTERVAL = 1;
+export const REPEAT_MAX_INTERVAL = 99;
+/** Rule names use up to two lines in lists and wrap in the details view; 30 keeps
+ *  them the same length as account/category names and readable where they appear. */
+export const REPEAT_NAME_MAX_LENGTH = 30;

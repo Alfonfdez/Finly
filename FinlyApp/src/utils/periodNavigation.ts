@@ -1,5 +1,5 @@
 import { FIRST_DAYS, PERIODS, type FirstDay, type Period } from '../constants/types';
-import { getDaysInMonth, isSameDay, weekStart } from './formatters';
+import { getDaysInMonth, isSameDay, weekStart } from './dateMath';
 
 /**
  * The anchor date shifted by `delta` periods (negative = back). Month/year moves

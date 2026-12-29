@@ -3,7 +3,7 @@ import { View, Text, FlatList, TouchableOpacity, StyleSheet } from 'react-native
 import { type CategoryWithTotal, MAX_VISIBLE_TAGS } from '../constants/types';
 import { ICON_SIZES } from '../constants/icons';
 import { isUntaggedTag } from '../utils/tagFilter';
-import { formatAmount, formatPercentage, HIDDEN_BALANCE } from '../utils/formatters';
+import { formatAmount, formatPercentage, HIDDEN_BALANCE } from '../utils/currencyFormat';
 import { badgeShapeFor } from '../utils/badgeShape';
 import { LIST_BOTTOM_FAB_PADDING } from '../constants/layout';
 import { useConfig } from '../context/ConfigContext';

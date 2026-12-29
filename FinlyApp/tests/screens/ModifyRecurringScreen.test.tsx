@@ -67,8 +67,8 @@ vi.mock('../../src/database/recurringService', () => ({
 }));
 
 // Pin "today" so the skip-window warning is deterministic.
-vi.mock('../../src/utils/recurrence', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../src/utils/recurrence')>();
+vi.mock('../../src/utils/dateMath', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../src/utils/dateMath')>();
   return { ...actual, todayDateOnly: () => '2026-10-06' };
 });
 

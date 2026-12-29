@@ -50,15 +50,8 @@ import {
   BACKUP_VALIDATION_REASONS,
   TOTAL_ACCOUNT_COUNT,
 } from '../constants/backup';
-import {
-  MAX_CATCH_UP_OCCURRENCES,
-  buildRecurrenceSchedule,
-  fromDateOnly,
-  isLastDayAnchor,
-  listDueOccurrences,
-  nextDueOnOrAfter,
-  todayDateOnly,
-} from '../utils/recurrence';
+import { MAX_CATCH_UP_OCCURRENCES, buildRecurrenceSchedule, isLastDayAnchor, listDueOccurrences, nextDueOnOrAfter } from '../utils/recurrence';
+import { fromDateOnly, todayDateOnly } from '../utils/dateMath';
 import { BACKUP_VALIDATION_CODES, BackupValidationError } from '../utils/backupValidation';
 
 interface ConfigRow {

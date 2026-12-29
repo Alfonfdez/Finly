@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { getDaysInMonth, isSameDay, isDateWithinBounds, dayOffset } from '../../utils/formatters';
+import { getDaysInMonth, isSameDay, isDateWithinBounds, dayOffset } from '../../utils/dateMath';
 import { resolveDateBounds } from '../../utils/calendarBounds';
 import { ariaPressed, ariaStateFrom } from '../../utils/accessibility';
 import { withAlpha } from '../../utils/color';

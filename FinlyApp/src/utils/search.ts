@@ -25,3 +25,8 @@ export function matchesAllTerms(query: string, ...haystacks: string[]): boolean 
   const normalized = haystacks.map(normalizeSearchText);
   return terms.every(term => normalized.some(haystack => haystack.includes(term)));
 }
+
+/** Escapes `%`, `_` and `\` for a SQL `LIKE ... ESCAPE '\'` pattern. */
+export function escapeLikePattern(term: string): string {
+  return term.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
+}

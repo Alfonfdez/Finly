@@ -6,7 +6,7 @@ import CalendarPicker from '../../src/components/CalendarPicker';
 import { PERIODS, type Period } from '../../src/constants/types';
 import { setLanguage } from '../../src/i18n';
 import { en } from '../../src/i18n/en';
-import { formatDayShort } from '../../src/utils/formatters';
+import { formatDayShort } from '../../src/utils/dateFormat';
 
 function dayOffset(offset: number): Date {
   const date = new Date();

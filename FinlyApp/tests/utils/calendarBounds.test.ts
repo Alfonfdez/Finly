@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { resolveDateBounds, isEndAfterStart, dayAfter } from '../../src/utils/calendarBounds';
+import { resolveDateBounds } from '../../src/utils/calendarBounds';
 import { CALENDAR_MIN_DATE } from '../../src/constants/calendar';
 
 describe('resolveDateBounds', () => {
@@ -22,21 +22,5 @@ describe('resolveDateBounds', () => {
   it('keeps a min bound while defaulting the max', () => {
     const min = new Date(2026, 9, 6);
     expect(resolveDateBounds(min, undefined, today)).toEqual({ min, max: today });
-  });
-});
-
-describe('dayAfter', () => {
-  it('returns the next calendar day at start of day', () => {
-    const d = dayAfter(new Date(2026, 8, 30, 15, 30));
-    expect([d.getFullYear(), d.getMonth(), d.getDate(), d.getHours()]).toEqual([2026, 9, 1, 0]);
-  });
-});
-
-describe('isEndAfterStart', () => {
-  it('is true only when the end day is strictly after the start day', () => {
-    expect(isEndAfterStart(new Date(2026, 8, 1), new Date(2026, 8, 30))).toBe(true);
-    expect(isEndAfterStart(new Date(2026, 8, 1, 23, 59), new Date(2026, 8, 2, 0, 0))).toBe(true);
-    expect(isEndAfterStart(new Date(2026, 8, 1), new Date(2026, 8, 1, 23, 59))).toBe(false);
-    expect(isEndAfterStart(new Date(2026, 8, 30), new Date(2026, 8, 1))).toBe(false);
   });
 });

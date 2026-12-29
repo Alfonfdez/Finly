@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { t } from '../../src/i18n';
-import { backupFileName } from '../../src/utils/formatters';
+import { backupFileName } from '../../src/utils/backupFileName';
 import { ShareResult } from '../../src/constants/shareResult';
 import { MAX_BACKUP_BYTES } from '../../src/constants/types';
 

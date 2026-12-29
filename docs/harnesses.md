@@ -36,7 +36,7 @@ All commands run from the `FinlyApp/` directory.
 
 ### Current suite baseline
 
-Verified 2026-12-29: **226 test files / 1866 tests** (`npm run test:all`, vitest). The count only grows as tests are added — a drop in the baseline is a regression signal. Update this line after any session that adds or removes tests.
+Verified 2026-12-29: **231 test files / 1868 tests** (`npm run test:all`, vitest). The count only grows as tests are added — a drop in the baseline is a regression signal. Update this line after any session that adds or removes tests.
 
 Dependency baseline (2026-10-29): `npx expo install --check` reports all dependencies up to date, `npx expo-doctor` passes 21/21 checks, and `npm audit` reports 8 remaining issues (5 low, 3 high), all in Expo CLI/tooling transitive dependencies. The direct high/critical issues in `zod`, `sharp`, `vitest`, `eslint-plugin-boundaries` and `happy-dom` were fixed.
 
@@ -85,7 +85,11 @@ Regression seeds come from real bugs previously fixed in this project.
 | Test file | Module under test |
 |-----------|-------------------|
 | `tests/utils/calculator.test.ts` | `src/utils/calculator.ts` — precedence, decimals, comma separator, `MAX_VALUE`, division by zero, invalid operator sequences |
-| `tests/utils/formatters.test.ts` | `src/utils/formatters.ts` — `formatCurrency` (2-decimal rounding / float artifacts), signed currency, DB date conversion, period ranges, font scaling, week/day helpers |
+| `tests/utils/currencyFormat.test.ts` | `src/utils/currencyFormat.ts` - `formatCurrency` (2-decimal rounding / float artifacts), signed currency, `formatAmount`, percentage, hidden marker |
+| `tests/utils/dateMath.test.ts` | `src/utils/dateMath.ts` - date-only strings, day/week/period ranges, month lengths, bounds, `dayAfter`, `isEndAfterStart` |
+| `tests/utils/dateFormat.test.ts` | `src/utils/dateFormat.ts` - localized long/short dates, month names, week ranges and period labels |
+| `tests/utils/textScale.test.ts` | `src/utils/textScale.ts` - `fitFontSize` and font scaling factors |
+| `tests/utils/backupFileName.test.ts` | `src/utils/backupFileName.ts` - local-date backup file name (timezone-safe) |
 | `tests/utils/amountInput.test.ts` | `src/utils/amountInput.ts` — 9-integer / 2-decimal rules, separator normalization, display formatting, signed parsing |
 | `tests/utils/categoryUtils.test.ts` | `src/utils/categoryUtils.ts` — `Others`/`Other` forced last, alphabetical order, no input mutation |
 | `tests/utils/transactionTags.test.ts` | `src/utils/transactionTags.ts` — tag grouping by transaction |
@@ -98,7 +102,8 @@ Regression seeds come from real bugs previously fixed in this project.
 | `tests/utils/formHints.test.ts` | `src/utils/formHints.ts` — comment/description hint selection |
 | `tests/utils/errors.test.ts` | `src/utils/errors.ts` — `showErrorAlert` + `runWithErrorAlert` |
 | `tests/utils/pendingCategory.test.ts` | `src/utils/pendingCategory.ts` — pending-category consume/clear |
-| `tests/utils/recurrence.test.ts` | `src/utils/recurrence.ts` — recurrence advancement (daily/weekly/monthly/yearly + interval), month-end/Feb-29 clamping, catch-up list, end-date and cap, and edit anchoring (`resolveEditAnchor`/`recurrencePreview`: Future only vs Future + past, today-generated skip, ended-cursor guard, skip window excluding existing occurrences) |
+| `tests/utils/recurrence.test.ts` | `src/utils/recurrence.ts` - recurrence advancement (daily/weekly/monthly/yearly + interval), month-end/Feb-29 clamping, catch-up list, end-date and cap, status, day pattern and probing |
+| `tests/utils/recurrenceEdit.test.ts` | `src/utils/recurrenceEdit.ts` - `resolveEditAnchor` / `recurrencePreview` / `planEdit` / skip windows (Future only vs Future + past, today-generated skip, ended-cursor guard, paused rule, backlog limit) |
 | `tests/utils/calendarBounds.test.ts` | `src/utils/calendarBounds.ts` — `resolveDateBounds` convention (undefined max → today, null → unbounded, Date → clamp) |
 
 ## Phase B — Unified SQLite engine + contract suite (implemented)

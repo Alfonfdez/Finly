@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { ICONS, ICON_SIZES } from '../constants/icons';
-import { formatAmount, formatSignedCurrency, HIDDEN_BALANCE } from '../utils/formatters';
+import { formatAmount, formatSignedCurrency, HIDDEN_BALANCE } from '../utils/currencyFormat';
 import { badgeShapeFor } from '../utils/badgeShape';
 import { t, getDisplayAccountName } from '../i18n';
 import type { Account } from '../database/types';

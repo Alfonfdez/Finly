@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useApp } from '../context/AppContext';
 import { PERIODS, type Period } from '../constants/types';
-import { startOfDay, endOfDay } from '../utils/formatters';
+import { startOfDay, endOfDay } from '../utils/dateMath';
 
 export function usePeriodNavigation(openCalendar: () => void) {
   const { changePeriod, setCustomDate } = useApp();

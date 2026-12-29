@@ -7,7 +7,7 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { useToday } from '../../hooks/useToday';
 import { t } from '../../i18n';
 import { calendarStyles } from './calendarStyles';
-import { isSameDay } from '../../utils/formatters';
+import { isSameDay } from '../../utils/dateMath';
 import { shiftPeriod } from '../../utils/periodNavigation';
 import { PERIODS } from '../../constants/types';
 import { FONT_SIZES } from '../../constants/fontSizes';

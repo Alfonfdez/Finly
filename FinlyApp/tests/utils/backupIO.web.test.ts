@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { backupFileName } from '../../src/utils/formatters';
+import { backupFileName } from '../../src/utils/backupFileName';
 import { ShareResult } from '../../src/constants/shareResult';
 import { MAX_BACKUP_BYTES } from '../../src/constants/types';
 import { saveBackupFile, saveBackupToDownloads, pickBackupFile } from '../../src/utils/backupIO.web';

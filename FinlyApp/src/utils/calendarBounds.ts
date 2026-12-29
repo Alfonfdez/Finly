@@ -9,7 +9,6 @@
  * Centralizes the rule used by every calendar picker, so it only lives in one place.
  */
 import { CALENDAR_MIN_DATE } from '../constants/calendar';
-import { startOfDay } from './formatters';
 
 export interface ResolvedDateBounds {
   min: Date | null;
@@ -25,16 +24,4 @@ export function resolveDateBounds(
     min: minDate ?? CALENDAR_MIN_DATE,
     max: maxDate === undefined ? today : maxDate,
   };
-}
-
-/** The first day strictly after `startDay` (used as the recurring end-date minimum). */
-export function dayAfter(startDay: Date): Date {
-  const d = startOfDay(startDay);
-  d.setDate(d.getDate() + 1);
-  return d;
-}
-
-/** True when `endDate` is strictly after `startDay` (day granularity). */
-export function isEndAfterStart(startDay: Date, endDate: Date): boolean {
-  return startOfDay(endDate).getTime() > startOfDay(startDay).getTime();
 }

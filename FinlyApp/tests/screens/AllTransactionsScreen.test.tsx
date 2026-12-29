@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import AllTransactionsScreen from '../../src/screens/AllTransactionsScreen';
 import { buildAppMock, setAppData, resetAppStub } from '../component/helpers/appStub';
 import { setConfig, getConfigStub, resetStub } from '../component/helpers/configStub';
-import { formatSignedCurrency, HIDDEN_BALANCE } from '../../src/utils/formatters';
+import { formatSignedCurrency, HIDDEN_BALANCE } from '../../src/utils/currencyFormat';
 import type { Account, Category, Transaction } from '../../src/database/types';
 import type { TransactionFilters } from '../../src/database/repositories/transactionRepo';
 import { PERIODS, RECURRING_VIEWS, SORT_BY, SORT_DIRECTIONS, TRANSACTION_PAGE_SIZE } from '../../src/constants/types';

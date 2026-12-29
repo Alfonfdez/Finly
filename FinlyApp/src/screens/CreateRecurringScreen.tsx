@@ -3,7 +3,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useApp } from '../context/AppContext';
 import { t } from '../i18n';
 import { PERIODS, USER_ID } from '../constants/types';
-import { isSameDay } from '../utils/formatters';
+import { isSameDay } from '../utils/dateMath';
 import { resolveDefaultAccountId } from '../utils/defaultAccount';
 import { recurringRepository } from '../database';
 import { createRecurringRule } from '../database/recurringService';

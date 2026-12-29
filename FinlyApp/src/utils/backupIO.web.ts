@@ -2,7 +2,7 @@ import { ShareResult, type ShareResultValue } from '../constants/shareResult';
 import { BACKUP_ERRORS, BACKUP_MIME_TYPE } from '../constants/backup';
 import { MAX_BACKUP_BYTES } from '../constants/types';
 import { BackupValidationError, BACKUP_VALIDATION_CODES } from './backupValidation';
-import { backupFileName } from './formatters';
+import { backupFileName } from './backupFileName';
 
 /** Wait after the file dialog regains focus before treating it as cancelled. */
 const PICK_FALLBACK_DELAY_MS = 400;
