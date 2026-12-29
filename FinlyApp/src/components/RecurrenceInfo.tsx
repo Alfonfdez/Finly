@@ -5,6 +5,7 @@ import { t } from '../i18n';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
+import { BORDER_WIDTH } from './componentStyles';
 
 interface Props {
   /** Human-readable recurrence summary (frequency + end date). */
@@ -41,7 +42,7 @@ const styles = StyleSheet.create({
   container: {
     marginTop: SPACING.mdMid,
     paddingTop: SPACING.md,
-    borderTopWidth: 1,
+    borderTopWidth: BORDER_WIDTH.hairline,
   },
   title: { fontWeight: FONT_WEIGHTS.medium },
   summary: { fontWeight: FONT_WEIGHTS.semibold, marginTop: SPACING.xs },

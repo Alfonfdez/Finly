@@ -1,7 +1,7 @@
 import { TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
-import { HEADER_BUTTONS, TOUCH_TARGET_STYLE } from './componentStyles';
+import { HEADER_BUTTONS, TOUCH_TARGET_STYLE, HIT_SLOP } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { t } from '../i18n';
 
@@ -17,7 +17,7 @@ export default function HeaderSearchButton({ active, onPress }: Props) {
   return (
     <TouchableOpacity
       onPress={onPress}
-      hitSlop={8}
+      hitSlop={HIT_SLOP}
       style={[HEADER_BUTTONS, TOUCH_TARGET_STYLE]}
       accessibilityRole="button"
       accessibilityLabel={labels.a11y_search}

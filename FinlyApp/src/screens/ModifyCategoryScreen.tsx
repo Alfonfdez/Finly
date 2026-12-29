@@ -18,7 +18,7 @@ import { categoryRepository, recurringRepository, transactionRepository } from '
 import { type RootStackParamList, type NavigationProp, type IconName, TRANSACTION_TYPES, MAX_CATEGORY_NAME_LENGTH, USER_ID } from '../constants/types';
 import { ERROR_PREFIXES, runWithErrorAlert } from '../utils/errors';
 import { badgeShapeFor } from '../utils/badgeShape';
-import { BUTTON_BORDER_RADIUS } from '../components/componentStyles';
+import { BUTTON_BORDER_RADIUS, BORDER_WIDTH } from '../components/componentStyles';
 import { CATEGORY_ICONS } from '../constants/categoryIcons';
 import { ICONS } from '../constants/icons';
 import { QUICK_COLORS } from '../constants/colors';
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   input: {
-    borderWidth: 1,
+    borderWidth: BORDER_WIDTH.hairline,
     borderRadius: BUTTON_BORDER_RADIUS,
     padding: SPACING.md,
   },

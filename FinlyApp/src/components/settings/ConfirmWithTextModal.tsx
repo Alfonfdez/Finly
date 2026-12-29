@@ -6,7 +6,7 @@ import { t } from '../../i18n';
 import { DELETE_ALL_CONFIRMATION, type IconName } from '../../constants/types';
 import { ICONS } from '../../constants/icons';
 import { isWeb } from '../../utils/platform';
-import { BUTTON_BORDER_RADIUS } from '../componentStyles';
+import { BUTTON_BORDER_RADIUS, BORDER_WIDTH } from '../componentStyles';
 import { FONT_SIZES } from '../../constants/fontSizes';
 import { SPACING } from '../../constants/spacing';
 
@@ -72,7 +72,7 @@ const webInputFocusReset = isWeb ? ({ outlineStyle: 'none' } as unknown as TextS
 
 const styles = StyleSheet.create({
   input: {
-    borderWidth: 1,
+    borderWidth: BORDER_WIDTH.hairline,
     borderRadius: BUTTON_BORDER_RADIUS,
     padding: SPACING.md,
     marginBottom: SPACING.lg,

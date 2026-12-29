@@ -17,7 +17,7 @@ import { useExternalRowRefresh } from '../hooks/useExternalRowRefresh';
 import TransactionForm from '../components/TransactionForm';
 import EmptyState from '../components/EmptyState';
 import LoadErrorState from '../components/LoadErrorState';
-import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, SECTION_GAP, recurringCardColors } from '../components/componentStyles';
+import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, SECTION_GAP, recurringCardColors, BORDER_WIDTH } from '../components/componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
@@ -156,7 +156,7 @@ export default function ModifyTransactionScreen() {
 const styles = StyleSheet.create({
   notice: {
     gap: SPACING.sm,
-    borderWidth: 1,
+    borderWidth: BORDER_WIDTH.hairline,
     borderRadius: CARD_BORDER_RADIUS,
     padding: SPACING.md,
     marginTop: SECTION_GAP,
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
     paddingVertical: SPACING.md,
     borderRadius: BUTTON_BORDER_RADIUS,
-    borderWidth: 1,
+    borderWidth: BORDER_WIDTH.hairline,
   },
   noticeButtonText: {
     fontWeight: FONT_WEIGHTS.semibold,

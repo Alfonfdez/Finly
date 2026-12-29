@@ -12,7 +12,7 @@ import {
 } from '@react-navigation/drawer';
 import type { RootStackParamList, IconName } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
-import { BUTTON_BORDER_RADIUS } from '../components/componentStyles';
+import { BUTTON_BORDER_RADIUS, BORDER_WIDTH } from '../components/componentStyles';
 import DrawerFooter from '../components/DrawerFooter';
 import { HEADER_ACTION_WIDTH } from '../constants/layout';
 import HomeScreen from '../screens/HomeScreen';
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: SPACING.md,
     padding: SPACING.xl,
-    borderBottomWidth: 1,
+    borderBottomWidth: BORDER_WIDTH.hairline,
     marginBottom: SPACING.sm,
   },
   drawerLogo: {

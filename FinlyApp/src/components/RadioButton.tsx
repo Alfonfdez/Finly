@@ -1,6 +1,7 @@
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { ariaStateFrom } from '../utils/accessibility';
+import { BORDER_WIDTH } from './componentStyles';
 
 interface RadioButtonProps {
   selected: boolean;
@@ -67,7 +68,7 @@ export default function RadioButton({
 
 const styles = StyleSheet.create({
   circle: {
-    borderWidth: 2,
+    borderWidth: BORDER_WIDTH.thick,
     alignItems: 'center',
     justifyContent: 'center',
   },

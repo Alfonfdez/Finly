@@ -12,7 +12,7 @@ import { useToday } from '../hooks/useToday';
 import { t } from '../i18n';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import DateIcon from './DateIcon';
-import { BUTTON_BORDER_RADIUS, MIN_TOUCH_TARGET, TOUCH_TARGET_STYLE } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, MIN_TOUCH_TARGET, TOUCH_TARGET_STYLE, HIT_SLOP } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
@@ -88,7 +88,7 @@ export default function CalendarPicker({
           <View style={styles.slot}>
             <TouchableOpacity
               onPress={goBack}
-              hitSlop={8}
+              hitSlop={HIT_SLOP}
               style={TOUCH_TARGET_STYLE}
               accessibilityRole="button"
               accessibilityLabel={labels.a11y_previous_period}

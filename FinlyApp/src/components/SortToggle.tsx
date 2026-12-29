@@ -4,7 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { t } from '../i18n';
 import { useFontSize } from '../hooks/useFontSize';
 import { ariaPressed } from '../utils/accessibility';
-import { TOUCH_TARGET_STYLE } from './componentStyles';
+import { TOUCH_TARGET_STYLE, HIT_SLOP } from './componentStyles';
 import {
   SORT_BY, SORT_DIRECTIONS, RECURRING_SORT_BY, TAG_SORT_BY, COMMENT_SORT_BY, ACCOUNT_SORT_BY, CATEGORY_SORT_BY,
   type SortBy, type SortDirection, type RecurringSortBy, type TagSortBy, type CommentSortBy, type AccountSortBy, type CategorySortBy, type IconName,
@@ -128,7 +128,7 @@ export default function SortToggle<T extends string>({
             {active && (
               <TouchableOpacity
                 onPress={onToggleDirection}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                hitSlop={HIT_SLOP}
                 style={TOUCH_TARGET_STYLE}
                 accessibilityRole="button"
                 accessibilityLabel={direction === SORT_DIRECTIONS.desc ? labels.a11y_sort_ascending : labels.a11y_sort_descending}

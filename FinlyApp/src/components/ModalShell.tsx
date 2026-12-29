@@ -3,7 +3,7 @@ import { Keyboard, Modal, View, StyleSheet, useWindowDimensions, type DimensionV
 import { useConfig } from '../context/ConfigContext';
 import { useKeyboardLift } from '../hooks/useKeyboardInset';
 import { isWeb } from '../utils/platform';
-import { OVERLAY_BG, MODAL_BORDER_RADIUS, MODAL_SIZING, modalBoxHeight } from './componentStyles';
+import { OVERLAY_BG, MODAL_BORDER_RADIUS, MODAL_ELEVATION, MODAL_SIZING, MODAL_WEB_SHADOW, modalBoxHeight } from './componentStyles';
 
 interface Props {
   visible: boolean;
@@ -49,8 +49,8 @@ export default function ModalShell({
     ? Math.min(boundedMaxHeight, availableHeight)
     : boundedMaxHeight;
   const shadowStyle = isWeb
-    ? { boxShadow: '0 8px 32px rgba(0,0,0,0.5)' }
-    : { elevation: 10 };
+    ? { boxShadow: MODAL_WEB_SHADOW }
+    : { elevation: MODAL_ELEVATION };
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>

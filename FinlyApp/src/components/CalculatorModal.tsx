@@ -14,7 +14,7 @@ import { ICONS } from '../constants/icons';
 import { t } from '../i18n';
 import { evaluate } from '../utils/calculator';
 import { isWeb } from '../utils/platform';
-import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY, MUTED_OPACITY } from './componentStyles';
 import { CALC_KEYS } from '../constants/types';
 import { WHITE } from '../constants/themes';
 import ModalShell from './ModalShell';
@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHTS.semibold,
   },
   buttonDisabled: {
-    opacity: 0.4,
+    opacity: MUTED_OPACITY,
   },
 });
 

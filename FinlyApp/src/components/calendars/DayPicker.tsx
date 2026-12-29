@@ -13,10 +13,11 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { useToday } from '../../hooks/useToday';
 import { calendarStyles, DISABLED_OPACITY } from './calendarStyles';
 import { FIRST_DAYS } from '../../constants/types';
-import { CALENDAR_GRID_CELLS, DAY_WIDTH_PERCENT } from '../../constants/calendar';
+import { CALENDAR_GRID_CELLS, DAY_WIDTH_PERCENT, DAY_CELL_RADIUS } from '../../constants/calendar';
 import { FONT_SIZES } from '../../constants/fontSizes';
 import { SPACING } from '../../constants/spacing';
 import { FONT_WEIGHTS } from '../../constants/fontWeights';
+import { SMALL_BORDER_RADIUS, BORDER_WIDTH } from '../componentStyles';
 
 interface Props extends CalendarBaseProps {
   rangeStart?: Date | null;
@@ -107,7 +108,7 @@ export default function DayPicker({ date, onSelect, rangeStart, rangeEnd, initia
                   styles.dayBg,
                   isToday && [styles.todayBorder, { borderColor: c.primary }],
                   isSelected && { backgroundColor: c.primary },
-                  withinRange && !isSelected && { backgroundColor: withAlpha(c.primary, 16), borderRadius: 4 },
+                  withinRange && !isSelected && { backgroundColor: withAlpha(c.primary, 16), borderRadius: SMALL_BORDER_RADIUS },
                   isStart && !isSelected && { backgroundColor: withAlpha(c.primary, 25) },
                   isEnd && !isSelected && { backgroundColor: withAlpha(c.primary, 25) },
                 ]} />
@@ -141,8 +142,8 @@ const styles = StyleSheet.create({
   day: { width: DAY_WIDTH_PERCENT, aspectRatio: 1 },
   emptyDay: { width: DAY_WIDTH_PERCENT, aspectRatio: 1 },
   dayWrap: { flex: 1 },
-  dayBg: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: 20, overflow: 'hidden' },
+  dayBg: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: DAY_CELL_RADIUS, overflow: 'hidden' },
   dayCenter: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  todayBorder: { borderWidth: 1 },
+  todayBorder: { borderWidth: BORDER_WIDTH.hairline },
   dayText: { textAlign: 'center' },
 });

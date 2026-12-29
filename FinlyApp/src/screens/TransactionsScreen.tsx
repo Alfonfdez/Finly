@@ -1,7 +1,7 @@
 import { useMemo, useCallback } from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import ScreenShell from '../components/ScreenShell';
-import { CONTROLS_GROUP_TOP_GAP } from '../components/componentStyles';
+import { CONTROLS_GROUP_TOP_GAP, BORDER_WIDTH, PILL_RADIUS } from '../components/componentStyles';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useApp } from '../context/AppContext';
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: SPACING.md,
     paddingHorizontal: SPACING.lg,
-    borderBottomWidth: 1,
+    borderBottomWidth: BORDER_WIDTH.hairline,
   },
   categoryRow: {
     flexDirection: 'row',
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
   categoryIcon: {
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: PILL_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: SPACING.sm,

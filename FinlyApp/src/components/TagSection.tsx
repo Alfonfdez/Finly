@@ -14,7 +14,7 @@ import { ariaPressed } from '../utils/accessibility';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import ModalFooter from './ModalFooter';
-import { CONTROL_BORDER_RADIUS, CHIP_BORDER_RADIUS } from './componentStyles';
+import { CONTROL_BORDER_RADIUS, CHIP_BORDER_RADIUS, HIT_SLOP_LARGE, BORDER_WIDTH } from './componentStyles';
 import ClearButton from './ClearButton';
 import FormSectionHeader from './form/FormSectionHeader';
 import CharCounter from './form/CharCounter';
@@ -94,7 +94,7 @@ export default function TagSection({ tags, selectedTags, onToggle, onCreate }: P
             }}
             accessibilityRole="button"
             accessibilityLabel={labels.add_tag_search}
-            hitSlop={12}
+            hitSlop={HIT_SLOP_LARGE}
           >
             <Ionicons name={ICONS.search} size={ICON_SIZES.control} color={c.primary} accessible={false} />
           </TouchableOpacity>
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHTS.medium,
   },
   modalInput: {
-    borderWidth: 1,
+    borderWidth: BORDER_WIDTH.hairline,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.smMid,
     borderRadius: CONTROL_BORDER_RADIUS,

@@ -4,7 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
 import { ICONS, ICON_SIZES } from '../constants/icons';
-import { BUTTON_BORDER_RADIUS } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, BORDER_WIDTH } from './componentStyles';
 import ClearButton from './ClearButton';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
+    borderWidth: BORDER_WIDTH.hairline,
     borderRadius: BUTTON_BORDER_RADIUS,
     paddingHorizontal: SPACING.md,
     marginBottom: SPACING.lg,

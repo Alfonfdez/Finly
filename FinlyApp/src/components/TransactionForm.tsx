@@ -23,7 +23,7 @@ import FormActions from './form/FormActions';
 import FormSectionHeader from './form/FormSectionHeader';
 import CalendarModal from './CalendarModal';
 import CalculatorModal from './CalculatorModal';
-import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, SECTION_GAP } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, SECTION_GAP, BORDER_WIDTH } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TRANSACTION_TYPES, type TransactionType, type RecurrenceFrequency, type RecurrenceScope, type RootStackParamList, RECURRENCE_SCOPES } from '../constants/types';
 import { withAlpha } from '../utils/color';
@@ -489,7 +489,7 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.mdMid,
     alignItems: 'center',
     marginTop: 0,
-    borderWidth: 1,
+    borderWidth: BORDER_WIDTH.hairline,
     borderColor: 'transparent',
   },
   submitButtonText: {

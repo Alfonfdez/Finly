@@ -5,7 +5,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useResetOnOpen } from '../hooks/useResetOnOpen';
 import { ICONS } from '../constants/icons';
 import { t } from '../i18n';
-import { CARD_BORDER_RADIUS } from './componentStyles';
+import { CARD_BORDER_RADIUS, PILL_RADIUS } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import ModalFooter from './ModalFooter';
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   slider: {
     width: '100%',
     height: 30,
-    borderRadius: 15,
+    borderRadius: PILL_RADIUS,
     marginBottom: SPACING.md,
   },
 });

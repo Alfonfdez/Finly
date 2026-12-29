@@ -2,7 +2,7 @@ import { TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { ICONS, ICON_SIZES } from '../constants/icons';
-import { TOUCH_TARGET_STYLE } from './componentStyles';
+import { TOUCH_TARGET_STYLE, HIT_SLOP_MEDIUM } from './componentStyles';
 
 interface Props {
   onPress: () => void;
@@ -17,7 +17,7 @@ export default function HeaderCloseButton({ onPress, accessibilityLabel }: Props
     <TouchableOpacity
       style={[styles.button, TOUCH_TARGET_STYLE]}
       onPress={onPress}
-      hitSlop={10}
+      hitSlop={HIT_SLOP_MEDIUM}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
     >

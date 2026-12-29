@@ -2,7 +2,7 @@ import { TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { ICONS, ICON_SIZES } from '../constants/icons';
-import { TOUCH_TARGET_STYLE } from './componentStyles';
+import { TOUCH_TARGET_STYLE, HIT_SLOP } from './componentStyles';
 
 interface Props {
   onPress: () => void;
@@ -20,7 +20,7 @@ export default function ClearButton({ onPress, accessibilityLabel, visible = tru
       style={[styles.button, TOUCH_TARGET_STYLE]}
       onPress={onPress}
       disabled={!visible}
-      hitSlop={8}
+      hitSlop={HIT_SLOP}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityElementsHidden={!visible}

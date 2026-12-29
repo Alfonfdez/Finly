@@ -12,7 +12,7 @@ import DeleteConfirmationModal from './DeleteConfirmationModal';
 import FormSectionHeader from './form/FormSectionHeader';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
-import { CARD_BORDER_RADIUS, BUTTON_BORDER_RADIUS, CONTROL_BORDER_RADIUS } from './componentStyles';
+import { CARD_BORDER_RADIUS, BUTTON_BORDER_RADIUS, CONTROL_BORDER_RADIUS, HIT_SLOP_LARGE, BORDER_WIDTH, PILL_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
@@ -71,7 +71,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
               onPress={() => handlePressDelete(uri)}
               accessibilityRole="button"
               accessibilityLabel={labels.photo_remove}
-              hitSlop={12}
+              hitSlop={HIT_SLOP_LARGE}
             >
               <Ionicons name={ICONS.close} size={ICON_SIZES.inline} color={WHITE} accessible={false} />
             </TouchableOpacity>
@@ -118,7 +118,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.modalCancelButton, { backgroundColor: c.background, borderColor: c.border, borderWidth: 1 }]}
+          style={[styles.modalCancelButton, { backgroundColor: c.background, borderColor: c.border, borderWidth: BORDER_WIDTH.hairline }]}
           onPress={() => setSourceModalVisible(false)}
           accessibilityRole="button"
           accessibilityLabel={labels.cancel}
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: CARD_BORDER_RADIUS,
-    borderWidth: 2,
+    borderWidth: BORDER_WIDTH.thick,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
     right: -6,
     width: 22,
     height: 22,
-    borderRadius: 11,
+    borderRadius: PILL_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 1,

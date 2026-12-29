@@ -27,7 +27,7 @@ import AmountText from '../components/AmountText';
 import DataRow from '../components/DataRow';
 import DateIcon from '../components/DateIcon';
 import PhotoViewer from '../components/PhotoViewer';
-import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, CONTROL_BORDER_RADIUS } from '../components/componentStyles';
+import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, CONTROL_BORDER_RADIUS, BORDER_WIDTH } from '../components/componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
     paddingVertical: SPACING.mdMid,
     borderRadius: BUTTON_BORDER_RADIUS,
-    borderWidth: 1,
+    borderWidth: BORDER_WIDTH.hairline,
   },
   actionButtonText: { fontWeight: FONT_WEIGHTS.semibold },
   tagsContainer: {

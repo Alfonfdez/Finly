@@ -7,6 +7,7 @@ import { useConfig } from '../context/ConfigContext';
 import { ariaPressed } from '../utils/accessibility';
 import { t } from '../i18n';
 import { SPACING } from '../constants/spacing';
+import { BORDER_WIDTH, PILL_RADIUS } from './componentStyles';
 
 interface Props {
   selectedColor: string | null;
@@ -29,7 +30,7 @@ export default function ColorGrid({ selectedColor, customColor, onSelect, onOpen
             style={[
               styles.circle,
               { backgroundColor: color },
-              isSelected && { borderWidth: 3, borderColor: c.text },
+              isSelected && { borderWidth: BORDER_WIDTH.heavy, borderColor: c.text },
             ]}
             onPress={() => onSelect(color)}
             accessibilityRole="button"
@@ -48,7 +49,7 @@ export default function ColorGrid({ selectedColor, customColor, onSelect, onOpen
           style={[
             styles.circle,
             { backgroundColor: customColor },
-            selectedColor === customColor && { borderWidth: 3, borderColor: c.text },
+            selectedColor === customColor && { borderWidth: BORDER_WIDTH.heavy, borderColor: c.text },
           ]}
           onPress={() => onSelect(customColor)}
           accessibilityRole="button"
@@ -83,10 +84,10 @@ const styles = StyleSheet.create({
   circle: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: PILL_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
+    borderWidth: BORDER_WIDTH.thick,
     borderColor: TRANSPARENT,
   },
 });

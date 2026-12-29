@@ -119,12 +119,17 @@ Three distinct patterns — never mix them:
 - **Spacing scale:** `SPACING` (`src/constants/spacing.ts`) mirrors Listly's vocabulary — `xxs 2`, `xs 4`, `xsMid 6`, `sm 8`, `smMid 10`, `md 12`, `mdMid 14`, `lg 16`, `xl 20`, `xxl 24`, `xxxl 32`. Every `padding*`, `margin*`, `gap`, `rowGap` and `columnGap` uses a token, never a raw number (guard: `tests/tooling/spacingTokens.test.ts`). Layout insets (`44/56/80/112/128`) stay literal on purpose: they are component sizes, not gaps.
 - **Screen padding:** `paddingHorizontal: SPACING.lg` (16)
 - **Section spacing:** `marginTop: SPACING.lg` (16) between sections
-- **Border radius:** `BUTTON_BORDER_RADIUS` (10) for inputs/buttons, `CARD_BORDER_RADIUS` (12) for cards, `MODAL_BORDER_RADIUS` / `CHIP_BORDER_RADIUS` (16), `PILL_RADIUS` (999) for pill/circle
+- **Corner radius:** `THIN_BORDER_RADIUS` (2, progress bars and flag glyphs), `SMALL_BORDER_RADIUS` (4, day-range highlight), `CONTROL_BORDER_RADIUS` (8, small controls and badges), `BUTTON_BORDER_RADIUS` (10, inputs/buttons), `CARD_BORDER_RADIUS` (12, cards), `CHIP_BORDER_RADIUS` / `MODAL_BORDER_RADIUS` (16), `PILL_RADIUS` (999, pills and circles — every square circle uses it). `DAY_CELL_RADIUS` (20) lives in `constants/calendar.ts`. Every `borderRadius` uses a token, never a raw number (guard: `tests/tooling/visualTokens.test.ts`).
+- **Border widths:** `BORDER_WIDTH` (`none` 0, `hairline` 1, `thin` 1.5, `thick` 2, `heavy` 3) on `borderWidth` and its side variants — never a raw number.
+- **Hit slop:** `HIT_SLOP` (8), `HIT_SLOP_MEDIUM` (10), `HIT_SLOP_LARGE` (12) from `componentStyles.ts`.
+- **Opacity:** `PRESSED_OPACITY` (0.7), `DISABLED_CONTROL_OPACITY` (0.5) and `MUTED_OPACITY` (0.4, unavailable sign/calculator buttons).
+- **Shadows and overlays:** `OVERLAY_BG` (modal scrim), `VIEWER_BG` (photo viewer), `MODAL_SHADOW_COLOR` / `MODAL_WEB_SHADOW` / `MODAL_ELEVATION`, and `FAB_SHADOW_COLOR` / `FAB_WEB_SHADOW` / `FAB_ELEVATION` / `FAB_SHADOW_OFFSET` / `FAB_SHADOW_OPACITY` / `FAB_SHADOW_RADIUS`; `Fab` and `ModalShell` read them from `componentStyles.ts`.
+- **Flag palette:** `flagColors` (`src/constants/flagColors.ts`) holds every colour of the language flags drawn in `RegionalScreen`; no `#hex` or `rgba()` literal lives outside the palettes, token files and seed data.
 - **Grid gap:** `SPACING.md` (12) for icon/color grids
 - **Horizontal chip/filter rows** (e.g., `TagFilterBar`, the transaction controls row) scroll horizontally when they don't fit; on web show the scrollbar (`showsHorizontalScrollIndicator={isWeb}` + a web-only content `paddingBottom`) so overflow stays reachable with a mouse — see `spec/constitution/7-platform-differences.md`.
 
 ## Buttons
-- **Full-width action buttons** (Save / Delete / Edit on screens): `paddingVertical: SPACING.mdMid` (14), `borderRadius: BUTTON_BORDER_RADIUS` (10), `fontWeight: FONT_WEIGHTS.semibold`, `fontSize: fs(15)`; outlined variants add `borderWidth: 1`.
+- **Full-width action buttons** (Save / Delete / Edit on screens): `paddingVertical: SPACING.mdMid` (14), `borderRadius: BUTTON_BORDER_RADIUS` (10), `fontWeight: FONT_WEIGHTS.semibold`, `fontSize: fs(15)`; outlined variants add `borderWidth: BORDER_WIDTH.hairline`.
 - Use the shared components `components/form/PrimaryButton.tsx` (filled) and `components/form/DeleteButton.tsx` (outlined, red) — never override their `borderRadius`/`paddingVertical` per screen, so a Save and a Delete next to each other always match.
 - **Compact buttons** (modal footers, calendar/period pickers) are a separate, smaller variant (`paddingVertical` ~`SPACING.smMid`–`SPACING.md`, radius 8–10).
 
