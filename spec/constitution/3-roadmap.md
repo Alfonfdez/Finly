@@ -2260,3 +2260,16 @@ Applied 2026-12-30:
 - Docs: AGENTS verification note, `docs/harnesses.md` runner/CI sections.
 
 Spec: none (test tooling; no behaviour change).
+
+## DB layer modules
+Status: completed.
+
+Applied 2026-12-30:
+- Split `database/backup.ts` (483 lines) into `backupFormat.ts` (snapshot schema, parse/serialize, date validation/normalisation), `backupValidate.ts` (importability rules), `backupBuild.ts` (snapshot read) and `backupApply.ts` (verify/wipe/insert); `backup.ts` stays the public facade so `backupService.ts` and existing tests/mocks are unchanged.
+- Split `repositories/transactionRepo.reads.ts` (463 lines) into `transactionRepo.filters.ts` (filter type + SQL conditions + `countByGroup`), `transactionRepo.stats.ts` (aggregates/breakdowns/counts/usage), `transactionRepo.comments.ts` (comment suggestions/usage) and the `transactionRepo.reads.ts` composition facade.
+- Split `repositories/recurringRepo.ts` (296 lines) into `recurringRepo.types.ts`, `recurringOccurrenceRepo.ts` (occurrence queries/materialisation writes) and the rule repo composition; `recurringRepo` keeps the same public method set and serialized-write list.
+- Split `database/recurringService.ts` (294 lines) into `recurringQueue.ts` (single shared queue), `recurringMaterialize.ts` (due-rule reconciliation), `recurringRuleEditService.ts` (edit planning/save) and the `recurringService.ts` lifecycle facade (`create`/resume/toggle + re-exports). Moved `assertValidRule` to `utils/recurringRuleValidation.ts` as `assertValidRecurringRule`.
+- No behaviour change: all existing database suites pass unchanged, plus 2 `assertValidRecurringRule` assertions (`231 files / 1870 tests`). Fixed the misplaced constants tree block in `spec/constitution/2-tech-stack.md` while documenting the new database modules.
+- Verified on the Galaxy S24 Ultra: fast Gradle APK installed; `flow-smoke`, `flow-028-recurring`, `flow-028-recurring-dirty-form`, `flow-015-all-transactions`, `flow-004-add-transaction` pass; logcat clean.
+
+Spec: spec/constitution/2-tech-stack.md (database module tree).

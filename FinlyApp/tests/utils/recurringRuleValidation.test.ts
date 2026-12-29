@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { InvalidRecurringRuleError, validateRecurringRuleDraft } from '../../src/utils/recurringRuleValidation';
+import { assertValidRecurringRule, InvalidRecurringRuleError, validateRecurringRuleDraft } from '../../src/utils/recurringRuleValidation';
 import { RECURRING_RULE_ERRORS } from '../../src/constants/types';
 
 const valid = {
@@ -47,5 +47,20 @@ describe('InvalidRecurringRuleError', () => {
     expect(error).toBeInstanceOf(Error);
     expect(error.code).toBe(RECURRING_RULE_ERRORS.nameRequired);
     expect(error.message).toBe('Invalid recurring rule: nameRequired');
+  });
+});
+
+describe('assertValidRecurringRule', () => {
+  it('accepts a valid draft', () => {
+    expect(() => assertValidRecurringRule(valid)).not.toThrow();
+  });
+
+  it('throws InvalidRecurringRuleError with the validator code', () => {
+    expect(() => assertValidRecurringRule({ ...valid, interval: 0 })).toThrow(InvalidRecurringRuleError);
+    try {
+      assertValidRecurringRule({ ...valid, interval: 0 });
+    } catch (error) {
+      expect((error as InvalidRecurringRuleError).code).toBe(RECURRING_RULE_ERRORS.intervalInvalid);
+    }
   });
 });

@@ -113,16 +113,12 @@ FinlyApp/
 |   |   +-- engine.web.ts             <- web engine: sql.js (WASM) + IndexedDB persistence
 |   |   +-- sqliteWeb.ts              <- sql.js engine with autocommit + export/import
 |   |   +-- storage/indexedDb.ts      <- IndexedDB persistence for the exported SQLite bytes
-|   |   +-- types.ts                 <- barrel re-exporting domainTokens / uiTokens / limits / routes
-|   |   +-- domainTokens.ts          <- domain vocabularies, IconName, IDs, drafts (Period, TransactionType)
-|   |   +-- uiTokens.ts              <- presentation vocabularies (badge shapes, chart types, footer layouts)
-|   |   +-- limits.ts                <- MAX_* limits, counts, intervals, timings
-|   |   +-- routes.ts                <- RootStackParamList + NavigationProp
+|   |   +-- types.ts                 <- TypeScript entity interfaces
 |   |   +-- index.ts                  <- exports repositories for all platforms (single DatabaseHandle)
 |   |   +-- schemas.ts                <- Zod row schemas (types derived with z.infer)
 |   |   +-- seedData.ts               <- seed entities (accounts, categories, tags)
 |   |   +-- configDefaults.ts         <- default config values
-|   |   +-- backup.ts + backupService.ts <- backup / restore logic
+|   |   +-- backup.ts (public facade) + backupFormat.ts / backupValidate.ts / backupBuild.ts / backupApply.ts + backupService.ts <- backup / restore logic
 |   |   +-- photoCleanup.ts           <- photo cleanup for deleted transactions/accounts/categories
 |   |   +-- transactionQueue.ts       <- one queue for every explicit SQLite transaction
 |   |   +-- drizzle/
@@ -140,9 +136,9 @@ FinlyApp/
 |   |       +-- categoryRepo.ts       <- category CRUD + deleteAll()
 |   |       +-- tagRepo.ts            <- tag CRUD + deleteAll()
 |   |       +-- configRepo.ts         <- config persistence
-|   |       +-- transactionRepo.ts (+ .reads.ts / .writes.ts) <- transaction CRUD + aggregations + deleteAll()
-|   |       +-- recurringRepo.ts      <- recurring rule CRUD + tags + due query + occurrence materialization
-|   |   +-- recurringService.ts        <- materializeDueRecurring() reconciliation + rule create/edit/pause flows
+|   |       +-- transactionRepo.ts (+ .reads.ts / .filters.ts / .stats.ts / .comments.ts / .writes.ts) <- transaction CRUD + queries + aggregations + deleteAll()
+|   |       +-- recurringRepo.ts (+ .types.ts) + recurringOccurrenceRepo.ts <- recurring rule CRUD + tags + due query + occurrence queries/materialisation
+|   |   +-- recurringService.ts (+ recurringQueue.ts / recurringMaterialize.ts / recurringRuleEditService.ts) <- reconciliation + rule create/edit/pause flows
 |   |
 |   +-- i18n/
 |   |   +-- index.ts                 <- language selector + getCategoryName helper
@@ -171,7 +167,11 @@ FinlyApp/
 |   +-- constants/
 |   |   +-- themes.ts                <- dark + light palettes (ColorPalette)
 |   |   +-- colors.ts                <- legacy palette (dark only)
-|   |   +-- types.ts                 <- shared types (Period, TransactionType, RootStackParamList)
+|   |   +-- types.ts                 <- barrel re-exporting domainTokens / uiTokens / limits / routes
+|   |   +-- domainTokens.ts          <- domain vocabularies, IconName, IDs, drafts (Period, TransactionType)
+|   |   +-- uiTokens.ts              <- presentation vocabularies (badge shapes, chart types, footer layouts)
+|   |   +-- limits.ts                <- MAX_* limits, counts, intervals, timings
+|   |   +-- routes.ts                <- RootStackParamList + NavigationProp
 |   |   +-- accountIcons.ts          <- available account icons list
 |   |   +-- languages.ts             <- language map + type (9 languages)
 |   |   +-- currencies.ts            <- currency list + symbols
