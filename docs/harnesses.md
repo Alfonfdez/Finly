@@ -36,7 +36,7 @@ All commands run from the `FinlyApp/` directory.
 
 ### Current suite baseline
 
-Verified 2026-12-29: **231 test files / 1868 tests** (`npm run test:all`, vitest). The count only grows as tests are added — a drop in the baseline is a regression signal. Update this line after any session that adds or removes tests.
+Verified 2026-12-30: **231 test files / 1868 tests** (`npm run test:all`, vitest; three projects, ~11-13 s full suite). The count only grows as tests are added - a drop in the baseline is a regression signal. Update this line after any session that adds or removes tests.
 
 Dependency baseline (2026-10-29): `npx expo install --check` reports all dependencies up to date, `npx expo-doctor` passes 21/21 checks, and `npm audit` reports 8 remaining issues (5 low, 3 high), all in Expo CLI/tooling transitive dependencies. The direct high/critical issues in `zod`, `sharp`, `vitest`, `eslint-plugin-boundaries` and `happy-dom` were fixed.
 
@@ -59,8 +59,8 @@ acceptance criteria in a real browser.
 
 | Harness | Tooling | Status | Covers |
 |---------|---------|--------|--------|
-| Pure-logic unit tests | Vitest + happy-dom | ✅ Implemented (Phase A) | Calculator, formatters, amount input, category sorting, tag maps, color utils, DB query builders |
-| Component unit tests | Vitest + vitest-native + RNTL 14 | ✅ Implemented (Phase D) | Presentational components + context/hooks/screens suites with ConfigContext stubbed |
+| Pure-logic unit tests | Vitest (unit project, Node) | ✅ Implemented (Phase A) | Calculator, formatters, amount input, category sorting, tag maps, color utils, DB query builders |
+| Component unit tests | Vitest + vitest-native + RNTL 14 (app project, Node) | ✅ Implemented (Phase D) | Presentational components + context/hooks/screens suites with ConfigContext stubbed |
 | Type-checking | `tsc --noEmit` (strict) | ✅ Implemented | Whole codebase types, `verbatimModuleSyntax` enforced |
 | Linting | `expo lint . --max-warnings 0` (eslint-config-expo + `@stylistic` + `eslint-plugin-boundaries`) | ✅ Implemented | Code style, unused imports, React hooks rules, module boundaries; **0 warnings** enforced |
 | Deprecated API guard | type-aware `@typescript-eslint/no-deprecated` + `no-restricted-syntax` | ✅ Implemented | API deprecations (e.g. Vitest `toThrowError`, React Navigation's object-form `navigate`) and the `pointerEvents` JSX prop fail the gate |
@@ -77,10 +77,20 @@ No harness is currently deferred: Drizzle ORM landed as the repository query lay
 
 ## Phase A — Pure-logic unit tests (implemented)
 
-Runner: **Vitest** (`environment: 'happy-dom'`, tests under `FinlyApp/tests/`).
+Runner: **Vitest projects** (`unit`: Node, `app`: Node + `vitest-native`, `web`: happy-dom for `tests/utils/*.web.test.ts`; tests under `FinlyApp/tests/`).
 
-Only modules free of React Native / Expo imports are tested, so the suite runs in plain Node.
+Pure modules run in the plain Node `unit` project (`react-native` is aliased to a tiny Node stand-in for the transitive `Platform` / `Alert` imports).
 Regression seeds come from real bugs previously fixed in this project.
+
+### Vitest projects
+
+| Project | Environment | Tests | Setup |
+|---------|-------------|-------|-------|
+| `unit` | Node | `constants`, `database`, `i18n`, `tooling`, `utils` (except `*.web.test.ts`) | none; aliases `react-native` to `tests/mocks/react-native-node.ts` |
+| `app` | Node | `component`, `context`, `hooks`, `navigation`, `screens` | `vitest-native` native engine + `configStub.ts` |
+| `web` | happy-dom | `utils/*.web.test.ts` | none |
+
+`npm test` runs all three (`npm run test:unit` / `test:app` / `test:web` run one). Every project pins `pool: 'forks'`: `vitest-native` defaults to `threads`, and Node 24 + Vite 8/rolldown worker threads can segfault under V8 GC in CI. `vitest.config.mts` is the root orchestrator; its `onConsoleLog` filter hides React Native's import-time deprecation warnings.
 
 | Test file | Module under test |
 |-----------|-------------------|
@@ -396,26 +406,26 @@ The local "done" gate (`npm run test:all`) is now enforced automatically on a se
 
 - **Workflow:** `.github/workflows/ci.yml` — runs on pull requests targeting
   `develop`/`main` and on pushes to those branches.
-- **Steps:** `checkout` → `setup-node` (Node 24, npm cache via
+- **Steps:** `checkout` -> `setup-node` (Node from `FinlyApp/.nvmrc` = 24.18.0, npm cache via `FinlyApp/package-lock.json`) -> `npm ci` -> `npm run typecheck` -> `npm run lint` -> `npm test`, all with `working-directory: FinlyApp` on an Ubuntu runner. The suite is pure Node (Vitest projects + sql.js WASM; happy-dom only for the web API tests), so no native build or Expo dev server is needed.
   `FinlyApp/package-lock.json`) → `npm ci` → `npm run test:all`, all with
   `working-directory: FinlyApp` on an Ubuntu runner. The suite is pure Node (Vitest +
   happy-dom + sql.js WASM), so no native build or Expo dev server is needed.
 - **`concurrency`** cancels superseded runs when a new commit is pushed to the same branch
   (saves runner minutes).
-- **Node version** is pinned to 24 (matching the dev machines) both in the workflow and in
+- **Node version** comes from `FinlyApp/.nvmrc` (`24.18.0`, pinned so CI and dev share the exact patch); the workflow reads it with `node-version-file`.
   `FinlyApp/.nvmrc`.
 - **Merge gating** (branch protection "require status checks to pass") is a manual GitHub
   settings step and can only be enabled after the `CI` check has run at least once.
 
 ## Phase D — Component unit tests (implemented)
 
-Runner: **Vitest + `vitest-native` + React Native Testing Library 14** (happy-dom, tests
+Runner: **Vitest `app` project + `vitest-native` + React Native Testing Library 14** (Node environment, tests under `FinlyApp/tests/component/`).
 under `FinlyApp/tests/component/`).
 
 `vitest-native`'s `reactNative()` plugin lets RNTL mount real components (babel-preset
 transforms) without a device. `@expo/vector-icons` is aliased to a plain-`Text` mock
 (`tests/mocks/expo-vector-icons.tsx`, `IconProps = TextProps & { name: string }`) in
-`vitest.config.mts`, and `ConfigContext` is stubbed via `tests/component/helpers/configStub.ts`,
+`vitest.app.config.mts`, and `ConfigContext` is stubbed via `tests/component/helpers/configStub.ts`,
 registered as a vitest **`setupFiles`** entry. The stub's live value lives on
 `globalThis.__finlyConfigStub__` (exporting a `vi.hoisted` stub fails with `Cannot export
 hoisted variable`), the `vi.mock` factory reads it at call time so components see live state,
