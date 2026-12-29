@@ -2,13 +2,8 @@ import { useMemo } from 'react';
 import type { RecurrenceFrequency, TransactionType } from '../constants/types';
 import { parseAmountValue } from '../utils/amountInput';
 import { areIdListsEqual } from '../utils/arrays';
-import {
-  buildRecurrenceSchedule,
-  isSkippedWindowRecoverable,
-  nextDueOnOrAfter,
-  toDateOnly,
-  todayDateOnly,
-} from '../utils/recurrence';
+import { buildRecurrenceSchedule, isSkippedWindowRecoverable, nextDueOnOrAfter } from '../utils/recurrence';
+import { toDateOnly, todayDateOnly } from '../utils/dateMath';
 
 interface UseRecurringEditScopeProps {
   ruleMode: boolean;

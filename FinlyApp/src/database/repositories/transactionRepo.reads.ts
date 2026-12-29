@@ -32,7 +32,7 @@ import {
 import { UNTAGGED_ID } from '../helpers';
 import { transactionSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
-import { escapeLikePattern } from '../../utils/formatters';
+import { escapeLikePattern } from '../../utils/search';
 import { chunkArray } from '../../utils/chunks';
 import { dbDayEnd, dbDayStart } from '../../utils/dbDates';
 import type { AnySQLiteColumn } from 'drizzle-orm/sqlite-core';

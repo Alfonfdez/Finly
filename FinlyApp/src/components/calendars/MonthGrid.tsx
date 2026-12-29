@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { getMonthName } from '../../utils/formatters';
+import { getMonthName } from '../../utils/dateFormat';
 import type { CalendarBaseProps } from './types';
 import YearNav from './YearNav';
 import { useConfig } from '../../context/ConfigContext';

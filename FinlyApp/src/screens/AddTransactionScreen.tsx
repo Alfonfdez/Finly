@@ -4,7 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useApp } from '../context/AppContext';
 import { t } from '../i18n';
 import { PERIODS, type RootStackParamList } from '../constants/types';
-import { isSameDay } from '../utils/formatters';
+import { isSameDay } from '../utils/dateMath';
 import { resolveDefaultAccountId } from '../utils/defaultAccount';
 import { transactionRepository } from '../database';
 import TransactionForm from '../components/TransactionForm';

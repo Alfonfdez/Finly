@@ -20,7 +20,7 @@ import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TEST_IDS } from '../constants/testIds';
 import { LIST_BOTTOM_FAB_PADDING, FAB_BOTTOM_OFFSET } from '../constants/layout';
 import { countAtLimit } from '../utils/limits';
-import { parseDbDate } from '../utils/formatters';
+import { parseDbDate } from '../utils/dbDates';
 import { useBulkDelete } from '../hooks/useBulkDelete';
 import { ERROR_PREFIXES } from '../utils/errors';
 import { defaultTagSortDirection, sortTags } from '../utils/tagSort';

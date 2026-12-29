@@ -2235,3 +2235,15 @@ Applied 2026-12-29:
 - No visual change: every value is numeric-identical. `npm run test:all` green (226 files / 1866 tests); fast Gradle APK installed and smoke/screenshots checked on the Galaxy S24 Ultra.
 
 Spec: spec/constitution/4-design-system.md (geometry sizes, offsets, alpha tints, line heights and letter spacing).
+
+## Pure logic module split
+Status: completed.
+
+Applied 2026-12-29:
+- Removed `src/utils/formatters.ts` (329 lines) and split it into `currencyFormat.ts`, `dateMath.ts`, `dateFormat.ts`, `textScale.ts` and `backupFileName.ts`; the DB date helpers folded into `dbDates.ts` and `escapeLikePattern` moved into `search.ts`. `formatAmount` now takes a local structural `AmountFormatConfig` instead of importing `Config` from the database layer.
+- Split `src/utils/recurrence.ts` (573 lines) into the schedule/progression core (`recurrence.ts`) and the edit planner (`recurrenceEdit.ts`), with date-only helpers (`toDateOnly`/`fromDateOnly`/`todayDateOnly`), `daysBetween`, `clampDay` and `dayAfter`/`isEndAfterStart` in `dateMath.ts`; `calendarBounds.ts` keeps only `resolveDateBounds`.
+- Split `src/constants/types.ts` (356 lines) into `domainTokens.ts`, `uiTokens.ts`, `limits.ts` and `routes.ts`; `types.ts` is now the 4-line barrel (matching Listly 1.4.0) so all imports keep working, with type-only `IconName` and navigation imports.
+- Updated every importer and the five test mocks that override `todayDateOnly` (now mocking `utils/dateMath`); split the formatter and recurrence suites by module (`currencyFormat`, `dateMath`, `dateFormat`, `textScale`, `backupFileName`, `recurrenceEdit`), folded DB date tests into `dbDates.test.ts` and added `escapeLikePattern` coverage in `search.test.ts`.
+- No behaviour change. `npm run test:all` green (231 files / 1868 tests); fast Gradle APK installed; targeted Maestro flows passed on the Galaxy S24 Ultra.
+
+Spec: spec/constitution/2-tech-stack.md (utils/constants tree, barrel convention), spec/features/028-recurring-transactions/1-spec.md (pure-logic paths).

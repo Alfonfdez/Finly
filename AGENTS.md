@@ -175,8 +175,8 @@ FinlyApp/
   export const RECURRING_NAME_ERRORS = { required: 'required', taken: 'taken' } as const;
   export type RecurringNameError = keyof typeof RECURRING_NAME_ERRORS;
   ```
-  Domain vocabularies go in `src/constants/types.ts` (`TRANSACTION_TYPES`, `RECURRENCE_SCOPES`, `RECURRING_NAME_ERRORS`, `SORT_BY`, …); a union owned by a single component is colocated with it (`HINT_TONES` in `components/form/FormHintSlot.tsx`, `PICKING_PHASE` in `calendars/PeriodPicker.tsx`).
-- **Limits are constants, never literals at the call site**: max lengths/counts live in `src/constants/types.ts` (`MAX_*`, `REPEAT_NAME_MAX_LENGTH`) and are passed down as props.
+  Domain vocabularies live in `src/constants/domainTokens.ts` (UI shapes in `uiTokens.ts`, limits in `limits.ts`, routes in `routes.ts`; all re-exported through the `src/constants/types.ts` barrel) (`TRANSACTION_TYPES`, `RECURRENCE_SCOPES`, `RECURRING_NAME_ERRORS`, `SORT_BY`, …); a union owned by a single component is colocated with it (`HINT_TONES` in `components/form/FormHintSlot.tsx`, `PICKING_PHASE` in `calendars/PeriodPicker.tsx`).
+- **Limits are constants, never literals at the call site**: max lengths/counts live in `src/constants/limits.ts` (re-exported through `src/constants/types.ts`) (`MAX_*`, `REPEAT_NAME_MAX_LENGTH`) and are passed down as props.
 - **Formatting is machine-enforced**: 2-space indentation (`case` one level deeper), single quotes, semicolons, trailing commas in multiline literals, a final newline and no trailing whitespace. `npm run lint:fix` applies it; `npm run lint` must report 0 errors and 0 warnings (`--max-warnings 0`).
 - Design tokens (radii, heights, opacity, modal metrics) live in `src/components/componentStyles.ts` or the component that owns them — no duplicated magic numbers.
 - **Spacing uses the 4px grid**: `SPACING` (`src/constants/spacing.ts`) covers 4/8/12/16/24/32 for `padding*`, `margin*` and `gap`; half-steps (2/6/10/14) and layout insets (44/80/112/128) stay literal. `tests/tooling/spacingTokens.test.ts` fails on raw grid values anywhere in `src/` and `App.tsx`.

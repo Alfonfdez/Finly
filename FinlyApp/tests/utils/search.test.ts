@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { searchTerms, matchesAllTerms } from '../../src/utils/search';
+import { escapeLikePattern, matchesAllTerms, searchTerms } from '../../src/utils/search';
 
 describe('searchTerms', () => {
   it('splits a query into lowercase terms', () => {
@@ -69,5 +69,15 @@ describe('matchesAllTerms', () => {
 
   it('returns false when no haystack matches', () => {
     expect(matchesAllTerms('zzz', 'Baena')).toBe(false);
+  });
+});
+
+describe('escapeLikePattern', () => {
+  it('escapes LIKE wildcards and backslashes', () => {
+    expect(escapeLikePattern('50% off_now\\path')).toBe('50\\% off\\_now\\\\path');
+  });
+
+  it('leaves plain text unchanged', () => {
+    expect(escapeLikePattern('coffee')).toBe('coffee');
   });
 });

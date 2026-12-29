@@ -10,7 +10,8 @@ import {
   type FirstDay,
   type Period,
 } from '../constants/types';
-import { formatDateForDB, resolvePeriodRange } from '../utils/formatters';
+import { formatDateForDB } from '../utils/dbDates';
+import { resolvePeriodRange } from '../utils/dateMath';
 import { ERROR_PREFIXES, logError } from '../utils/errors';
 
 interface UseTransactionWindowOptions {

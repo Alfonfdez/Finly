@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { FlatList, StyleSheet } from 'react-native';
 import type { Account } from '../database/types';
-import { formatAmount, HIDDEN_BALANCE } from '../utils/formatters';
+import { formatAmount, HIDDEN_BALANCE } from '../utils/currencyFormat';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { FONT_SIZES } from '../constants/fontSizes';

@@ -2,7 +2,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { recurrenceInfoLines } from '../../src/utils/recurrenceInfo';
 import { setLanguage } from '../../src/i18n';
 import { LANGUAGES } from '../../src/utils/language';
-import { toDateOnly, type RecurrenceSchedule } from '../../src/utils/recurrence';
+import { toDateOnly } from '../../src/utils/dateMath';
+import { type RecurrenceSchedule } from '../../src/utils/recurrence';
 
 const TODAY = '2026-10-06';
 

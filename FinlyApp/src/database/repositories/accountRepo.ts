@@ -8,7 +8,7 @@ import { parseRowOrNull, parseRows } from '../validate';
 import { existsByName, pickDefined } from './repoHelpers';
 import { collectTransactionPhotos, deleteUnreferencedPhotoUris } from '../photoCleanup';
 import { serializeWrites } from '../transactionQueue';
-import { dbTimestamp } from '../../utils/formatters';
+import { dbTimestamp } from '../../utils/dbDates';
 import { TRANSACTION_TYPES } from '../../constants/types';
 
 const accountRepoBase = {

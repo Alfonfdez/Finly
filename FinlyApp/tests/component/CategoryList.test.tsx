@@ -3,7 +3,7 @@ import { render } from '@testing-library/react-native';
 import { resetStub } from './helpers/configStub';
 import CategoryList from '../../src/components/CategoryList';
 import { UNTAGGED_ID, type CategoryWithTotal } from '../../src/constants/types';
-import { formatAmount, HIDDEN_BALANCE } from '../../src/utils/formatters';
+import { formatAmount, HIDDEN_BALANCE } from '../../src/utils/currencyFormat';
 
 function flattenStyle(style: unknown): Record<string, unknown> {
   const out: Record<string, unknown> = {};

@@ -9,7 +9,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
 import type { NavigationProp, RootStackParamList } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
-import { parseDbDate } from '../utils/formatters';
+import { parseDbDate } from '../utils/dbDates';
 import { parsePhotos } from '../utils/photoUtils';
 import { transactionRepository } from '../database';
 import { useFocusLoad } from '../hooks/useFocusLoad';

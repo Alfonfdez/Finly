@@ -18,7 +18,7 @@ import type { CommentUsage } from '../database/repositories/transactionRepo';
 import { type NavigationProp } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TEST_IDS } from '../constants/testIds';
-import { parseDbDate } from '../utils/formatters';
+import { parseDbDate } from '../utils/dbDates';
 import { defaultCommentSortDirection, sortComments } from '../utils/commentSort';
 import EmptyState, { emptyStateProps } from '../components/EmptyState';
 import ListItemRow from '../components/ListItemRow';

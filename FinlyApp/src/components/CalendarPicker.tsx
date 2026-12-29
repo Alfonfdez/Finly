@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { formatDayShort, formatDateRangeLines, formatWeekRange } from '../utils/formatters';
+import { formatDayShort, formatDateRangeLines, formatWeekRange } from '../utils/dateFormat';
 import { canGoForward, canJumpToCurrent, shiftPeriod } from '../utils/periodNavigation';
 import CalendarModal from './CalendarModal';
 import type { Period } from './calendars/types';

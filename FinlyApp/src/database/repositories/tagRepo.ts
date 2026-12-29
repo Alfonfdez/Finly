@@ -5,7 +5,7 @@ import { runResultOf } from '../drizzle/proxy';
 import type { Tag } from '../types';
 import { tagSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
-import { dbTimestamp } from '../../utils/formatters';
+import { dbTimestamp } from '../../utils/dbDates';
 import { existsByName, pickDefined } from './repoHelpers';
 import { serializeWrites } from '../transactionQueue';
 

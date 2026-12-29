@@ -1,7 +1,8 @@
 import { t } from '../i18n';
 import { RECURRENCE_FREQUENCIES, type RecurrenceFrequency } from '../constants/types';
-import { formatDateLong, getMonthName } from './formatters';
-import { fromDateOnly, isLastDayAnchor, type RecurrenceSchedule } from './recurrence';
+import { formatDateLong, getMonthName } from './dateFormat';
+import { fromDateOnly } from './dateMath';
+import { isLastDayAnchor, type RecurrenceSchedule } from './recurrence';
 import type { Language } from './language';
 
 /** Localized labels per recurrence frequency (shared by the frequency chips and the rules list). */

@@ -1,4 +1,4 @@
-import { getMonthName } from '../../utils/formatters';
+import { getMonthName } from '../../utils/dateFormat';
 import { resolveDateBounds } from '../../utils/calendarBounds';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
-import { isSameDay } from '../utils/formatters';
+import { isSameDay } from '../utils/dateMath';
 
 function msUntilNextMidnight(now: Date): number {
   const next = new Date(now);

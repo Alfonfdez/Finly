@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RECURRENCE_FREQUENCIES, RECURRING_NAME_ERRORS, type RecurrenceDraft, type RecurrenceFrequency, type RecurringNameError } from '../constants/types';
-import { buildRecurrenceSchedule, fromDateOnly, toDateOnly } from '../utils/recurrence';
-import { dayAfter, isEndAfterStart } from '../utils/calendarBounds';
+import { buildRecurrenceSchedule } from '../utils/recurrence';
+import { fromDateOnly, toDateOnly , dayAfter, isEndAfterStart } from '../utils/dateMath';
 
 interface UseRecurringDraftProps {
   /** The selected transaction day, used as the schedule anchor. */

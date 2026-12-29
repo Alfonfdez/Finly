@@ -6,7 +6,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useToday } from '../hooks/useToday';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { t } from '../i18n';
-import { isSameDay } from '../utils/formatters';
+import { isSameDay } from '../utils/dateMath';
 import { withAlpha } from '../utils/color';
 import { ariaPressed } from '../utils/accessibility';
 import FormSectionHeader from './form/FormSectionHeader';

@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { weekStart, formatWeekRange } from '../../utils/formatters';
+import { weekStart } from '../../utils/dateMath';
+import { formatWeekRange } from '../../utils/dateFormat';
 import type { CalendarBaseProps } from './types';
 import MonthNav from './MonthNav';
 import YearNav from './YearNav';

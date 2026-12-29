@@ -3,7 +3,7 @@ import type { NavigationProp, TransactionTypeFilter } from '../constants/types';
 import { RECURRING_VIEWS, TRANSACTION_PAGE_SIZE, TYPE_FILTERS } from '../constants/types';
 import type { Account, Category, Transaction } from '../database/types';
 import type { TransactionFilters } from '../database/repositories/transactionRepo';
-import { formatDateForDB } from '../utils/formatters';
+import { formatDateForDB } from '../utils/dbDates';
 import { buildTransactionSections } from '../utils/transactionSections';
 import { ERROR_PREFIXES } from '../utils/errors';
 import { useBulkDelete } from './useBulkDelete';

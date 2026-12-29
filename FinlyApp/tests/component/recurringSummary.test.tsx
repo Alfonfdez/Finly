@@ -5,8 +5,8 @@ import { resetStub, setConfig } from './helpers/configStub';
 import RepeatSection from '../../src/components/RepeatSection';
 
 // Pin "today" so the Summary block is deterministic (2026-10-06).
-vi.mock('../../src/utils/recurrence', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../src/utils/recurrence')>();
+vi.mock('../../src/utils/dateMath', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../src/utils/dateMath')>();
   return { ...actual, todayDateOnly: () => '2026-10-06' };
 });
 

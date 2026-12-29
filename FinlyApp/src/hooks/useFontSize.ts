@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useConfig } from '../context/ConfigContext';
-import { scaleFontSize } from '../utils/formatters';
+import { scaleFontSize } from '../utils/textScale';
 
 export function useFontSize() {
   const { config } = useConfig();

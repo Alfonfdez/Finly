@@ -18,7 +18,7 @@ import { accountRepository } from '../database';
 import { sanitizeDefaultAccounts } from '../database/configDefaults';
 import { ERROR_PREFIXES } from '../utils/errors';
 import { isTotalAccount } from '../database/helpers';
-import { formatAmount, formatSignedCurrency, HIDDEN_BALANCE } from '../utils/formatters';
+import { formatAmount, formatSignedCurrency, HIDDEN_BALANCE } from '../utils/currencyFormat';
 import { withAlpha } from '../utils/color';
 import { badgeShapeFor } from '../utils/badgeShape';
 import { matchesAccountSearch } from '../utils/accountSearch';

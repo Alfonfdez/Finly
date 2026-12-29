@@ -4,7 +4,7 @@ import { resetStub, setConfig } from './helpers/configStub';
 import CalendarModal from '../../src/components/CalendarModal';
 import { PERIODS } from '../../src/constants/types';
 import { t } from '../../src/i18n';
-import { formatPeriodText } from '../../src/utils/formatters';
+import { formatPeriodText } from '../../src/utils/dateFormat';
 
 // The day picker disables future days by default, so the fixtures live in the
 // previous month (always in the past, and always the same month for the grid).

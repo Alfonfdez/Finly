@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
-import { formatDateRangeLines, formatPeriodText, formatWeekRangeLines } from '../utils/formatters';
+import { formatDateRangeLines, formatPeriodText, formatWeekRangeLines } from '../utils/dateFormat';
 import type { Period } from './calendars/types';
 import { FOOTER_LAYOUTS, PERIODS } from '../constants/types';
 import { useConfig } from '../context/ConfigContext';

@@ -7,7 +7,7 @@ import { BACKUP_ERRORS, BACKUP_MIME_TYPE } from '../constants/backup';
 import { MAX_BACKUP_BYTES } from '../constants/types';
 import { BackupValidationError, BACKUP_VALIDATION_CODES } from './backupValidation';
 import { isAndroid } from './platform';
-import { backupFileName } from './formatters';
+import { backupFileName } from './backupFileName';
 import { t } from '../i18n';
 
 export async function saveBackupFile(json: string): Promise<ShareResultValue> {

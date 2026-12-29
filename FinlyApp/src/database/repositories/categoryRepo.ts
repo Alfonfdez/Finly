@@ -8,7 +8,7 @@ import { categorySchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { collectTransactionPhotos, deleteUnreferencedPhotoUris } from '../photoCleanup';
 import { serializeWrites } from '../transactionQueue';
-import { dbTimestamp } from '../../utils/formatters';
+import { dbTimestamp } from '../../utils/dbDates';
 import { existsByName, pickDefined } from './repoHelpers';
 
 async function moveCategoryData(

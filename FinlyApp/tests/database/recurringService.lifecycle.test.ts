@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
 import { initSqliteHarness, bootSqliteDb as boot } from './helpers/sqliteHarness';
 import { recurrenceInfoLines } from '../../src/utils/recurrenceInfo';
-import { ruleEditCursor, type RecurrenceSchedule } from '../../src/utils/recurrence';
+import { ruleEditCursor } from '../../src/utils/recurrenceEdit';
+import { type RecurrenceSchedule } from '../../src/utils/recurrence';
 import { LANGUAGES } from '../../src/utils/language';
 import { setLanguage } from '../../src/i18n';
 import type { RecurringRule, Transaction } from '../../src/database/types';
