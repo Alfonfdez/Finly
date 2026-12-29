@@ -12,6 +12,7 @@ import {
 import { WHITE } from '../constants/themes';
 import { FOOTER_LAYOUTS, type FooterLayout } from '../constants/types';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface Props {
   cancelLabel?: string;
@@ -329,7 +330,7 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
   },
   buttonText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
     textAlign: 'center',
   },
   confirmContent: {

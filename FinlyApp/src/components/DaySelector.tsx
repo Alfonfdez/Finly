@@ -13,6 +13,7 @@ import FormSectionHeader from './form/FormSectionHeader';
 import { CARD_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface Props {
   selectedDate: Date;
@@ -125,12 +126,12 @@ const styles = StyleSheet.create({
     borderRadius: CARD_BORDER_RADIUS,
   },
   date: {
-    fontWeight: '700',
-    marginBottom: 2,
+    fontWeight: FONT_WEIGHTS.bold,
+    marginBottom: SPACING.xxs,
     textAlign: 'center',
   },
   label: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHTS.medium,
     textAlign: 'center',
   },
 });

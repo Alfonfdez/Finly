@@ -12,6 +12,7 @@ import IconBadge from './IconBadge';
 import AmountText from './AmountText';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface HomeHeaderProps {
   activeAccount: Account;
@@ -70,11 +71,11 @@ export default function HomeHeader({
         {isBalanceHidden ? (
           <>
             <View style={styles.summaryItem}>
-              <Text style={{ color: c.textSecondary, fontWeight: '700', fontSize: fs(FONT_SIZES.body) }}>{HIDDEN_BALANCE}</Text>
+              <Text style={{ color: c.textSecondary, fontWeight: FONT_WEIGHTS.bold, fontSize: fs(FONT_SIZES.body) }}>{HIDDEN_BALANCE}</Text>
               <Text style={{ color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }}>{labels.home_income}</Text>
             </View>
             <View style={styles.summaryItem}>
-              <Text style={{ color: c.textSecondary, fontWeight: '700', fontSize: fs(FONT_SIZES.body) }}>{HIDDEN_BALANCE}</Text>
+              <Text style={{ color: c.textSecondary, fontWeight: FONT_WEIGHTS.bold, fontSize: fs(FONT_SIZES.body) }}>{HIDDEN_BALANCE}</Text>
               <Text style={{ color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }}>{labels.home_expenses}</Text>
             </View>
           </>
@@ -113,8 +114,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
   },
-  accountRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  balanceRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  accountRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xsMid },
+  balanceRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xsMid },
   summaryRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -129,6 +130,6 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
     justifyContent: 'center',
   },
-  summaryAmount: { fontWeight: '700' },
-  totalText: { fontWeight: '700', marginVertical: 2 },
+  summaryAmount: { fontWeight: FONT_WEIGHTS.bold },
+  totalText: { fontWeight: FONT_WEIGHTS.bold, marginVertical: SPACING.xxs },
 });

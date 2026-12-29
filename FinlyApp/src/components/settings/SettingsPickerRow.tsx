@@ -11,6 +11,7 @@ import type { IconName } from '../../constants/types';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { FONT_SIZES } from '../../constants/fontSizes';
 import { SPACING } from '../../constants/spacing';
+import { FONT_WEIGHTS } from '../../constants/fontWeights';
 
 interface SettingsPickerRowProps<T extends string> {
   label: string;
@@ -76,7 +77,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: CONTROL_BORDER_RADIUS,
     paddingHorizontal: SPACING.md,
-    paddingVertical: 10,
+    paddingVertical: SPACING.smMid,
   },
-  triggerText: { fontWeight: '500' },
+  triggerText: { fontWeight: FONT_WEIGHTS.medium },
 });

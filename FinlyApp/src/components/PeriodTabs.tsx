@@ -51,8 +51,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     marginHorizontal: SPACING.lg,
-    marginVertical: 6,
-    gap: 6,
+    marginVertical: SPACING.xsMid,
+    gap: SPACING.xsMid,
   },
   tab: {
     flex: 1,

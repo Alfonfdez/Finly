@@ -46,6 +46,7 @@ import { CARD_BORDER_RADIUS } from '../components/componentStyles';
 import { defaultAccountSortDirection, sortAccounts, type AccountWithBalance } from '../utils/accountSort';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface AccountListData {
   accounts: AccountWithBalance[];
@@ -350,14 +351,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   totalSection: {
-    paddingHorizontal: 20,
+    paddingHorizontal: SPACING.xl,
     paddingVertical: SPACING.lg,
     borderBottomWidth: 1,
     alignItems: 'center',
   },
   totalLabel: {
-    fontWeight: '500',
-    marginBottom: 2,
+    fontWeight: FONT_WEIGHTS.medium,
+    marginBottom: SPACING.xxs,
   },
   totalRow: {
     flexDirection: 'row',
@@ -365,7 +366,7 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   totalValue: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHTS.bold,
   },
   list: {
     padding: SPACING.lg,
@@ -373,17 +374,17 @@ const styles = StyleSheet.create({
   },
   accountRow: {
     borderRadius: CARD_BORDER_RADIUS,
-    marginBottom: 10,
-    padding: 14,
+    marginBottom: SPACING.smMid,
+    padding: SPACING.mdMid,
   },
   separator: {
     height: 1,
     marginHorizontal: SPACING.lg,
-    marginBottom: 10,
+    marginBottom: SPACING.smMid,
   },
   accountBalance: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHTS.bold,
     alignSelf: 'flex-end',
-    marginTop: 2,
+    marginTop: SPACING.xxs,
   },
 });

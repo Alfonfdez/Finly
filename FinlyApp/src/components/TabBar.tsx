@@ -6,6 +6,7 @@ import { TRANSACTION_TYPES, type TransactionType } from '../constants/types';
 import { CARD_BORDER_RADIUS, BUTTON_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface TypeTab {
   key: TransactionType;
@@ -77,11 +78,11 @@ const styles = StyleSheet.create({
   },
   tab: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: SPACING.smMid,
     alignItems: 'center',
     borderRadius: BUTTON_BORDER_RADIUS,
   },
   text: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
   },
 });

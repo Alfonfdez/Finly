@@ -14,6 +14,7 @@ import IconBadge from './IconBadge';
 import { PILL_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface Props {
   icon: string;
@@ -83,7 +84,7 @@ function CategoryTile({
         )}
         {count != null && count > 0 && (
           <View style={[styles.countBadge, { backgroundColor: c.background, borderColor: c.border }]}>
-            <Text style={{ color: c.textSecondary, fontSize: fs(FONT_SIZES.micro), fontWeight: '700' }}>{count}</Text>
+            <Text style={{ color: c.textSecondary, fontSize: fs(FONT_SIZES.micro), fontWeight: FONT_WEIGHTS.bold }}>{count}</Text>
           </View>
         )}
       </View>
@@ -112,7 +113,7 @@ const styles = StyleSheet.create({
     minHeight: 80,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 6,
+    paddingHorizontal: SPACING.xsMid,
     paddingVertical: SPACING.sm,
     // Reserve the selected border so selecting a tile never changes its size.
     borderWidth: 2,
@@ -150,7 +151,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   name: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHTS.medium,
     textAlign: 'center',
     includeFontPadding: false,
   },

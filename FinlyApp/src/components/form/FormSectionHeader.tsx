@@ -7,6 +7,8 @@ import { SECTION_GAP } from '../componentStyles';
 import type { IconName } from '../../constants/types';
 import { ICON_SIZES } from '../../constants/icons';
 import { FONT_SIZES } from '../../constants/fontSizes';
+import { FONT_WEIGHTS } from '../../constants/fontWeights';
+import { SPACING } from '../../constants/spacing';
 
 interface Props {
   title: string;
@@ -39,12 +41,12 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: SPACING.xsMid,
     marginTop: SECTION_GAP,
-    marginBottom: 10,
+    marginBottom: SPACING.smMid,
   },
   title: {
     flex: 1,
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
   },
 });

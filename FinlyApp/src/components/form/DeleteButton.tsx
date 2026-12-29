@@ -8,6 +8,7 @@ import { BUTTON_BORDER_RADIUS, DISABLED_CONTROL_OPACITY } from '../componentStyl
 import { TEST_IDS } from '../../constants/testIds';
 import { ICONS } from '../../constants/icons';
 import { SPACING } from '../../constants/spacing';
+import { FONT_WEIGHTS } from '../../constants/fontWeights';
 
 interface Props {
   label: string;
@@ -60,7 +61,7 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-    paddingVertical: 14,
+    paddingVertical: SPACING.mdMid,
   },
-  text: { fontWeight: '600' },
+  text: { fontWeight: FONT_WEIGHTS.semibold },
 });

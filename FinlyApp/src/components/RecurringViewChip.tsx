@@ -10,6 +10,7 @@ import OptionPickerModal from './OptionPickerModal';
 import { CHIP_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface Props {
   value: RecurringView;
@@ -61,13 +62,13 @@ const styles = StyleSheet.create({
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: SPACING.xsMid,
     paddingHorizontal: SPACING.md,
-    paddingVertical: 6,
+    paddingVertical: SPACING.xsMid,
     borderRadius: CHIP_BORDER_RADIUS,
   },
   chipText: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHTS.medium,
     maxWidth: 120,
   },
 });

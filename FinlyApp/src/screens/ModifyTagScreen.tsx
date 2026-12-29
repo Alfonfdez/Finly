@@ -22,6 +22,7 @@ import FormActions from '../components/form/FormActions';
 import { ERROR_PREFIXES, runWithErrorAlert } from '../utils/errors';
 import { CARD_BORDER_RADIUS } from '../components/componentStyles';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 type ModifyTagRouteProp = RouteProp<RootStackParamList, 'ModifyTag'>;
 
@@ -161,8 +162,8 @@ const styles = StyleSheet.create({
   },
   input: {
     borderRadius: CARD_BORDER_RADIUS,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
-    fontWeight: '500',
+    paddingHorizontal: SPACING.mdMid,
+    paddingVertical: SPACING.mdMid,
+    fontWeight: FONT_WEIGHTS.medium,
   },
 });

@@ -17,6 +17,7 @@ import SettingsPickerRow from '../../components/settings/SettingsPickerRow';
 import SettingsSection from '../../components/settings/SettingsSection';
 import { settingsStyles } from '../../components/settings/settingsStyles';
 import { FONT_SIZES } from '../../constants/fontSizes';
+import { FONT_WEIGHTS } from '../../constants/fontWeights';
 
 function SenyeraIcon({ size = 16 }: { size?: number }) {
   return (
@@ -172,7 +173,7 @@ function DayCircleIcon({ letter, size = 16, colors }: { letter: string; size?: n
   const w = isWide ? size * 1.3 : size;
   return (
     <View style={{ width: w, height: size, borderRadius: size / 2, backgroundColor: colors.primary, justifyContent: 'center', alignItems: 'center' }}>
-      <Text style={{ fontSize: size * (isWide ? 0.4 : 0.55), color: colors.background, fontWeight: '700' }}>{letter}</Text>
+      <Text style={{ fontSize: size * (isWide ? 0.4 : 0.55), color: colors.background, fontWeight: FONT_WEIGHTS.bold }}>{letter}</Text>
     </View>
   );
 }
@@ -256,5 +257,5 @@ export default function RegionalScreen() {
 }
 
 const styles = StyleSheet.create({
-  currencyIcon: { fontWeight: '700' },
+  currencyIcon: { fontWeight: FONT_WEIGHTS.bold },
 });

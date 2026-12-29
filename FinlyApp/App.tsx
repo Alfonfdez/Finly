@@ -17,6 +17,7 @@ import { darkColors } from './src/constants/themes';
 
 import { THEMES } from './src/constants/types';
 import { SPACING } from './src/constants/spacing';
+import { FONT_WEIGHTS } from './src/constants/fontWeights';
 
 enableFreeze(true);
 
@@ -172,14 +173,14 @@ const styles = StyleSheet.create({
   error: {
     flex: 1,
     backgroundColor: darkColors.background,
-    padding: 20,
+    padding: SPACING.xl,
     justifyContent: 'center',
     gap: SPACING.sm,
   },
   errorTitle: {
     color: 'white',
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHTS.bold,
   },
   errorMessage: {
     color: 'white',
@@ -192,14 +193,14 @@ const styles = StyleSheet.create({
   retryButton: {
     alignSelf: 'flex-start',
     marginTop: SPACING.sm,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
+    paddingHorizontal: SPACING.xl,
+    paddingVertical: SPACING.smMid,
     borderRadius: 10,
     backgroundColor: darkColors.primary,
   },
   retryText: {
     color: darkColors.background,
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
   },
 });

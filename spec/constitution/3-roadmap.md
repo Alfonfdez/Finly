@@ -2197,3 +2197,14 @@ Applied 2026-12-09:
 - The drawer version footer now reserves the bottom safe-area inset (PR #418), verified on the Galaxy S24 Ultra.
 
 Spec: spec/constitution/6-screens.md (drawer version footer).
+
+## Typography and spacing tokens
+Status: completed.
+
+Applied 2026-12-29:
+- Completed the `SPACING` scale with Listly's vocabulary (`xxs 2`, `xs 4`, `xsMid 6`, `sm 8`, `smMid 10`, `md 12`, `mdMid 14`, `lg 16`, `xl 20`, `xxl 24`, `xxxl 32`); renamed the 14 `SPACING.xl` (24) usages to `xxl` and the 3 `SPACING.xxl` (32) usages to `xxxl`.
+- Added `FONT_WEIGHTS` (`regular 400`, `medium 500`, `semibold 600`, `bold 700`) and replaced the 126 raw `fontWeight` literals across components, screens, navigation and `App.tsx`; added the missing `SPACING` imports the sweep surfaced in four components.
+- Guards: `tests/tooling/spacingTokens.test.ts` now rejects any raw value of the full scale (including half-steps 2/6/10/14 and 20), and the new `tests/tooling/fontWeights.test.ts` rejects raw `fontWeight` literals and unused tokens.
+- No visual change: every value is numeric-identical. `npm run test:all` green (224 files / 1856 tests); fast Gradle APK installed and smoke/screenshots checked on the Galaxy S24 Ultra.
+
+Spec: spec/constitution/4-design-system.md (spacing scale + font weight tokens).

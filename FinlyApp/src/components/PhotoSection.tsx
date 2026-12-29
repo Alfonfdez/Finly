@@ -15,6 +15,7 @@ import ModalHeader from './ModalHeader';
 import { CARD_BORDER_RADIUS, BUTTON_BORDER_RADIUS, CONTROL_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface Props {
   photos: string[];
@@ -145,7 +146,7 @@ const styles = StyleSheet.create({
   },
   photoRow: {
     flexDirection: 'row',
-    gap: 10,
+    gap: SPACING.smMid,
   },
   photoWrapper: {
     position: 'relative',
@@ -187,7 +188,7 @@ const styles = StyleSheet.create({
     gap: SPACING.md,
   },
   modalOptionText: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHTS.medium,
   },
   modalCancelButton: {
     padding: SPACING.md,
@@ -197,6 +198,6 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   modalCancelText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
   },
 });

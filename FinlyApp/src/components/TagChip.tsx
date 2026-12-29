@@ -3,6 +3,8 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { withAlpha } from '../utils/color';
 import { MODAL_BORDER_RADIUS } from './componentStyles';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
+import { SPACING } from '../constants/spacing';
 
 interface TagChipProps {
   label: string;
@@ -33,8 +35,8 @@ export default function TagChip({ label, variant = TAG_CHIP_VARIANTS.primary, si
 
 const styles = StyleSheet.create({
   chip: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    paddingHorizontal: SPACING.xsMid,
+    paddingVertical: SPACING.xxs,
     borderRadius: MODAL_BORDER_RADIUS,
     // Never wider than the container: an over-long name ellipsizes (numberOfLines)
     // instead of overflowing and being clipped by the card.
@@ -42,7 +44,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   text: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHTS.medium,
     flexShrink: 1,
   },
 });

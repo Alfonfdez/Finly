@@ -18,6 +18,7 @@ import type { BulkCategoryItem } from '../hooks/useCategoryBulkDelete';
 import { WHITE } from '../constants/themes';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface Props {
   visible: boolean;
@@ -175,7 +176,7 @@ const styles = StyleSheet.create({
     maxWidth: 140,
   },
   decisionText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
     flexShrink: 1,
   },
   note: {

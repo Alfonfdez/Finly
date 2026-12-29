@@ -119,5 +119,5 @@ const styles = StyleSheet.create({
   row: { paddingHorizontal: 0 },
   leadingRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
   iconWrap: { justifyContent: 'center', alignItems: 'center' },
-  empty: { textAlign: 'center', paddingVertical: SPACING.xl },
+  empty: { textAlign: 'center', paddingVertical: SPACING.xxl },
 });

@@ -7,6 +7,7 @@ import { ariaStateFrom } from '../utils/accessibility';
 import { BUTTON_BORDER_RADIUS, DISABLED_CONTROL_OPACITY } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface Props {
   selectedCount: number;
@@ -70,10 +71,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-    paddingVertical: 14,
+    paddingVertical: SPACING.mdMid,
   },
   cancelText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
   },
   deleteButton: {
     flex: 1,
@@ -83,9 +84,9 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-    paddingVertical: 14,
+    paddingVertical: SPACING.mdMid,
   },
   deleteText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
   },
 });

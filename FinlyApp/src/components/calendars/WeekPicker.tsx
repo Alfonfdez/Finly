@@ -141,6 +141,6 @@ export default function WeekPicker({ date, onSelect, minDate, maxDate }: Props) 
 }
 
 const styles = StyleSheet.create({
-  weekRow: { paddingVertical: 10, paddingHorizontal: SPACING.md, borderRadius: CONTROL_BORDER_RADIUS, marginBottom: SPACING.xs },
+  weekRow: { paddingVertical: SPACING.smMid, paddingHorizontal: SPACING.md, borderRadius: CONTROL_BORDER_RADIUS, marginBottom: SPACING.xs },
   weekRowEmpty: { backgroundColor: 'transparent' },
 });

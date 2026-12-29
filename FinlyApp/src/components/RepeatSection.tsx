@@ -20,6 +20,7 @@ import CharCounter from './form/CharCounter';
 import FormSectionHeader from './form/FormSectionHeader';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface Props {
   frequency: RecurrenceFrequency;
@@ -318,7 +319,7 @@ const styles = StyleSheet.create({
   options: {
     borderWidth: 1,
     borderRadius: CARD_BORDER_RADIUS,
-    padding: 14,
+    padding: SPACING.mdMid,
   },
   nameLabelRow: {
     flexDirection: 'row',
@@ -326,15 +327,15 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   firstLabel: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHTS.medium,
   },
   nameInput: {
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
     paddingHorizontal: SPACING.md,
-    paddingVertical: 10,
+    paddingVertical: SPACING.smMid,
     marginTop: SPACING.sm,
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHTS.medium,
   },
   checkboxRow: {
     marginTop: SPACING.md,
@@ -359,18 +360,18 @@ const styles = StyleSheet.create({
     opacity: DISABLED_CONTROL_OPACITY,
   },
   segmentText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
   },
   scopeHint: {
     marginTop: SPACING.sm,
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHTS.medium,
   },
   startHint: {
     marginTop: SPACING.sm,
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHTS.medium,
   },
   label: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHTS.medium,
     marginTop: SPACING.md,
   },
   chips: {
@@ -383,10 +384,10 @@ const styles = StyleSheet.create({
     borderRadius: PILL_RADIUS,
     borderWidth: 1,
     paddingHorizontal: SPACING.md,
-    paddingVertical: 6,
+    paddingVertical: SPACING.xsMid,
   },
   chipText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
   },
   intervalRow: {
     marginTop: SPACING.xs,
@@ -408,7 +409,7 @@ const styles = StyleSheet.create({
   stepperValue: {
     minWidth: 24,
     textAlign: 'center',
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
   },
   endRow: {
     flexDirection: 'row',
@@ -424,10 +425,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
     paddingHorizontal: SPACING.md,
-    paddingVertical: 10,
+    paddingVertical: SPACING.smMid,
   },
   endText: {
     flex: 1,
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHTS.medium,
   },
 });

@@ -15,6 +15,7 @@ import { isWeb } from '../utils/platform';
 import { ERROR_PREFIXES, logError, showErrorAlert } from '../utils/errors';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface Props {
   comment: string;
@@ -206,36 +207,36 @@ const styles = StyleSheet.create({
   container: {},
   input: {
     paddingHorizontal: SPACING.md,
-    paddingTop: 10,
+    paddingTop: SPACING.smMid,
     borderRadius: CONTROL_BORDER_RADIUS,
     minHeight: 80,
   },
   suggestionsPanel: {
     borderWidth: 1,
     borderRadius: CONTROL_BORDER_RADIUS,
-    marginBottom: 10,
+    marginBottom: SPACING.smMid,
     overflow: 'hidden',
   },
   suggestionsHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: SPACING.xsMid,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     borderBottomWidth: 1,
   },
   suggestionsTitle: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
   },
   suggestionsHint: {
     marginLeft: 'auto',
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHTS.medium,
   },
   suggestionItem: {
     minHeight: MIN_TOUCH_TARGET,
     justifyContent: 'center',
     paddingHorizontal: SPACING.md,
-    paddingVertical: 10,
+    paddingVertical: SPACING.smMid,
     borderBottomWidth: 1,
     cursor: 'pointer',
   },
@@ -245,6 +246,6 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: CONTROL_BORDER_RADIUS,
   },
   suggestionText: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHTS.medium,
   },
 });

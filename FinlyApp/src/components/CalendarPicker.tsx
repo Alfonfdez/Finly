@@ -15,6 +15,7 @@ import DateIcon from './DateIcon';
 import { BUTTON_BORDER_RADIUS, MIN_TOUCH_TARGET, TOUCH_TARGET_STYLE } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 /** Both side slots share this width, so the date stays centred and the arrows never shift it. */
 const ARROW_SLOT = 76;
@@ -186,15 +187,15 @@ const styles = StyleSheet.create({
   button: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: SPACING.xsMid,
     paddingHorizontal: SPACING.md,
-    paddingVertical: 10,
+    paddingVertical: SPACING.smMid,
     borderRadius: BUTTON_BORDER_RADIUS,
   },
   buttonCustom: {
     maxWidth: '100%',
   },
-  text: { fontWeight: '600', textAlign: 'center', flexShrink: 1 },
+  text: { fontWeight: FONT_WEIGHTS.semibold, textAlign: 'center', flexShrink: 1 },
   rangeText: { flexShrink: 1, minWidth: 0 },
   jumpButton: { flexDirection: 'row', alignItems: 'center' },
   arrowBox: {

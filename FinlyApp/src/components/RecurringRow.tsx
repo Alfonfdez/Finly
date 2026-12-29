@@ -17,6 +17,7 @@ import type { Category, RecurringRule } from '../database/types';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { ICON_SIZES } from '../constants/icons';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface Props {
   rule: RecurringRule;
@@ -152,29 +153,29 @@ const styles = StyleSheet.create({
     marginRight: SPACING.md,
   },
   checkbox: {
-    marginRight: 10,
+    marginRight: SPACING.smMid,
   },
   info: {
     flex: 1,
   },
   title: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
   },
   subtitle: {
-    marginTop: 2,
-    fontWeight: '500',
+    marginTop: SPACING.xxs,
+    fontWeight: FONT_WEIGHTS.medium,
   },
   dateRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.xs,
-    marginTop: 2,
+    marginTop: SPACING.xxs,
   },
   dateText: {
     flexShrink: 1,
   },
   meta: {
-    marginTop: 2,
+    marginTop: SPACING.xxs,
   },
   right: {
     alignItems: 'flex-end',
@@ -186,15 +187,15 @@ const styles = StyleSheet.create({
   activeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: SPACING.xsMid,
   },
   activeLabel: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHTS.medium,
   },
   switchDisabled: {
     opacity: DISABLED_CONTROL_OPACITY,
   },
   amount: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHTS.bold,
   },
 });

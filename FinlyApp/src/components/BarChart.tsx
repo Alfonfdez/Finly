@@ -8,6 +8,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { CARD_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface Props {
   data: CategoryWithTotal[];
@@ -70,7 +71,7 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.md,
   },
   total: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHTS.bold,
     textAlign: 'center',
     marginBottom: SPACING.md,
   },

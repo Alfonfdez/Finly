@@ -231,11 +231,11 @@ const styles = StyleSheet.create({
   },
   list: {
     padding: SPACING.lg,
-    paddingBottom: SPACING.xl,
+    paddingBottom: SPACING.xxl,
   },
   row: {
-    padding: 14,
+    padding: SPACING.mdMid,
   },
-  dateRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, marginTop: 2 },
+  dateRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, marginTop: SPACING.xxs },
   dateText: { flexShrink: 1 },
 });

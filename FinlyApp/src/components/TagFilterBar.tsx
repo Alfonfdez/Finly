@@ -12,6 +12,7 @@ import { TRANSPARENT } from '../constants/themes';
 import { CHIP_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 interface Props {
   tags: Tag[];
@@ -87,12 +88,12 @@ const styles = StyleSheet.create({
     paddingBottom: SPACING.lg,
   },
   chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 6,
+    paddingHorizontal: SPACING.mdMid,
+    paddingVertical: SPACING.xsMid,
     borderRadius: CHIP_BORDER_RADIUS,
   },
   chipText: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHTS.medium,
   },
 });
 

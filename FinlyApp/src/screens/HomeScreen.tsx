@@ -28,6 +28,7 @@ import ScreenShell from '../components/ScreenShell';
 import { PRESSED_OPACITY } from '../components/componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 export default function HomeScreen() {
   const navigation = useNavigation<NavigationProp<'Home'>>();
@@ -246,10 +247,10 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  errorContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: SPACING.xl, gap: 10 },
-  errorTitle: { fontWeight: '700', textAlign: 'center' },
+  errorContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: SPACING.xxl, gap: SPACING.smMid },
+  errorTitle: { fontWeight: FONT_WEIGHTS.bold, textAlign: 'center' },
   errorMessage: { textAlign: 'center' },
-  retryButton: { marginTop: SPACING.sm, paddingHorizontal: SPACING.xl, paddingVertical: SPACING.md, borderRadius: 10 },
-  retryText: { fontWeight: '600' },
+  retryButton: { marginTop: SPACING.sm, paddingHorizontal: SPACING.xxl, paddingVertical: SPACING.md, borderRadius: 10 },
+  retryText: { fontWeight: FONT_WEIGHTS.semibold },
   chartContainer: { alignItems: 'center', marginVertical: SPACING.sm },
 });

@@ -9,6 +9,7 @@ import type { IconName } from '../../constants/types';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { FONT_SIZES } from '../../constants/fontSizes';
 import { SPACING } from '../../constants/spacing';
+import { FONT_WEIGHTS } from '../../constants/fontWeights';
 
 interface Props {
   label: string;
@@ -64,12 +65,12 @@ const styles = StyleSheet.create({
   },
   text: {
     flex: 1,
-    gap: 2,
+    gap: SPACING.xxs,
   },
   label: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHTS.semibold,
   },
   description: {
-    fontWeight: '400',
+    fontWeight: FONT_WEIGHTS.regular,
   },
 });

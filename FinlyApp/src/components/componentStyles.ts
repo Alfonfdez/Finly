@@ -3,6 +3,7 @@ import { isWeb } from '../utils/platform';
 import { withAlpha } from '../utils/color';
 import type { ColorPalette } from '../constants/themes';
 import { SPACING } from '../constants/spacing';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 export const PRESSED_OPACITY = 0.7;
 /** Opacity for a disabled control (button, switch, selectable segment). */
@@ -42,13 +43,13 @@ export const COMPACT_FOOTER_BUTTON_MAX_WIDTH = '47%' as const;
 export const CARD_BORDER_RADIUS = 12;
 export const PILL_RADIUS = 999;
 export const LIMIT_TEXT_STYLE = {
-  fontWeight: '500' as const,
+  fontWeight: FONT_WEIGHTS.medium,
   textAlign: 'center' as const,
   marginTop: SPACING.lg,
   paddingHorizontal: SPACING.lg,
 };
 export const COUNTER_STYLE = {
-  fontWeight: '500' as const,
+  fontWeight: FONT_WEIGHTS.medium,
   textAlign: 'center' as const,
   paddingTop: SPACING.md,
 };

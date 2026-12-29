@@ -16,6 +16,7 @@ import { FIRST_DAYS } from '../../constants/types';
 import { CALENDAR_GRID_CELLS, DAY_WIDTH_PERCENT } from '../../constants/calendar';
 import { FONT_SIZES } from '../../constants/fontSizes';
 import { SPACING } from '../../constants/spacing';
+import { FONT_WEIGHTS } from '../../constants/fontWeights';
 
 interface Props extends CalendarBaseProps {
   rangeStart?: Date | null;
@@ -114,9 +115,9 @@ export default function DayPicker({ date, onSelect, rangeStart, rangeEnd, initia
                   <Text style={[
                     styles.dayText,
                     { color: c.text, fontSize: fs(FONT_SIZES.body) },
-                    isSelected && { color: c.background, fontWeight: '700' },
+                    isSelected && { color: c.background, fontWeight: FONT_WEIGHTS.bold },
                     isDisabled && { color: c.textSecondary },
-                    withinRange && !isSelected && { fontWeight: '600' },
+                    withinRange && !isSelected && { fontWeight: FONT_WEIGHTS.semibold },
                   ]}>
                     {String(day)}
                   </Text>
@@ -135,7 +136,7 @@ export default function DayPicker({ date, onSelect, rangeStart, rangeEnd, initia
 
 const styles = StyleSheet.create({
   weekDays: { flexDirection: 'row', marginBottom: SPACING.sm },
-  weekDayText: { flex: 1, textAlign: 'center', fontWeight: '600' },
+  weekDayText: { flex: 1, textAlign: 'center', fontWeight: FONT_WEIGHTS.semibold },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   day: { width: DAY_WIDTH_PERCENT, aspectRatio: 1 },
   emptyDay: { width: DAY_WIDTH_PERCENT, aspectRatio: 1 },
