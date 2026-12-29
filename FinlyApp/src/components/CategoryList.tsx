@@ -148,11 +148,13 @@ function CategoryListInner({
   );
 }
 
+const PROGRESS_BAR_HEIGHT = 4;
+
 const styles = StyleSheet.create({
   itemWrapper: {
     borderBottomWidth: BORDER_WIDTH.hairline,
   },
-  barBackground: { height: 4, borderRadius: THIN_BORDER_RADIUS, overflow: 'hidden', marginTop: SPACING.xsMid },
+  barBackground: { height: PROGRESS_BAR_HEIGHT, borderRadius: THIN_BORDER_RADIUS, overflow: 'hidden', marginTop: SPACING.xsMid },
   barFill: { height: '100%', borderRadius: THIN_BORDER_RADIUS },
   amounts: { alignItems: 'flex-end', marginLeft: SPACING.md },
   total: { fontWeight: FONT_WEIGHTS.semibold },

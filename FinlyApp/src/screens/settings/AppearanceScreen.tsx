@@ -9,6 +9,7 @@ import SelectorInline, { type Option } from '../../components/SelectorInline';
 import SettingsSection from '../../components/settings/SettingsSection';
 import { settingsStyles } from '../../components/settings/settingsStyles';
 import { FONT_WEIGHTS } from '../../constants/fontWeights';
+import { LINE_HEIGHTS } from '../../constants/typography';
 
 export default function AppearanceScreen() {
   const { config, activeColors: c, updateConfig } = useConfig();
@@ -55,5 +56,5 @@ export default function AppearanceScreen() {
 }
 
 const styles = StyleSheet.create({
-  sizeIcon: { fontWeight: FONT_WEIGHTS.bold, lineHeight: 20 },
+  sizeIcon: { fontWeight: FONT_WEIGHTS.bold, lineHeight: LINE_HEIGHTS.body },
 });

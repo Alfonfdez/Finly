@@ -5,6 +5,7 @@ import { withAlpha } from '../utils/color';
 import { MODAL_BORDER_RADIUS } from './componentStyles';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
 import { SPACING } from '../constants/spacing';
+import { ALPHA_CHIP } from '../constants/alpha';
 
 interface TagChipProps {
   label: string;
@@ -25,7 +26,7 @@ export default function TagChip({ label, variant = TAG_CHIP_VARIANTS.primary, si
   const isPrimary = variant === TAG_CHIP_VARIANTS.primary;
 
   return (
-    <View style={[styles.chip, { backgroundColor: isPrimary ? withAlpha(c.primary, 13) : c.surface }]}>
+    <View style={[styles.chip, { backgroundColor: isPrimary ? withAlpha(c.primary, ALPHA_CHIP) : c.surface }]}>
       <Text style={[styles.text, { color: isPrimary ? c.primary : c.textSecondary, fontSize: fs(size) }]} numberOfLines={1}>
         {label}
       </Text>

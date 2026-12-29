@@ -9,7 +9,7 @@ import { getCurrencySymbol } from '../constants/currencies';
 import { t } from '../i18n';
 import { parseAmountInput, formatAmountDisplay, parseAmountValue } from '../utils/amountInput';
 import { ariaPressed, ariaStateFrom } from '../utils/accessibility';
-import { CARD_BORDER_RADIUS, MUTED_OPACITY, BORDER_WIDTH, PILL_RADIUS } from './componentStyles';
+import { CARD_BORDER_RADIUS, MUTED_OPACITY, BORDER_WIDTH, PILL_RADIUS, SMALL_CONTROL_SIZE } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
@@ -159,8 +159,8 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHTS.semibold,
   },
   signButton: {
-    width: 36,
-    height: 36,
+    width: SMALL_CONTROL_SIZE,
+    height: SMALL_CONTROL_SIZE,
     borderRadius: PILL_RADIUS,
     borderWidth: BORDER_WIDTH.hairline,
     alignItems: 'center',

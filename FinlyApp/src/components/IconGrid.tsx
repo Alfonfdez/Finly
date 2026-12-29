@@ -10,6 +10,7 @@ import { TRANSPARENT } from '../constants/themes';
 import { TEST_IDS } from '../constants/testIds';
 import { PILL_RADIUS, BORDER_WIDTH } from './componentStyles';
 import { SPACING } from '../constants/spacing';
+import { ALPHA_HIGHLIGHT } from '../constants/alpha';
 
 const GRID_COLS = 4;
 const GRID_GAP = 12;
@@ -37,7 +38,7 @@ export default function IconGrid({ icons, selectedIcon, selectedColor = null, sh
       {cellSize > 0 && icons.map((icon) => {
         const isSelected = selectedIcon === icon;
         const iconColor = isSelected && selectedColor ? selectedColor : (isSelected ? c.primary : c.textSecondary);
-        const bgColor = isSelected && selectedColor ? withAlpha(selectedColor, 20) : (isSelected ? withAlpha(c.primary, 20) : c.surface);
+        const bgColor = isSelected && selectedColor ? withAlpha(selectedColor, ALPHA_HIGHLIGHT) : (isSelected ? withAlpha(c.primary, ALPHA_HIGHLIGHT) : c.surface);
         const borderColor = isSelected ? (selectedColor || c.primary) : TRANSPARENT;
         return (
           <TouchableOpacity

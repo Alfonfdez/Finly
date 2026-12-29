@@ -91,6 +91,17 @@ Every `fontWeight` uses `FONT_WEIGHTS` (`src/constants/fontWeights.ts`) — neve
 | `FONT_WEIGHTS.semibold` | `'600'` | **Most used** — names, buttons, trigger text, headers | AccountSelector trigger, SortToggle, TypeTabs, headerTitle |
 | `FONT_WEIGHTS.bold` | `'700'` | Monetary totals, modal titles, active labels, HomeScreen total | Modal titles, categoryTotal, DayPicker selected, HomeScreen totalText |
 
+### Line Heights & Letter Spacing
+
+`LINE_HEIGHTS` and `LETTER_SPACING` (`src/constants/typography.ts`) — never a raw number (guard: `tests/tooling/geometryTokens.test.ts`):
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| `LINE_HEIGHTS.compact` | 18 | Dense note / explanation text (`BulkCategoryTransferModal`) |
+| `LINE_HEIGHTS.body` | 20 | Body copy and confirmation text (`ConfirmationModal`, `AppearanceScreen`) |
+| `LINE_HEIGHTS.title` | 24 | Drawer item labels (`AppNavigator`) |
+| `LETTER_SPACING.section` | 1 | Uppercase settings section headers (`settingsStyles`) |
+
 ### Currency Format Conventions
 - All totals and balances show a `+` (positive) or `-` (negative) prefix.
 - Color: green (`c.green`) for positive, red (`c.red`) for negative.
@@ -116,10 +127,13 @@ Three distinct patterns — never mix them:
 - Variants: the full-bleed photo viewer uses a white `close` (28) on its always-dark overlay (`PhotoViewer`); `SelectToggleButton`'s `close-outline` is a select-mode toggle, not a clear.
 
 ## Layout & Spacing
-- **Spacing scale:** `SPACING` (`src/constants/spacing.ts`) mirrors Listly's vocabulary — `xxs 2`, `xs 4`, `xsMid 6`, `sm 8`, `smMid 10`, `md 12`, `mdMid 14`, `lg 16`, `xl 20`, `xxl 24`, `xxxl 32`. Every `padding*`, `margin*`, `gap`, `rowGap` and `columnGap` uses a token, never a raw number (guard: `tests/tooling/spacingTokens.test.ts`). Layout insets (`44/56/80/112/128`) stay literal on purpose: they are component sizes, not gaps.
+- **Spacing scale:** `SPACING` (`src/constants/spacing.ts`) mirrors Listly's vocabulary — `xxs 2`, `xs 4`, `xsMid 6`, `sm 8`, `smMid 10`, `md 12`, `mdMid 14`, `lg 16`, `xl 20`, `xxl 24`, `xxxl 32`. Every `padding*`, `margin*`, `gap`, `rowGap` and `columnGap` uses a token, never a raw number (guard: `tests/tooling/spacingTokens.test.ts`). Layout insets that are not shared tokens (e.g. `112` scroll content bottom) stay literal on purpose.
 - **Screen padding:** `paddingHorizontal: SPACING.lg` (16)
 - **Section spacing:** `marginTop: SPACING.lg` (16) between sections
-- **Corner radius:** `THIN_BORDER_RADIUS` (2, progress bars and flag glyphs), `SMALL_BORDER_RADIUS` (4, day-range highlight), `CONTROL_BORDER_RADIUS` (8, small controls and badges), `BUTTON_BORDER_RADIUS` (10, inputs/buttons), `CARD_BORDER_RADIUS` (12, cards), `CHIP_BORDER_RADIUS` / `MODAL_BORDER_RADIUS` (16), `PILL_RADIUS` (999, pills and circles — every square circle uses it). `DAY_CELL_RADIUS` (20) lives in `constants/calendar.ts`. Every `borderRadius` uses a token, never a raw number (guard: `tests/tooling/visualTokens.test.ts`).
+- **Corner radius:** `THIN_BORDER_RADIUS` (2, progress bars and flag glyphs), `SMALL_BORDER_RADIUS` (4, day-range highlight), `CONTROL_BORDER_RADIUS` (8, small controls and badges), `BUTTON_BORDER_RADIUS` (10, inputs/buttons), `CARD_BORDER_RADIUS` (12, cards), `CHIP_BORDER_RADIUS` / `MODAL_BORDER_RADIUS` (16), `LARGE_BORDER_RADIUS` (20, splash logo), `PILL_RADIUS` (999, pills and circles — every square circle uses it). `DAY_CELL_RADIUS` (20) lives in `constants/calendar.ts`. Every `borderRadius` uses a token, never a raw number (guard: `tests/tooling/visualTokens.test.ts`).
+- **Geometry sizes:** shared tokens live in `constants/layout.ts` (`FAB_SIZE` 56, `FAB_BOTTOM_OFFSET` 56, `DRAWER_WIDTH` 260, `SPLASH_LOGO_SIZE` 80, `LIST_MODAL_MAX_HEIGHT` 300, `CHIP_TEXT_MAX_WIDTH` 160, `CHIP_TEXT_COMPACT_MAX_WIDTH` 120, `HAIRLINE_THICKNESS` 1, `Z_INDEX_RAISED` 1) and `componentStyles.ts` (`SMALL_CONTROL_SIZE` 36, `DETAIL_PHOTO_SIZE` 48, `PHOTO_TILE_SIZE` 80, `PHOTO_REMOVE_BADGE_SIZE` 22, `SELECTION_BADGE_SIZE` 18, `COUNT_BADGE_MIN_SIZE` 16, `LEGEND_DOT_SIZE` 10). One-off geometry stays a local named constant in the owning file (e.g. `KEY_WIDTH`/`KEY_HEIGHT` in `CalculatorModal`, `HEADER_MIN_HEIGHT` in the modal headers, `STEPPER_VALUE_MIN_WIDTH` in `RepeatSection`). Every numeric `width`/`height`/`min*`/`max*` uses a token or a local named constant — never a raw number; `0` is allowed for layout resets (`minWidth: 0`). Guard: `tests/tooling/geometryTokens.test.ts`.
+- **Offsets:** `top`/`right`/`bottom`/`left` use `SPACING` tokens (including negative overlaps such as `-SPACING.xsMid`), layout tokens (`FAB_BOTTOM_OFFSET`) or a local named constant (`CLOSE_TOP_OFFSET` in `PhotoViewer`); `0` stays literal.
+- **Alpha tints:** `ALPHA_*` (`src/constants/alpha.ts`) are the percentage steps passed as the second argument to `withAlpha` and to `IconBadge`'s `backgroundAlpha` / `badgeAlpha` props — never a raw number: `ALPHA_FAINT` 8, `ALPHA_SUBTLE` 10, `ALPHA_CHIP` 13, `ALPHA_SOFT` 14, `ALPHA_SELECTED` 15, `ALPHA_RANGE` 16, `ALPHA_BADGE` 19, `ALPHA_HIGHLIGHT` 20, `ALPHA_STRONG` 25, `ALPHA_BORDER` 30, `ALPHA_DISABLED` 38, `ALPHA_HOVER` 50, `ALPHA_SPECIAL` 80.
 - **Border widths:** `BORDER_WIDTH` (`none` 0, `hairline` 1, `thin` 1.5, `thick` 2, `heavy` 3) on `borderWidth` and its side variants — never a raw number.
 - **Hit slop:** `HIT_SLOP` (8), `HIT_SLOP_MEDIUM` (10), `HIT_SLOP_LARGE` (12) from `componentStyles.ts`.
 - **Opacity:** `PRESSED_OPACITY` (0.7), `DISABLED_CONTROL_OPACITY` (0.5) and `MUTED_OPACITY` (0.4, unavailable sign/calculator buttons).

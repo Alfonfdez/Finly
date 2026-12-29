@@ -10,6 +10,7 @@ import { FOOTER_LAYOUTS, type IconName } from '../constants/types';
 import { ICONS } from '../constants/icons';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
+import { LINE_HEIGHTS } from '../constants/typography';
 
 /** Line-height ratio of the title when the header budget is measured. */
 const HEADER_LINE_RATIO = 1.6;
@@ -105,7 +106,7 @@ const styles = StyleSheet.create({
   message: {
     marginBottom: SPACING.xl,
     textAlign: 'center',
-    lineHeight: 20,
+    lineHeight: LINE_HEIGHTS.body,
   },
   scroll: {
     flexGrow: 0,

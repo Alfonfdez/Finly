@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 import { CARD_BORDER_RADIUS } from '../componentStyles';
 import { SPACING } from '../../constants/spacing';
 import { FONT_WEIGHTS } from '../../constants/fontWeights';
+import { LETTER_SPACING } from '../../constants/typography';
 
 export const settingsStyles = StyleSheet.create({
   container: { flex: 1 },
@@ -9,7 +10,7 @@ export const settingsStyles = StyleSheet.create({
   section: {
     fontWeight: FONT_WEIGHTS.semibold,
     textTransform: 'uppercase',
-    letterSpacing: 1,
+    letterSpacing: LETTER_SPACING.section,
     marginTop: SPACING.xl,
     marginBottom: SPACING.sm,
     paddingHorizontal: SPACING.xs,

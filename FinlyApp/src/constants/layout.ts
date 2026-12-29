@@ -13,3 +13,12 @@ export const LIST_BOTTOM_FAB_PADDING: ViewStyle = { paddingBottom: 80 };
 /** Gap between a list's header (or its select-all row) and the first item. The
  *  lists whose rows carry their own padding don't need it. */
 export const LIST_TOP_GAP: ViewStyle = { paddingTop: SPACING.lg };
+export const HAIRLINE_THICKNESS = 1;
+export const Z_INDEX_RAISED = 1;
+export const FAB_SIZE = 56;
+export const FAB_BOTTOM_OFFSET = 56;
+export const DRAWER_WIDTH = 260;
+export const SPLASH_LOGO_SIZE = 80;
+export const LIST_MODAL_MAX_HEIGHT = 300;
+export const CHIP_TEXT_MAX_WIDTH = 160;
+export const CHIP_TEXT_COMPACT_MAX_WIDTH = 120;

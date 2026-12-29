@@ -8,6 +8,7 @@ import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY, BORDER_WIDTH } from './component
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
+import { ALPHA_SELECTED } from '../constants/alpha';
 
 export type Option<T extends string = string> = { label: string; value: T; icon?: ReactNode };
 
@@ -31,7 +32,7 @@ export default function SelectorInline<T extends string>({ options, selected, on
               styles.option,
               {
                 borderColor: isSelected ? c.primary : c.border,
-                backgroundColor: isSelected ? withAlpha(c.primary, 15) : 'transparent',
+                backgroundColor: isSelected ? withAlpha(c.primary, ALPHA_SELECTED) : 'transparent',
               },
             ]}
             onPress={() => onSelect(op.value)}
@@ -51,6 +52,8 @@ export default function SelectorInline<T extends string>({ options, selected, on
   );
 }
 
+const ICON_WRAP_HEIGHT = 20;
+
 const styles = StyleSheet.create({
   options: { flexDirection: 'row', gap: SPACING.sm },
   option: {
@@ -65,5 +68,5 @@ const styles = StyleSheet.create({
     borderRadius: BUTTON_BORDER_RADIUS,
   },
   optionText: { fontWeight: FONT_WEIGHTS.semibold },
-  iconWrap: { height: 20, justifyContent: 'center', alignItems: 'center' },
+  iconWrap: { height: ICON_WRAP_HEIGHT, justifyContent: 'center', alignItems: 'center' },
 });

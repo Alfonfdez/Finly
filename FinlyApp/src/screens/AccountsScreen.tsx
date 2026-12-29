@@ -25,7 +25,7 @@ import { matchesAccountSearch } from '../utils/accountSearch';
 import { type NavigationProp, USER_ID } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TEST_IDS } from '../constants/testIds';
-import { LIST_BOTTOM_FAB_PADDING } from '../constants/layout';
+import { LIST_BOTTOM_FAB_PADDING, HAIRLINE_THICKNESS } from '../constants/layout';
 import EyeToggle from '../components/EyeToggle';
 import Fab from '../components/Fab';
 import EmptyState from '../components/EmptyState';
@@ -47,6 +47,7 @@ import { defaultAccountSortDirection, sortAccounts, type AccountWithBalance } fr
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
+import { ALPHA_CHIP, ALPHA_FAINT, ALPHA_STRONG } from '../constants/alpha';
 
 interface AccountListData {
   accounts: AccountWithBalance[];
@@ -190,7 +191,7 @@ export default function AccountsScreen() {
           badgeSize={44}
           badgeIconSize={ICON_SIZES.large}
           badgeRadius={12}
-          badgeAlpha={13}
+          badgeAlpha={ALPHA_CHIP}
           accessibilityState={selectMode && selectable ? { selected } : undefined}
           leading={selectMode && selectable ? <SelectionCheckbox selected={selected} /> : undefined}
           middle={(
@@ -205,7 +206,7 @@ export default function AccountsScreen() {
           )}
           style={[
             styles.accountRow,
-            { backgroundColor: isTotal ? withAlpha(c.primary, 8) : c.surface },
+            { backgroundColor: isTotal ? withAlpha(c.primary, ALPHA_FAINT) : c.surface },
           ]}
           onPress={() => {
             if (selectMode) {
@@ -216,7 +217,7 @@ export default function AccountsScreen() {
           }}
           accessibilityLabel={`${getDisplayAccountName(item)} ${isBalanceHidden ? HIDDEN_BALANCE : formatAmount(item.balance, config)}`}
         />
-        {isTotal && <View style={[styles.separator, { backgroundColor: withAlpha(c.primary, 25) }]} />}
+        {isTotal && <View style={[styles.separator, { backgroundColor: withAlpha(c.primary, ALPHA_STRONG) }]} />}
       </>
     );
   }, [c, config, navigation, isBalanceHidden, fs, selectMode, selectedIds, toggleItem]);
@@ -378,7 +379,7 @@ const styles = StyleSheet.create({
     padding: SPACING.mdMid,
   },
   separator: {
-    height: 1,
+    height: HAIRLINE_THICKNESS,
     marginHorizontal: SPACING.lg,
     marginBottom: SPACING.smMid,
   },

@@ -19,10 +19,12 @@ export default function ModalHeader({ title, icon, right }: ModalHeaderProps) {
   );
 }
 
+const HEADER_MIN_HEIGHT = 24;
+
 const styles = StyleSheet.create({
   row: {
     position: 'relative',
-    minHeight: 24,
+    minHeight: HEADER_MIN_HEIGHT,
     marginBottom: SPACING.md,
     justifyContent: 'center',
   },

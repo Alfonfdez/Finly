@@ -4,6 +4,7 @@ import { withAlpha } from '../utils/color';
 import type { ColorPalette } from '../constants/themes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
+import { ALPHA_BORDER, ALPHA_SUBTLE } from '../constants/alpha';
 
 export const PRESSED_OPACITY = 0.7;
 /** Opacity for a disabled control (button, switch, selectable segment). */
@@ -49,12 +50,21 @@ export function modalBoxHeight(windowHeight: number, percent: number = MODAL_SIZ
   return Math.round(windowHeight * (percent / 100));
 }
 
+export const LARGE_BORDER_RADIUS = 20;
 export const THIN_BORDER_RADIUS = 2;
 export const SMALL_BORDER_RADIUS = 4;
 export const BUTTON_BORDER_RADIUS = 10;
 export const CONTROL_BORDER_RADIUS = 8;
 /** Rounded chip / tag / filter pill corner (filter chips, recurring chips, tags). */
 export const CHIP_BORDER_RADIUS = 16;
+/** Square control/swatch/icon-button size (sign button, stepper, color swatch, logos). */
+export const SMALL_CONTROL_SIZE = 36;
+export const SELECTION_BADGE_SIZE = 18;
+export const COUNT_BADGE_MIN_SIZE = 16;
+export const LEGEND_DOT_SIZE = 10;
+export const PHOTO_REMOVE_BADGE_SIZE = 22;
+export const DETAIL_PHOTO_SIZE = 48;
+export const PHOTO_TILE_SIZE = 80;
 /** Border widths (1px hairlines, selection rings, dashed 1.5px, 2px/3px emphasis). */
 export const BORDER_WIDTH = {
   none: 0,
@@ -108,15 +118,15 @@ export function switchColors(c: ColorPalette) {
  *  repeat-options, scope and notice cards so they stay visually in sync. */
 export function recurringCardColors(c: ColorPalette) {
   return {
-    backgroundColor: withAlpha(c.primary, 10),
-    borderColor: withAlpha(c.primary, 30),
+    backgroundColor: withAlpha(c.primary, ALPHA_SUBTLE),
+    borderColor: withAlpha(c.primary, ALPHA_BORDER),
   };
 }
 
 /** Same card, in the error palette: an over-limit rule is not saveable. */
 export function recurringCardErrorColors(c: ColorPalette) {
   return {
-    backgroundColor: withAlpha(c.red, 10),
-    borderColor: withAlpha(c.red, 30),
+    backgroundColor: withAlpha(c.red, ALPHA_SUBTLE),
+    borderColor: withAlpha(c.red, ALPHA_BORDER),
   };
 }

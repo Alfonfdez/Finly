@@ -10,7 +10,7 @@ import { buildRecurrenceSchedule, lastDayAnchorUseful, ruleEditCursorFrom, today
 import { recurrenceFrequencyLabels } from '../utils/recurrenceSummary';
 import { recurrenceInfoLines } from '../utils/recurrenceInfo';
 import { ariaPressed, ariaStateFrom } from '../utils/accessibility';
-import { CARD_BORDER_RADIUS, BUTTON_BORDER_RADIUS, CONTROL_BORDER_RADIUS, DISABLED_CONTROL_OPACITY, PILL_RADIUS, recurringCardColors, recurringCardErrorColors, BORDER_WIDTH } from './componentStyles';
+import { CARD_BORDER_RADIUS, BUTTON_BORDER_RADIUS, CONTROL_BORDER_RADIUS, DISABLED_CONTROL_OPACITY, PILL_RADIUS, recurringCardColors, recurringCardErrorColors, BORDER_WIDTH, SMALL_CONTROL_SIZE } from './componentStyles';
 import { TEST_IDS } from '../constants/testIds';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import ClearButton from './ClearButton';
@@ -314,6 +314,8 @@ export default function RepeatSection({
   );
 }
 
+const STEPPER_VALUE_MIN_WIDTH = 24;
+
 const styles = StyleSheet.create({
   container: {},
   options: {
@@ -399,15 +401,15 @@ const styles = StyleSheet.create({
     marginTop: SPACING.sm,
   },
   stepperButton: {
-    width: 36,
-    height: 36,
+    width: SMALL_CONTROL_SIZE,
+    height: SMALL_CONTROL_SIZE,
     borderRadius: PILL_RADIUS,
     borderWidth: BORDER_WIDTH.hairline,
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepperValue: {
-    minWidth: 24,
+    minWidth: STEPPER_VALUE_MIN_WIDTH,
     textAlign: 'center',
     fontWeight: FONT_WEIGHTS.semibold,
   },

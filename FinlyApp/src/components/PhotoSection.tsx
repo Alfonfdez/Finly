@@ -12,10 +12,11 @@ import DeleteConfirmationModal from './DeleteConfirmationModal';
 import FormSectionHeader from './form/FormSectionHeader';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
-import { CARD_BORDER_RADIUS, BUTTON_BORDER_RADIUS, CONTROL_BORDER_RADIUS, HIT_SLOP_LARGE, BORDER_WIDTH, PILL_RADIUS } from './componentStyles';
+import { CARD_BORDER_RADIUS, BUTTON_BORDER_RADIUS, CONTROL_BORDER_RADIUS, HIT_SLOP_LARGE, BORDER_WIDTH, PILL_RADIUS, PHOTO_TILE_SIZE, PHOTO_REMOVE_BADGE_SIZE } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
+import { Z_INDEX_RAISED } from '../constants/layout';
 
 interface Props {
   photos: string[];
@@ -152,8 +153,8 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   photoButton: {
-    width: 80,
-    height: 80,
+    width: PHOTO_TILE_SIZE,
+    height: PHOTO_TILE_SIZE,
     borderRadius: CARD_BORDER_RADIUS,
     borderWidth: BORDER_WIDTH.thick,
     alignItems: 'center',
@@ -170,14 +171,14 @@ const styles = StyleSheet.create({
   },
   removeButton: {
     position: 'absolute',
-    top: -6,
-    right: -6,
-    width: 22,
-    height: 22,
+    top: -SPACING.xsMid,
+    right: -SPACING.xsMid,
+    width: PHOTO_REMOVE_BADGE_SIZE,
+    height: PHOTO_REMOVE_BADGE_SIZE,
     borderRadius: PILL_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
-    zIndex: 1,
+    zIndex: Z_INDEX_RAISED,
   },
   modalOption: {
     flexDirection: 'row',

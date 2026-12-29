@@ -12,6 +12,7 @@ import {
   FAB_WEB_SHADOW,
   PILL_RADIUS,
 } from './componentStyles';
+import { FAB_SIZE, FAB_BOTTOM_OFFSET } from '../constants/layout';
 
 interface Props {
   onPress: () => void;
@@ -35,10 +36,10 @@ export default function Fab({ onPress, accessibilityLabel }: Props) {
 const styles = StyleSheet.create({
   fab: {
     position: 'absolute',
-    bottom: 56,
+    bottom: FAB_BOTTOM_OFFSET,
     alignSelf: 'center',
-    width: 56,
-    height: 56,
+    width: FAB_SIZE,
+    height: FAB_SIZE,
     borderRadius: PILL_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',

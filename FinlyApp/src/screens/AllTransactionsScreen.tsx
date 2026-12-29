@@ -40,6 +40,7 @@ import LoadErrorState from '../components/LoadErrorState';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
+import { CHIP_TEXT_MAX_WIDTH } from '../constants/layout';
 
 type CategoryIdsByTab = Record<TransactionTypeFilter, number[]>;
 
@@ -319,6 +320,6 @@ const styles = StyleSheet.create({
   },
   categoryButtonText: {
     fontWeight: FONT_WEIGHTS.medium,
-    maxWidth: 160,
+    maxWidth: CHIP_TEXT_MAX_WIDTH,
   },
 });
