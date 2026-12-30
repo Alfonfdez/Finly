@@ -26,6 +26,7 @@ import CreateTagScreen from '../screens/CreateTagScreen';
 import ModifyTagScreen from '../screens/ModifyTagScreen';
 import CommentsScreen from '../screens/CommentsScreen';
 import ModifyCommentScreen from '../screens/ModifyCommentScreen';
+import PhotosScreen from '../screens/PhotosScreen';
 import RecurringScreen from '../screens/RecurringScreen';
 import CreateRecurringScreen from '../screens/CreateRecurringScreen';
 import ModifyRecurringScreen from '../screens/ModifyRecurringScreen';
@@ -93,6 +94,7 @@ const HomeStack = memo(function HomeStack() {
     { name: 'ModifyTag', component: ModifyTagScreen, icon: ICONS.edit, label: labels.modify_tag_title, wide: true },
     { name: 'Comments', component: CommentsScreen, icon: ICONS.comments, label: labels.nav_comments, headerLeft: true },
     { name: 'ModifyComment', component: ModifyCommentScreen, icon: ICONS.edit, label: labels.comments_modify_title, wide: true },
+    { name: 'Photos', component: PhotosScreen, icon: ICONS.gallery, label: labels.nav_photos, headerLeft: true },
     { name: 'Recurring', component: RecurringScreen, icon: ICONS.repeat, label: labels.nav_recurring, headerLeft: true },
     { name: 'CreateRecurring', component: CreateRecurringScreen, icon: ICONS.repeat, label: labels.recurring_create_title, wide: true },
     { name: 'ModifyRecurring', component: ModifyRecurringScreen, icon: ICONS.edit, label: labels.recurring_edit_title, wide: true },

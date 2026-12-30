@@ -25,3 +25,18 @@ export const FOOTER_LAYOUTS = {
 } as const;
 
 export type FooterLayout = (typeof FOOTER_LAYOUTS)[keyof typeof FOOTER_LAYOUTS];
+
+export const PHOTO_BACKUP_TONES = {
+  primary: 'primary',
+  warning: 'warning',
+  danger: 'danger',
+} as const;
+
+export type PhotoBackupTone = (typeof PHOTO_BACKUP_TONES)[keyof typeof PHOTO_BACKUP_TONES];
+
+export const PHOTO_CONFIRM = {
+  delete: 'delete',
+  missing: 'missing',
+} as const;
+
+export type PhotoConfirm = (typeof PHOTO_CONFIRM)[keyof typeof PHOTO_CONFIRM];

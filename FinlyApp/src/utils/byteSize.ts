@@ -31,6 +31,44 @@ export function utf8ByteLength(value: string): number {
   return bytes;
 }
 
+/**
+ * Byte length of a string once JSON.stringify has quoted/escaped it, without
+ * allocating the escaped copy.
+ */
+export function jsonEscapedByteLength(value: string): number {
+  let extra = 0;
+  for (const char of value) {
+    const code = char.codePointAt(0) ?? 0;
+    if (char === '"' || char === '\\' || char === '\b' || char === '\f' || char === '\n' || char === '\r' || char === '\t') {
+      extra += 1;
+    } else if (code < 0x20) {
+      extra += 5; // \u00XX instead of one raw byte
+    }
+  }
+  return utf8ByteLength(value) + extra;
+}
+
+/**
+ * UTF-8 byte length of a serialized backup snapshot without copying its photo
+ * payload strings: transaction photo values are replaced with an empty
+ * placeholder while their escaped lengths are added back.
+ */
+export function estimateBackupSnapshotBaseBytes<
+  T extends { data: { transactions: { photo: string | null }[] } & Record<string, unknown> },
+>(snapshot: T): number {
+  const original = snapshot.data.transactions;
+  const metadata = original.map(transaction => ({
+    ...transaction,
+    photo: transaction.photo ? '' : null,
+  }));
+  const payloadBytes = original.reduce(
+    (sum, transaction) => sum + (transaction.photo ? jsonEscapedByteLength(transaction.photo) : 0),
+    0,
+  );
+  const cloned = { ...snapshot, data: { ...snapshot.data, transactions: metadata } };
+  return utf8ByteLength(JSON.stringify(cloned)) + payloadBytes;
+}
+
 /** Encoded length of `bytes` (each 3-byte group becomes 4 characters). */
 export function base64EncodedBytes(bytes: number): number {
   return Math.ceil(Math.max(0, bytes) / BASE64_BYTES_PER_GROUP) * BASE64_CHARS_PER_GROUP;

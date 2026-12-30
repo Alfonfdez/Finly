@@ -22,3 +22,19 @@ export const SPLASH_LOGO_SIZE = 80;
 export const LIST_MODAL_MAX_HEIGHT = 300;
 export const CHIP_TEXT_MAX_WIDTH = 160;
 export const CHIP_TEXT_COMPACT_MAX_WIDTH = 120;
+
+/** Metrics for the Photos library screen (tiles, cells, bars, sections). */
+export const PHOTO_LIBRARY_METRICS = {
+  tileSize: 56,
+  cellWidth: 64,
+  rowGap: SPACING.sm,
+  rowGapBefore: SPACING.smMid,
+  selectionChipSize: 28,
+  badgeOffset: 3,
+  sectionBadgeSize: 32,
+  progressHeight: 8,
+  progressFillHeight: 6,
+  progressRadius: 4,
+  progressFillRadius: 3,
+  emptyMinHeight: 260,
+} as const;

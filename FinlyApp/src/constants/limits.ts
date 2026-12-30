@@ -4,6 +4,15 @@ export const MAX_PHOTOS = 3;
 /** Longest side a saved photo is downscaled to (JPEG, PHOTO_QUALITY). */
 export const MAX_PHOTO_DIMENSION = 1600;
 
+/** Byte-size units and photo-library backup thresholds. */
+export const BYTES_PER_KB = 1024;
+export const BYTES_PER_MB = 1024 * 1024;
+export const BYTES_PER_GB = 1024 * 1024 * 1024;
+export const PERCENT_MAX = 100;
+export const BACKUP_FILL_SLIVER_PERCENT = 1;
+export const BACKUP_WARN_PERCENT = 80;
+export const BACKUP_DANGER_PERCENT = 95;
+
 /** Backup import guards (bytes, total rows, per-photo URI, config value). */
 export const MAX_BACKUP_BYTES = 100 * 1024 * 1024;
 export const MAX_BACKUP_ROWS = 250_000;

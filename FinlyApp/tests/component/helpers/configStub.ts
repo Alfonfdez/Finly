@@ -73,6 +73,7 @@ const colorsTemplate: ColorPalette = {
   accent: '#A78BFA',
   green: '#34D399',
   red: '#F87171',
+  warning: '#FBBF24',
   border: '#334155',
   switchTrackOff: '#475569',
   switchThumb: '#F8FAFC',

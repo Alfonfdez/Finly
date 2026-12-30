@@ -15,7 +15,7 @@ import {
   prepareImportedPhotos,
   restorePhotosWrittenByImport,
 } from './backupPhotos';
-import { estimateBackupBytes, utf8ByteLength } from '../utils/byteSize';
+import { estimateBackupBytes, estimateBackupSnapshotBaseBytes, utf8ByteLength } from '../utils/byteSize';
 import { BackupTooLargeError } from '../utils/errors';
 import { MAX_BACKUP_BYTES } from '../constants/types';
 import { BACKUP_ERRORS } from '../constants/backup';
@@ -25,6 +25,13 @@ export { BackupValidationError, BACKUP_VALIDATION_CODES };
 export interface ImportBackupResult {
   /** Photo references the backup did not carry bytes for (older format or missing file). */
   missingPhotos: number;
+}
+
+/** UTF-8 byte size of the backup JSON base (without embedded native photos). */
+export async function getBackupBaseBytes(): Promise<number> {
+  const db = await initDatabase();
+  const snapshot = await buildBackup(db, SCHEMA_VERSION);
+  return estimateBackupSnapshotBaseBytes(snapshot);
 }
 
 export async function exportBackup(): Promise<string> {

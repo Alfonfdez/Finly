@@ -10,6 +10,7 @@ export const DRAWER_SCREENS = {
   categories: 'Categories',
   tags: 'Tags',
   comments: 'Comments',
+  photos: 'Photos',
   recurring: 'Recurring',
   settings: 'Settings',
 } as const;
@@ -23,6 +24,7 @@ export const ROOT_DRAWER_SCREENS: readonly DrawerScreenName[] = [
   DRAWER_SCREENS.categories,
   DRAWER_SCREENS.tags,
   DRAWER_SCREENS.comments,
+  DRAWER_SCREENS.photos,
   DRAWER_SCREENS.recurring,
 ];
 

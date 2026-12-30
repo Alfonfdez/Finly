@@ -25,6 +25,7 @@ export type RootStackParamList = {
   ModifyTag: { tagId: number };
   Comments: undefined;
   ModifyComment: { comment: string };
+  Photos: undefined;
   Recurring: undefined;
   CreateRecurring: undefined;
   ModifyRecurring: { ruleId: number };

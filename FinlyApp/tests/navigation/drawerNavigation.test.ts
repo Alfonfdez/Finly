@@ -37,6 +37,21 @@ describe('openDrawerScreen', () => {
     expect(closeDrawer).toHaveBeenCalledTimes(1);
   });
 
+  it('resets the stack and closes the drawer for Photos', () => {
+    const { navigation, navigate, closeDrawer } = drawerNavigation();
+    const stack = stackNavigation();
+
+    openDrawerScreen(navigation, stack, 'Photos');
+
+    expect(ROOT_DRAWER_SCREENS).toContain('Photos');
+    expect(stack.dispatch).toHaveBeenCalledWith(CommonActions.reset({
+      index: 0,
+      routes: [{ name: 'Photos' }],
+    }));
+    expect(navigate).not.toHaveBeenCalled();
+    expect(closeDrawer).toHaveBeenCalledTimes(1);
+  });
+
   it('pushes Settings and closes the drawer', () => {
     const { navigation, navigate, closeDrawer } = drawerNavigation();
     const stack = stackNavigation();

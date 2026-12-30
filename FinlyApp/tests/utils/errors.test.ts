@@ -149,6 +149,8 @@ describe('errors helpers', () => {
         'photoDelete',
         'photoEncode',
         'photoBackup',
+        'photosLoad',
+        'photosDelete',
         'webPersist',
         'errorBoundary',
         'statementRetry',

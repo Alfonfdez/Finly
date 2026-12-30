@@ -5,8 +5,20 @@ import {
   base64DecodedBytes,
   base64EncodedBytes,
   estimateBackupBytes,
+  estimateBackupSnapshotBaseBytes,
+  jsonEscapedByteLength,
   utf8ByteLength,
 } from '../../src/utils/byteSize';
+
+function placeholderSnapshot<T extends { data: { transactions: { photo: string | null }[] } }>(snapshot: T): T {
+  return {
+    ...snapshot,
+    data: {
+      ...snapshot.data,
+      transactions: snapshot.data.transactions.map(tx => ({ ...tx, photo: tx.photo ? '' : null })),
+    },
+  };
+}
 
 describe('byteSize', () => {
   it('counts UTF-8 bytes, not UTF-16 code units', () => {
@@ -30,6 +42,45 @@ describe('byteSize', () => {
     expect(base64DecodedBytes('QQ==')).toBe(1);
     expect(base64DecodedBytes('QUI=')).toBe(2);
     expect(base64DecodedBytes('QUJD')).toBe(3);
+  });
+
+  it('measures JSON-escaped byte lengths without allocating the escaped copy', () => {
+    expect(jsonEscapedByteLength('abc')).toBe(3);
+    expect(jsonEscapedByteLength('a"b')).toBe(4);
+    expect(jsonEscapedByteLength('a\\b')).toBe(4);
+    expect(jsonEscapedByteLength('a\nb')).toBe(4);
+    expect(jsonEscapedByteLength('\u0001')).toBe(6);
+    expect(jsonEscapedByteLength('€')).toBe(3);
+  });
+
+  it('estimates the backup snapshot base while stripping transaction photo payloads', () => {
+    const snapshot = {
+      app: 'Finly',
+      kind: 'backup',
+      formatVersion: 2,
+      exportedAt: '2026-12-30T00:00:00.000Z',
+      schema: 5,
+      data: {
+        transactions: [
+          { id: 1, photo: null },
+          { id: 2, photo: '["data:image/jpeg;base64,QUJD"]' },
+          { id: 3, photo: '["file:///doc/photos/photo_1_0.jpg"]' },
+        ],
+        photos: {},
+        config: [{ key: 'language', value: 'en' }],
+      },
+    };
+    const withoutPhotoPayloads = utf8ByteLength(JSON.stringify(placeholderSnapshot(snapshot)));
+    const expectedExtra = snapshot.data.transactions.reduce(
+      (sum, tx) => sum + (tx.photo ? jsonEscapedByteLength(tx.photo) : 0),
+      0,
+    );
+    expect(estimateBackupSnapshotBaseBytes(snapshot)).toBe(withoutPhotoPayloads + expectedExtra);
+
+    // The estimate counts the full UTF-8 payload length without duplicating it.
+    const huge = `["data:image/jpeg;base64,${'A'.repeat(50_000)}"]`;
+    const hugeSnapshot = { ...snapshot, data: { ...snapshot.data, transactions: [{ id: 2, photo: huge }] } };
+    expect(estimateBackupSnapshotBaseBytes(hugeSnapshot)).toBeGreaterThan(50_000);
   });
 
   it('estimates the serialized backup size from the base plus embedded photos', () => {

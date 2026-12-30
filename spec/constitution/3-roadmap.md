@@ -2355,3 +2355,13 @@ Portable photo backups with embedded photos and a 100 MB cap (Listly 041 port ad
 - Tests: 236 files / 1927 tests green; web verified (1024 icon and 2400x1800 PNG -> 1600x1200 JPEG, export format 2, import restore, format-1 missing-photo alert); Galaxy S24 Ultra verified (format-2 import renders embedded photo, export embeds `photo_1_0.jpg` data URI, uninstall/reinstall import restores photo, native gallery pick yields a 738x1600 JPEG, real format-1 backup warns 1 missing photo, regression flows pass, logcat clean).
 
 Spec: spec/features/029-portable-photo-backups/.
+
+## 030-photos-library
+Status: completed.
+
+Photo library grouped by category then transaction (Listly 1.4.0 feature 042 adapted to Finly):
+- New drawer **Photos** screen with summary card (total photos/size, backup estimate bar vs 100 MB with 1% sliver and 80% amber / 95% red thresholds, unlinked stored-file size), missing-photos banner (Show only missing / Show all + Remove missing), category -> transaction sections with per-photo/per-group sizes and missing placeholders, accent-insensitive multi-term search by localized category or transaction comment, fullscreen viewer, category header -> filtered Transactions and transaction header -> TransactionDetails, and pinned select-all/selection action bar; search stays usable in select mode and select-all acts on filtered visible photos.
+- Data layer: `transactionRepo.listWithPhotos` and `removePhotoUris` (removes URIs from every referencing transaction in one transaction, cleans files only after commit when enabled), `getBackupBaseBytes` using `estimateBackupSnapshotBaseBytes` (strips payloads without copying), pure `photoLibrary`/`photoLibraryBuild`/`photoQueries`/`photoLibraryView`/`photoSummary` utils, `formatBytes`/`useFormatBytes`, warning palette token, limits/ui tokens/layout metrics and 21 i18n keys in all 9 packs.
+- Tests: 243 files / 1969 tests green; web verified summary/grouping/search/viewer/select-all delete/category navigation; Galaxy S24 Ultra verified embedded+orphan fixture (unlinked 3 B), viewer, select-all delete removes the file from export while the orphan remains, real format-1 missing banner/filter/remove missing, regression flows and logcat clean.
+
+Spec: spec/features/030-photos-library/.
