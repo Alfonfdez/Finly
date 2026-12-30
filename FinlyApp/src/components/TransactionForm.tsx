@@ -5,8 +5,8 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useConfig } from '../context/ConfigContext';
 import { t } from '../i18n';
-import { useTransactionForm, type UseTransactionFormProps } from '../hooks/useTransactionForm';
-import { useTransactionFormStatus } from '../hooks/useTransactionFormStatus';
+import { type UseTransactionFormProps } from '../hooks/useTransactionForm';
+import { useTransactionFormController } from '../hooks/useTransactionFormController';
 import { useTransactionFormReveal } from '../hooks/useTransactionFormReveal';
 import RepeatSection from './RepeatSection';
 import TagSection from './TagSection';
@@ -62,7 +62,7 @@ export default function TransactionForm(props: TransactionFormProps) {
     ruleUnmaterialized,
     ruleStartMovedEarlier,
     repeatName, setRepeatName,
-    repeatNameError, repeatNameErrorDisplay, markNameTouched,
+    repeatNameErrorDisplay, markNameTouched,
     modalAccountVisible, setModalAccountVisible,
     modalCalendarVisible, setModalCalendarVisible,
     modalRepeatEndVisible, setModalRepeatEndVisible,
@@ -71,40 +71,12 @@ export default function TransactionForm(props: TransactionFormProps) {
     handleSelectAccount, handleSelectDate,
     handleSubmit,
     handleTakePhoto, handlePickFromGallery, handleRemovePhoto,
-    canSubmit, visibleCategories, hasMore, selectedAccount, selectableAccounts, numericAmount,
+    visibleCategories, hasMore, selectedAccount, selectableAccounts, numericAmount,
     isDirty,
     inputRef, scrollRef,
-    config, tags,
-  } = useTransactionForm({ ...props, onError: props.onError ?? (() => showErrorAlert()) });
-
-  const status = useTransactionFormStatus({
-    config,
-    ruleMode: props.ruleMode,
-    transactionId: props.transactionId,
-    initialDay: props.initialDay,
-    initialRuleNextDue: props.initialRuleNextDue,
-    initialRuleActive: props.initialRuleActive,
-    initialRepeatFrequency: props.initialRepeatFrequency,
-    initialRepeatInterval: props.initialRepeatInterval,
-    initialRepeatEnd: props.initialRepeatEnd,
-    initialRepeatLastDay: props.initialRepeatLastDay,
-    repeatScope: props.repeatScope,
-    initialRuleSkippedFrom: props.initialRuleSkippedFrom,
-    initialRuleOccurrenceDates: props.initialRuleOccurrenceDates,
-    day,
-    repeatFrequency,
-    repeatInterval,
-    repeatEnd,
-    repeatLastDay,
-    ruleUnmaterialized,
-    canSubmit,
-    submitting,
-    categoryId,
-    numericAmount,
-    accountId,
-    repeatNameError,
-    repeatMinDate,
-  });
+    tags,
+    status,
+  } = useTransactionFormController({ ...props, onError: props.onError ?? (() => showErrorAlert()) });
 
   const {
     onBottomFieldFocus,
@@ -177,36 +149,40 @@ export default function TransactionForm(props: TransactionFormProps) {
 
           {props.ruleMode && (
             <RepeatSection
-              frequency={repeatFrequency}
-              onChangeFrequency={setRepeatFrequency}
-              interval={repeatInterval}
-              onChangeInterval={setRepeatInterval}
-              startDay={day}
-              endDate={repeatEnd}
-              onOpenEndDate={() => setModalRepeatEndVisible(true)}
-              onClearEndDate={() => setRepeatEnd(null)}
-              lastDay={repeatLastDay}
-              onChangeLastDay={setRepeatLastDay}
-              name={repeatName}
-              onChangeName={setRepeatName}
-              namePlaceholder={type === TRANSACTION_TYPES.income ? labels.repeat_name_placeholder_income : labels.repeat_name_placeholder_expense}
-              nameError={repeatNameErrorDisplay}
-              onNameFocus={onNameFocus}
-              onNameBlur={handleRepeatNameBlur}
-              onSectionLayout={handleRepeatSectionLayout}
-              ruleNextDue={props.initialRuleNextDue ?? null}
-              ruleActive={props.initialRuleActive ?? true}
-              ruleSkippedFrom={props.initialRuleSkippedFrom ?? null}
-              ruleOccurrenceDates={props.initialRuleOccurrenceDates}
-              ruleUnmaterialized={ruleUnmaterialized}
-              ruleStartMovedEarlier={ruleStartMovedEarlier}
-              previousSchedule={status.previousSchedule}
-              pastDetailsChanged={recurringDetailsChanged}
-              showScope={!!props.showRepeatScope}
-              scope={props.repeatScope}
-              onChangeScope={props.onChangeRepeatScope}
-              scopeDisabled={props.repeatScopeDisabled}
-              tooMany={status.tooManyOccurrences}
+              draft={{
+                frequency: repeatFrequency,
+                onChangeFrequency: setRepeatFrequency,
+                interval: repeatInterval,
+                onChangeInterval: setRepeatInterval,
+                startDay: day,
+                endDate: repeatEnd,
+                onOpenEndDate: () => setModalRepeatEndVisible(true),
+                onClearEndDate: () => setRepeatEnd(null),
+                lastDay: repeatLastDay,
+                onChangeLastDay: setRepeatLastDay,
+                name: repeatName,
+                onChangeName: setRepeatName,
+                namePlaceholder: type === TRANSACTION_TYPES.income ? labels.repeat_name_placeholder_income : labels.repeat_name_placeholder_expense,
+                nameError: repeatNameErrorDisplay,
+                onNameFocus,
+                onNameBlur: handleRepeatNameBlur,
+                onSectionLayout: handleRepeatSectionLayout,
+              }}
+              rule={{
+                ruleNextDue: props.initialRuleNextDue ?? null,
+                ruleActive: props.initialRuleActive ?? true,
+                ruleSkippedFrom: props.initialRuleSkippedFrom ?? null,
+                ruleOccurrenceDates: props.initialRuleOccurrenceDates,
+                ruleUnmaterialized,
+                ruleStartMovedEarlier,
+                previousSchedule: status.previousSchedule,
+                pastDetailsChanged: recurringDetailsChanged,
+                showScope: !!props.showRepeatScope,
+                scope: props.repeatScope,
+                onChangeScope: props.onChangeRepeatScope,
+                scopeDisabled: props.repeatScopeDisabled,
+                tooMany: status.tooManyOccurrences,
+              }}
             />
           )}
 

@@ -23,7 +23,7 @@ import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
 
-interface Props {
+export interface RepeatSectionDraftProps {
   frequency: RecurrenceFrequency;
   onChangeFrequency: (frequency: RecurrenceFrequency) => void;
   interval: number;
@@ -44,6 +44,9 @@ interface Props {
   onNameBlur?: () => void;
   /** Reports this section's y within the scroll content (for scroll-on-focus). */
   onSectionLayout?: (y: number) => void;
+}
+
+export interface RepeatSectionRuleProps {
   /** Edit mode: the rule's cursor (presence switches the info to "next transaction"). */
   ruleNextDue?: string | null;
   /** Edit mode: the rule is paused, so a save creates nothing (Summary says so). */
@@ -67,38 +70,46 @@ interface Props {
   tooMany?: boolean;
 }
 
-export default function RepeatSection({
-  frequency,
-  onChangeFrequency,
-  interval,
-  onChangeInterval,
-  startDay,
-  endDate,
-  onOpenEndDate,
-  onClearEndDate,
-  lastDay = false,
-  onChangeLastDay = () => {},
-  name,
-  onChangeName,
-  namePlaceholder,
-  nameError,
-  onNameFocus,
-  onNameBlur,
-  onSectionLayout,
-  ruleNextDue = null,
-  ruleActive = true,
-  ruleSkippedFrom = null,
-  ruleOccurrenceDates,
-  ruleUnmaterialized = false,
-  ruleStartMovedEarlier = false,
-  previousSchedule = null,
-  pastDetailsChanged = false,
-  showScope = false,
-  scope = RECURRENCE_SCOPES.future,
-  onChangeScope,
-  scopeDisabled = false,
-  tooMany = false,
-}: Props) {
+export interface RepeatSectionProps {
+  draft: RepeatSectionDraftProps;
+  rule?: RepeatSectionRuleProps;
+}
+
+export default function RepeatSection({ draft, rule = {} }: RepeatSectionProps) {
+  const {
+    frequency,
+    onChangeFrequency,
+    interval,
+    onChangeInterval,
+    startDay,
+    endDate,
+    onOpenEndDate,
+    onClearEndDate,
+    lastDay = false,
+    onChangeLastDay = () => {},
+    name,
+    onChangeName,
+    namePlaceholder,
+    nameError,
+    onNameFocus,
+    onNameBlur,
+    onSectionLayout,
+  } = draft;
+  const {
+    ruleNextDue = null,
+    ruleActive = true,
+    ruleSkippedFrom = null,
+    ruleOccurrenceDates,
+    ruleUnmaterialized = false,
+    ruleStartMovedEarlier = false,
+    previousSchedule = null,
+    pastDetailsChanged = false,
+    showScope = false,
+    scope = RECURRENCE_SCOPES.future,
+    onChangeScope,
+    scopeDisabled = false,
+    tooMany = false,
+  } = rule;
   const { activeColors: c, config } = useConfig();
   const fs = useFontSize();
   const labels = t();

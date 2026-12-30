@@ -1,10 +1,9 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import type { ComponentProps } from 'react';
 import { render, fireEvent, act } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { getConfigStub, resetStub, setConfig } from './helpers/configStub';
 import { recurringCardColors, recurringCardErrorColors } from '../../src/components/componentStyles';
-import RepeatSection from '../../src/components/RepeatSection';
+import RepeatSection, { type RepeatSectionDraftProps, type RepeatSectionRuleProps } from '../../src/components/RepeatSection';
 import { TEST_IDS } from '../../src/constants/testIds';
 import { REPEAT_NAME_MAX_LENGTH } from '../../src/constants/types';
 
@@ -14,7 +13,7 @@ vi.mock('../../src/utils/dateMath', async (importOriginal) => {
   return { ...actual, todayDateOnly: () => '2026-10-06' };
 });
 
-type Props = ComponentProps<typeof RepeatSection>;
+type Props = RepeatSectionDraftProps & RepeatSectionRuleProps;
 
 function renderSection(overrides: Partial<Props> = {}) {
   const props: Props = {
@@ -31,7 +30,41 @@ function renderSection(overrides: Partial<Props> = {}) {
     nameError: null,
     ...overrides,
   };
-  return { props, view: render(<RepeatSection {...props} />) };
+  const draft: RepeatSectionDraftProps = {
+    frequency: props.frequency,
+    onChangeFrequency: props.onChangeFrequency,
+    interval: props.interval,
+    onChangeInterval: props.onChangeInterval,
+    startDay: props.startDay,
+    endDate: props.endDate,
+    onOpenEndDate: props.onOpenEndDate,
+    onClearEndDate: props.onClearEndDate,
+    lastDay: props.lastDay,
+    onChangeLastDay: props.onChangeLastDay,
+    name: props.name,
+    onChangeName: props.onChangeName,
+    namePlaceholder: props.namePlaceholder,
+    nameError: props.nameError,
+    onNameFocus: props.onNameFocus,
+    onNameBlur: props.onNameBlur,
+    onSectionLayout: props.onSectionLayout,
+  };
+  const rule: RepeatSectionRuleProps = {
+    ruleNextDue: props.ruleNextDue,
+    ruleActive: props.ruleActive,
+    ruleSkippedFrom: props.ruleSkippedFrom,
+    ruleOccurrenceDates: props.ruleOccurrenceDates,
+    ruleUnmaterialized: props.ruleUnmaterialized,
+    ruleStartMovedEarlier: props.ruleStartMovedEarlier,
+    previousSchedule: props.previousSchedule,
+    pastDetailsChanged: props.pastDetailsChanged,
+    showScope: props.showScope,
+    scope: props.scope,
+    onChangeScope: props.onChangeScope,
+    scopeDisabled: props.scopeDisabled,
+    tooMany: props.tooMany,
+  };
+  return { props, view: render(<RepeatSection draft={draft} rule={rule} />) };
 }
 
 describe('RepeatSection', () => {
