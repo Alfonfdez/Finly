@@ -2285,3 +2285,18 @@ Applied 2026-12-30:
 - Verified on the Galaxy S24 Ultra: fast Gradle APK installed; `flow-smoke`, `flow-004-add-transaction`, `flow-028-recurring`, `flow-028-recurring-hints`, `flow-028-recurring-dirty-form`, `flow-017-modify-transaction`, `flow-016-transaction-details` pass; logcat clean.
 
 Spec: spec/constitution/2-tech-stack.md (components/hooks/utils tree).
+
+## Screen modules
+Status: completed.
+
+Applied 2026-12-30:
+- `TransactionDetailsScreen` (402 lines) → `useTransactionDetails` + `components/transactionDetails/TransactionDetailsData.tsx` + `TransactionDetailsActions.tsx`; screen keeps loading/error/empty guards and modal/shell composition.
+- `AccountsScreen` (391 lines) → `useAccountsList` + `components/accounts/AccountsTotalHeader.tsx` + `AccountListRow.tsx`; screen keeps search/sort/select-all/list/FAB/modal composition.
+- `AllTransactionsScreen` (326 lines) → `useAllTransactionsCategoryFilter` + `components/allTransactions/AllTransactionsControls.tsx` + `AllTransactionsPeriod.tsx`; `usePaginatedTransactionListScreen` stays the list data source.
+- `ModifyCategoryScreen` (337 lines) → `useModifyCategoryForm` + `useCategoryDeleteFlow` + `components/categories/CategoryDeleteModals.tsx`; shared `useBusyGuard` and deferred refreshes stay in the screen and are passed to both hooks.
+- `RecurringScreen` (308 lines) → `useRecurringListScreen` + `components/recurring/RecurringControls.tsx`; screen keeps tabs/search/select-all/list/FAB/modals composition.
+- `settings/DataScreen` (336 lines) → `useDataScreenActions` + `components/settings/DataActionModals.tsx`; screen keeps the five settings rows and scroll shell.
+- No behaviour or visual change: all screen/component suites pass unchanged (`232 files / 1878 tests`); test IDs, accessibility labels and styles preserved.
+- Verified on the Galaxy S24 Ultra: fast Gradle APK installed; `flow-smoke`, `flow-008-categories`, `flow-015-all-transactions`, `flow-016-transaction-details`, `flow-017-modify-transaction`, `flow-021-category-filter`, `flow-022-total-account`, `flow-028-recurring`, `flow-028-recurring-dirty-form` pass; Settings → Data rows checked; logcat clean.
+
+Spec: spec/constitution/2-tech-stack.md (screens/components/hooks tree).
