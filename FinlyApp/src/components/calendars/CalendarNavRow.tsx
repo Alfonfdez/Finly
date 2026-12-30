@@ -152,6 +152,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   jumpOverlap: {
-    marginLeft: -12,
+    marginLeft: -SPACING.md,
   },
 });

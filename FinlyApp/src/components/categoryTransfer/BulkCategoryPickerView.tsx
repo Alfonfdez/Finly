@@ -1,7 +1,7 @@
 import { View, StyleSheet } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { t, getDisplayCategoryName } from '../../i18n';
-import { badgeShapeFor } from '../../utils/badgeShape';
+import { BADGE_KINDS, badgeShapeFor } from '../../utils/badgeShape';
 import type { Category } from '../../database/types';
 import ModalHeader from '../ModalHeader';
 import ModalEntitySubject from '../ModalEntitySubject';
@@ -36,7 +36,7 @@ export default function BulkCategoryPickerView({
             name={getDisplayCategoryName(pickerCategory.category)}
             icon={pickerCategory.category.icon as IconName}
             color={pickerCategory.category.color}
-            shape={badgeShapeFor(config, 'category')}
+            shape={badgeShapeFor(config, BADGE_KINDS.category)}
             subtitle={labels.categories_bulk_move_data(pickerCategory.txCount, pickerCategory.ruleCount)}
           />
         </View>

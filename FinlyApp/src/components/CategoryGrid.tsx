@@ -5,7 +5,7 @@ import { useConfig } from '../context/ConfigContext';
 import { t, getDisplayCategoryName } from '../i18n';
 import { BADGE_SHAPES } from '../constants/types';
 import { ICONS } from '../constants/icons';
-import { badgeShapeFor } from '../utils/badgeShape';
+import { BADGE_KINDS, badgeShapeFor } from '../utils/badgeShape';
 import CategoryTile from './CategoryTile';
 import FormSectionHeader from './form/FormSectionHeader';
 import { SPACING } from '../constants/spacing';
@@ -37,7 +37,7 @@ function CategoryGridInner({ categories, selectedCategory, onSelect, onAddMore, 
         key={cat.id}
         icon={cat.icon}
         color={cat.color}
-        shape={badgeShapeFor(config, 'category')}
+        shape={badgeShapeFor(config, BADGE_KINDS.category)}
         label={categoryName}
         selected={selectedIds ? multiSelected : cat.id === selectedCategory}
         selectMode={!!selectedIds}

@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import type { NavigationProp } from '../constants/types';
+import { ROUTES, type NavigationProp } from '../constants/types';
 import type { PhotoEntry, PhotoOwnersTarget, PhotoTransaction } from '../utils/photoLibrary';
 import { photoRefKey } from '../utils/photoQueries';
 
@@ -36,12 +36,12 @@ export function usePhotoScreenInteractions({ navigation, selectMode, togglePhoto
 
   const openCategory = useCallback((categoryId: number) => {
     if (selectMode) return;
-    navigation.navigate('Transactions', { categoryId });
+    navigation.navigate(ROUTES.transactions, { categoryId });
   }, [navigation, selectMode]);
 
   const openTransaction = useCallback((transactionId: number) => {
     if (selectMode) return;
-    navigation.navigate('TransactionDetails', { transactionId });
+    navigation.navigate(ROUTES.transactionDetails, { transactionId });
   }, [navigation, selectMode]);
 
   const showOwners = useCallback((photo: PhotoEntry, currentTransactionId: number) => {

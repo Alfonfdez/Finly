@@ -7,6 +7,13 @@ export const LINE_HEIGHTS = {
   title: 24,
 } as const;
 
+/** Defaults for fitting a long label into a narrow slot. */
+export const FIT_FONT_SIZE_DEFAULTS = {
+  factor: 0.6,
+  safety: 0.95,
+  minSize: 10,
+} as const;
+
 /** Letter-spacing steps for uppercase section labels. */
 export const LETTER_SPACING = {
   section: 1,

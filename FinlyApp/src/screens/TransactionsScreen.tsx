@@ -13,7 +13,7 @@ import { useRecurringRuleNames } from '../hooks/useRecurringRuleNames';
 import { useSelectAndSearch } from '../hooks/useSelectAndSearch';
 import { useSelectableList } from '../hooks/useSelectableList';
 import { useTransactionListScreen } from '../hooks/useTransactionListScreen';
-import { PERIODS, TRANSACTION_SORT_SCOPES, type RootStackParamList, type NavigationProp, type IconName } from '../constants/types';
+import { ROUTES, PERIODS, TRANSACTION_SORT_SCOPES, type RootStackParamList, type NavigationProp, type IconName } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import type { Transaction } from '../database/types';
 import { transactionRepository } from '../database';
@@ -215,7 +215,7 @@ export default function TransactionsScreen() {
         }
         fab={
           <Fab
-            onPress={() => navigation.navigate('AddTransaction', { type: route.params?.type })}
+            onPress={() => navigation.navigate(ROUTES.addTransaction, { type: route.params?.type })}
             accessibilityLabel={labels.home_add}
           />
         }

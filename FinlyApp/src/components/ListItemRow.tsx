@@ -8,9 +8,10 @@ import { useFontSize } from '../hooks/useFontSize';
 import { ariaPressed, ariaStateFrom } from '../utils/accessibility';
 import IconBadge from './IconBadge';
 import { ICON_SIZES } from '../constants/icons';
+import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
-import { BORDER_WIDTH } from './componentStyles';
+import { BADGE_SIZES, BORDER_WIDTH } from './componentStyles';
 
 interface HitSlopLike {
   top?: number;
@@ -56,15 +57,15 @@ function ListItemRow({
   icon,
   color,
   shape,
-  badgeSize = 36,
+  badgeSize = BADGE_SIZES.row,
   badgeIconSize = ICON_SIZES.control,
   badgeRadius,
   badgeAlpha,
-  titleSize = 14,
+  titleSize = FONT_SIZES.body,
   titleLines = 1,
   meta,
   subtitle,
-  subtitleSize = 12,
+  subtitleSize = FONT_SIZES.small,
   subtitleLines = 1,
   leading,
   middle,
@@ -73,7 +74,7 @@ function ListItemRow({
   activeOpacity,
   hitSlop,
   divider = false,
-  badgeGap = 12,
+  badgeGap = SPACING.md,
   style,
   rightStyle,
   accessibilityLabel,

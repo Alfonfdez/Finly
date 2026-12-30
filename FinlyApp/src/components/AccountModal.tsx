@@ -9,7 +9,7 @@ import { SPACING } from '../constants/spacing';
 import { useResetOnOpen } from '../hooks/useResetOnOpen';
 import { t, getDisplayAccountName } from '../i18n';
 import { ICONS, ICON_SIZES } from '../constants/icons';
-import { badgeShapeFor } from '../utils/badgeShape';
+import { BADGE_KINDS, badgeShapeFor } from '../utils/badgeShape';
 import EyeToggle from './EyeToggle';
 import AmountText, { fitsRowSlot } from './AmountText';
 import ModalShell from './ModalShell';
@@ -17,6 +17,7 @@ import ModalHeader from './ModalHeader';
 import ListItemRow from './ListItemRow';
 import ModalFooter from './ModalFooter';
 import RadioButton from './RadioButton';
+import { RADIO_BUTTON_SIZE } from './componentStyles';
 
 interface AccountWithBalance extends Account {
   balance: number;
@@ -52,10 +53,10 @@ export default function AccountModal({ visible, accounts, selectedId, onSelect, 
     return (
       <ListItemRow
         title={getDisplayAccountName(item)}
-        leading={<RadioButton selected={isSelected} size={20} borderColor={c.textSecondary} />}
+        leading={<RadioButton selected={isSelected} size={RADIO_BUTTON_SIZE} borderColor={c.textSecondary} />}
         icon={item.icon}
         color={item.color}
-        shape={badgeShapeFor(config, 'account')}
+        shape={badgeShapeFor(config, BADGE_KINDS.account)}
         badgeSize={36}
         badgeIconSize={ICON_SIZES.control}
         badgeRadius={8}

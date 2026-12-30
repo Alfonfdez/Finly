@@ -10,7 +10,7 @@ import { PHOTO_LIBRARY_METRICS } from '../../constants/layout';
 import { FONT_SIZES } from '../../constants/fontSizes';
 import { SPACING } from '../../constants/spacing';
 import { FONT_WEIGHTS } from '../../constants/fontWeights';
-import { badgeShapeFor } from '../../utils/badgeShape';
+import { BADGE_KINDS, badgeShapeFor } from '../../utils/badgeShape';
 import { DISABLED_CONTROL_OPACITY } from '../componentStyles';
 import IconBadge from '../IconBadge';
 import type { PhotoCategoryGroup } from '../../utils/photoLibrary';
@@ -41,7 +41,7 @@ function PhotoCategoryHeader({ group, onPress, disabled = false }: Props) {
       <IconBadge
         icon={group.icon}
         color={group.color}
-        shape={badgeShapeFor(config, 'category')}
+        shape={badgeShapeFor(config, BADGE_KINDS.category)}
         size={PHOTO_LIBRARY_METRICS.sectionBadgeSize}
         iconSize={ICON_SIZES.action}
       />

@@ -1,7 +1,7 @@
 import { View, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { getDisplayCategoryName } from '../i18n';
-import { badgeShapeFor } from '../utils/badgeShape';
+import { BADGE_KINDS, badgeShapeFor } from '../utils/badgeShape';
 import type { Category } from '../database/types';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
@@ -55,7 +55,7 @@ export default function CategoryTransferModal({
             name={getDisplayCategoryName(sourceCategory)}
             icon={sourceCategory.icon as IconName}
             color={sourceCategory.color}
-            shape={badgeShapeFor(config, 'category')}
+            shape={badgeShapeFor(config, BADGE_KINDS.category)}
             subtitle={sourceSubtitle}
           />
         </View>

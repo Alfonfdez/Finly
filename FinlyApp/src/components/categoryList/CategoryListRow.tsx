@@ -2,7 +2,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { type CategoryWithTotal } from '../../constants/types';
 import { ICON_SIZES } from '../../constants/icons';
 import { formatAmount, formatPercentage, HIDDEN_BALANCE } from '../../utils/currencyFormat';
-import { badgeShapeFor } from '../../utils/badgeShape';
+import { BADGE_KINDS, badgeShapeFor } from '../../utils/badgeShape';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { t, getDisplayCategoryName } from '../../i18n';
@@ -50,7 +50,7 @@ export default function CategoryListRow({
         title={displayName}
         icon={item.icon}
         color={item.color}
-        shape={badgeShapeFor(config, 'category')}
+        shape={badgeShapeFor(config, BADGE_KINDS.category)}
         badgeSize={40}
         badgeIconSize={ICON_SIZES.control}
         badgeRadius={12}

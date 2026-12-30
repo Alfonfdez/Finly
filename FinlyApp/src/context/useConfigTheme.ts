@@ -7,9 +7,13 @@ import { withAlpha } from '../utils/color';
 import { ALPHA_STRONG, ALPHA_HOVER } from '../constants/alpha';
 import { resolveColors, resolveTheme } from './configTheme';
 
+const SCROLLBAR_STYLE_ID = 'finly-scrollbar-style';
+const SCROLLBAR_SIZE_PX = 6;
+const SCROLLBAR_RADIUS_PX = SCROLLBAR_SIZE_PX / 2;
+
 /** Resolves the active palette for the configured theme (system follows Appearance). */
 export function useConfigTheme(theme: Theme): ColorPalette {
-  const [systemTheme, setSystemTheme] = useState<Exclude<Theme, 'system'>>(() => resolveTheme(THEMES.system));
+  const [systemTheme, setSystemTheme] = useState<Exclude<Theme, typeof THEMES.system>>(() => resolveTheme(THEMES.system));
 
   useEffect(() => {
     if (theme !== THEMES.system) return;
@@ -26,7 +30,7 @@ export function useConfigTheme(theme: Theme): ColorPalette {
 
   useEffect(() => {
     if (!isWeb) return;
-    const styleId = 'finly-scrollbar-style';
+    const styleId = SCROLLBAR_STYLE_ID;
     let style = document.getElementById(styleId) as HTMLStyleElement | null;
     if (!style) {
       style = document.createElement('style');
@@ -34,9 +38,9 @@ export function useConfigTheme(theme: Theme): ColorPalette {
       document.head.appendChild(style);
     }
     style.textContent = `
-      ::-webkit-scrollbar { width: 6px; height: 6px; }
+      ::-webkit-scrollbar { width: ${SCROLLBAR_SIZE_PX}px; height: ${SCROLLBAR_SIZE_PX}px; }
       ::-webkit-scrollbar-track { background: ${activeColors.background}; }
-      ::-webkit-scrollbar-thumb { background: ${withAlpha(activeColors.primary, ALPHA_STRONG)}; border-radius: 3px; }
+      ::-webkit-scrollbar-thumb { background: ${withAlpha(activeColors.primary, ALPHA_STRONG)}; border-radius: ${SCROLLBAR_RADIUS_PX}px; }
       ::-webkit-scrollbar-thumb:hover { background: ${withAlpha(activeColors.primary, ALPHA_HOVER)}; }
       * { scrollbar-width: thin; scrollbar-color: ${withAlpha(activeColors.primary, ALPHA_STRONG)} ${activeColors.background}; }
     `;

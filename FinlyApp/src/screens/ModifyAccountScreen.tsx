@@ -26,7 +26,7 @@ import LoadErrorState from '../components/LoadErrorState';
 import AccountForm from '../components/AccountForm';
 import ModalEntitySubject from '../components/ModalEntitySubject';
 import { getNameHintText } from '../utils/formHints';
-import { badgeShapeFor } from '../utils/badgeShape';
+import { BADGE_KINDS, badgeShapeFor } from '../utils/badgeShape';
 import { ERROR_PREFIXES, runWithErrorAlert } from '../utils/errors';
 import { parseAmountValue } from '../utils/amountInput';
 
@@ -239,7 +239,7 @@ export default function ModifyAccountScreen() {
             name={getDisplayAccountName(account)}
             icon={account.icon as IconName}
             color={account.color}
-            shape={badgeShapeFor(config, 'account')}
+            shape={badgeShapeFor(config, BADGE_KINDS.account)}
           />
         )}
         message={labels.modify_account_delete_confirm_message}

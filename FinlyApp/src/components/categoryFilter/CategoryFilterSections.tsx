@@ -3,7 +3,7 @@ import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { t, getDisplayCategoryName } from '../../i18n';
 import { ICONS } from '../../constants/icons';
-import { badgeShapeFor } from '../../utils/badgeShape';
+import { BADGE_KINDS, badgeShapeFor } from '../../utils/badgeShape';
 import EmptyState from '../EmptyState';
 import CategoryTile from '../CategoryTile';
 import type { Category } from '../../database/types';
@@ -46,7 +46,7 @@ export default function CategoryFilterSections({ sections, selectedIds, onToggle
                 key={cat.id}
                 icon={cat.icon}
                 color={cat.color}
-                shape={badgeShapeFor(config, 'category')}
+                shape={badgeShapeFor(config, BADGE_KINDS.category)}
                 label={getDisplayCategoryName(cat)}
                 selected={selectedIds.includes(cat.id)}
                 selectMode

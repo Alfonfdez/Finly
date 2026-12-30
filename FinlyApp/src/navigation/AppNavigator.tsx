@@ -6,6 +6,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
 import HomeStack from './HomeStack';
 import CustomDrawerContent from './CustomDrawerContent';
+import { DRAWER_ROOT_SCREEN } from './drawerNavigation';
 import { FONT_SIZES } from '../constants/fontSizes';
 
 const Drawer = createDrawerNavigator();
@@ -26,7 +27,7 @@ function AppDrawer() {
       }}
     >
       <Drawer.Screen
-        name="Main"
+        name={DRAWER_ROOT_SCREEN}
         component={HomeStack}
         options={{
           headerShown: false,

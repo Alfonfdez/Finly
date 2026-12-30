@@ -3,6 +3,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { withAlpha } from '../utils/color';
 import { MODAL_BORDER_RADIUS } from './componentStyles';
+import { FONT_SIZES } from '../constants/fontSizes';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
 import { SPACING } from '../constants/spacing';
 import { ALPHA_CHIP } from '../constants/alpha';
@@ -20,7 +21,7 @@ export const TAG_CHIP_VARIANTS = {
 
 export type TagChipVariant = (typeof TAG_CHIP_VARIANTS)[keyof typeof TAG_CHIP_VARIANTS];
 
-export default function TagChip({ label, variant = TAG_CHIP_VARIANTS.primary, size = 11 }: TagChipProps) {
+export default function TagChip({ label, variant = TAG_CHIP_VARIANTS.primary, size = FONT_SIZES.tiny }: TagChipProps) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const isPrimary = variant === TAG_CHIP_VARIANTS.primary;

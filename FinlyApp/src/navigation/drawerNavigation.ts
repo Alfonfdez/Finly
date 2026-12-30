@@ -1,18 +1,20 @@
 import { CommonActions } from '@react-navigation/native';
 import type { DrawerContentComponentProps } from '@react-navigation/drawer';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import type { RootStackParamList } from '../constants/types';
+import { ROUTES, type RootStackParamList } from '../constants/types';
+
+export const DRAWER_ROOT_SCREEN = 'Main';
 
 export const DRAWER_SCREENS = {
-  home: 'Home',
-  allTransactions: 'AllTransactions',
-  accounts: 'Accounts',
-  categories: 'Categories',
-  tags: 'Tags',
-  comments: 'Comments',
-  photos: 'Photos',
-  recurring: 'Recurring',
-  settings: 'Settings',
+  home: ROUTES.home,
+  allTransactions: ROUTES.allTransactions,
+  accounts: ROUTES.accounts,
+  categories: ROUTES.categories,
+  tags: ROUTES.tags,
+  comments: ROUTES.comments,
+  photos: ROUTES.photos,
+  recurring: ROUTES.recurring,
+  settings: ROUTES.settings,
 } as const;
 
 export type DrawerScreenName = (typeof DRAWER_SCREENS)[keyof typeof DRAWER_SCREENS];
@@ -41,7 +43,7 @@ export function openDrawerScreen(
       }),
     );
   } else {
-    drawerNavigation.navigate('Main', { screen });
+    drawerNavigation.navigate(DRAWER_ROOT_SCREEN, { screen });
   }
   drawerNavigation.closeDrawer();
 }

@@ -4,7 +4,7 @@ import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { t, getDisplayCategoryName } from '../../i18n';
-import { badgeShapeFor } from '../../utils/badgeShape';
+import { BADGE_KINDS, badgeShapeFor } from '../../utils/badgeShape';
 import ListItemRow from '../ListItemRow';
 import ModalHeader from '../ModalHeader';
 import ModalFooter from '../ModalFooter';
@@ -48,7 +48,7 @@ export default function BulkCategoryDecisionList({
               subtitle={labels.categories_bulk_move_data(txCount, ruleCount)}
               icon={category.icon}
               color={category.color}
-              shape={badgeShapeFor(config, 'category')}
+              shape={badgeShapeFor(config, BADGE_KINDS.category)}
               badgeSize={36}
               badgeIconSize={ICON_SIZES.control}
               badgeRadius={8}

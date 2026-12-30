@@ -1,6 +1,6 @@
 import { useConfig } from '../../context/ConfigContext';
 import { t, getDisplayCategoryName } from '../../i18n';
-import { badgeShapeFor } from '../../utils/badgeShape';
+import { BADGE_KINDS, badgeShapeFor } from '../../utils/badgeShape';
 import { type IconName } from '../../constants/types';
 import DeleteConfirmationModal from '../DeleteConfirmationModal';
 import ModalEntitySubject from '../ModalEntitySubject';
@@ -57,7 +57,7 @@ export default function CategoryDeleteModals({
             name={getDisplayCategoryName(category)}
             icon={category.icon as IconName}
             color={category.color}
-            shape={badgeShapeFor(config, 'category')}
+            shape={badgeShapeFor(config, BADGE_KINDS.category)}
             subtitle={deleteSubjectSubtitle}
           />
         )}

@@ -8,12 +8,12 @@ import { t, getDisplayCategoryName, getDisplayAccountName } from '../../i18n';
 import { TRANSACTION_TYPES } from '../../constants/types';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { TEST_IDS } from '../../constants/testIds';
-import { badgeShapeFor } from '../../utils/badgeShape';
+import { BADGE_KINDS, badgeShapeFor } from '../../utils/badgeShape';
 import IconBadge from '../IconBadge';
 import TagChip from '../TagChip';
 import AmountText from '../AmountText';
 import DataRow from '../DataRow';
-import { CARD_BORDER_RADIUS, CONTROL_BORDER_RADIUS, DETAIL_PHOTO_SIZE } from '../componentStyles';
+import { BADGE_SIZES, CARD_BORDER_RADIUS, CONTROL_BORDER_RADIUS, DETAIL_PHOTO_SIZE, SMALL_BORDER_RADIUS } from '../componentStyles';
 import { FONT_SIZES } from '../../constants/fontSizes';
 import { SPACING } from '../../constants/spacing';
 import { FONT_WEIGHTS } from '../../constants/fontWeights';
@@ -69,7 +69,7 @@ export default function TransactionDetailsData({
           <NamedEntityBadge
             icon={account.icon}
             color={account.color}
-            shape={badgeShapeFor(config, 'account')}
+            shape={badgeShapeFor(config, BADGE_KINDS.account)}
             name={getDisplayAccountName(account)}
             c={c}
             fs={fs}
@@ -82,7 +82,7 @@ export default function TransactionDetailsData({
           <NamedEntityBadge
             icon={category.icon}
             color={category.color}
-            shape={badgeShapeFor(config, 'category')}
+            shape={badgeShapeFor(config, BADGE_KINDS.category)}
             name={catName}
             c={c}
             fs={fs}
@@ -106,7 +106,7 @@ export default function TransactionDetailsData({
         {tagNames.length > 0 ? (
           <View style={styles.tagsContainer} testID={TEST_IDS.detailsTags}>
             {tagNames.map(tag => (
-              <TagChip key={tag.tag_id} label={tag.name} size={13} />
+              <TagChip key={tag.tag_id} label={tag.name} size={FONT_SIZES.compact} />
             ))}
           </View>
         ) : (
@@ -168,7 +168,7 @@ interface NamedEntityBadgeProps {
 function NamedEntityBadge({ icon, color, shape, name, c, fs }: NamedEntityBadgeProps) {
   return (
     <View style={styles.iconRow}>
-      <IconBadge icon={icon} color={color} shape={shape} size={28} iconSize={ICON_SIZES.action} roundedRadius={4} />
+      <IconBadge icon={icon} color={color} shape={shape} size={BADGE_SIZES.inline} iconSize={ICON_SIZES.action} roundedRadius={SMALL_BORDER_RADIUS} />
       <Text style={[styles.nameValue, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>{name}</Text>
     </View>
   );

@@ -59,6 +59,15 @@ export const CONTROL_BORDER_RADIUS = 8;
 export const CHIP_BORDER_RADIUS = 16;
 /** Square control/swatch/icon-button size (sign button, stepper, color swatch, logos). */
 export const SMALL_CONTROL_SIZE = 36;
+/** Badge dimensions used by `IconBadge` and row consumers (header, inline, row, tile). */
+export const BADGE_SIZES = {
+  compact: 24,
+  inline: 28,
+  row: 36,
+  tile: 40,
+} as const;
+/** Diameter of a radio control. */
+export const RADIO_BUTTON_SIZE = 20;
 export const SELECTION_CHIP_SIZE = 28;
 export const SELECTION_CHIP_RADIUS = 6;
 export const SELECTION_CHIP_BORDER_WIDTH = 1;

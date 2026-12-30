@@ -11,7 +11,7 @@ import { sanitizeDefaultAccounts } from '../database/configDefaults';
 import { ERROR_PREFIXES } from '../utils/errors';
 import { isTotalAccount } from '../database/helpers';
 import { matchesAccountSearch } from '../utils/accountSearch';
-import { USER_ID, type NavigationProp } from '../constants/types';
+import { ROUTES, USER_ID, type NavigationProp } from '../constants/types';
 import { defaultAccountSortDirection, sortAccounts, type AccountWithBalance } from '../utils/accountSort';
 
 export interface AccountListData {
@@ -133,7 +133,7 @@ export function useAccountsList(navigation: NavigationProp<'Accounts'>) {
       if (!isTotalAccount(item)) toggleItem(item.id);
       return;
     }
-    navigation.navigate('ModifyAccount', { accountId: item.id });
+    navigation.navigate(ROUTES.modifyAccount, { accountId: item.id });
   }, [selectMode, toggleItem, navigation]);
 
   const searchingNoResults = searchActive && searchText.trim()

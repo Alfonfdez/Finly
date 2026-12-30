@@ -5,8 +5,9 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { getDisplayAccountName } from '../i18n';
-import { badgeShapeFor } from '../utils/badgeShape';
+import { BADGE_KINDS, badgeShapeFor } from '../utils/badgeShape';
 import IconBadge from './IconBadge';
+import { BADGE_SIZES, SELECTION_CHIP_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
@@ -33,10 +34,10 @@ export default function AccountTrigger({ accountId, accounts, onPress }: Props) 
         <IconBadge
           icon={account.icon}
           color={account.color}
-          shape={badgeShapeFor(config, 'account')}
-          size={28}
+          shape={badgeShapeFor(config, BADGE_KINDS.account)}
+          size={BADGE_SIZES.inline}
           iconSize={ICON_SIZES.action}
-          roundedRadius={6}
+          roundedRadius={SELECTION_CHIP_RADIUS}
         />
       )}
       <Text style={[styles.accountTriggerName, { color: c.text, fontSize: fs(FONT_SIZES.body) }]} numberOfLines={1}>

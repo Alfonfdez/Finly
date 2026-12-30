@@ -15,12 +15,13 @@ import { t } from '../i18n';
 import { useApp } from '../context/AppContext';
 import { tagRepository, transactionRepository } from '../database';
 import { type Tag } from '../database/types';
-import { type NavigationProp, MAX_TAGS } from '../constants/types';
+import { ROUTES, type NavigationProp, MAX_TAGS } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TEST_IDS } from '../constants/testIds';
 import { LIST_BOTTOM_FAB_PADDING, FAB_BOTTOM_OFFSET } from '../constants/layout';
 import { countAtLimit } from '../utils/limits';
 import { parseDbDate } from '../utils/dbDates';
+import { formatDayShort } from '../utils/dateFormat';
 import { useBulkDelete } from '../hooks/useBulkDelete';
 import { ERROR_PREFIXES } from '../utils/errors';
 import { defaultTagSortDirection, sortTags } from '../utils/tagSort';
@@ -110,11 +111,11 @@ export default function TagsScreen() {
   const renderItem = useCallback(({ item }: { item: Tag }) => {
     const selected = selectedIds.has(item.id);
     const created = parseDbDate(item.created_at);
-    const createdText = `${created.getDate()} ${labels.months_short[created.getMonth()]} ${created.getFullYear()}`;
+    const createdText = formatDayShort(created, labels.months_short);
     return (
       <ListItemRow
         title={item.name}
-        titleSize={15}
+        titleSize={FONT_SIZES.label}
         subtitle={labels.tags_used_in(usage.get(item.id) ?? 0)}
         middle={
           <View style={styles.dateRow}>
@@ -131,7 +132,7 @@ export default function TagsScreen() {
         accessibilityState={selectMode ? { checked: selected } : undefined}
         accessibilityLabel={`${item.name}, ${labels.tags_used_in(usage.get(item.id) ?? 0)}, ${labels.tags_created_on(createdText)}`}
         style={[styles.row, { backgroundColor: c.surface }]}
-        onPress={() => (selectMode ? toggleItem(item.id) : navigation.navigate('ModifyTag', { tagId: item.id }))}
+        onPress={() => (selectMode ? toggleItem(item.id) : navigation.navigate(ROUTES.modifyTag, { tagId: item.id }))}
       />
     );
   }, [selectedIds, selectMode, toggleItem, navigation, c, usage, labels, fs]);
@@ -202,7 +203,7 @@ export default function TagsScreen() {
         </View>
       ) : (
         <Fab
-          onPress={() => navigation.navigate('CreateTag')}
+          onPress={() => navigation.navigate(ROUTES.createTag)}
           accessibilityLabel={labels.a11y_add}
         />
       )}

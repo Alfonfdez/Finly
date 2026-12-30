@@ -1,4 +1,5 @@
 import { View, ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
+import { ROUTES } from '../constants/types';
 import ScreenShell from '../components/ScreenShell';
 import { useConfig } from '../context/ConfigContext';
 import { useTransactionDetails } from '../hooks/useTransactionDetails';
@@ -81,14 +82,14 @@ export default function TransactionDetailsScreen() {
           ruleId={ruleId}
           tagNames={tagNames}
           onOpenPhoto={openPhotoViewer}
-          onEditRecurring={id => navigation.navigate('ModifyRecurring', { ruleId: id })}
+          onEditRecurring={id => navigation.navigate(ROUTES.modifyRecurring, { ruleId: id })}
         />
 
         <TransactionDetailsActions
           createdDate={createdDate}
           updatedDate={updatedDate}
           onDeletePress={openDeleteModal}
-          onEditPress={() => navigation.navigate('ModifyTransaction', { transactionId })}
+          onEditPress={() => navigation.navigate(ROUTES.modifyTransaction, { transactionId })}
         />
       </ScrollView>
 

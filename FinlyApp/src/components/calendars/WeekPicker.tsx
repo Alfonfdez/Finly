@@ -17,6 +17,7 @@ import { CONTROL_BORDER_RADIUS } from '../componentStyles';
 import { DAYS_PER_WEEK, CALENDAR_GRID_CELLS } from '../../constants/calendar';
 import { TEST_IDS } from '../../constants/testIds';
 import { FONT_SIZES } from '../../constants/fontSizes';
+import { FONT_WEIGHTS } from '../../constants/fontWeights';
 import { SPACING } from '../../constants/spacing';
 
 interface Props extends CalendarBaseProps {
@@ -130,7 +131,7 @@ export default function WeekPicker({ date, onSelect, minDate, maxDate }: Props) 
               {...ariaPressed(isSelected)}
               {...ariaStateFrom({ disabled: isOutOfBounds })}
             >
-              <Text style={{ color: isSelected ? c.background : c.text, fontWeight: isSelected ? '700' : '400', fontSize: fs(FONT_SIZES.body) }}>
+              <Text style={{ color: isSelected ? c.background : c.text, fontWeight: isSelected ? FONT_WEIGHTS.bold : FONT_WEIGHTS.regular, fontSize: fs(FONT_SIZES.body) }}>
                 {formatWeekRange(week.start, labels.months_short, firstDay)}
               </Text>
             </TouchableOpacity>

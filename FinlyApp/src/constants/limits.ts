@@ -1,5 +1,9 @@
 export const MAX_VISIBLE_CATEGORIES = 7;
 export const DEBOUNCE_MS = 300;
+/** Delay before scrolling a focused field into view once the keyboard resize animates. */
+export const KEYBOARD_REVEAL_DELAY_MS = 300;
+/** Small drift buffer after midnight before refreshing the shared `today` date. */
+export const MIDNIGHT_REFRESH_BUFFER_MS = 50;
 export const MAX_PHOTOS = 3;
 /** Longest side a saved photo is downscaled to (JPEG, PHOTO_QUALITY). */
 export const MAX_PHOTO_DIMENSION = 1600;

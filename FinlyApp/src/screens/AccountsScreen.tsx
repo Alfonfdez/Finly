@@ -6,7 +6,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useSelectableList } from '../hooks/useSelectableList';
 import { useAccountsList } from '../hooks/useAccountsList';
 import { t } from '../i18n';
-import { type NavigationProp } from '../constants/types';
+import { ROUTES, type NavigationProp } from '../constants/types';
 import { ICONS } from '../constants/icons';
 import { TEST_IDS } from '../constants/testIds';
 import { LIST_BOTTOM_FAB_PADDING } from '../constants/layout';
@@ -165,7 +165,7 @@ export default function AccountsScreen() {
         />
       ) : (
         <Fab
-          onPress={() => navigation.navigate('CreateAccount')}
+          onPress={() => navigation.navigate(ROUTES.createAccount)}
           accessibilityLabel={labels.a11y_add}
         />
       )}

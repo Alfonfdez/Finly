@@ -12,6 +12,8 @@ import { TRANSPARENT } from '../constants/themes';
 import IconBadge from './IconBadge';
 import SelectionChip from './SelectionChip';
 import {
+  BADGE_SIZES,
+  CARD_BORDER_RADIUS,
   PILL_RADIUS,
   CONTROL_BORDER_RADIUS,
   BORDER_WIDTH,
@@ -63,7 +65,7 @@ function CategoryTile({
       style={[
         styles.item,
         style,
-        { borderRadius: round ? PILL_RADIUS : 12 },
+        { borderRadius: round ? PILL_RADIUS : CARD_BORDER_RADIUS },
         dashed
           ? [styles.dashedItem, { borderColor: c.border }]
           : {
@@ -85,9 +87,9 @@ function CategoryTile({
           icon={icon}
           color={color}
           shape={shape}
-          size={40}
+          size={BADGE_SIZES.tile}
           iconSize={ICON_SIZES.large}
-          roundedRadius={12}
+          roundedRadius={CARD_BORDER_RADIUS}
           backgroundAlpha={ALPHA_CHIP}
         />
         {count != null && count > 0 && (

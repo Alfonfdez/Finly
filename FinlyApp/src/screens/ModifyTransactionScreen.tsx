@@ -7,7 +7,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useApp } from '../context/AppContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { t } from '../i18n';
-import type { NavigationProp, RootStackParamList } from '../constants/types';
+import { ROUTES, type NavigationProp, type RootStackParamList } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { parseDbDate } from '../utils/dbDates';
 import { parsePhotos } from '../utils/photoUtils';
@@ -133,7 +133,7 @@ export default function ModifyTransactionScreen() {
             <TouchableOpacity
               style={[styles.noticeButton, { borderColor: c.primary }]}
               onPress={() =>
-                navigation.navigate('ModifyRecurring', { ruleId: transaction.recurring_rule_id as number })
+                navigation.navigate(ROUTES.modifyRecurring, { ruleId: transaction.recurring_rule_id as number })
               }
               accessibilityRole="button"
             >

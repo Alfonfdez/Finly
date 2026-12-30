@@ -4,6 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import type { IconName } from '../constants/types';
 import ModalTitle from './ModalTitle';
 import { SPACING } from '../constants/spacing';
+import { HEADER_ACTION_WIDTH } from '../constants/layout';
 import { BORDER_WIDTH } from './componentStyles';
 
 interface Props {
@@ -40,7 +41,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: BORDER_WIDTH.hairline,
   },
   titleWithRight: {
-    paddingHorizontal: 44,
+    paddingHorizontal: HEADER_ACTION_WIDTH,
   },
   right: {
     position: 'absolute',

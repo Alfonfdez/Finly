@@ -31,5 +31,35 @@ export type RootStackParamList = {
   ModifyRecurring: { ruleId: number };
 };
 
+export const ROUTES = {
+  home: 'Home',
+  addTransaction: 'AddTransaction',
+  addCategory: 'AddCategory',
+  createCategory: 'CreateCategory',
+  modifyCategory: 'ModifyCategory',
+  accounts: 'Accounts',
+  createAccount: 'CreateAccount',
+  modifyAccount: 'ModifyAccount',
+  categories: 'Categories',
+  transactions: 'Transactions',
+  allTransactions: 'AllTransactions',
+  transactionDetails: 'TransactionDetails',
+  modifyTransaction: 'ModifyTransaction',
+  settings: 'Settings',
+  settingsAppearance: 'SettingsAppearance',
+  settingsRegional: 'SettingsRegional',
+  settingsPersonalization: 'SettingsPersonalization',
+  settingsData: 'SettingsData',
+  tags: 'Tags',
+  createTag: 'CreateTag',
+  modifyTag: 'ModifyTag',
+  comments: 'Comments',
+  modifyComment: 'ModifyComment',
+  photos: 'Photos',
+  recurring: 'Recurring',
+  createRecurring: 'CreateRecurring',
+  modifyRecurring: 'ModifyRecurring',
+} as const satisfies Record<string, keyof RootStackParamList>;
+
 export type NavigationProp<RouteName extends keyof RootStackParamList> =
   NativeStackNavigationProp<RootStackParamList, RouteName>;

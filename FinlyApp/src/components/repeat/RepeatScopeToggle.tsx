@@ -15,6 +15,8 @@ interface Props {
   scopeDisabled?: boolean;
 }
 
+const SCOPE_TRACK_PADDING = 3;
+
 export default function RepeatScopeToggle({ scope, onChangeScope, scopeDisabled = false }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
@@ -43,7 +45,7 @@ export default function RepeatScopeToggle({ scope, onChangeScope, scopeDisabled 
               {...ariaPressed(active)}
               {...ariaStateFrom({ disabled })}
             >
-              <Text style={[styles.segmentText, { color: active ? c.background : c.textSecondary, fontSize: fs(FONT_SIZES.compact), fontWeight: active ? '700' : '600' }]}>
+              <Text style={[styles.segmentText, { color: active ? c.background : c.textSecondary, fontSize: fs(FONT_SIZES.compact), fontWeight: active ? FONT_WEIGHTS.bold : FONT_WEIGHTS.semibold }]}>
                 {label}
               </Text>
             </TouchableOpacity>
@@ -69,7 +71,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: SPACING.xs,
     borderRadius: BUTTON_BORDER_RADIUS,
-    padding: 3,
+    padding: SCOPE_TRACK_PADDING,
     marginTop: SPACING.sm,
   },
   segment: {

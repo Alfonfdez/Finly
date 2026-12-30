@@ -1,5 +1,5 @@
 import type { TextSize } from '../constants/types';
-import { STACKED_LAYOUT_FONT_SCALE, TEXT_SIZE_SCALE } from '../constants/typography';
+import { FIT_FONT_SIZE_DEFAULTS, STACKED_LAYOUT_FONT_SCALE, TEXT_SIZE_SCALE } from '../constants/typography';
 
 interface FitFontSizeOptions {
   factor?: number;
@@ -11,7 +11,7 @@ export function fitFontSize(
   text: string,
   baseSize: number,
   maxWidth: number,
-  { factor = 0.6, safety = 0.95, minSize = 10 }: FitFontSizeOptions = {},
+  { factor = FIT_FONT_SIZE_DEFAULTS.factor, safety = FIT_FONT_SIZE_DEFAULTS.safety, minSize = FIT_FONT_SIZE_DEFAULTS.minSize }: FitFontSizeOptions = {},
 ): number {
   const available = maxWidth * safety;
   const estimated = text.length * baseSize * factor;
