@@ -27,7 +27,12 @@ FinlyApp/
 |
 +-- src/
 |   +-- navigation/
-|   |   +-- AppNavigator.tsx          <- Stack + Drawer navigator
+|   |   +-- AppNavigator.tsx          <- NavigationContainer + Drawer shell
+|   |   +-- HomeStack.tsx             <- Stack.Navigator + HomeNavCapture
+|   |   +-- HeaderTitle.tsx           <- stack header title with width-aware truncation
+|   |   +-- CustomDrawerContent.tsx   <- drawer items/header/footer
+|   |   +-- stackNavigation.ts        <- module-level stack navigation ref
+|   |   +-- drawerNavigation.ts       <- drawer screen reset/navigation helpers
 |   |
 |   +-- screens/
 |   |   +-- HomeScreen.tsx            <- home screen (dashboard)
@@ -144,8 +149,16 @@ FinlyApp/
 |   |       +-- TransactionDetailsActions.tsx <- delete/edit actions + timestamps
 |   |
 |   +-- context/
-|   |   +-- AppContext.tsx            <- business state (accounts, categories, transactions)
-|   |   +-- ConfigContext.tsx         <- user preferences (theme, currency, language)
+|   |   +-- AppContext.tsx            <- business state facade (composition + provider)
+|   |   +-- useAppHomeSelection.ts    <- home selection, defaults, account reconciliation, tag filter
+|   |   +-- useAppReferenceData.ts    <- reference data load/refresh + startup lifecycle
+|   |   +-- useAppFilters.ts          <- home chart aggregates for the active type
+|   |   +-- useTransactionWindow.ts   <- home period/account/tag aggregate queries
+|   |   +-- useRecurringMaterialization.ts <- foreground/midnight recurrence catch-up
+|   |   +-- ConfigContext.tsx         <- user preferences facade (store + theme)
+|   |   +-- useConfigStore.ts         <- config load/optimistic update/save queue/rollback
+|   |   +-- useConfigTheme.ts         <- active palette, system appearance listener, web scrollbar style
+|   |   +-- configTheme.ts            <- resolveTheme/resolveColors helpers
 |   |
 |   +-- database/
 |   |   +-- database.ts               <- shared init: applies migrations (PRAGMA user_version, SCHEMA_VERSION 5)
