@@ -11,14 +11,17 @@ import {
   userSchema,
 } from './schemas';
 import { dateOnlyToTimestamp } from '../utils/dbDates';
-import { MAX_BACKUP_BYTES } from '../constants/types';
+import { MAX_BACKUP_BYTES, MAX_PHOTO_URI_LENGTH } from '../constants/types';
 import {
   BACKUP_APP_NAME,
   BACKUP_ERRORS,
   BACKUP_FORMAT_VERSION,
   BACKUP_KIND,
+  LEGACY_BACKUP_FORMAT_VERSION,
 } from '../constants/backup';
 import { BACKUP_VALIDATION_CODES, BackupValidationError } from '../utils/backupValidation';
+import { isDataPhotoUri, isPhotoFileName } from '../utils/photoUri';
+import { utf8ByteLength } from '../utils/byteSize';
 
 export interface ConfigRow {
   key: string;
@@ -30,10 +33,27 @@ const configRowSchema = z.object({
   value: z.string(),
 });
 
+/**
+ * Self-contained photo payload: app file name -> base64 data URI. Imported
+ * entries are written back into the document directory, so a backup restores
+ * photos even after a reinstall or on another device.
+ */
+const backupPhotosSchema = z
+  .record(z.string(), z.string())
+  .default({})
+  .refine(
+    (photos) => Object.entries(photos).every(([name, uri]) =>
+      isPhotoFileName(name) && isDataPhotoUri(uri) && uri.length <= MAX_PHOTO_URI_LENGTH),
+    { message: 'photos must be app photos' },
+  );
+
 const snapshotSchema = z.object({
   app: z.literal(BACKUP_APP_NAME),
   kind: z.literal(BACKUP_KIND),
-  formatVersion: z.literal(BACKUP_FORMAT_VERSION),
+  formatVersion: z.union([
+    z.literal(LEGACY_BACKUP_FORMAT_VERSION),
+    z.literal(BACKUP_FORMAT_VERSION),
+  ]),
   exportedAt: z.string(),
   schema: z.number().int(),
   data: z.object({
@@ -47,14 +67,17 @@ const snapshotSchema = z.object({
     recurring_rules: z.array(recurringRuleSchema).optional().default([]),
     recurring_rule_tags: z.array(recurringRuleTagSchema).optional().default([]),
     config: z.array(configRowSchema),
+    photos: backupPhotosSchema,
   }),
 });
 
 export type BackupSnapshot = z.infer<typeof snapshotSchema>;
 
 export function parseBackup(json: string): BackupSnapshot {
-  if (json.length > MAX_BACKUP_BYTES) {
-    throw new BackupValidationError(BACKUP_VALIDATION_CODES.invalidFormat, BACKUP_ERRORS.fileTooLarge);
+  // The cap is in bytes; JS string length counts UTF-16 code units, so a
+  // non-ASCII backup could otherwise slip past the limit.
+  if (utf8ByteLength(json) > MAX_BACKUP_BYTES) {
+    throw new BackupValidationError(BACKUP_VALIDATION_CODES.tooLarge, BACKUP_ERRORS.fileTooLarge);
   }
   let raw: unknown;
   try {

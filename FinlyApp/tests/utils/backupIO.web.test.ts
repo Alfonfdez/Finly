@@ -85,7 +85,7 @@ describe('backupIO (web)', () => {
     });
     input!.onchange?.(new Event('change'));
 
-    await expect(pick).rejects.toMatchObject({ code: 'invalid_format' });
+    await expect(pick).rejects.toMatchObject({ code: 'too_large' });
   });
 
   it('resolves to null when the file dialog is dismissed', async () => {

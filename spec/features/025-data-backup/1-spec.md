@@ -24,7 +24,7 @@
 {
   "app": "Finly",
   "kind": "backup",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "exportedAt": "2026-08-08T10:00:00.000Z",
   "schema": 4,
   "data": {
@@ -36,13 +36,15 @@
     "transaction_tags": [],
     "recurring_rules": [],
     "recurring_rule_tags": [],
-    "config": []
+    "config": [],
+    "photos": {}
   }
 }
 ```
 
 - `data.config` holds the raw `{ key, value }` rows of the `config` table (the app-level parsed `Config` shape is derived, not stored).
-- `data.transactions[].photo` is the existing `TEXT` column (JSON array of file URIs on native / data URIs on web). Web data URIs are embedded and portable; native backups store only the file URIs, so native photos survive an import on the same installation but not an uninstall/reinstall or another device. Embedding native photo bytes is deferred to a follow-up feature.
+- `data.transactions[].photo` is the existing `TEXT` column (JSON array of app photo file URIs on native / data URIs on web).
+- `data.photos` maps every embedded app photo file name to a base64 image data URI, so native photos survive a reinstall or another device. Format 1 backups without `data.photos` remain importable (see 029-portable-photo-backups).
 - `schema` records the `SCHEMA_VERSION` at export time (informational + forward-compat guard).
 
 ### 3. Export
@@ -57,7 +59,7 @@
 ### 4. Import
 
 - The selected file is parsed and validated before anything is touched:
-  - Top-level shape: `app === 'Finly'`, `kind === 'backup'`, `formatVersion === 1`.
+  - Top-level shape: `app === 'Finly'`, `kind === 'backup'`, `formatVersion === 1 || 2` (format 1 is the legacy URI-only format).
   - `schema <= SCHEMA_VERSION` (refuse backups from a newer app version).
   - Each collection is validated with the existing row Zod schemas (`userSchema`, `accountSchema`, `categorySchema`, `tagSchema`, `transactionSchema`, `transactionTagSchema`, `recurringRuleSchema`, `recurringRuleTagSchema`; the recurring ones default to `[]` so pre-028 backups stay importable); config rows are validated as `{ key: string, value: string }`.
 - Import requires an explicit confirmation modal: it **replaces all current data** and cannot be undone.
@@ -65,15 +67,15 @@
 - Referential integrity is enforced by `PRAGMA foreign_keys = ON`: a snapshot with missing parent rows or duplicate PKs fails the transaction and **rolls back** — existing data is unchanged.
 - Import uses the same serialized transaction queue as reconciliation (`runExclusiveDb`), so it can never interleave with a catch-up run; the Data screen keeps the confirmation dialog open (spinner, no cancel, no second confirm) until the import settles.
 - On success the app state is reloaded: `resetAll()` (accounts/categories/tags/transactions) and `updateConfig(await configRepository.get())` so theme, language, currency, and default selections reflect the backup. If the database import applied but this refresh fails, the app shows a dedicated "import applied, refresh failed" alert instead of a false success or a false "import failed"; the user is told to reopen the app.
-- **Native photo cleanup:** factory reset, delete-all-data and import collect the old photo URIs before the destructive write and delete those files only after it commits. Import keeps any URI still referenced by the imported snapshot, so a same-device backup never loses a reused file.
+- **Native photo cleanup:** factory reset, delete-all-data and import collect the old photo URIs before the destructive write and delete those files only after it commits. Import writes embedded `data.photos` back into the local `photos/` directory, rewrites transaction photo URIs to this device's path (native) or the embedded data URI (web), keeps restored payload files during cleanup, and reports how many format-1 photo references could not be restored. A failed import restores overwritten files and deletes only created files (see 029-portable-photo-backups).
 - Failure (invalid file, wrong version, schema violation) shows an error and leaves data untouched.
 - **Incomplete snapshots are rejected before any write**: a backup must contain the app user (`id = USER_ID = 1`), at least one account, and one expense + one income category (a genuine export always does - the app cannot work without them). It fails with the dedicated "Incomplete backup" alert instead of importing and leaving the app unusable (previously the empty `users` table made category creation fail with an FK error until the next launch self-healed it).
 - **Imported recurring rules are validated**: `interval` within `1..REPEAT_MAX_INTERVAL`, every date field a real date-only string (`YYYY-MM-DD`), and `start_date <= end_date`; a violation rejects the file as invalid before any write.
 - **Recurring rule safety:** `next_due` must not precede `start_date`, `weekday` is 0..6, `day_of_month` 1..31, `month` 1..12 and `active` is 0/1; violations reject the file before any write.
 - **Referential integrity:** transaction/rule accounts and categories, generated transactions' rules, and both tag-link tables must resolve inside the snapshot. Transactions/rules pointing at the Total account are rejected.
 - **Generated transactions:** a transaction with `recurring_rule_id` must reference a rule in the snapshot and carry a valid date-only `recurrence_date`.
-- **Photo values are validated before import:** each parsed `photo` entry must be a base64 image data URI (broad `data:image/*;base64,...` so 2.1 web backups with HEIC/GIF remain importable) or an app-created file URI named `photo_<timestamp>_<counter>.(jpg|jpeg|png|webp)`. Remote URLs, arbitrary file paths, DB/backup filenames and traversal paths are rejected. Both legacy root photos and the new `photos/` directory are accepted.
-- **Import limits:** reject backups above the file-size limit, total-row limit, per-transaction `MAX_PHOTOS` count, per-photo URI length or per-config-value length.
+- **Photo values are validated before import:** each parsed `photo` entry must be a base64 image data URI (broad `data:image/*;base64,...` so 2.1 web backups with HEIC/GIF remain importable) or an app-created file URI named `photo_<timestamp>_<counter>.(jpg|jpeg|png|webp)`. Remote URLs, arbitrary file paths, DB/backup filenames and traversal paths are rejected. Both legacy root photos and the new `photos/` directory are accepted. `data.photos` keys must be app photo names and values valid image data URIs within `MAX_PHOTO_URI_LENGTH`.
+- **Import limits:** reject backups above the 100 MB UTF-8 byte limit, total-row limit, per-transaction `MAX_PHOTOS` count, per-photo URI length or per-config-value length. Export refuses a result above the same cap with a clear alert.
 - **Strict import shape:** IDs must be positive safe integers; collection IDs, tag links and config keys must be unique; unknown config keys are rejected; transaction time components must be valid; recurring `next_due`/`skipped_from` must be on schedule and a rule's catch-up backlog must not exceed the materialization cap.
 - **Photo lifecycle:** destructive operations delete a photo file only when no remaining transaction references it; a reference-read failure leaves files untouched. Photos created in a form are deleted if the form is cancelled/unmounted, while removed existing photos are cleaned by the repository after a successful update.
 - **Native photo deletion allowlist:** only app-created photo files directly under the app documents root (legacy 2.1 layout) or under `documents/photos/` are ever deleted; arbitrary `file://` URIs from an imported backup are ignored.
@@ -94,7 +96,7 @@
 - **Theme / text size:** `useConfig().activeColors` and `useFontSize()`.
 - **No platform fork of business logic:** the snapshot build/apply code is pure DB logic (`src/database/backup.ts`, no React Native / Expo imports) so it is unit-testable in Node; only the file I/O is platform-split (`backupIO.ts` / `backupIO.web.ts`, same pattern as `engine.ts` / `engine.web.ts`).
 - **New dependencies:** `expo-sharing` (iOS share sheet) and `expo-document-picker` (native file picking). Android's Downloads write uses the `finly-share` module's `saveToDownloadsAsync` (`MediaStore.Downloads`). Web uses built-in browser APIs only.
-- **Backwards compatibility:** import requires `formatVersion === 1`; a backup exported by this version imports cleanly. No migration paths across format versions (out of scope).
+- **Backwards compatibility:** import accepts `formatVersion` 1 and 2; format-1 backups without embedded photos still import and report missing photos. New exports always use format 2.
 
 ---
 
@@ -104,7 +106,7 @@
 - [x] Export produces a versioned JSON snapshot containing all **9 tables** (including recurring rules and their tag links), read in one transaction, downloadable on web and shareable on native.
 - [x] Export of an empty database is valid.
 - [x] Import replaces all data: accounts, categories, tags, transactions (with photos), tag links, config, and users.
-- [x] Web photo data URIs survive an export → import round-trip; native photos keep working only while their files still exist (same installation), because native backups store URI references rather than bytes.
+- [x] Web photo data URIs survive an export → import round-trip; native photos are embedded in format-2 backups and restored on import, while format-1 backups still import and report missing photos (029-portable-photo-backups).
 - [x] 2.1 backups with native `photo_<timestamp>_<counter>.jpg` file URIs or web base64 image data URIs remain importable; broad image MIME subtypes are accepted.
 - [x] Imported photo values are validated per parsed entry; remote URLs, DB/backup filenames, traversal paths and arbitrary file paths are rejected before any write.
 - [x] If the database import applied but the config/state refresh fails, the app reports "import applied, refresh failed" instead of success or "import failed".

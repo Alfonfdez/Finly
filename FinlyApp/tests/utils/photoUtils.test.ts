@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 import { parsePhotos, deletePhotoFile } from '../../src/utils/photoUtils';
-import { parsePhotoFieldStrict } from '../../src/utils/photoData';
+import { parsePhotoFieldStrict, serializePhotos } from '../../src/utils/photoData';
 
 const { mockFileDelete, mockFileCtor, platform } = vi.hoisted(() => ({
   mockFileDelete: vi.fn(),
@@ -54,6 +54,11 @@ describe('parsePhotos', () => {
 
   it('falls back to a single file URI for a bare file URI', () => {
     expect(parsePhotos(FILE_URI)).toEqual([FILE_URI]);
+  });
+
+  it('serializes photo lists back to the JSON column', () => {
+    expect(serializePhotos([DATA_URI, DATA_URI_2])).toBe(JSON.stringify([DATA_URI, DATA_URI_2]));
+    expect(serializePhotos([])).toBeNull();
   });
 
   it('drops non-string elements from a malformed array', () => {

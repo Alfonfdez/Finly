@@ -5,6 +5,8 @@ export const BACKUP_VALIDATION_CODES = {
   newerVersion: 'newer_version',
   /** Valid JSON/schema, but missing data the app needs to work (e.g. no user). */
   incomplete: 'incomplete',
+  /** File exceeds the byte cap before or after parsing. */
+  tooLarge: 'too_large',
 } as const;
 
 export type BackupValidationCode = (typeof BACKUP_VALIDATION_CODES)[keyof typeof BACKUP_VALIDATION_CODES];

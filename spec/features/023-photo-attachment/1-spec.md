@@ -40,8 +40,8 @@ On web the modal shows only "Add from gallery" and "Cancel": camera capture is n
   - `mediaTypes: ['images']`
   - `quality: 0.7` (compressed to reduce storage footprint)
   - `allowsEditing: false`
-- The captured image URI (cache directory) is copied to the app's `documentDirectory` with a unique filename: `photo_{Date.now()}.jpg` using `expo-file-system`.
-- The copy promise is awaited before the URI is added to the preview state, so the first photo cannot render against a file that is not written yet.
+- The captured image is re-encoded through `expo-image-manipulator` as JPEG (`PHOTO_QUALITY` 0.7) and downscaled to at most 1600 px on its longest side (no upscale), then copied to the app's `documentDirectory/photos/` with a unique `photo_<timestamp>_<counter>.jpg` filename (029-portable-photo-backups). The temporary cache copy is deleted.
+- The save promise is awaited before the URI is added to the preview state, so the first photo cannot render against a file that is not written yet.
 - The permanent URI is appended to the photos array and displayed as a thumbnail.
 - If permission is denied, no action is taken (the modal closes silently).
 
@@ -52,8 +52,8 @@ On web the modal shows only "Add from gallery" and "Cancel": camera capture is n
   - `quality: 0.7`
   - `allowsEditing: false`
 - No permission request is needed for the gallery on iOS/Android (handled by the system).
-- On web, the picker opens the browser file input and the selected file is read as a base64 data URI (`FileReader.readAsDataURL`) instead of being copied to a directory (see 024).
-- On native, the selected image URI (cache directory) is copied to `documentDirectory` with a unique filename.
+- On web, the picker opens the browser file input and the selected image is re-encoded through the same JPEG 1600 px pipeline to a base64 JPEG data URI instead of being copied to a directory (see 024).
+- On native, the selected image uses the same JPEG/1600 px pipeline and is stored in `documentDirectory/photos/` with a unique filename.
 - The permanent URI or data URI is appended to the photos array and displayed as a thumbnail.
 
 ### 5. Photo thumbnail in PhotoSection

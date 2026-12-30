@@ -8,14 +8,14 @@ import { resetStub, setConfig } from '../component/helpers/configStub';
 import type { Config } from '../../src/context/ConfigContext';
 import { ShareResult, type ShareResultValue } from '../../src/constants/shareResult';
 import { en as t } from '../../src/i18n/en';
-import { ERROR_PREFIXES } from '../../src/utils/errors';
+import { BackupTooLargeError, ERROR_PREFIXES } from '../../src/utils/errors';
 
 const deleteAllTransactions = vi.fn(async () => undefined);
 const clearDataKeepSettings = vi.fn(async () => undefined);
 const resetDatabase = vi.fn(async () => undefined);
 const configGet = vi.fn(async () => ({}) as Config);
 const exportBackup = vi.fn(async () => '{}');
-const importBackup = vi.fn(async () => undefined);
+const importBackup = vi.fn(async (): Promise<{ missingPhotos: number }> => ({ missingPhotos: 0 }));
 const saveBackupFile = vi.fn<() => Promise<ShareResultValue>>(async () => ShareResult.SAVED);
 const saveBackupToDownloads = vi.fn<() => Promise<boolean>>(async () => false);
 const pickBackupFile = vi.fn<() => Promise<string | null>>(async () => null);
@@ -37,6 +37,7 @@ const validationMocks = vi.hoisted(() => {
       invalidFormat: 'invalid_format',
       newerVersion: 'newer_version',
       incomplete: 'incomplete',
+      tooLarge: 'too_large',
     },
   };
 });
@@ -98,7 +99,7 @@ describe('DataScreen', () => {
     resetDatabase.mockReset().mockResolvedValue(undefined);
     configGet.mockReset().mockResolvedValue({} as Config);
     exportBackup.mockReset().mockResolvedValue('{}');
-    importBackup.mockReset().mockResolvedValue(undefined);
+    importBackup.mockReset().mockResolvedValue({ missingPhotos: 0 });
     saveBackupFile.mockReset().mockResolvedValue(ShareResult.SAVED);
     saveBackupToDownloads.mockReset().mockResolvedValue(false);
     pickBackupFile.mockReset().mockResolvedValue(null);
@@ -314,6 +315,75 @@ describe('DataScreen', () => {
     expect(consoleErrorSpy).toHaveBeenCalledWith(`${ERROR_PREFIXES.backupImport}:`, importError);
     expect(getAppStub().resetAll).not.toHaveBeenCalled();
     consoleErrorSpy.mockRestore();
+  });
+
+  it('shows the backup-too-large alert without the generic export error', async () => {
+    exportBackup.mockRejectedValueOnce(new BackupTooLargeError(101, 100));
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const alertSpy = vi.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const view = await render(<DataScreen />);
+    fireEvent.press(view.getByText('Export data'));
+    await waitFor(() => expect(alertSpy).toHaveBeenCalledWith(
+      t.settings_export_too_large_title,
+      t.settings_export_too_large_message,
+    ));
+    expect(alertSpy).not.toHaveBeenCalledWith(
+      t.settings_export_error_title,
+      t.settings_export_error_message,
+    );
+    expect(consoleErrorSpy).not.toHaveBeenCalledWith(`${ERROR_PREFIXES.backupExport}:`, expect.anything());
+    consoleErrorSpy.mockRestore();
+  });
+
+  it('shows the import-too-large alert when the picked file is over the limit', async () => {
+    pickBackupFile.mockRejectedValueOnce(new validationMocks.BackupValidationError('too_large'));
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const alertSpy = vi.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const view = await render(<DataScreen />);
+    fireEvent.press(view.getByText('Import data'));
+    await waitFor(() => expect(alertSpy).toHaveBeenCalledWith(
+      t.settings_import_too_large_title,
+      t.settings_import_too_large_message,
+    ));
+    expect(view.queryByText(t.settings_import_confirm_title)).toBeNull();
+    consoleErrorSpy.mockRestore();
+  });
+
+  it('shows the import-too-large alert when the confirmed backup is over the limit', async () => {
+    pickBackupFile.mockResolvedValue('{"app":"Finly"}');
+    importBackup.mockRejectedValueOnce(new validationMocks.BackupValidationError('too_large'));
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const alertSpy = vi.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const view = await render(<DataScreen />);
+    const ue = userEvent.setup();
+    fireEvent.press(view.getByText('Import data'));
+    await waitFor(() => expect(pickBackupFile).toHaveBeenCalledTimes(1));
+    await ue.press(await view.findByRole('button', { name: t.settings_import_confirm }));
+    await waitFor(() => expect(alertSpy).toHaveBeenCalledWith(
+      t.settings_import_too_large_title,
+      t.settings_import_too_large_message,
+    ));
+    expect(getAppStub().resetAll).not.toHaveBeenCalled();
+    consoleErrorSpy.mockRestore();
+  });
+
+  it('reports how many photos an older backup could not restore', async () => {
+    pickBackupFile.mockResolvedValue('{"app":"Finly","kind":"backup","formatVersion":1}');
+    importBackup.mockResolvedValueOnce({ missingPhotos: 2 });
+    const alertSpy = vi.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const view = await render(<DataScreen />);
+    const ue = userEvent.setup();
+    fireEvent.press(view.getByText('Import data'));
+    await waitFor(() => expect(pickBackupFile).toHaveBeenCalledTimes(1));
+    await ue.press(await view.findByRole('button', { name: t.settings_import_confirm }));
+    await waitFor(() => expect(alertSpy).toHaveBeenCalledWith(
+      t.settings_import_success_title,
+      t.settings_import_photos_missing(2),
+    ));
+    expect(alertSpy).not.toHaveBeenCalledWith(
+      t.settings_import_success_title,
+      t.settings_import_success_message,
+    );
   });
 });
 

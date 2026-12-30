@@ -15,6 +15,7 @@ import {
   parseBackup,
   serializeBackup,
 } from '../../src/database/backup';
+import { MAX_BACKUP_BYTES } from '../../src/constants/types';
 import {
   exportBackup,
   importBackup,
@@ -31,6 +32,39 @@ vi.mock('../../src/database/database', () => ({
   getDatabase: async () => dbHolder.db,
   initDatabase: async () => dbHolder.db,
   SCHEMA_VERSION: 5,
+}));
+
+const photoStorageMock = vi.hoisted(() => ({
+  files: new Map<string, string>(),
+  sizes: [] as { name: string; size: number }[],
+  reads: [] as string[],
+  writes: [] as { name: string; base64: string }[],
+  deleted: [] as string[],
+}));
+
+vi.mock('../../src/utils/photoStorage', () => ({
+  appPhotoUri: (name: string) => `file:///doc/photos/${name}`,
+  canonicalPhotoExists: (name: string) => photoStorageMock.files.has(name),
+  listStoredPhotoFiles: () => photoStorageMock.sizes,
+  readStoredPhotoBase64: async (name: string) => {
+    photoStorageMock.reads.push(name);
+    const value = photoStorageMock.files.get(name);
+    if (value === undefined) throw new Error('missing photo');
+    return value;
+  },
+  storedPhotoUri: (name: string) =>
+    (photoStorageMock.files.has(name) ? `file:///doc/photos/${name}` : null),
+  writeStoredPhotoBase64: (name: string, base64: string) => {
+    photoStorageMock.writes.push({ name, base64 });
+    photoStorageMock.files.set(name, base64);
+    return `file:///doc/photos/${name}`;
+  },
+}));
+
+vi.mock('../../src/utils/photoUtils', () => ({
+  deletePhotoFile: async (uri: string) => {
+    photoStorageMock.deleted.push(uri);
+  },
 }));
 
 // Evaluate the expo-sqlite mock factory now (registry intact) so its dynamic
@@ -96,7 +130,8 @@ describe('backup snapshot', () => {
   it('builds a snapshot whose collections match the schema tables', async () => {
     const db = await boot();
     const snapshot = await buildBackup(db, SCHEMA_VERSION);
-    expect(Object.keys(snapshot.data).sort()).toEqual([...TABLES].sort());
+    expect(Object.keys(snapshot.data).sort()).toEqual([...TABLES, 'photos'].sort());
+    expect(snapshot.data.photos).toEqual({});
     expect(snapshot.app).toBe('Finly');
     expect(snapshot.kind).toBe('backup');
     expect(snapshot.formatVersion).toBe(BACKUP_FORMAT_VERSION);
@@ -251,7 +286,7 @@ describe('backup validation', () => {
   });
 
   it('rejects a wrong app/kind/formatVersion with the invalid_format code', () => {
-    for (const overrides of [{ app: 'Other' }, { kind: 'dump' }, { formatVersion: 2 }]) {
+    for (const overrides of [{ app: 'Other' }, { kind: 'dump' }, { formatVersion: 3 }]) {
       try {
         parseBackup(snapshotWith(overrides));
         throw new Error('expected to throw');
@@ -259,6 +294,50 @@ describe('backup validation', () => {
         expect(error).toBeInstanceOf(BackupValidationError);
         expect((error as BackupValidationError).code).toBe('invalid_format');
       }
+    }
+  });
+
+  it('accepts format-1 snapshots without a photos payload and defaults photos to an empty map', () => {
+    const base = JSON.parse(snapshotWith()) as { formatVersion: number };
+    base.formatVersion = 1;
+    const parsed = parseBackup(JSON.stringify(base));
+    expect(parsed.formatVersion).toBe(1);
+    expect(parsed.data.photos).toEqual({});
+  });
+
+  it('accepts embedded photos but rejects malformed photos payloads', () => {
+    const base = JSON.parse(snapshotWith()) as { data: Record<string, unknown> };
+    const valid = {
+      ...base,
+      data: { ...base.data, photos: { 'photo_1_0.jpg': 'data:image/jpeg;base64,QUJD' } },
+    };
+    expect(parseBackup(JSON.stringify(valid)).data.photos).toEqual(valid.data.photos);
+
+    for (const photos of [
+      { 'photo_1_0.jpg': 'https://example.com/a.jpg' },
+      { 'photo_1_0.jpg': 'file:///data/photo_1_0.jpg' },
+      { 'photo_1_0.jpg': 'data:text/plain;base64,QUJD' },
+      { 'other.jpg': 'data:image/jpeg;base64,QUJD' },
+      { 'photo_1_0.jpg': 42 },
+      ['data:image/jpeg;base64,QUJD'],
+      null,
+    ]) {
+      const bad = { ...base, data: { ...base.data, photos } };
+      expect(() => parseBackup(JSON.stringify(bad))).toThrow(BackupValidationError);
+    }
+  });
+
+  it('rejects a backup whose UTF-8 bytes exceed the cap even when UTF-16 length does not', () => {
+    // Each euro sign is one UTF-16 code unit but three UTF-8 bytes, so the JS
+    // string length stays below the cap while the byte size crosses it.
+    const json = '€'.repeat(Math.ceil(MAX_BACKUP_BYTES / 3));
+    expect(json.length).toBeLessThan(MAX_BACKUP_BYTES);
+    try {
+      parseBackup(json);
+      throw new Error('expected to throw');
+    } catch (error) {
+      expect(error).toBeInstanceOf(BackupValidationError);
+      expect((error as BackupValidationError).code).toBe('too_large');
     }
   });
 
@@ -469,6 +548,7 @@ describe('backup validation', () => {
     reject('file:///data/user/0/app/files/SQLite/Finly.db');
     reject('file:///data/user/0/app/files/finly-backup-2026-10-28.json');
     reject('https://example.com/photo.jpg');
+    reject(JSON.stringify([null]));
     reject(JSON.stringify([1]));
     reject(JSON.stringify({ uri: 'file:///data/user/0/app/files/photo_1_0.jpg' }));
   });
@@ -550,6 +630,11 @@ describe('backup validation', () => {
 describe('backup facades', () => {
   beforeEach(async () => {
     dbHolder.db = await boot();
+    photoStorageMock.files.clear();
+    photoStorageMock.sizes.length = 0;
+    photoStorageMock.reads.length = 0;
+    photoStorageMock.writes.length = 0;
+    photoStorageMock.deleted.length = 0;
   });
 
   it('rejects backups from a newer app version with the newer_version code without touching data', async () => {
@@ -586,12 +671,63 @@ describe('backup facades', () => {
     expect(await countRows(db, 'transactions')).toBe(before + 1);
   });
 
+  it('exports format 2 with embedded photo files and restores them on import', async () => {
+    const db = dbHolder.db as SqlJsDatabase;
+    const photoUri = 'file:///doc/photos/photo_1_0.jpg';
+    await db.runAsync(
+      "INSERT INTO transactions (account_id, category_id, type, amount, photo, date, created_at) VALUES (1, 3, 'expense', 10, ?, '2026-08-08', '2026-08-08')",
+      JSON.stringify([photoUri]),
+    );
+    photoStorageMock.files.set('photo_1_0.jpg', 'QUJD');
+    photoStorageMock.sizes.push({ name: 'photo_1_0.jpg', size: 3 });
+
+    const json = await exportBackup();
+    const exported = JSON.parse(json) as { formatVersion: number; data: { photos: Record<string, string> } };
+    expect(exported.formatVersion).toBe(2);
+    expect(exported.data.photos).toEqual({ 'photo_1_0.jpg': 'data:image/jpeg;base64,QUJD' });
+
+    // A fresh installation has neither the row nor the local photo file.
+    await db.runAsync('DELETE FROM transactions');
+    photoStorageMock.files.clear();
+    photoStorageMock.sizes.length = 0;
+
+    await expect(importBackup(json)).resolves.toEqual({ missingPhotos: 0 });
+    expect(photoStorageMock.writes).toContainEqual({ name: 'photo_1_0.jpg', base64: 'QUJD' });
+    const row = await db.getFirstAsync<{ photo: string }>('SELECT photo FROM transactions');
+    expect(JSON.parse(row?.photo ?? '[]')).toEqual([photoUri]);
+  });
+
+  it('imports a format-1 backup and reports missing photo files', async () => {
+    const db = dbHolder.db as SqlJsDatabase;
+    await db.runAsync(
+      "INSERT INTO transactions (account_id, category_id, type, amount, photo, date, created_at) VALUES (1, 3, 'expense', 10, ?, '2026-08-08', '2026-08-08')",
+      JSON.stringify(['file:///old-device/files/photo_9_0.jpg']),
+    );
+    const snapshot = await buildBackup(db, SCHEMA_VERSION);
+    const legacy = { ...snapshot, formatVersion: 1, data: { ...snapshot.data } } as Record<string, unknown> & {
+      data: Record<string, unknown>;
+    };
+    delete legacy.data.photos;
+    photoStorageMock.files.clear();
+
+    await expect(importBackup(JSON.stringify(legacy))).resolves.toEqual({ missingPhotos: 1 });
+    const row = await db.getFirstAsync<{ photo: string }>('SELECT photo FROM transactions');
+    expect(JSON.parse(row?.photo ?? '[]')).toEqual(['file:///doc/photos/photo_9_0.jpg']);
+  });
+
+  it('refuses to export a backup whose estimated embedded size exceeds the cap', async () => {
+    photoStorageMock.sizes.push({ name: 'photo_1_0.jpg', size: MAX_BACKUP_BYTES });
+    await expect(exportBackup()).rejects.toMatchObject({ name: 'BackupTooLargeError' });
+    expect(photoStorageMock.reads).toEqual([]);
+  });
+
   it('pins the backup validation codes', () => {
     expect(BACKUP_VALIDATION_CODES).toEqual({
       invalidJson: 'invalid_json',
       invalidFormat: 'invalid_format',
       newerVersion: 'newer_version',
       incomplete: 'incomplete',
+      tooLarge: 'too_large',
     });
   });
 });

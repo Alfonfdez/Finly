@@ -4,8 +4,7 @@ import * as ImagePicker from 'expo-image-picker';
 
 import { usePhotos } from '../../src/hooks/usePhotos';
 
-const mockFile = vi.fn();
-const mockCopy = vi.fn();
+const mockSavePickedPhoto = vi.fn(async (_asset: unknown) => 'file:///doc/photos/photo_1_0.jpg');
 const mockDeletePhotoFile = vi.fn(async (..._args: unknown[]) => {});
 
 vi.mock('expo-image-picker', () => ({
@@ -15,29 +14,8 @@ vi.mock('expo-image-picker', () => ({
   launchImageLibraryAsync: vi.fn(),
 }));
 
-vi.mock('expo-file-system', () => ({
-  Paths: { document: { uri: 'file:///doc/' } },
-  Directory: class MockDirectory {
-    uri: string;
-    create = vi.fn();
-    constructor(...parts: (string | { uri: string })[]) {
-      const [first, ...rest] = parts;
-      const base = typeof first === 'string' ? first : first.uri;
-      this.uri = `${base}${rest.join('/')}/`;
-    }
-  },
-  File: class MockFile {
-    uri: string;
-    copy = mockCopy;
-    exists = false;
-    delete = vi.fn();
-    constructor(...parts: (string | { uri: string })[]) {
-      const [first, ...rest] = parts;
-      const base = typeof first === 'string' ? first : first.uri;
-      this.uri = rest.length > 0 ? `${base}${rest.join('/')}` : base;
-      mockFile(this.uri);
-    }
-  },
+vi.mock('../../src/utils/photoSave', () => ({
+  savePickedPhoto: (asset: unknown) => mockSavePickedPhoto(asset),
 }));
 
 vi.mock('../../src/utils/photoUtils', () => ({
@@ -54,8 +32,7 @@ function setPermission(kind: 'camera' | 'library', granted: boolean) {
 
 describe('usePhotos', () => {
   beforeEach(() => {
-    mockFile.mockReset();
-    mockCopy.mockReset().mockResolvedValue(undefined);
+    mockSavePickedPhoto.mockReset().mockResolvedValue('file:///doc/photos/photo_1_0.jpg');
     const cam = ImagePicker.requestCameraPermissionsAsync as ReturnType<typeof vi.fn>;
     const lib = ImagePicker.requestMediaLibraryPermissionsAsync as ReturnType<typeof vi.fn>;
     cam.mockReset();
@@ -90,41 +67,42 @@ describe('usePhotos', () => {
     });
     const { result } = await renderHook(() => usePhotos());
     await act(() => result.current.handleTakePhoto());
+    expect(mockSavePickedPhoto).not.toHaveBeenCalled();
     expect(result.current.photos).toEqual([]);
   });
 
-  it('copies the captured photo into storage and appends it', async () => {
+  it('saves the captured photo as JPEG and appends it', async () => {
     setPermission('camera', true);
+    const asset = { uri: 'file:///tmp/snap.jpg', width: 4000, height: 3000 };
     (ImagePicker.launchCameraAsync as ReturnType<typeof vi.fn>).mockResolvedValue({
       canceled: false,
-      assets: [{ uri: 'file:///tmp/snap.jpg' }],
+      assets: [asset],
     });
     const { result } = await renderHook(() => usePhotos());
     await act(() => result.current.handleTakePhoto());
-    expect(mockFile).toHaveBeenCalledWith('file:///tmp/snap.jpg');
-    expect(result.current.photos).toHaveLength(1);
-    expect(result.current.photos[0]).toMatch(/\/photos\/photo_\d+_0\.jpg$/);
+    expect(mockSavePickedPhoto).toHaveBeenCalledWith(asset);
+    expect(result.current.photos).toEqual(['file:///doc/photos/photo_1_0.jpg']);
   });
 
-  it('waits for the file copy before appending the photo', async () => {
+  it('waits for the photo save before appending it', async () => {
     setPermission('camera', true);
     (ImagePicker.launchCameraAsync as ReturnType<typeof vi.fn>).mockResolvedValue({
       canceled: false,
       assets: [{ uri: 'file:///tmp/snap.jpg' }],
     });
-    let resolveCopy: (() => void) | undefined;
-    mockCopy.mockImplementationOnce(() => new Promise<void>((resolve) => { resolveCopy = resolve; }));
+    let resolveSave: ((uri: string) => void) | undefined;
+    mockSavePickedPhoto.mockImplementationOnce(() => new Promise<string>((resolve) => { resolveSave = resolve; }));
     const { result } = await renderHook(() => usePhotos());
 
     const action = result.current.handleTakePhoto();
-    await waitFor(() => expect(mockCopy).toHaveBeenCalled());
+    await waitFor(() => expect(mockSavePickedPhoto).toHaveBeenCalled());
     expect(result.current.photos).toEqual([]);
 
     await act(async () => {
-      resolveCopy?.();
+      resolveSave?.('file:///doc/photos/photo_2_0.jpg');
       await action;
     });
-    expect(result.current.photos).toHaveLength(1);
+    expect(result.current.photos).toEqual(['file:///doc/photos/photo_2_0.jpg']);
   });
 
   it('does not pick when the media library permission is denied', async () => {
@@ -143,30 +121,30 @@ describe('usePhotos', () => {
     });
     const { result } = await renderHook(() => usePhotos());
     await act(() => result.current.handlePickFromGallery());
+    expect(mockSavePickedPhoto).not.toHaveBeenCalled();
     expect(result.current.photos).toEqual([]);
   });
 
-  it('copies the picked photo into storage and appends it', async () => {
+  it('saves the picked gallery photo and appends it', async () => {
     setPermission('library', true);
+    const asset = { uri: 'file:///tmp/pick.jpg' };
     (ImagePicker.launchImageLibraryAsync as ReturnType<typeof vi.fn>).mockResolvedValue({
       canceled: false,
-      assets: [{ uri: 'file:///tmp/pick.jpg' }],
+      assets: [asset],
     });
     const { result } = await renderHook(() => usePhotos());
     await act(() => result.current.handlePickFromGallery());
-    expect(mockFile).toHaveBeenCalledWith('file:///tmp/pick.jpg');
+    expect(mockSavePickedPhoto).toHaveBeenCalledWith(asset);
     expect(result.current.photos).toHaveLength(1);
   });
 
-  it('handles copy failure by logging and alerting', async () => {
+  it('handles a save failure by logging and alerting', async () => {
     setPermission('camera', true);
     (ImagePicker.launchCameraAsync as ReturnType<typeof vi.fn>).mockResolvedValue({
       canceled: false,
       assets: [{ uri: 'file:///tmp/snap.jpg' }],
     });
-    mockCopy.mockImplementation(() => {
-      throw new Error('copy failed');
-    });
+    mockSavePickedPhoto.mockRejectedValueOnce(new Error('encode failed'));
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { result } = await renderHook(() => usePhotos());
     await act(() => result.current.handleTakePhoto());

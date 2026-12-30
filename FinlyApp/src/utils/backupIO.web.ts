@@ -76,7 +76,7 @@ export async function pickBackupFile(): Promise<string | null> {
         return;
       }
       if (file.size > MAX_BACKUP_BYTES) {
-        fail(new BackupValidationError(BACKUP_VALIDATION_CODES.invalidFormat, BACKUP_ERRORS.fileTooLarge));
+        fail(new BackupValidationError(BACKUP_VALIDATION_CODES.tooLarge, BACKUP_ERRORS.fileTooLarge));
         return;
       }
       const reader = new FileReader();

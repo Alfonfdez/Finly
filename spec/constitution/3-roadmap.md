@@ -2342,3 +2342,16 @@ Applied 2026-12-30:
 - Verified on the Galaxy S24 Ultra: fast Gradle APK installed; `flow-smoke`, `flow-004-add-transaction`, `flow-007-amount-calculator`, `flow-008-categories`, `flow-015-all-transactions`, `flow-016-transaction-details`, `flow-021-category-filter`, `flow-022-total-account`, `flow-023-photo-attachment`, `flow-028-recurring`, `flow-032-language-relabel`, `flow-034-period-arrows`, `flow-035-huge-amount` pass; Categories bulk move picker + single-category move modal checked; logcat clean.
 
 Spec: spec/constitution/2-tech-stack.md (components/hooks tree).
+
+## 029-portable-photo-backups
+Status: completed.
+
+Portable photo backups with embedded photos and a 100 MB cap (Listly 041 port adapted to Finly transactions):
+- Photo pipeline: `expo-image-manipulator` re-encodes picked/taken photos as JPEG (`PHOTO_QUALITY` 0.7) and downscales to 1600 px on the longest side (no upscale) on native and web; native stores `photos/photo_<timestamp>_<counter>.jpg` and removes the cache copy; web stores JPEG data URIs.
+- Format 2: `data.photos` maps app photo file names to base64 JPEG data URIs; format 1 still imports. `parseBackup` accepts 1 and 2, validates `data.photos` keys/values and transaction photo arrays, and enforces the 100 MB cap in UTF-8 bytes.
+- Export: embeds every stored app photo file in the document root and `photos/` folder, skips files over `MAX_PHOTO_URI_LENGTH` or unreadable ones, estimates embedded size before reading bytes and refuses over-cap backups with `BackupTooLargeError`; `backupIO` removes the temporary export file when sharing is unavailable.
+- Import: writes embedded photos into `photos/`, rewrites transaction photo URIs to local paths (native) or embedded data URIs (web), reuses existing local files for format-1 backups, reports distinct `missingPhotos`, restores overwritten files and deletes only created files on failure, and deletes unused old files after commit.
+- Data screen: export-too-large, import-too-large (100 MB) and partial-import missing-photo alerts; 5 new i18n keys in all 9 packs.
+- Tests: 236 files / 1927 tests green; web verified (1024 icon and 2400x1800 PNG -> 1600x1200 JPEG, export format 2, import restore, format-1 missing-photo alert); Galaxy S24 Ultra verified (format-2 import renders embedded photo, export embeds `photo_1_0.jpg` data URI, uninstall/reinstall import restores photo, native gallery pick yields a 738x1600 JPEG, real format-1 backup warns 1 missing photo, regression flows pass, logcat clean).
+
+Spec: spec/features/029-portable-photo-backups/.

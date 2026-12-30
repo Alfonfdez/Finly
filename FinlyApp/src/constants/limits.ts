@@ -1,9 +1,11 @@
 export const MAX_VISIBLE_CATEGORIES = 7;
 export const DEBOUNCE_MS = 300;
 export const MAX_PHOTOS = 3;
+/** Longest side a saved photo is downscaled to (JPEG, PHOTO_QUALITY). */
+export const MAX_PHOTO_DIMENSION = 1600;
 
 /** Backup import guards (bytes, total rows, per-photo URI, config value). */
-export const MAX_BACKUP_BYTES = 50 * 1024 * 1024;
+export const MAX_BACKUP_BYTES = 100 * 1024 * 1024;
 export const MAX_BACKUP_ROWS = 250_000;
 export const MAX_PHOTO_URI_LENGTH = 8 * 1024 * 1024;
 export const MAX_CONFIG_VALUE_LENGTH = 100_000;

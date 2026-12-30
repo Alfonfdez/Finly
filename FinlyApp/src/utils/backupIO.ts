@@ -10,13 +10,28 @@ import { isAndroid } from './platform';
 import { backupFileName } from './backupFileName';
 import { t } from '../i18n';
 
+/** Best-effort cleanup of a temporary export file. */
+function discardExport(file: File): void {
+  try {
+    if (file.exists) file.delete();
+  } catch {
+    // A leftover export is harmless.
+  }
+}
+
 export async function saveBackupFile(json: string): Promise<ShareResultValue> {
   const file = new File(Paths.document, backupFileName());
   await file.write(json);
   if (!(await Sharing.isAvailableAsync())) {
+    discardExport(file);
     return ShareResult.SAVED;
   }
-  return shareFileAsync(file.uri, BACKUP_MIME_TYPE, t().backup_dialog_title);
+  try {
+    return await shareFileAsync(file.uri, BACKUP_MIME_TYPE, t().backup_dialog_title);
+  } finally {
+    // The share sheet has finished with the file; do not leave exports behind.
+    discardExport(file);
+  }
 }
 
 export async function saveBackupToDownloads(json: string): Promise<boolean> {
@@ -36,7 +51,7 @@ export async function pickBackupFile(): Promise<string | null> {
   const file = new File(asset.uri);
   const size = asset.size ?? file.size;
   if (size > MAX_BACKUP_BYTES) {
-    throw new BackupValidationError(BACKUP_VALIDATION_CODES.invalidFormat, BACKUP_ERRORS.fileTooLarge);
+    throw new BackupValidationError(BACKUP_VALIDATION_CODES.tooLarge, BACKUP_ERRORS.fileTooLarge);
   }
   return file.text();
 }

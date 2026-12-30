@@ -50,6 +50,19 @@ export function describeError(err: unknown): string {
   return causeMessage ? `${err.message} → ${causeMessage}` : err.message;
 }
 
+/** Thrown by the exporter when the embedded photos would exceed the backup cap. */
+export class BackupTooLargeError extends Error {
+  readonly estimatedBytes: number;
+  readonly maxBytes: number;
+
+  constructor(estimatedBytes: number, maxBytes: number) {
+    super(`Backup would be larger than ${maxBytes} bytes`);
+    this.name = 'BackupTooLargeError';
+    this.estimatedBytes = estimatedBytes;
+    this.maxBytes = maxBytes;
+  }
+}
+
 export async function runWithErrorAlert<T>(
   fn: () => Promise<T>,
   prefix: string,
@@ -112,6 +125,8 @@ export const ERROR_PREFIXES = {
   photoCollect: 'Failed to collect transaction photos',
   photoCopy: 'Failed to copy photo',
   photoDelete: 'Failed to delete photo',
+  photoEncode: 'Failed to encode photo',
+  photoBackup: 'Failed to embed or restore backup photo',
   webPersist: 'Failed to persist web database',
   errorBoundary: 'ErrorBoundary caught',
   statementRetry: 'Retried database statement after a released shared object',
