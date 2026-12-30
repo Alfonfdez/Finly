@@ -19,7 +19,7 @@ import TransactionFormModals from './transactionForm/TransactionFormModals';
 import { parseAmountInput } from '../utils/amountInput';
 import { showErrorAlert } from '../utils/errors';
 import { SPACING } from '../constants/spacing';
-import { TRANSACTION_TYPES, type RecurrenceScope, type RootStackParamList } from '../constants/types';
+import { ROUTES, TRANSACTION_TYPES, type RecurrenceScope, type RootStackParamList } from '../constants/types';
 
 export interface TransactionFormProps extends UseTransactionFormProps {
   submitLabel: string;
@@ -132,9 +132,9 @@ export default function TransactionForm(props: TransactionFormProps) {
   }, [setRepeatEnd, setModalRepeatEndVisible]);
   const handleAddMore = useCallback(() => {
     if (hasMore) {
-      navigation.navigate('AddCategory', { type });
+      navigation.navigate(ROUTES.addCategory, { type });
     } else {
-      navigation.navigate('CreateCategory', { type, fromTransaction: true });
+      navigation.navigate(ROUTES.createCategory, { type, fromTransaction: true });
     }
   }, [hasMore, navigation, type]);
 

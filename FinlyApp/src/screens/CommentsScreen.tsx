@@ -15,10 +15,11 @@ import { useSortPreference } from '../hooks/useSortPreference';
 import { t } from '../i18n';
 import { transactionRepository } from '../database';
 import type { CommentUsage } from '../database/repositories/transactionRepo';
-import { type NavigationProp } from '../constants/types';
+import { ROUTES, type NavigationProp } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TEST_IDS } from '../constants/testIds';
 import { parseDbDate } from '../utils/dbDates';
+import { formatDayShort } from '../utils/dateFormat';
 import { defaultCommentSortDirection, sortComments } from '../utils/commentSort';
 import EmptyState, { emptyStateProps } from '../components/EmptyState';
 import ListItemRow from '../components/ListItemRow';
@@ -99,11 +100,11 @@ export default function CommentsScreen() {
   const renderItem = useCallback(({ item }: { item: CommentUsage }) => {
     const selected = selectedComments.has(item.description);
     const lastUsed = parseDbDate(item.lastUsed);
-    const lastUsedText = `${lastUsed.getDate()} ${labels.months_short[lastUsed.getMonth()]} ${lastUsed.getFullYear()}`;
+    const lastUsedText = formatDayShort(lastUsed, labels.months_short);
     return (
       <ListItemRow
         title={item.description}
-        titleSize={15}
+        titleSize={FONT_SIZES.label}
         titleLines={2}
         subtitle={labels.comments_used_in(item.count)}
         middle={
@@ -121,7 +122,7 @@ export default function CommentsScreen() {
         accessibilityState={selectMode ? { checked: selected } : undefined}
         accessibilityLabel={`${item.description}, ${labels.comments_used_in(item.count)}, ${labels.comments_last_used(lastUsedText)}`}
         style={[styles.row, { backgroundColor: c.surface }]}
-        onPress={() => (selectMode ? toggleItem(item.description) : navigation.navigate('ModifyComment', { comment: item.description }))}
+        onPress={() => (selectMode ? toggleItem(item.description) : navigation.navigate(ROUTES.modifyComment, { comment: item.description }))}
       />
     );
   }, [selectedComments, selectMode, toggleItem, navigation, c, labels, fs]);

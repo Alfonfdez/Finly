@@ -9,7 +9,8 @@ import { CONFIG_NULL_SENTINEL } from '../../database/configDefaults';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { type Option } from '../../components/SelectorInline';
 import IconBadge from '../../components/IconBadge';
-import { badgeShapeFor } from '../../utils/badgeShape';
+import { BADGE_KINDS, badgeShapeFor } from '../../utils/badgeShape';
+import { BADGE_SIZES } from '../../components/componentStyles';
 import CheckboxRow from '../../components/settings/CheckboxRow';
 import ToggleRow from '../../components/settings/ToggleRow';
 import SettingsSelectRow from '../../components/settings/SettingsSelectRow';
@@ -36,7 +37,7 @@ export default function PersonalizationScreen() {
     ...allAccounts.filter(a => !isTotalAccount(a)).map(a => ({
       label: getDisplayAccountName(a),
       value: String(a.id),
-      icon: <IconBadge icon={a.icon} color={a.color} shape={badgeShapeFor(config, 'account')} size={24} iconSize={ICON_SIZES.inline} />,
+      icon: <IconBadge icon={a.icon} color={a.color} shape={badgeShapeFor(config, BADGE_KINDS.account)} size={BADGE_SIZES.compact} iconSize={ICON_SIZES.inline} />,
     })),
   ];
 
@@ -45,7 +46,7 @@ export default function PersonalizationScreen() {
     ...allAccounts.filter(a => !isTotalAccount(a)).sort((a, b) => a.name.localeCompare(b.name)).map(a => ({
       label: getDisplayAccountName(a),
       value: String(a.id),
-      icon: <IconBadge icon={a.icon} color={a.color} shape={badgeShapeFor(config, 'account')} size={24} iconSize={ICON_SIZES.inline} />,
+      icon: <IconBadge icon={a.icon} color={a.color} shape={badgeShapeFor(config, BADGE_KINDS.account)} size={BADGE_SIZES.compact} iconSize={ICON_SIZES.inline} />,
     })),
   ];
 

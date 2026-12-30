@@ -45,6 +45,10 @@ describe('visual tokens', () => {
     expect(offenders(/borderRadius:\s*\d+(?=\s*[,};])/)).toEqual([]);
   });
 
+  it('has no raw numeric roundedRadius prop in the UI', () => {
+    expect(offenders(/roundedRadius=\{\s*\d+\s*\}/)).toEqual([]);
+  });
+
   it('has no raw numeric opacity in the UI', () => {
     expect(offenders(/(?<![A-Za-z])opacity:\s*0?\.\d+/)).toEqual([]);
   });

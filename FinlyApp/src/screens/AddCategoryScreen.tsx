@@ -20,7 +20,7 @@ import EmptyState from '../components/EmptyState';
 import SortRow from '../components/SortRow';
 import SortToggle, { categorySortFields } from '../components/SortToggle';
 import type { RootStackParamList, NavigationProp } from '../constants/types';
-import { MAX_CATEGORIES_PER_TYPE } from '../constants/types';
+import { MAX_CATEGORIES_PER_TYPE, ROUTES } from '../constants/types';
 import { categoriesOfType, countCategoriesOfType } from '../utils/categoryUtils';
 import { defaultCategorySortDirection, sortCategories } from '../utils/categorySort';
 import { countAtLimit } from '../utils/limits';
@@ -123,7 +123,7 @@ export default function AddCategoryScreen() {
               counts={usage}
               selectedCategory={null}
               onSelect={handleSelectCategory}
-              onAddMore={() => navigation.navigate('CreateCategory', { type, fromTransaction: true })}
+              onAddMore={() => navigation.navigate(ROUTES.createCategory, { type, fromTransaction: true })}
               showAddMore={!atCategoryLimit}
               addMoreLabel={labels.add_cat_create}
               hideTitle

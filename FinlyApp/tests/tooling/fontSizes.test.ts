@@ -36,6 +36,22 @@ describe('font size tokens', () => {
     expect(offenders).toEqual([]);
   });
 
+  it('has no raw numeric fontSize or typography-size props in the UI', () => {
+    const rawFontSize = /(?<![A-Za-z])fontSize\s*:\s*\d/;
+    const rawSizeProp = /\b(?:titleSize|subtitleSize)\s*=\s*\{\s*\d+\s*\}/;
+    const offenders: string[] = [];
+    for (const file of files) {
+      readFileSync(file, 'utf8').split('\n').forEach((line, index) => {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('//') || trimmed.startsWith('*')) return;
+        if (rawFontSize.test(line) || rawSizeProp.test(line)) {
+          offenders.push(`${path.relative(SRC_DIR, file)}:${index + 1}: ${trimmed}`);
+        }
+      });
+    }
+    expect(offenders).toEqual([]);
+  });
+
   it('uses every token outside its definition', () => {
     const tokenFile = path.join(SRC_DIR, 'constants', 'fontSizes.ts');
     const usage = files

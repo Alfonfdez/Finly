@@ -24,15 +24,10 @@ const CATEGORY_IDS_CONFIG_KEYS = {
   [TRANSACTION_TYPES.income]: 'allTransactionsIncomeCategoryIds',
 } as const satisfies Record<TransactionTypeFilter, keyof Config>;
 
+type CategoryIdsConfigKey = (typeof CATEGORY_IDS_CONFIG_KEYS)[TransactionTypeFilter];
+
 function categoryIdsPatch(tab: TransactionTypeFilter, ids: number[]): Partial<Config> {
-  switch (tab) {
-    case TRANSACTION_TYPES.expense:
-      return { allTransactionsExpenseCategoryIds: ids };
-    case TRANSACTION_TYPES.income:
-      return { allTransactionsIncomeCategoryIds: ids };
-    default:
-      return { allTransactionsCategoryIds: ids };
-  }
+  return { [CATEGORY_IDS_CONFIG_KEYS[tab]]: ids } as Pick<Config, CategoryIdsConfigKey>;
 }
 
 interface Options {

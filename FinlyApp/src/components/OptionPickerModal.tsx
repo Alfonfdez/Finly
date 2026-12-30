@@ -11,6 +11,7 @@ import ListItemRow from './ListItemRow';
 import SearchBar from './SearchBar';
 import ModalFooter from './ModalFooter';
 import RadioButton from './RadioButton';
+import { RADIO_BUTTON_SIZE } from './componentStyles';
 import type { Option } from './SelectorInline';
 import type { IconName } from '../constants/types';
 import { ICONS } from '../constants/icons';
@@ -69,7 +70,7 @@ export default function OptionPickerModal<T extends string>({
         title={item.label}
         leading={
           <View style={styles.leadingRow}>
-            <RadioButton selected={isSelected} size={20} borderColor={c.textSecondary} />
+            <RadioButton selected={isSelected} size={RADIO_BUTTON_SIZE} borderColor={c.textSecondary} />
             {item.icon && <View style={styles.iconWrap}>{item.icon}</View>}
           </View>
         }

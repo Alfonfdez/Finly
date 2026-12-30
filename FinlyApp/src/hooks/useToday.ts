@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { isSameDay } from '../utils/dateMath';
+import { MIDNIGHT_REFRESH_BUFFER_MS } from '../constants/types';
 
 function msUntilNextMidnight(now: Date): number {
   const next = new Date(now);
@@ -28,7 +29,7 @@ export function useToday(): Date {
       timer = setTimeout(() => {
         refresh();
         schedule();
-      }, msUntilNextMidnight(new Date()) + 50);
+      }, msUntilNextMidnight(new Date()) + MIDNIGHT_REFRESH_BUFFER_MS);
     };
 
     schedule();

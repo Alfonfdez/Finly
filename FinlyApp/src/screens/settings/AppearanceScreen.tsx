@@ -11,6 +11,12 @@ import { settingsStyles } from '../../components/settings/settingsStyles';
 import { FONT_WEIGHTS } from '../../constants/fontWeights';
 import { LINE_HEIGHTS } from '../../constants/typography';
 
+const TEXT_PREVIEW_FONT_SIZES = {
+  small: 11,
+  medium: 15,
+  large: 19,
+} as const;
+
 export default function AppearanceScreen() {
   const { config, activeColors: c, updateConfig } = useConfig();
   const labels = t();
@@ -22,9 +28,9 @@ export default function AppearanceScreen() {
   ];
 
   const SIZES: Option<Config['textSize']>[] = [
-    { label: labels.size_small, value: TEXT_SIZES.small, icon: <Text style={[styles.sizeIcon, { color: c.text, fontSize: 11 }]}>A</Text> },
-    { label: labels.size_medium, value: TEXT_SIZES.medium, icon: <Text style={[styles.sizeIcon, { color: c.text, fontSize: 15 }]}>A</Text> },
-    { label: labels.size_large, value: TEXT_SIZES.large, icon: <Text style={[styles.sizeIcon, { color: c.text, fontSize: 19 }]}>A</Text> },
+    { label: labels.size_small, value: TEXT_SIZES.small, icon: <Text style={[styles.sizeIcon, { color: c.text, fontSize: TEXT_PREVIEW_FONT_SIZES.small }]}>A</Text> },
+    { label: labels.size_medium, value: TEXT_SIZES.medium, icon: <Text style={[styles.sizeIcon, { color: c.text, fontSize: TEXT_PREVIEW_FONT_SIZES.medium }]}>A</Text> },
+    { label: labels.size_large, value: TEXT_SIZES.large, icon: <Text style={[styles.sizeIcon, { color: c.text, fontSize: TEXT_PREVIEW_FONT_SIZES.large }]}>A</Text> },
   ];
 
   const SHAPES: Option<Config['categoryIconShape']>[] = [

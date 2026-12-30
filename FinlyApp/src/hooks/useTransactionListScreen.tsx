@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import type { NavigationProp } from '../constants/types';
+import { ROUTES, type NavigationProp } from '../constants/types';
 import type { Transaction } from '../database/types';
 import { useBulkDelete } from './useBulkDelete';
 import { useTransactionFilters, type UseTransactionFiltersOptions } from './useTransactionFilters';
@@ -55,7 +55,7 @@ export function useTransactionListScreen({
 
   const handleTransactionPress = useCallback((id: number) => {
     if (selectMode) { toggleItem(id); return; }
-    navigation.navigate('TransactionDetails', { transactionId: id });
+    navigation.navigate(ROUTES.transactionDetails, { transactionId: id });
   }, [navigation, selectMode, toggleItem]);
 
   const keyExtractor = useCallback((item: Transaction) => item.id.toString(), []);

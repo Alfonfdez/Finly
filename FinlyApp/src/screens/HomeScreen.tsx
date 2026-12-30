@@ -8,7 +8,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { usePeriodNavigation } from '../hooks/usePeriodNavigation';
 import { formatDateForDB } from '../utils/dbDates';
 import { resolvePeriodRange } from '../utils/dateMath';
-import { type NavigationProp, TRANSACTION_TYPES, CHART_TYPES } from '../constants/types';
+import { ROUTES, type NavigationProp, TRANSACTION_TYPES, CHART_TYPES } from '../constants/types';
 import { t } from '../i18n';
 import { transactionRepository as transactionRepo } from '../database';
 import { isTotalAccount } from '../database/helpers';
@@ -99,7 +99,7 @@ export default function HomeScreen() {
 
   const handleCategoryPress = useCallback((category: { id: number }) => {
     const { start, end } = resolvePeriodRange(activePeriod, selectedDate, customDate, config.firstDayOfWeek);
-    navigation.navigate('Transactions', {
+    navigation.navigate(ROUTES.transactions, {
       categoryId: category.id,
       type: activeType,
       period: activePeriod,
@@ -231,7 +231,7 @@ export default function HomeScreen() {
       />
 
       <Fab
-        onPress={() => navigation.navigate('AddTransaction')}
+        onPress={() => navigation.navigate(ROUTES.addTransaction)}
         accessibilityLabel={labels.home_add}
       />
 

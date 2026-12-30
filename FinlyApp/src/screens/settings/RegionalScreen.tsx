@@ -9,7 +9,7 @@ import { isWeb } from '../../utils/platform';
 import { LANGUAGES, isCatalan, isGalician, isBasque, type Language } from '../../utils/language';
 import { flagColors } from '../../constants/flagColors';
 import { CURRENCY_OPTIONS } from '../../constants/currencies';
-import { ICONS } from '../../constants/icons';
+import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { DECIMAL_SEPARATORS, FIRST_DAYS, type FirstDay } from '../../constants/types';
 import type { Option } from '../../components/SelectorInline';
 import SettingsSelectRow from '../../components/settings/SettingsSelectRow';
@@ -21,7 +21,7 @@ import { FONT_WEIGHTS } from '../../constants/fontWeights';
 import { THIN_BORDER_RADIUS } from '../../components/componentStyles';
 import { HAIRLINE_THICKNESS } from '../../constants/layout';
 
-function SenyeraIcon({ size = 16 }: { size?: number }) {
+function SenyeraIcon({ size = ICON_SIZES.body }: { size?: number }) {
   return (
     <View style={{ width: size, height: size * 0.75, borderRadius: THIN_BORDER_RADIUS, overflow: 'hidden' }}>
       <View style={{ flex: 1, backgroundColor: flagColors.senyeraYellow }} />
@@ -35,7 +35,7 @@ function SenyeraIcon({ size = 16 }: { size?: number }) {
   );
 }
 
-function GalicianFlag({ size = 16 }: { size?: number }) {
+function GalicianFlag({ size = ICON_SIZES.body }: { size?: number }) {
   const w = size;
   const h = size * 0.75;
   return (
@@ -46,7 +46,7 @@ function GalicianFlag({ size = 16 }: { size?: number }) {
   );
 }
 
-function BasqueFlag({ size = 16 }: { size?: number }) {
+function BasqueFlag({ size = ICON_SIZES.body }: { size?: number }) {
   const w = size;
   const h = size * 0.75;
   const band = w * 0.086;
@@ -62,7 +62,7 @@ function BasqueFlag({ size = 16 }: { size?: number }) {
 }
 
 /* eslint-disable @typescript-eslint/no-deprecated -- react-native-svg merges the deprecated TransformProps x/y into Rect's shape props; these are SVG coordinates. */
-function UKFlagWeb({ size = 16 }: { size?: number }) {
+function UKFlagWeb({ size = ICON_SIZES.body }: { size?: number }) {
   const w = size;
   const h = size * 0.75;
   const sw = h * 0.15;
@@ -83,7 +83,7 @@ function UKFlagWeb({ size = 16 }: { size?: number }) {
 }
 /* eslint-enable @typescript-eslint/no-deprecated */
 
-function SpainFlagWeb({ size = 16 }: { size?: number }) {
+function SpainFlagWeb({ size = ICON_SIZES.body }: { size?: number }) {
   const h = size * 0.75;
   return (
     <View style={{ width: size, height: h, borderRadius: THIN_BORDER_RADIUS, overflow: 'hidden' }}>
@@ -94,7 +94,7 @@ function SpainFlagWeb({ size = 16 }: { size?: number }) {
   );
 }
 
-function VerticalTricolorWeb({ size = 16, colors }: { size?: number; colors: string[] }) {
+function VerticalTricolorWeb({ size = ICON_SIZES.body, colors }: { size?: number; colors: string[] }) {
   const h = size * 0.75;
   return (
     <View style={{ width: size, height: h, borderRadius: THIN_BORDER_RADIUS, overflow: 'hidden', flexDirection: 'row' }}>
@@ -105,7 +105,7 @@ function VerticalTricolorWeb({ size = 16, colors }: { size?: number; colors: str
   );
 }
 
-function HorizontalTricolorWeb({ size = 16, colors }: { size?: number; colors: string[] }) {
+function HorizontalTricolorWeb({ size = ICON_SIZES.body, colors }: { size?: number; colors: string[] }) {
   const h = size * 0.75;
   return (
     <View style={{ width: size, height: h, borderRadius: THIN_BORDER_RADIUS, overflow: 'hidden' }}>
@@ -116,35 +116,35 @@ function HorizontalTricolorWeb({ size = 16, colors }: { size?: number; colors: s
   );
 }
 
-function FranceFlagWeb({ size = 16 }: { size?: number }) {
+function FranceFlagWeb({ size = ICON_SIZES.body }: { size?: number }) {
   return <VerticalTricolorWeb size={size} colors={[flagColors.franceBlue, flagColors.white, flagColors.franceRed]} />;
 }
 
-function ItalyFlagWeb({ size = 16 }: { size?: number }) {
+function ItalyFlagWeb({ size = ICON_SIZES.body }: { size?: number }) {
   return <VerticalTricolorWeb size={size} colors={[flagColors.italyGreen, flagColors.white, flagColors.italyRed]} />;
 }
 
-function GermanyFlagWeb({ size = 16 }: { size?: number }) {
+function GermanyFlagWeb({ size = ICON_SIZES.body }: { size?: number }) {
   return <HorizontalTricolorWeb size={size} colors={[flagColors.germanyBlack, flagColors.germanyRed, flagColors.germanyGold]} />;
 }
 
-function PortugalFlagWeb({ size = 16 }: { size?: number }) {
+function PortugalFlagWeb({ size = ICON_SIZES.body }: { size?: number }) {
   return <VerticalTricolorWeb size={size} colors={[flagColors.portugalGreen, flagColors.portugalRed]} />;
 }
 
-const FLAG_WEB: Record<string, ReactNode> = {
-  [LANGUAGES.en]: <UKFlagWeb size={16} />,
-  [LANGUAGES.es]: <SpainFlagWeb size={16} />,
-  [LANGUAGES.ca]: <SenyeraIcon size={16} />,
-  [LANGUAGES.gl]: <GalicianFlag size={16} />,
-  [LANGUAGES.eu]: <BasqueFlag size={16} />,
-  [LANGUAGES.fr]: <FranceFlagWeb size={16} />,
-  [LANGUAGES.de]: <GermanyFlagWeb size={16} />,
-  [LANGUAGES.pt]: <PortugalFlagWeb size={16} />,
-  [LANGUAGES.it]: <ItalyFlagWeb size={16} />,
+const FLAG_WEB: Record<Language, ReactNode> = {
+  [LANGUAGES.en]: <UKFlagWeb size={ICON_SIZES.body} />,
+  [LANGUAGES.es]: <SpainFlagWeb size={ICON_SIZES.body} />,
+  [LANGUAGES.ca]: <SenyeraIcon size={ICON_SIZES.body} />,
+  [LANGUAGES.gl]: <GalicianFlag size={ICON_SIZES.body} />,
+  [LANGUAGES.eu]: <BasqueFlag size={ICON_SIZES.body} />,
+  [LANGUAGES.fr]: <FranceFlagWeb size={ICON_SIZES.body} />,
+  [LANGUAGES.de]: <GermanyFlagWeb size={ICON_SIZES.body} />,
+  [LANGUAGES.pt]: <PortugalFlagWeb size={ICON_SIZES.body} />,
+  [LANGUAGES.it]: <ItalyFlagWeb size={ICON_SIZES.body} />,
 };
 
-const FLAG_EMOJI: Record<string, string> = {
+const FLAG_EMOJI: Partial<Record<Language, string>> = {
   [LANGUAGES.en]: '\u{1F1EC}\u{1F1E7}',
   [LANGUAGES.es]: '\u{1F1EA}\u{1F1F8}',
   [LANGUAGES.ca]: '\u{1F1F5}\u{1F1F8}',
@@ -154,7 +154,7 @@ const FLAG_EMOJI: Record<string, string> = {
   [LANGUAGES.it]: '\u{1F1EE}\u{1F1F9}',
 };
 
-function FlagIcon({ code, size = 16 }: { code: Language; size?: number }) {
+function FlagIcon({ code, size = ICON_SIZES.body }: { code: Language; size?: number }) {
   if (isCatalan(code)) {
     return <SenyeraIcon size={size} />;
   }
@@ -170,7 +170,7 @@ function FlagIcon({ code, size = 16 }: { code: Language; size?: number }) {
   return <Text style={{ fontSize: size }}>{FLAG_EMOJI[code] ?? ''}</Text>;
 }
 
-function DayCircleIcon({ letter, size = 16, colors }: { letter: string; size?: number; colors: ReturnType<typeof useConfig>['activeColors'] }) {
+function DayCircleIcon({ letter, size = ICON_SIZES.body, colors }: { letter: string; size?: number; colors: ReturnType<typeof useConfig>['activeColors'] }) {
   const isWide = letter.length > 1;
   const w = isWide ? size * 1.3 : size;
   return (
@@ -186,15 +186,15 @@ export default function RegionalScreen() {
   const labels = t();
 
   const LANGUAGE_OPTIONS: Option<Config['language']>[] = [
-    { label: labels.lang_en, value: LANGUAGES.en, icon: <FlagIcon code={LANGUAGES.en} size={16} /> },
-    { label: labels.lang_es, value: LANGUAGES.es, icon: <FlagIcon code={LANGUAGES.es} size={16} /> },
-    { label: labels.lang_ca, value: LANGUAGES.ca, icon: <FlagIcon code={LANGUAGES.ca} size={16} /> },
-    { label: labels.lang_gl, value: LANGUAGES.gl, icon: <FlagIcon code={LANGUAGES.gl} size={16} /> },
-    { label: labels.lang_eu, value: LANGUAGES.eu, icon: <FlagIcon code={LANGUAGES.eu} size={16} /> },
-    { label: labels.lang_fr, value: LANGUAGES.fr, icon: <FlagIcon code={LANGUAGES.fr} size={16} /> },
-    { label: labels.lang_de, value: LANGUAGES.de, icon: <FlagIcon code={LANGUAGES.de} size={16} /> },
-    { label: labels.lang_pt, value: LANGUAGES.pt, icon: <FlagIcon code={LANGUAGES.pt} size={16} /> },
-    { label: labels.lang_it, value: LANGUAGES.it, icon: <FlagIcon code={LANGUAGES.it} size={16} /> },
+    { label: labels.lang_en, value: LANGUAGES.en, icon: <FlagIcon code={LANGUAGES.en} size={ICON_SIZES.body} /> },
+    { label: labels.lang_es, value: LANGUAGES.es, icon: <FlagIcon code={LANGUAGES.es} size={ICON_SIZES.body} /> },
+    { label: labels.lang_ca, value: LANGUAGES.ca, icon: <FlagIcon code={LANGUAGES.ca} size={ICON_SIZES.body} /> },
+    { label: labels.lang_gl, value: LANGUAGES.gl, icon: <FlagIcon code={LANGUAGES.gl} size={ICON_SIZES.body} /> },
+    { label: labels.lang_eu, value: LANGUAGES.eu, icon: <FlagIcon code={LANGUAGES.eu} size={ICON_SIZES.body} /> },
+    { label: labels.lang_fr, value: LANGUAGES.fr, icon: <FlagIcon code={LANGUAGES.fr} size={ICON_SIZES.body} /> },
+    { label: labels.lang_de, value: LANGUAGES.de, icon: <FlagIcon code={LANGUAGES.de} size={ICON_SIZES.body} /> },
+    { label: labels.lang_pt, value: LANGUAGES.pt, icon: <FlagIcon code={LANGUAGES.pt} size={ICON_SIZES.body} /> },
+    { label: labels.lang_it, value: LANGUAGES.it, icon: <FlagIcon code={LANGUAGES.it} size={ICON_SIZES.body} /> },
   ];
 
   const CURRENCIES: Option<Config['currency']>[] = CURRENCY_OPTIONS.map(option => ({
@@ -209,8 +209,8 @@ export default function RegionalScreen() {
   ];
 
   const FIRST_DAY_OPTIONS: Option[] = [
-    { label: labels.weekdays[FIRST_DAYS.monday], value: String(FIRST_DAYS.monday), icon: <DayCircleIcon letter={labels.day_mon_letter} size={16} colors={c} /> },
-    { label: labels.weekdays[FIRST_DAYS.sunday], value: String(FIRST_DAYS.sunday), icon: <DayCircleIcon letter={labels.day_sun_letter} size={16} colors={c} /> },
+    { label: labels.weekdays[FIRST_DAYS.monday], value: String(FIRST_DAYS.monday), icon: <DayCircleIcon letter={labels.day_mon_letter} size={ICON_SIZES.body} colors={c} /> },
+    { label: labels.weekdays[FIRST_DAYS.sunday], value: String(FIRST_DAYS.sunday), icon: <DayCircleIcon letter={labels.day_sun_letter} size={ICON_SIZES.body} colors={c} /> },
   ];
 
   return (

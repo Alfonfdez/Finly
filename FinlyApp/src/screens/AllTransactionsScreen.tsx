@@ -10,7 +10,7 @@ import { useSelectableList } from '../hooks/useSelectableList';
 import { usePaginatedTransactionListScreen } from '../hooks/usePaginatedTransactionListScreen';
 import { usePeriodNavigation } from '../hooks/usePeriodNavigation';
 import { useAllTransactionsCategoryFilter } from '../hooks/useAllTransactionsCategoryFilter';
-import { TRANSACTION_TYPES, TYPE_FILTERS, TRANSACTION_SORT_SCOPES, type NavigationProp, type TransactionTypeFilter } from '../constants/types';
+import { ROUTES, TRANSACTION_TYPES, TYPE_FILTERS, TRANSACTION_SORT_SCOPES, type NavigationProp, type TransactionTypeFilter } from '../constants/types';
 import { ICONS } from '../constants/icons';
 import { transactionRepository } from '../database';
 import { resolvePeriodRange } from '../utils/dateMath';
@@ -181,7 +181,7 @@ export default function AllTransactionsScreen() {
         }
         fab={
           <Fab
-            onPress={() => navigation.navigate('AddTransaction', { type: typeTab === TYPE_FILTERS.all ? TRANSACTION_TYPES.expense : typeTab })}
+            onPress={() => navigation.navigate(ROUTES.addTransaction, { type: typeTab === TYPE_FILTERS.all ? TRANSACTION_TYPES.expense : typeTab })}
             accessibilityLabel={labels.home_add}
           />
         }

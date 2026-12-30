@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { t, getDisplayCategoryName } from '../../i18n';
-import { badgeShapeFor } from '../../utils/badgeShape';
+import { BADGE_KINDS, badgeShapeFor } from '../../utils/badgeShape';
 import { ariaPressed } from '../../utils/accessibility';
 import type { Category } from '../../database/types';
 import RadioButton from '../RadioButton';
@@ -54,7 +54,7 @@ export default function CategoryTransferBody({
               leading={radio}
               icon={cat.icon}
               color={cat.color}
-              shape={badgeShapeFor(config, 'category')}
+              shape={badgeShapeFor(config, BADGE_KINDS.category)}
               badgeSize={36}
               badgeIconSize={ICON_SIZES.control}
               badgeRadius={8}

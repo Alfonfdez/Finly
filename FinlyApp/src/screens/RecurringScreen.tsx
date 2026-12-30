@@ -20,7 +20,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useSelectableList } from '../hooks/useSelectableList';
 import { useRecurringListScreen } from '../hooks/useRecurringListScreen';
 import { t } from '../i18n';
-import { TYPE_FILTERS, type NavigationProp } from '../constants/types';
+import { ROUTES, TYPE_FILTERS, type NavigationProp } from '../constants/types';
 import { TEST_IDS } from '../constants/testIds';
 import { SPACING } from '../constants/spacing';
 import type { RecurringRule } from '../database/types';
@@ -172,7 +172,7 @@ export default function RecurringScreen() {
           onCancel={exitSelectMode}
         />
       ) : (
-        <Fab onPress={() => navigation.navigate('CreateRecurring')} accessibilityLabel={labels.recurring_add} />
+        <Fab onPress={() => navigation.navigate(ROUTES.createRecurring)} accessibilityLabel={labels.recurring_add} />
       )}
 
       <AccountModal

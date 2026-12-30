@@ -25,7 +25,7 @@ import SortRow from '../components/SortRow';
 import SortToggle, { categorySortFields } from '../components/SortToggle';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
 import BulkCategoryTransferModal from '../components/BulkCategoryTransferModal';
-import { TRANSACTION_TYPES, MAX_CATEGORIES_PER_TYPE, type TransactionType, type NavigationProp } from '../constants/types';
+import { ROUTES, TRANSACTION_TYPES, MAX_CATEGORIES_PER_TYPE, type TransactionType, type NavigationProp } from '../constants/types';
 import { LIST_BOTTOM_FAB_PADDING, LIST_TOP_GAP } from '../constants/layout';
 import { TEST_IDS } from '../constants/testIds';
 import { categoriesOfType, countCategoriesOfType } from '../utils/categoryUtils';
@@ -179,9 +179,9 @@ export default function CategoriesScreen() {
               selectedIds={selectMode ? selectedIds : undefined}
               onSelect={(id) => {
                 if (selectMode) toggleItem(id);
-                else navigation.navigate('ModifyCategory', { categoryId: id });
+                else navigation.navigate(ROUTES.modifyCategory, { categoryId: id });
               }}
-              onAddMore={() => navigation.navigate('CreateCategory', { type: activeType })}
+              onAddMore={() => navigation.navigate(ROUTES.createCategory, { type: activeType })}
               showAddMore={!selectMode && !atCategoryLimit}
               addMoreLabel={labels.add_cat_create}
               hideTitle

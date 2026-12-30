@@ -73,6 +73,10 @@ describe('geometry and alpha tokens', () => {
     expect(hits).toEqual([]);
   });
 
+  it('has no raw numeric size or iconSize props in the UI', () => {
+    expect(offenders(/\b(?:size|iconSize)=\{\s*\d+\s*\}/)).toEqual([]);
+  });
+
   it('has no raw numeric line height or letter spacing outside constants/typography.ts', () => {
     const allowed = (relative: string) => relative === 'src/constants/typography.ts';
     expect(offenders(/(?<![A-Za-z])lineHeight\s*:\s*\d/, allowed)).toEqual([]);

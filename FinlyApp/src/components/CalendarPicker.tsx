@@ -172,5 +172,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  jumpOverlap: { marginLeft: -12 },
+  jumpOverlap: { marginLeft: -SPACING.md },
 });

@@ -20,7 +20,7 @@ function sourceFiles(dir: string): string[] {
 
 const files = [...sourceFiles(SRC_DIR), ...(existsSync(APP_ENTRY) ? [APP_ENTRY] : [])];
 const GRID_VALUES: number[] = Object.values(SPACING);
-const SPACING_PROP = /(?:padding|margin|gap|rowGap|columnGap)(?:Top|Bottom|Left|Right|Horizontal|Vertical|Start|End)?:\s*(\d+)/;
+const SPACING_PROP = /(?:padding|margin|gap|rowGap|columnGap)(?:Top|Bottom|Left|Right|Horizontal|Vertical|Start|End)?:\s*(-?\d+)/;
 
 describe('spacing tokens', () => {
   it('keeps unique, ascending values', () => {
@@ -36,7 +36,7 @@ describe('spacing tokens', () => {
         const trimmed = line.trim();
         if (trimmed.startsWith('//') || trimmed.startsWith('*')) continue;
         const match = SPACING_PROP.exec(line);
-        if (match && GRID_VALUES.includes(Number(match[1]))) {
+        if (match && GRID_VALUES.includes(Math.abs(Number(match[1])))) {
           offenders.push(`${path.relative(APP_ROOT, file)}: ${trimmed}`);
         }
       }

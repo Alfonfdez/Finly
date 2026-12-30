@@ -4,7 +4,7 @@ import { useConfig } from '../../context/ConfigContext';
 import { t } from '../../i18n';
 import SettingsRow from '../../components/settings/SettingsRow';
 import { settingsStyles } from '../../components/settings/settingsStyles';
-import type { NavigationProp, IconName } from '../../constants/types';
+import { ROUTES, type NavigationProp, type IconName } from '../../constants/types';
 import { ICONS } from '../../constants/icons';
 
 type Props = {
@@ -12,10 +12,10 @@ type Props = {
 };
 
 const SETTINGS_SECTIONS = {
-  appearance: 'SettingsAppearance',
-  regional: 'SettingsRegional',
-  personalization: 'SettingsPersonalization',
-  data: 'SettingsData',
+  appearance: ROUTES.settingsAppearance,
+  regional: ROUTES.settingsRegional,
+  personalization: ROUTES.settingsPersonalization,
+  data: ROUTES.settingsData,
 } as const;
 
 type SettingsSection = (typeof SETTINGS_SECTIONS)[keyof typeof SETTINGS_SECTIONS];

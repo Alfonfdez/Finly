@@ -8,6 +8,7 @@ import { useSearchFilter } from './useSearchFilter';
 import { useBulkDelete } from './useBulkDelete';
 import { t, getDisplayCategoryName } from '../i18n';
 import {
+  ROUTES,
   USER_ID,
   RULE_INACTIVE,
   TYPE_FILTERS,
@@ -153,7 +154,7 @@ export function useRecurringListScreen(navigation: NavigationProp<'Recurring'>) 
 
   const handleRulePress = useCallback((rule: RecurringRule) => {
     if (selectMode) { toggleItem(rule.id); return; }
-    navigation.navigate('ModifyRecurring', { ruleId: rule.id });
+    navigation.navigate(ROUTES.modifyRecurring, { ruleId: rule.id });
   }, [selectMode, toggleItem, navigation]);
 
   const {

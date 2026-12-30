@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { Keyboard, type ScrollView } from 'react-native';
+import { KEYBOARD_REVEAL_DELAY_MS } from '../constants/types';
 
 type ScrollViewRef = { current: ScrollView | null };
 
@@ -43,7 +44,7 @@ export function useKeyboardReveal(externalRef?: ScrollViewRef, reveal: RevealAct
     timer.current = setTimeout(() => {
       timer.current = null;
       if (bottomFieldFocused.current) reveal(scrollRef);
-    }, 300);
+    }, KEYBOARD_REVEAL_DELAY_MS);
   }, [cancelScheduledReveal, reveal, scrollRef]);
 
   const onBottomFieldFocus = useCallback(() => {
@@ -53,7 +54,7 @@ export function useKeyboardReveal(externalRef?: ScrollViewRef, reveal: RevealAct
 
   const onBottomFieldBlur = useCallback(() => {
     bottomFieldFocused.current = false;
-    // A focus/blur that happens before the 300ms reveal must not scroll later.
+    // A focus/blur that happens before the reveal delay must not scroll later.
     cancelScheduledReveal();
   }, [cancelScheduledReveal]);
 

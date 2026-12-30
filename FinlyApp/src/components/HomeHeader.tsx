@@ -4,12 +4,13 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { formatAmount, formatSignedCurrency, HIDDEN_BALANCE } from '../utils/currencyFormat';
-import { badgeShapeFor } from '../utils/badgeShape';
+import { BADGE_KINDS, badgeShapeFor } from '../utils/badgeShape';
 import { t, getDisplayAccountName } from '../i18n';
 import type { Account } from '../database/types';
 import EyeToggle from './EyeToggle';
 import IconBadge from './IconBadge';
 import AmountText from './AmountText';
+import { BADGE_SIZES, SMALL_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
@@ -50,10 +51,10 @@ export default function HomeHeader({
         <IconBadge
           icon={activeAccount.icon}
           color={activeAccount.color}
-          shape={badgeShapeFor(config, 'account')}
-          size={24}
+          shape={badgeShapeFor(config, BADGE_KINDS.account)}
+          size={BADGE_SIZES.compact}
           iconSize={ICON_SIZES.action}
-          roundedRadius={4}
+          roundedRadius={SMALL_BORDER_RADIUS}
         />
         <Text style={[{ color: c.textSecondary, fontSize: fs(FONT_SIZES.body) }]}>{getDisplayAccountName(activeAccount)}</Text>
         <Ionicons name={ICONS.chevronDownOutline} size={ICON_SIZES.inline} color={c.textSecondary} />

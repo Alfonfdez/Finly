@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import type { IconName } from '../constants/types';
+import { FONT_SIZES } from '../constants/fontSizes';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 export const MODAL_TITLE_ALIGNS = {
@@ -23,19 +24,18 @@ interface Props {
 export default function ModalTitle({ title, icon, align = MODAL_TITLE_ALIGNS.center, style }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
-  const size = 18;
 
   return (
     <Text
       accessibilityRole="header"
       accessibilityLabel={title}
-      style={[styles.title, { color: c.text, fontSize: fs(size), textAlign: align }, style]}
+      style={[styles.title, { color: c.text, fontSize: fs(FONT_SIZES.heading), textAlign: align }, style]}
     >
       {icon != null && (
         <>
           <Ionicons
             name={icon}
-            size={fs(size)}
+            size={fs(FONT_SIZES.heading)}
             color={c.text}
             accessible={false}
             accessibilityElementsHidden

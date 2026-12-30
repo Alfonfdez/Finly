@@ -4,7 +4,7 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { getDisplayAccountName, getDisplayAccountDescription } from '../../i18n';
 import { formatAmount, formatSignedCurrency, HIDDEN_BALANCE } from '../../utils/currencyFormat';
 import { withAlpha } from '../../utils/color';
-import { badgeShapeFor } from '../../utils/badgeShape';
+import { BADGE_KINDS, badgeShapeFor } from '../../utils/badgeShape';
 import { isTotalAccount } from '../../database/helpers';
 import { ICON_SIZES } from '../../constants/icons';
 import { ALPHA_CHIP, ALPHA_FAINT, ALPHA_STRONG } from '../../constants/alpha';
@@ -37,12 +37,12 @@ export default function AccountListRow({ item, isBalanceHidden, selectMode, sele
     <>
       <ListItemRow
         title={getDisplayAccountName(item)}
-        titleSize={15}
+        titleSize={FONT_SIZES.label}
         subtitle={item.description ? getDisplayAccountDescription(item) : undefined}
         subtitleLines={3}
         icon={item.icon}
         color={item.color}
-        shape={badgeShapeFor(config, 'account')}
+        shape={badgeShapeFor(config, BADGE_KINDS.account)}
         badgeSize={44}
         badgeIconSize={ICON_SIZES.large}
         badgeRadius={12}

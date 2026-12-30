@@ -14,6 +14,8 @@ import {
   TAG_SORT_BY,
   TEXT_SIZES,
   THEMES,
+  TOTAL_ACCOUNT_FLAGS,
+  isTotalAccount,
 } from '../constants/types';
 import { LANGUAGES } from '../utils/language';
 import { DEFAULT_CURRENCY } from '../constants/currencies';
@@ -124,7 +126,7 @@ export function sanitizeDefaultAccounts(
   config: Config,
   accounts: { id: number; is_total?: number }[],
 ): Partial<Config> {
-  const ids = new Set(accounts.filter(a => (a.is_total ?? 0) === 0).map(a => a.id));
+  const ids = new Set(accounts.filter(a => !isTotalAccount(a)).map(a => a.id));
   const updates: Partial<Config> = {};
   if (config.homeDefaultAccountId !== null && !ids.has(config.homeDefaultAccountId)) {
     updates.homeDefaultAccountId = null;
@@ -147,6 +149,6 @@ export async function sanitizeDefaultAccountConfig(database: DatabaseHandle): Pr
     UPDATE config SET value = '${v}'
     WHERE key IN ('${homeKey}', '${addKey}', '${createRecurringKey}')
       AND value != '${v}'
-      AND value NOT IN (SELECT CAST(id AS TEXT) FROM accounts WHERE is_total = 0)
+      AND value NOT IN (SELECT CAST(id AS TEXT) FROM accounts WHERE is_total = ${TOTAL_ACCOUNT_FLAGS.regular})
   `);
 }

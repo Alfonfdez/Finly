@@ -3,11 +3,12 @@ import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { t, getDisplayCategoryName } from '../../i18n';
 import IconBadge from '../IconBadge';
+import { BADGE_SIZES } from '../componentStyles';
 import SelectionCheckbox from '../SelectionCheckbox';
 import DateIcon from '../DateIcon';
 import { ariaPressed, ariaStateFrom } from '../../utils/accessibility';
 import { BADGE_SHAPES } from '../../constants/types';
-import { formatDateLong } from '../../utils/dateFormat';
+import { formatDateLong, formatDayShort } from '../../utils/dateFormat';
 import { parseDbDate } from '../../utils/dbDates';
 import { fromDateOnly } from '../../utils/dateMath';
 import { recurrenceSummary } from '../../utils/recurrenceSummary';
@@ -36,7 +37,7 @@ export default function RecurringRowInfo({
   const labels = t();
 
   const created = parseDbDate(rule.created_at);
-  const createdText = `${created.getDate()} ${labels.months_short[created.getMonth()]} ${created.getFullYear()}`;
+  const createdText = formatDayShort(created, labels.months_short);
 
   return (
     <TouchableOpacity
@@ -57,7 +58,7 @@ export default function RecurringRowInfo({
           icon={category.icon}
           color={category.color}
           shape={BADGE_SHAPES.circle}
-          size={36}
+          size={BADGE_SIZES.row}
           iconSize={ICON_SIZES.action}
           backgroundAlpha={ALPHA_BADGE}
           style={styles.badge}

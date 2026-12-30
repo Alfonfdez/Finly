@@ -7,6 +7,7 @@ import { ariaStateFrom } from '../utils/accessibility';
 import { t } from '../i18n';
 import { CONTROL_BORDER_RADIUS } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
+import { FONT_WEIGHTS } from '../constants/fontWeights';
 import { SPACING } from '../constants/spacing';
 
 interface Props {
@@ -39,7 +40,7 @@ export default function PeriodTabs({ active, onChange }: Props) {
           {...ariaStateFrom({ selected: active === p.key })}
           accessibilityLabel={`${labels.a11y_period} ${p.label}`}
         >
-          <Text style={{ color: active === p.key ? c.background : c.textSecondary, fontWeight: active === p.key ? '700' : '600', fontSize: fs(FONT_SIZES.compact) }}>{p.label}</Text>
+          <Text style={{ color: active === p.key ? c.background : c.textSecondary, fontWeight: active === p.key ? FONT_WEIGHTS.bold : FONT_WEIGHTS.semibold, fontSize: fs(FONT_SIZES.compact) }}>{p.label}</Text>
         </TouchableOpacity>
       ))}
     </View>

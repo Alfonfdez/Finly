@@ -1,7 +1,7 @@
 import { useEffect, useMemo, memo, type ComponentType } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator, type NativeStackNavigationProp } from '@react-navigation/native-stack';
-import type { RootStackParamList, IconName } from '../constants/types';
+import { ROUTES, type RootStackParamList, type IconName } from '../constants/types';
 import { ICONS } from '../constants/icons';
 import HomeScreen from '../screens/HomeScreen';
 import AddTransactionScreen from '../screens/AddTransactionScreen';
@@ -71,33 +71,33 @@ const HomeStack = memo(function HomeStack() {
   }), [c.surface, c.text]);
 
   const screens = useMemo<ScreenDef[]>(() => [
-    { name: 'Home', component: HomeNavCapture, icon: ICONS.home, label: labels.nav_home, headerLeft: true },
-    { name: 'AddTransaction', component: AddTransactionScreen, icon: ICONS.addCircle, label: labels.add_title, wide: true },
-    { name: 'AddCategory', component: AddCategoryScreen, icon: ICONS.grid, label: labels.add_cat_title, wide: true, reserveRight: true },
-    { name: 'CreateCategory', component: CreateCategoryScreen, icon: ICONS.grid, label: labels.create_cat_title, wide: true },
-    { name: 'ModifyCategory', component: ModifyCategoryScreen, icon: ICONS.edit, label: labels.modify_cat_title, wide: true },
-    { name: 'Categories', component: CategoriesScreen, icon: ICONS.grid, label: labels.nav_categories, headerLeft: true },
-    { name: 'Accounts', component: AccountsScreen, icon: ICONS.wallet, label: labels.nav_accounts, headerLeft: true },
-    { name: 'ModifyAccount', component: ModifyAccountScreen, icon: ICONS.edit, label: labels.modify_account_title, wide: true },
-    { name: 'CreateAccount', component: CreateAccountScreen, icon: ICONS.wallet, label: labels.create_account_title, wide: true },
-    { name: 'Transactions', component: TransactionsScreen, icon: ICONS.document, label: labels.nav_transactions },
-    { name: 'AllTransactions', component: AllTransactionsScreen, icon: ICONS.receipt, label: labels.nav_all_transactions, headerLeft: true },
-    { name: 'Settings', component: SettingsScreen, icon: ICONS.settings, label: labels.nav_settings, wide: true },
-    { name: 'SettingsAppearance', component: AppearanceScreen, icon: ICONS.appearance, label: labels.settings_appearance, wide: true },
-    { name: 'SettingsRegional', component: RegionalScreen, icon: ICONS.regional, label: labels.settings_regional, wide: true },
-    { name: 'SettingsPersonalization', component: PersonalizationScreen, icon: ICONS.personalization, label: labels.settings_personalization, wide: true },
-    { name: 'SettingsData', component: DataScreen, icon: ICONS.data, label: labels.settings_data, wide: true },
-    { name: 'TransactionDetails', component: TransactionDetailsScreen, icon: ICONS.info, label: labels.details_title, wide: true },
-    { name: 'ModifyTransaction', component: ModifyTransactionScreen, icon: ICONS.edit, label: labels.modify_title, wide: true },
-    { name: 'Tags', component: TagsScreen, icon: ICONS.tag, label: labels.nav_tags, headerLeft: true },
-    { name: 'CreateTag', component: CreateTagScreen, icon: ICONS.tag, label: labels.create_tag_title, wide: true },
-    { name: 'ModifyTag', component: ModifyTagScreen, icon: ICONS.edit, label: labels.modify_tag_title, wide: true },
-    { name: 'Comments', component: CommentsScreen, icon: ICONS.comments, label: labels.nav_comments, headerLeft: true },
-    { name: 'ModifyComment', component: ModifyCommentScreen, icon: ICONS.edit, label: labels.comments_modify_title, wide: true },
-    { name: 'Photos', component: PhotosScreen, icon: ICONS.gallery, label: labels.nav_photos, headerLeft: true },
-    { name: 'Recurring', component: RecurringScreen, icon: ICONS.repeat, label: labels.nav_recurring, headerLeft: true },
-    { name: 'CreateRecurring', component: CreateRecurringScreen, icon: ICONS.repeat, label: labels.recurring_create_title, wide: true },
-    { name: 'ModifyRecurring', component: ModifyRecurringScreen, icon: ICONS.edit, label: labels.recurring_edit_title, wide: true },
+    { name: ROUTES.home, component: HomeNavCapture, icon: ICONS.home, label: labels.nav_home, headerLeft: true },
+    { name: ROUTES.addTransaction, component: AddTransactionScreen, icon: ICONS.addCircle, label: labels.add_title, wide: true },
+    { name: ROUTES.addCategory, component: AddCategoryScreen, icon: ICONS.grid, label: labels.add_cat_title, wide: true, reserveRight: true },
+    { name: ROUTES.createCategory, component: CreateCategoryScreen, icon: ICONS.grid, label: labels.create_cat_title, wide: true },
+    { name: ROUTES.modifyCategory, component: ModifyCategoryScreen, icon: ICONS.edit, label: labels.modify_cat_title, wide: true },
+    { name: ROUTES.categories, component: CategoriesScreen, icon: ICONS.grid, label: labels.nav_categories, headerLeft: true },
+    { name: ROUTES.accounts, component: AccountsScreen, icon: ICONS.wallet, label: labels.nav_accounts, headerLeft: true },
+    { name: ROUTES.modifyAccount, component: ModifyAccountScreen, icon: ICONS.edit, label: labels.modify_account_title, wide: true },
+    { name: ROUTES.createAccount, component: CreateAccountScreen, icon: ICONS.wallet, label: labels.create_account_title, wide: true },
+    { name: ROUTES.transactions, component: TransactionsScreen, icon: ICONS.document, label: labels.nav_transactions },
+    { name: ROUTES.allTransactions, component: AllTransactionsScreen, icon: ICONS.receipt, label: labels.nav_all_transactions, headerLeft: true },
+    { name: ROUTES.settings, component: SettingsScreen, icon: ICONS.settings, label: labels.nav_settings, wide: true },
+    { name: ROUTES.settingsAppearance, component: AppearanceScreen, icon: ICONS.appearance, label: labels.settings_appearance, wide: true },
+    { name: ROUTES.settingsRegional, component: RegionalScreen, icon: ICONS.regional, label: labels.settings_regional, wide: true },
+    { name: ROUTES.settingsPersonalization, component: PersonalizationScreen, icon: ICONS.personalization, label: labels.settings_personalization, wide: true },
+    { name: ROUTES.settingsData, component: DataScreen, icon: ICONS.data, label: labels.settings_data, wide: true },
+    { name: ROUTES.transactionDetails, component: TransactionDetailsScreen, icon: ICONS.info, label: labels.details_title, wide: true },
+    { name: ROUTES.modifyTransaction, component: ModifyTransactionScreen, icon: ICONS.edit, label: labels.modify_title, wide: true },
+    { name: ROUTES.tags, component: TagsScreen, icon: ICONS.tag, label: labels.nav_tags, headerLeft: true },
+    { name: ROUTES.createTag, component: CreateTagScreen, icon: ICONS.tag, label: labels.create_tag_title, wide: true },
+    { name: ROUTES.modifyTag, component: ModifyTagScreen, icon: ICONS.edit, label: labels.modify_tag_title, wide: true },
+    { name: ROUTES.comments, component: CommentsScreen, icon: ICONS.comments, label: labels.nav_comments, headerLeft: true },
+    { name: ROUTES.modifyComment, component: ModifyCommentScreen, icon: ICONS.edit, label: labels.comments_modify_title, wide: true },
+    { name: ROUTES.photos, component: PhotosScreen, icon: ICONS.gallery, label: labels.nav_photos, headerLeft: true },
+    { name: ROUTES.recurring, component: RecurringScreen, icon: ICONS.repeat, label: labels.nav_recurring, headerLeft: true },
+    { name: ROUTES.createRecurring, component: CreateRecurringScreen, icon: ICONS.repeat, label: labels.recurring_create_title, wide: true },
+    { name: ROUTES.modifyRecurring, component: ModifyRecurringScreen, icon: ICONS.edit, label: labels.recurring_edit_title, wide: true },
   ], [labels]);
 
   return (

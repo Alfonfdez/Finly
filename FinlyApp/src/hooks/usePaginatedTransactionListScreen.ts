@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import type { NavigationProp, TransactionTypeFilter } from '../constants/types';
-import { RECURRING_VIEWS, TRANSACTION_PAGE_SIZE, TYPE_FILTERS } from '../constants/types';
+import { RECURRING_VIEWS, ROUTES, TRANSACTION_PAGE_SIZE, TYPE_FILTERS } from '../constants/types';
 import type { Account, Category, Transaction } from '../database/types';
 import type { TransactionFilters } from '../database/repositories/transactionRepo';
 import { formatDateForDB } from '../utils/dbDates';
@@ -109,7 +109,7 @@ export function usePaginatedTransactionListScreen({
 
   const handleTransactionPress = useCallback((id: number) => {
     if (selectMode) { toggleItem(id); return; }
-    navigation.navigate('TransactionDetails', { transactionId: id });
+    navigation.navigate(ROUTES.transactionDetails, { transactionId: id });
   }, [navigation, selectMode, toggleItem]);
 
   const keyExtractor = useCallback((item: Transaction) => item.id.toString(), []);
