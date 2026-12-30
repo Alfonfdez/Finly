@@ -3,7 +3,7 @@ import type { Account, RecurringRule } from './types';
 import { CONFIG_NULL_SENTINEL, parseBooleanConfigValue } from './configDefaults';
 import { CONFIG_CODECS, CONFIG_METADATA, DB_KEY_MAP } from './configMetadata';
 import { parsePhotoFieldStrict } from '../utils/photoData';
-import { isImportablePhotoUri } from '../utils/photoUri';
+import { isDataPhotoUri, isImportablePhotoUri, isPhotoFileName } from '../utils/photoUri';
 import {
   FIRST_DAYS,
   MAX_BACKUP_ROWS,
@@ -155,8 +155,17 @@ export function assertImportableBackup(snapshot: BackupSnapshot): void {
     recurring_rules: recurringRules, recurring_rule_tags: recurringRuleTags,
   } = snapshot.data;
   const invalid = (reason: string) => new BackupValidationError(BACKUP_VALIDATION_CODES.invalidFormat, reason);
-  const totalRows = Object.values(snapshot.data).reduce((sum, rows) => sum + rows.length, 0);
+  const totalRows = Object.values(snapshot.data).reduce(
+    (sum, value) => sum + (Array.isArray(value) ? value.length : 0),
+    0,
+  );
   if (totalRows > MAX_BACKUP_ROWS) throw invalid(BACKUP_VALIDATION_REASONS.backupTooManyRows);
+
+  for (const [name, uri] of Object.entries(snapshot.data.photos ?? {})) {
+    if (!isPhotoFileName(name) || !isDataPhotoUri(uri) || uri.length > MAX_PHOTO_URI_LENGTH) {
+      throw invalid(BACKUP_VALIDATION_REASONS.backupPhotosInvalid);
+    }
+  }
 
   const hasAppUser = users.length === 1 && users[0].id === USER_ID;
   const userScopedRows = [...accounts, ...categories, ...tags, ...recurringRules];

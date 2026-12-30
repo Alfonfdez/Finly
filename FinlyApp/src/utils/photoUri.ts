@@ -3,6 +3,13 @@ import { PHOTO_FILE_PREFIX } from '../constants/photo';
 
 export { PHOTO_DIRECTORY } from '../constants/photo';
 
+/** Scheme of a local file URI. */
+export const DATA_URI_PREFIX = 'data:';
+/** Separator between the media type/parameters and the base64 payload. */
+export const DATA_URI_BASE64_MARKER = ';base64,';
+/** Prefix of the JPEG data URI written by the app. */
+export const JPEG_DATA_URI_PREFIX = `data:image/jpeg${DATA_URI_BASE64_MARKER}`;
+
 /** Files created by the app: photo_<timestamp>_<counter>.<ext>. */
 const PHOTO_FILE_RE = new RegExp(`^${PHOTO_FILE_PREFIX}\\d+_\\d+\\.(?:jpe?g|png|webp)$`, 'i');
 
@@ -14,6 +21,13 @@ const DATA_PHOTO_RE = /^data:image\/[a-z0-9.+-]+;base64,[a-z0-9+/=\s]+$/i;
 
 export function isPhotoFileName(name: string): boolean {
   return PHOTO_FILE_RE.test(name);
+}
+
+/** Base64 payload of a data URI, or null when the URI is not base64-encoded. */
+export function dataUriPayload(uri: string): string | null {
+  if (!uri.startsWith(DATA_URI_PREFIX)) return null;
+  const index = uri.indexOf(DATA_URI_BASE64_MARKER);
+  return index < 0 ? null : uri.slice(index + DATA_URI_BASE64_MARKER.length);
 }
 
 /** Decoded pathname of a file:// URI, or null for any other URI/scheme. */

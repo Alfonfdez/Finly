@@ -8,30 +8,62 @@ import {
   BACKUP_VALIDATION_CODES,
 } from './backup';
 import { initDatabase, SCHEMA_VERSION } from './database';
-import { collectAllTransactionPhotos, deleteUnreferencedPhotoUris } from './photoCleanup';
-import { parsePhotos } from '../utils/photoData';
+import { collectAllTransactionPhotos } from './photoCleanup';
+import {
+  deleteUnreferencedImportPhotos,
+  embedBackupPhotos,
+  prepareImportedPhotos,
+  restorePhotosWrittenByImport,
+} from './backupPhotos';
+import { estimateBackupBytes, utf8ByteLength } from '../utils/byteSize';
+import { BackupTooLargeError } from '../utils/errors';
+import { MAX_BACKUP_BYTES } from '../constants/types';
 import { BACKUP_ERRORS } from '../constants/backup';
 
 export { BackupValidationError, BACKUP_VALIDATION_CODES };
 
+export interface ImportBackupResult {
+  /** Photo references the backup did not carry bytes for (older format or missing file). */
+  missingPhotos: number;
+}
+
 export async function exportBackup(): Promise<string> {
   const db = await initDatabase();
   const snapshot = await buildBackup(db, SCHEMA_VERSION);
-  return serializeBackup(snapshot);
+  const base = serializeBackup(snapshot);
+  const { listStoredPhotoFiles } = await import('../utils/photoStorage');
+  const files = listStoredPhotoFiles();
+  const estimate = estimateBackupBytes(utf8ByteLength(base), files);
+  if (estimate > MAX_BACKUP_BYTES) {
+    throw new BackupTooLargeError(estimate, MAX_BACKUP_BYTES);
+  }
+  await embedBackupPhotos(snapshot, files);
+  const json = serializeBackup(snapshot);
+  const bytes = utf8ByteLength(json);
+  if (bytes > MAX_BACKUP_BYTES) {
+    throw new BackupTooLargeError(bytes, MAX_BACKUP_BYTES);
+  }
+  return json;
 }
 
-export async function importBackup(json: string): Promise<void> {
+export async function importBackup(json: string): Promise<ImportBackupResult> {
   const snapshot = parseBackup(json);
   if (snapshot.schema > SCHEMA_VERSION) {
     throw new BackupValidationError(BACKUP_VALIDATION_CODES.newerVersion, BACKUP_ERRORS.newerVersion);
   }
-  // Reject unusable snapshots before touching the DB (the current data is kept).
+  // Reject unusable snapshots before touching the DB or writing photo files.
   assertImportableBackup(snapshot);
   const db = await initDatabase();
-  const oldPhotos = await collectAllTransactionPhotos();
-  await applyBackup(db, snapshot);
-  const importedPhotos = new Set(
-    snapshot.data.transactions.flatMap(transaction => parsePhotos(transaction.photo)),
-  );
-  await deleteUnreferencedPhotoUris(oldPhotos.filter(uri => !importedPhotos.has(uri)));
+  // The previous rows are replaced, so their photo files only become orphans
+  // once the import commits. Collect them first, delete them after.
+  const previousPhotos = await collectAllTransactionPhotos();
+  const prepared = await prepareImportedPhotos(snapshot);
+  try {
+    await applyBackup(db, prepared.snapshot);
+  } catch (error) {
+    await restorePhotosWrittenByImport(prepared.written);
+    throw error;
+  }
+  await deleteUnreferencedImportPhotos(previousPhotos, prepared.snapshot, prepared.written);
+  return { missingPhotos: prepared.missingPhotos };
 }

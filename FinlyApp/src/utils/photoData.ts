@@ -30,3 +30,8 @@ export function parsePhotoFieldStrict(photoField: string | null | undefined): st
   const parsed = parsePhotoValue(photoField);
   return parsed.valid ? parsed.values : null;
 }
+
+/** Writes the JSON photo column; an empty list is stored as null. */
+export function serializePhotos(photos: string[]): string | null {
+  return photos.length > 0 ? JSON.stringify(photos) : null;
+}

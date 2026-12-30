@@ -14,7 +14,7 @@ import {
 } from '../database';
 import { clearDataKeepSettingsWithCleanup, resetDatabaseWithCleanup } from '../database/maintenance';
 import { saveBackupFile, pickBackupFile, saveBackupToDownloads } from '../utils/backupIO';
-import { ERROR_PREFIXES, alertError, alertInfo, logError } from '../utils/errors';
+import { ERROR_PREFIXES, alertError, alertInfo, BackupTooLargeError, logError } from '../utils/errors';
 import { BACKUP_ERRORS } from '../constants/backup';
 import { ShareResult } from '../constants/shareResult';
 import { useTwoStepConfirmation } from './useTwoStepConfirmation';
@@ -72,6 +72,10 @@ export function useDataScreenActions() {
       }
       await runShareFlow(json);
     } catch (error) {
+      if (error instanceof BackupTooLargeError) {
+        alertError(labels.settings_export_too_large_title, labels.settings_export_too_large_message);
+        return;
+      }
       logError(ERROR_PREFIXES.backupExport, error);
       alertError(labels.settings_export_error_title, labels.settings_export_error_message);
     }
@@ -86,7 +90,11 @@ export function useDataScreenActions() {
     } catch (error) {
       logError(ERROR_PREFIXES.backupRead, error);
       if (error instanceof BackupValidationError) {
-        alertError(labels.settings_import_invalid_title, labels.settings_import_invalid_message);
+        if (error.code === BACKUP_VALIDATION_CODES.tooLarge) {
+          alertError(labels.settings_import_too_large_title, labels.settings_import_too_large_message);
+        } else {
+          alertError(labels.settings_import_invalid_title, labels.settings_import_invalid_message);
+        }
       } else {
         alertError(labels.settings_import_error_title, labels.settings_import_error_message);
       }
@@ -98,8 +106,10 @@ export function useDataScreenActions() {
     setPendingAction(PENDING_DATA_ACTIONS.import);
     setDataRefreshing(true);
     let applied = false;
+    let missingPhotos = 0;
     try {
-      await importBackup(pendingImport);
+      const result = await importBackup(pendingImport);
+      missingPhotos = result.missingPhotos;
       applied = true;
     } catch (error) {
       logError(ERROR_PREFIXES.backupImport, error);
@@ -108,6 +118,8 @@ export function useDataScreenActions() {
           alertError(labels.settings_import_newer_title, labels.settings_import_newer_message);
         } else if (error.code === BACKUP_VALIDATION_CODES.incomplete) {
           alertError(labels.settings_import_incomplete_title, labels.settings_import_incomplete_message);
+        } else if (error.code === BACKUP_VALIDATION_CODES.tooLarge) {
+          alertError(labels.settings_import_too_large_title, labels.settings_import_too_large_message);
         } else {
           alertError(labels.settings_import_invalid_title, labels.settings_import_invalid_message);
         }
@@ -123,7 +135,11 @@ export function useDataScreenActions() {
         if (configSaved === false || dataRefreshed === false) {
           throw new Error(BACKUP_ERRORS.refreshFailed);
         }
-        alertInfo(labels.settings_import_success_title, labels.settings_import_success_message);
+        if (missingPhotos > 0) {
+          alertInfo(labels.settings_import_success_title, labels.settings_import_photos_missing(missingPhotos));
+        } else {
+          alertInfo(labels.settings_import_success_title, labels.settings_import_success_message);
+        }
       } catch (error) {
         logError(ERROR_PREFIXES.backupImport, error);
         alertError(

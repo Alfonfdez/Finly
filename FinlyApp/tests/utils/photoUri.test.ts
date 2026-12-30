@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DATA_URI_PREFIX,
+  JPEG_DATA_URI_PREFIX,
+  dataUriPayload,
   isDataPhotoUri,
   isFilePhotoUri,
   isImportablePhotoUri,
@@ -66,5 +69,14 @@ describe('photoUri', () => {
     expect(isImportablePhotoUri('file:///data/user/0/app/files/photo_1_0.jpg')).toBe(true);
     expect(isImportablePhotoUri('https://example.com/photo.jpg')).toBe(false);
     expect(isImportablePhotoUri('file:///data/user/0/app/files/SQLite/Finly.db')).toBe(false);
+  });
+
+  it('extracts the base64 payload of a data URI', () => {
+    expect(DATA_URI_PREFIX).toBe('data:');
+    expect(JPEG_DATA_URI_PREFIX).toBe('data:image/jpeg;base64,');
+    expect(dataUriPayload('data:image/jpeg;base64,QUJD')).toBe('QUJD');
+    expect(dataUriPayload('data:image/png;base64,QUJD')).toBe('QUJD');
+    expect(dataUriPayload('file:///data/photo_1_0.jpg')).toBeNull();
+    expect(dataUriPayload('data:image/svg+xml,<svg/>')).toBeNull();
   });
 });

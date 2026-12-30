@@ -1,6 +1,7 @@
 export const BACKUP_APP_NAME = 'Finly';
 export const BACKUP_KIND = 'backup';
-export const BACKUP_FORMAT_VERSION = 1;
+export const BACKUP_FORMAT_VERSION = 2;
+export const LEGACY_BACKUP_FORMAT_VERSION = 1;
 export const BACKUP_MIME_TYPE = 'application/json';
 export const BACKUP_FILE_PREFIX = 'finly-backup-';
 export const BACKUP_FILE_EXTENSION = '.json';
@@ -32,6 +33,7 @@ export const BACKUP_VALIDATION_REASONS = {
   backupTooManyRows: 'Backup has too many rows',
   transactionInvalidDate: 'Transaction has an invalid date',
   transactionInvalidPhoto: 'Transaction has an invalid photo',
+  backupPhotosInvalid: 'Backup photos payload is invalid',
   transactionAccountMissing: 'Transaction account is missing',
   transactionUsesTotalAccount: 'Transaction uses the Total account',
   transactionCategoryTypeMismatch: 'Transaction category type mismatch',

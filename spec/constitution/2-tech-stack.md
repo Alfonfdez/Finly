@@ -9,7 +9,8 @@
   - **Migration policy:** adding a feature creates a new **additive** migration (next available number) and bumps `SCHEMA_VERSION`; existing user data is never rewritten or deleted. Schema changes must use only SQLite-safe forms (new tables; `ALTER TABLE ... ADD COLUMN` nullable or with a constant default; new indexes). Every schema surface is updated in lockstep — `schemas.ts` (Zod), `types.ts` (`z.infer`), `drizzle/schema.ts` — and the drift tests (`dbDrift`/`drizzleDrift`) plus `backup.ts` and `resetDatabase`/`clearDataKeepSettings` are updated in the same change. Feature **028-recurring-transactions** applied this policy with `004_recurring` (raising `SCHEMA_VERSION` to 4); the paged transaction lists added `005_transaction_date_index` (raising it to 5).
 - **@expo/vector-icons** (Ionicons) — icon library used throughout the app.
 - **react-native-svg** — custom donut chart and bar chart.
-- **reanimated-color-picker** — dynamic color picker (CreateCategoryScreen).
+- **reanimated-color-picker** - dynamic color picker (CreateCategoryScreen).
+- **expo-image-manipulator** - JPEG re-encode and 1600 px downscale for photos and portable backups (029).
 - **React Context** — global app state (AppContext + ConfigContext).
 - **react-native-reanimated** — animations and worklets.
 - **react-native-gesture-handler** — gesture support (required by navigation and drawer).
@@ -188,7 +189,8 @@ FinlyApp/
 |   |   +-- schemas.ts                <- Zod row schemas (types derived with z.infer)
 |   |   +-- seedData.ts               <- seed entities (accounts, categories, tags)
 |   |   +-- configDefaults.ts         <- default config values
-|   |   +-- backup.ts (public facade) + backupFormat.ts / backupValidate.ts / backupBuild.ts / backupApply.ts + backupService.ts <- backup / restore logic
+|   |   +-- backup.ts (public facade) + backupFormat.ts / backupValidate.ts / backupBuild.ts / backupApply.ts + backupService.ts <- backup / restore logic (format 2 embeds photos)
+|   |   +-- backupPhotos.ts           <- embed stored photos on export, restore/rewrite them on import, rollback cleanup
 |   |   +-- photoCleanup.ts           <- photo cleanup for deleted transactions/accounts/categories
 |   |   +-- transactionQueue.ts       <- one queue for every explicit SQLite transaction
 |   |   +-- drizzle/
@@ -284,8 +286,13 @@ FinlyApp/
 |       +-- amountInput.ts           <- amount input parsing / formatting
 |       +-- transactionFormDirty.ts  <- transaction baseline + rule draft dirty comparisons
 |       +-- search.ts                <- accent-insensitive search helpers + SQL LIKE escaping
-|       +-- photoUtils.ts            <- photo helpers (web)
-|       +-- backupIO.ts (+ .web.ts)  <- platform backup import/export
+|       +-- photoUtils.ts            <- photo file deletion + app photo URI allowlist
+|       +-- photoUri.ts              <- photo filename/data-URI helpers + importable photo check
+|       +-- photoData.ts             <- JSON photo column parse/serialize
+|       +-- photoStorage.ts          <- stored photo listing (photos/ + legacy root), read/write base64
+|       +-- photoSave.ts             <- JPEG re-encode/downscale + native photos/ storage, web data URI
+|       +-- byteSize.ts              <- UTF-8/base64 byte helpers + backup size estimate
+|       +-- backupIO.ts (+ .web.ts)  <- platform backup import/export (temp export cleanup, size cap)
 |
 +-- assets/
     +-- (icons, fonts, etc.)

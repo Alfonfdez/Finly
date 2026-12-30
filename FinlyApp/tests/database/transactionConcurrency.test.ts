@@ -10,6 +10,15 @@ vi.mock('../../src/database/photoCleanup', () => ({
   deleteUnreferencedPhotoUris: vi.fn(async () => {}),
 }));
 
+vi.mock('../../src/utils/photoStorage', () => ({
+  appPhotoUri: (name: string) => `file:///doc/photos/${name}`,
+  canonicalPhotoExists: () => false,
+  listStoredPhotoFiles: () => [],
+  readStoredPhotoBase64: vi.fn(async () => ''),
+  storedPhotoUri: () => null,
+  writeStoredPhotoBase64: vi.fn(),
+}));
+
 vi.mock('expo-sqlite', async () => {
   const mod = await import('./sqliteMock');
   return { openDatabaseSync: mod.openDatabaseSync };
@@ -127,7 +136,7 @@ describe('transactions are serialized with the reconciliation run', () => {
     const backup = await exportBackup();
 
     const run = materializeDueRecurring(NOW);
-    await expect(importBackup(backup)).resolves.toBeUndefined();
+    await expect(importBackup(backup)).resolves.toEqual({ missingPhotos: 0 });
     await run;
 
     // The importer and the reconciliation may finish in either order; what matters is

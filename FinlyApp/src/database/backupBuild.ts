@@ -54,6 +54,7 @@ export async function buildBackup(
         recurring_rules: recurringRules,
         recurring_rule_tags: recurringRuleTags,
         config,
+        photos: {},
       },
     };
   });

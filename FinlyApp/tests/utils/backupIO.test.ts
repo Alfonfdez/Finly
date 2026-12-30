@@ -8,11 +8,13 @@ const files = new Map<string, string>();
 const mockWrite = vi.fn(async (uri: string, data: string) => {
   files.set(uri, data);
 });
+const mockDelete = vi.fn();
 
 vi.mock('expo-file-system', () => ({
   Paths: { document: { uri: 'file:///doc/' } },
   File: class MockFile {
     uri: string;
+    exists = true;
 
     constructor(base: { uri: string } | string, name?: string) {
       this.uri = typeof base === 'string' ? base : `${base.uri}${name ?? ''}`;
@@ -24,6 +26,10 @@ vi.mock('expo-file-system', () => ({
 
     async text() {
       return files.get(this.uri) ?? '';
+    }
+
+    delete() {
+      mockDelete(this.uri);
     }
   },
 }));
@@ -59,6 +65,7 @@ describe('backupIO (native)', () => {
   beforeEach(() => {
     files.clear();
     mockWrite.mockClear();
+    mockDelete.mockClear();
     mockIsAvailable.mockReset().mockResolvedValue(true);
     mockShareFile.mockClear();
     mockSaveToDownloads.mockClear();
@@ -74,15 +81,17 @@ describe('backupIO (native)', () => {
     const uri = `file:///doc/${backupFileName()}`;
     expect(mockWrite).toHaveBeenCalledWith(uri, '{"version":1}');
     expect(mockShareFile).toHaveBeenCalledWith(uri, 'application/json', t().backup_dialog_title);
+    expect(mockDelete).toHaveBeenCalledWith(uri);
     expect(result).toBe(ShareResult.SAVED);
   });
 
-  it('reports a saved file when the share sheet is unavailable', async () => {
+  it('reports a saved file when the share sheet is unavailable and removes the temp export', async () => {
     mockIsAvailable.mockResolvedValue(false);
     const { saveBackupFile } = await import('../../src/utils/backupIO');
 
     expect(await saveBackupFile('{}')).toBe(ShareResult.SAVED);
     expect(mockShareFile).not.toHaveBeenCalled();
+    expect(mockDelete).toHaveBeenCalledWith(`file:///doc/${backupFileName()}`);
   });
 
   it('saves to Downloads on Android and refuses elsewhere', async () => {
@@ -111,7 +120,7 @@ describe('backupIO (native)', () => {
     });
     const { pickBackupFile } = await import('../../src/utils/backupIO');
 
-    await expect(pickBackupFile()).rejects.toMatchObject({ code: 'invalid_format' });
+    await expect(pickBackupFile()).rejects.toMatchObject({ code: 'too_large' });
   });
 
   it('returns null when the picker is cancelled or returns no asset', async () => {
