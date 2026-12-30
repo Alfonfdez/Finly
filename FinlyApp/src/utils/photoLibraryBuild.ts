@@ -6,6 +6,7 @@ import type {
   PhotoCategoryGroup,
   PhotoEntry,
   PhotoLibrary,
+  PhotoOwner,
   PhotoTransaction,
 } from './photoLibrary';
 
@@ -19,16 +20,17 @@ function photoEntry(
   uri: string,
   filesByName: ReadonlyMap<string, number>,
   web: boolean,
+  owners: PhotoOwner[],
 ): PhotoEntry {
   if (uri.startsWith(DATA_URI_PREFIX)) {
-    return { uri, bytes: dataUriBytes(uri), missing: false };
+    return { uri, bytes: dataUriBytes(uri), missing: false, sharedWith: owners.length, owners };
   }
   const parsed = parsePhotoFilePath(uri);
   if (!parsed || web) {
-    return { uri, bytes: 0, missing: true };
+    return { uri, bytes: 0, missing: true, sharedWith: owners.length, owners };
   }
   const size = filesByName.get(parsed.name);
-  return { uri, bytes: size ?? 0, missing: size === undefined };
+  return { uri, bytes: size ?? 0, missing: size === undefined, sharedWith: owners.length, owners };
 }
 
 /**
@@ -68,13 +70,34 @@ export function buildPhotoLibrary({
   const filesByName = new Map(files.map(file => [file.name, file.size]));
   const categoryById = new Map(categories.map(category => [category.id, category]));
   const groupsById = new Map<number, PhotoCategoryGroup>();
+  const ownersByUri = new Map<string, PhotoOwner[]>();
+
+  for (const transaction of transactions) {
+    const category = categoryById.get(transaction.category_id);
+    if (!category) continue;
+    for (const uri of parsePhotos(transaction.photo)) {
+      let owners = ownersByUri.get(uri);
+      if (!owners) {
+        owners = [];
+        ownersByUri.set(uri, owners);
+      }
+      if (!owners.some(owner => owner.transactionId === transaction.id)) {
+        owners.push({
+          categoryId: category.id,
+          categoryName: category.name,
+          transactionId: transaction.id,
+          description: transaction.description,
+        });
+      }
+    }
+  }
 
   for (const transaction of transactions) {
     const uris = parsePhotos(transaction.photo);
     if (uris.length === 0) continue;
     const category = categoryById.get(transaction.category_id);
     if (!category) continue;
-    const photos = uris.map(uri => photoEntry(uri, filesByName, web));
+    const photos = uris.map(uri => photoEntry(uri, filesByName, web, ownersByUri.get(uri) ?? []));
     const bytes = photos.reduce((sum, photo) => sum + photo.bytes, 0);
     let group = groupsById.get(category.id);
     if (!group) {

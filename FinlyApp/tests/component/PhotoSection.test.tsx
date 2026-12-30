@@ -80,7 +80,7 @@ describe('PhotoSection', () => {
 
     await fireEvent.press(view.getByRole('button', { name: 'Remove photo' }));
     expect(view.getByText('Delete photo', { exact: false })).toBeTruthy();
-    expect(view.getByText('Are you sure you want to delete this photo?')).toBeTruthy();
+    expect(view.getByText('The photo is removed from this transaction. If no other transaction uses it, the file will be permanently deleted.')).toBeTruthy();
 
     await fireEvent.press(view.getByText('Delete'));
     expect(onRemovePhoto).toHaveBeenCalledWith('data:image/jpeg;base64,AAAA');

@@ -169,14 +169,15 @@ FinlyApp/
 |   |   |   +-- TransactionDetailsData.tsx <- data rows + entity badge + photo grid
 |   |   |   +-- TransactionDetailsActions.tsx <- delete/edit actions + timestamps
 |   |   +-- photos/                   <- photos library screen pieces
-|   |       +-- PhotosHeader.tsx      <- summary, missing banner and search bar
+|   |       +-- PhotosHeader.tsx      <- summary, missing card and search bar
 |   |       +-- PhotoSummaryCard.tsx  <- count, size, backup estimate bar, unlinked size
-|   |       +-- MissingPhotosBanner.tsx <- missing filter toggle + Remove missing
+|   |       +-- MissingPhotosCard.tsx + MissingPhotosActions.tsx <- missing explanation + centred filter/remove buttons
 |   |       +-- PhotoCategorySection.tsx + PhotoCategoryHeader.tsx <- category header and cards
 |   |       +-- PhotoTransactionCard.tsx <- transaction header + photo cells
-|   |       +-- PhotoCell.tsx         <- thumbnail, missing placeholder, selection state, size
+|   |       +-- PhotoCell.tsx + PhotoCellThumbnail.tsx + PhotoSharedCaption.tsx <- tile, missing placeholder, selection, shared badge/caption, size
+|   |       +-- PhotoOwnersSheet.tsx + PhotoOwnerRow.tsx <- "Used in" owner list with navigation
 |   |       +-- PhotosEmptyState.tsx  <- empty and no-results states
-|   |       +-- PhotosScreenModals.tsx <- delete/missing confirmations + viewer
+|   |       +-- PhotosScreenModals.tsx <- delete/missing confirmations + owners sheet + viewer
 |   |
 |   +-- context/
 |   |   +-- AppContext.tsx            <- business state facade (composition + provider)
@@ -204,6 +205,7 @@ FinlyApp/
 |   |   +-- backup.ts (public facade) + backupFormat.ts / backupValidate.ts / backupBuild.ts / backupApply.ts + backupService.ts <- backup / restore logic (format 2 embeds photos)
 |   |   +-- backupPhotos.ts           <- embed stored photos on export, restore/rewrite them on import, rollback cleanup
 |   |   +-- photoCleanup.ts           <- transactional reference-aware photo release + file deletion for deleted transactions/accounts/categories
+|   |   +-- photoDedupe.ts            <- silent legacy duplicate merge on startup/after import via content-addressed repointing
 |   |   +-- maintenance.ts            <- destructive wipes: collect every stored photo before wipe, delete after commit
 |   |   +-- transactionQueue.ts       <- one queue for every explicit SQLite transaction
 |   |   +-- drizzle/
@@ -221,7 +223,7 @@ FinlyApp/
 |   |       +-- categoryRepo.ts       <- category CRUD + deleteAll()
 |   |       +-- tagRepo.ts            <- tag CRUD + deleteAll()
 |   |       +-- configRepo.ts         <- config persistence
-|   |       +-- transactionRepo.ts (+ .reads.ts / .filters.ts / .stats.ts / .comments.ts / .writes.ts) <- transaction CRUD + queries + aggregations + deleteAll() + listWithPhotos/removePhotoUris
+|   |       +-- transactionRepo.ts (+ .reads.ts / .filters.ts / .stats.ts / .comments.ts / .writes.ts) <- transaction CRUD + queries + aggregations + deleteAll() + listWithPhotos/removePhotoUris/removePhotoRefs/replacePhotoUris
 |   |       +-- recurringRepo.ts (+ .types.ts) + recurringOccurrenceRepo.ts <- recurring rule CRUD + tags + due query + occurrence queries/materialisation
 |   |   +-- recurringService.ts (+ recurringQueue.ts / recurringMaterialize.ts / recurringRuleEditService.ts) <- reconciliation + rule create/edit/pause flows
 |   |
@@ -267,8 +269,8 @@ FinlyApp/
 |   |   +-- usePhotoSection.ts        <- photo source/delete modal state
 |   |   +-- useFormatBytes.ts         <- byte formatter bound to the configured decimal separator
 |   |   +-- usePhotoLibrary.ts        <- photo library load/build + stale-load guard + reload
-|   |   +-- usePhotoScreenInteractions.ts <- missing filter, viewer and photos navigation
-|   |   +-- usePhotoDeleteFlow.ts     <- selected/missing photo deletion + refresh/reload
+|   |   +-- usePhotoScreenInteractions.ts <- missing filter, viewer, owners sheet and photos navigation
+|   |   +-- usePhotoDeleteFlow.ts     <- per-reference selected/missing photo deletion + refresh/reload
 |   |   +-- useAmountInput.ts         <- amount input focus, sign toggle, validation display
 |   |   +-- useBulkCategoryTransfer.ts <- bulk category move decisions + picker state
 |   |
@@ -308,12 +310,16 @@ FinlyApp/
 |       +-- photoData.ts             <- JSON photo column parse/serialize
 |       +-- photoStorage.ts          <- stored photo listing (photos/ + legacy root), actual URI resolution, content-addressed file names, read/write base64
 |       +-- photoSave.ts             <- JPEG re-encode/downscale + SHA-256 content-addressed native storage (reuse existing file), web data URI
+|       +-- photoHash.ts             <- lazy expo-crypto lowercase SHA-256 of stored base64
+|       +-- photoMerge.ts            <- duplicate scan by size/SHA-256 + canonical merge preparation
 |       +-- byteSize.ts              <- UTF-8/base64 byte helpers + backup and snapshot base estimates
 |       +-- formatBytes.ts           <- B/KB/MB/GB formatter for photo sizes
-|       +-- photoLibrary.ts          <- photo library types, backup percent and counts
-|       +-- photoLibraryBuild.ts     <- category -> transaction library build, sizes/missing/unlinked/estimate
-|       +-- photoLibraryView.ts      <- derived filtered photo-library view
-|       +-- photoQueries.ts          <- accent-insensitive photo search, missing and visible URIs
+|       +-- photoLibrary.ts          <- photo library types (owners/sharedWith), backup percent and counts
+|       +-- photoLibraryBuild.ts     <- category -> transaction library build, owners, sizes/missing/unlinked/estimate
+|       +-- photoLibraryView.ts      <- derived filtered photo-library view + per-reference selection keys
+|       +-- photoQueries.ts          <- accent-insensitive photo search, missing URIs and visible photo references
+|       +-- photoItemMeta.ts         <- photo owner titles + shared caption/selection metadata
+|       +-- photoDeleteTargets.ts    <- selected-reference vs missing-URI delete target resolver
 |       +-- photoSummary.ts          <- backup bar thresholds, sliver and tone
 |       +-- backupIO.ts (+ .web.ts)  <- platform backup import/export (temp export cleanup, size cap)
 |

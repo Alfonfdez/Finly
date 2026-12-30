@@ -437,7 +437,7 @@ export const eu: Language = {
   details_photo: 'Argazkiak',
   photo_remove: 'Argazkia kendu',
   photo_delete_title: 'Argazkia ezabatu',
-  photo_delete_message: 'Ziur zaude argazki hau ezabatu nahi duzula?',
+  photo_delete_message: 'Argazkia transakzio honetatik kentzen da. Beste transakzio batek ere erabiltzen ez badu, fitxategia behin betiko ezabatuko da.',
 
   // Modify transaction
   modify_title: 'Transakzioa aldatu',
@@ -609,6 +609,7 @@ export const eu: Language = {
   photos_section_count: (count: number, size: string) => `${count} argazki · ${size}`,
   photos_backup_estimate: (size: string, cap: string) => `Segurtasun-kopia estimatua: ${size} / ${cap}`,
   photos_missing_count: (count: number) => count === 1 ? '1 argazki falta da' : `${count} argazki falta dira`,
+  photos_missing_message: 'Jatorrizko fitxategiak desagertu dira. Erreferentziek baino ez dute jarraitzen.',
   photos_show_missing: 'Erakutsi falta direnak bakarrik',
   photos_show_all: 'Erakutsi argazki guztiak',
   photos_unlinked: (size: string) => `Lotu gabeko fitxategiak: ${size}`,
@@ -618,11 +619,14 @@ export const eu: Language = {
   photos_select_all: 'Hautatu argazki guztiak',
   photos_deselect_all: 'Deshautatu guztia',
   photos_bulk_delete: (n: number) => `Ezabatu (${n})`,
-  photos_delete_title: (count: number) => `${count} argazki kendu?`,
-  photos_delete_message: 'Hautatutako argazkiak erabiltzen dituzten transakzio guztietatik kentzen dira. Fitxategiak transakzio batek ere erreferentziatzen ez dituenean baino ez dira ezabatzen.',
+  photos_delete_title: (count: number) => `${count} argazki erreferentzia kendu?`,
+  photos_delete_message: 'Hautatutako erreferentziak beren transakzioetatik kentzen dira. Beste transakzio batek oraindik erabiltzen dituen fitxategiak gordetzen dira.',
   photos_remove_missing: 'Kendu falta direnak',
   photos_remove_missing_title: (count: number) => `${count} falta diren argazki-erreferentzia kendu?`,
   photos_remove_missing_message: 'Jatorrizko fitxategiak ez daude. Haien erreferentzia hautsiak baino ez dira kenduko.',
   photos_missing_photo: 'Argazkia falta da',
   photos_photo_label: (size: string) => `Argazkia, ${size}`,
+  photos_also_in: (item: string) => `${item} elementuan ere`,
+  photos_also_in_count: (count: number) => count === 1 ? 'Beste transakzio batean' : `Beste ${count} transakziotan`,
+  photos_used_in: 'Erabilita',
 };

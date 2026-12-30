@@ -2,20 +2,33 @@ import { matchesAllTerms } from './search';
 import type { PhotoCategoryGroup, PhotoEntry, PhotoTransaction } from './photoLibrary';
 import { uniquePhotoTotals } from './photoLibraryBuild';
 
-/** Visible selectable URIs in display order; a duplicated URI counts once. */
-export function visiblePhotoUris(groups: readonly PhotoCategoryGroup[]): string[] {
-  const uris: string[] = [];
+/** One selectable reference: a photo under a specific transaction. */
+export interface PhotoRef {
+  transactionId: number;
+  uri: string;
+}
+
+export function photoRefKey(ref: PhotoRef): string {
+  return `${ref.transactionId}:${ref.uri}`;
+}
+
+/** Visible selectable references in display order; a duplicated URI in one transaction counts once. */
+export function visiblePhotoRefs(groups: readonly PhotoCategoryGroup[]): PhotoRef[] {
+  const refs: PhotoRef[] = [];
   const seen = new Set<string>();
   for (const group of groups) {
     for (const transaction of group.transactions) {
       for (const photo of transaction.photos) {
-        if (photo.missing || seen.has(photo.uri)) continue;
-        seen.add(photo.uri);
-        uris.push(photo.uri);
+        if (photo.missing) continue;
+        const ref = { transactionId: transaction.id, uri: photo.uri };
+        const key = photoRefKey(ref);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        refs.push(ref);
       }
     }
   }
-  return uris;
+  return refs;
 }
 
 /** Distinct missing photo URIs across the given groups. */

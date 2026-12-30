@@ -437,7 +437,7 @@ export const gl: Language = {
   details_photo: 'Fotos',
   photo_remove: 'Eliminar foto',
   photo_delete_title: 'Eliminar foto',
-  photo_delete_message: 'Estás seguro de que queres eliminar esta foto?',
+  photo_delete_message: 'A foto quítase desta transacción. Se ningunha outra transacción a usa, o ficheiro eliminarase permanentemente.',
 
   // Modify transaction
   modify_title: 'Modificar transacción',
@@ -609,6 +609,7 @@ export const gl: Language = {
   photos_section_count: (count: number, size: string) => `${count} foto${count === 1 ? '' : 's'} · ${size}`,
   photos_backup_estimate: (size: string, cap: string) => `Estimación da copia: ${size} de ${cap}`,
   photos_missing_count: (count: number) => `${count} foto${count === 1 ? ' non atopada' : 's non atopadas'}`,
+  photos_missing_message: 'Os ficheiros orixinais xa non existen. Só quedan as referencias.',
   photos_show_missing: 'Mostrar só as que faltan',
   photos_show_all: 'Mostrar todas as fotos',
   photos_unlinked: (size: string) => `Ficheiros almacenados sen vincular: ${size}`,
@@ -618,11 +619,14 @@ export const gl: Language = {
   photos_select_all: 'Seleccionar todas as fotos',
   photos_deselect_all: 'Desmarcar todo',
   photos_bulk_delete: (n: number) => `Eliminar (${n})`,
-  photos_delete_title: (count: number) => `Quitar ${count} foto${count === 1 ? '' : 's'}?`,
-  photos_delete_message: 'As fotos seleccionadas quítanse de todas as transaccións que as usan. Os ficheiros só se eliminan cando ningunha transacción os referencia.',
+  photos_delete_title: (count: number) => count === 1 ? 'Quitar 1 referencia de foto?' : `Quitar ${count} referencias de foto?`,
+  photos_delete_message: 'As referencias seleccionadas quítanse das súas transaccións. Os ficheiros que aínda usa outra transacción consérvanse.',
   photos_remove_missing: 'Quitar faltantes',
   photos_remove_missing_title: (count: number) => `Quitar ${count} referencia${count === 1 ? '' : 's'} de foto${count === 1 ? '' : 's'} faltante${count === 1 ? '' : 's'}?`,
   photos_remove_missing_message: 'Os ficheiros orixinais xa non existen. Só se quitarán as súas referencias rotas.',
   photos_missing_photo: 'Foto non atopada',
   photos_photo_label: (size: string) => `Foto, ${size}`,
+  photos_also_in: (item: string) => `Tamén en ${item}`,
+  photos_also_in_count: (count: number) => count === 1 ? 'Tamén en 1 transacción' : `Tamén en ${count} transaccións`,
+  photos_used_in: 'Usada en',
 };

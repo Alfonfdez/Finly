@@ -24,7 +24,7 @@ export function contentPhotoFileName(hash: string): string {
 }
 
 /** Legacy Finly builds stored photos directly in the document directory. */
-function legacyPhotoUri(name: string): string {
+export function legacyPhotoUri(name: string): string {
   return `${documentRootUri()}${name}`;
 }
 

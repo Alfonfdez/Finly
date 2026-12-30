@@ -9,6 +9,10 @@ import type { Category, Transaction } from '../../src/database/types';
 const mocks = vi.hoisted(() => ({
   listWithPhotos: vi.fn(),
   getBackupBaseBytes: vi.fn(async () => 1000),
+  removePhotoRefs: vi.fn(async (_refs: { transactionId: number; uri: string }[]) => ({
+    refsRemoved: 1,
+    releasedUris: [] as string[],
+  })),
   removePhotoUris: vi.fn(async (_uris: string[], _options?: { deleteFiles?: boolean }) => ({
     refsRemoved: 1,
     releasedUris: [] as string[],
@@ -33,6 +37,7 @@ function HeaderHost() {
 vi.mock('../../src/database', () => ({
   transactionRepository: {
     listWithPhotos: () => mocks.listWithPhotos(),
+    removePhotoRefs: (refs: { transactionId: number; uri: string }[]) => mocks.removePhotoRefs(refs),
     removePhotoUris: (uris: string[], options?: { deleteFiles?: boolean }) =>
       mocks.removePhotoUris(uris, options),
   },
@@ -112,6 +117,7 @@ describe('PhotosScreen', () => {
     nav.setOptions.mockClear();
     mocks.listWithPhotos.mockReset().mockResolvedValue(transactions);
     mocks.getBackupBaseBytes.mockReset().mockResolvedValue(1000);
+    mocks.removePhotoRefs.mockReset().mockResolvedValue({ refsRemoved: 1, releasedUris: [] });
     mocks.removePhotoUris.mockReset().mockResolvedValue({ refsRemoved: 1, releasedUris: [] });
     mocks.listStoredPhotoFiles.mockReset().mockReturnValue([]);
   });
@@ -135,7 +141,9 @@ describe('PhotosScreen', () => {
     expect(view.getByText('Dinner')).toBeTruthy();
     expect(view.getAllByText('Missing photo').length).toBeGreaterThan(0);
     expect(view.getByText('1 missing photo')).toBeTruthy();
+    expect(view.getByText('The original files are gone. Only the references remain.')).toBeTruthy();
     expect(view.getByText('Show only missing')).toBeTruthy();
+    expect(view.getByText('Remove missing')).toBeTruthy();
     // Missing references do not inflate the visible photo count.
     expect(view.queryByText('3 photos')).toBeNull();
   });
@@ -202,15 +210,82 @@ describe('PhotosScreen', () => {
     await fireEvent.changeText(view.getByPlaceholderText('Search photos'), 'lunch');
     const selectAll = view.getAllByRole('checkbox')[0];
     await fireEvent.press(selectAll);
-    // Only the visible filtered photo is selected and counted.
+    // Only the visible filtered photo reference is selected and counted.
     expect(view.getByText('1 photo')).toBeTruthy();
     await fireEvent.press(view.getByText('Delete (1)'));
 
-    await waitFor(() => expect(view.getByText(/Remove 1 photo\?/)).toBeTruthy());
+    await waitFor(() => expect(view.getByText(/Remove 1 photo reference\?/)).toBeTruthy());
     await fireEvent.press(view.getByText('Delete', { exact: true }));
 
-    await waitFor(() => expect(mocks.removePhotoUris).toHaveBeenCalledWith([DATA_2], { deleteFiles: true }));
+    await waitFor(() => expect(mocks.removePhotoRefs).toHaveBeenCalledWith([{ transactionId: 2, uri: DATA_2 }]));
+    expect(mocks.removePhotoUris).not.toHaveBeenCalled();
     expect(getAppStub().refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows shared owners, opens the owners sheet and navigates to the owner transaction', async () => {
+    mocks.listWithPhotos.mockResolvedValue([
+      makeTransaction(1, 3, 'Weekly shop', '2026-12-29 10:00:00', [DATA_1]),
+      makeTransaction(2, 3, 'Lunch box', '2026-12-28 10:00:00', [DATA_1]),
+    ]);
+    const view = await renderScreen();
+    await waitFor(() => expect(view.getAllByText('Also in Lunch box').length).toBeGreaterThan(0));
+
+    expect(view.getAllByText('Also in Weekly shop').length).toBeGreaterThan(0);
+    expect(view.getAllByText('2').length).toBeGreaterThan(0);
+    const caption = view.getAllByText('Also in Lunch box')[0];
+    expect(caption.props.numberOfLines).toBe(3);
+
+    await fireEvent.press(caption);
+    expect(view.getByText(/Used in/)).toBeTruthy();
+    const ownerRow = view.getByRole('button', { name: 'Groceries, Lunch box' });
+    await fireEvent.press(ownerRow);
+    expect(nav.navigate).toHaveBeenCalledWith('TransactionDetails', { transactionId: 2 });
+  });
+
+  it('selects and deletes a single reference while keeping the shared file for the other owner', async () => {
+    mocks.listWithPhotos.mockResolvedValue([
+      makeTransaction(1, 3, 'Weekly shop', '2026-12-29 10:00:00', [DATA_1]),
+      makeTransaction(2, 3, 'Lunch box', '2026-12-28 10:00:00', [DATA_1]),
+    ]);
+    const view = await renderScreen();
+    await waitFor(() => expect(view.getAllByText('Also in Lunch box').length).toBeGreaterThan(0));
+
+    await fireEvent.press(view.getByRole('button', { name: 'Enter select mode' }));
+    await waitFor(() => expect(view.getByText('Select all photos')).toBeTruthy());
+    const checkboxes = view.getAllByRole('checkbox');
+    // Select-all row is first; then one checkbox per visible photo reference.
+    expect(checkboxes).toHaveLength(3);
+    await fireEvent.press(checkboxes[1]);
+    expect(view.getByText('Delete (1)')).toBeTruthy();
+    await fireEvent.press(view.getByText('Delete (1)'));
+    await waitFor(() => expect(view.getByText(/Remove 1 photo reference\?/)).toBeTruthy());
+    expect(view.getByText('The selected references are removed from their transactions. Files still used by another transaction are kept.')).toBeTruthy();
+    await fireEvent.press(view.getByText('Delete', { exact: true }));
+
+    await waitFor(() => expect(mocks.removePhotoRefs).toHaveBeenCalledWith([
+      expect.objectContaining({ uri: DATA_1 }),
+    ]));
+  });
+
+  it('select all covers every visible reference including a shared photo under two transactions', async () => {
+    mocks.listWithPhotos.mockResolvedValue([
+      makeTransaction(1, 3, 'Weekly shop', '2026-12-29 10:00:00', [DATA_1]),
+      makeTransaction(2, 3, 'Lunch box', '2026-12-28 10:00:00', [DATA_1]),
+    ]);
+    const view = await renderScreen();
+    await waitFor(() => expect(view.getAllByText('Also in Lunch box').length).toBeGreaterThan(0));
+
+    await fireEvent.press(view.getByRole('button', { name: 'Enter select mode' }));
+    await waitFor(() => expect(view.getByText('2 photos')).toBeTruthy());
+    await fireEvent.press(view.getAllByRole('checkbox')[0]);
+    expect(view.getByText('Delete (2)')).toBeTruthy();
+    await fireEvent.press(view.getByText('Delete (2)'));
+    await fireEvent.press(view.getByText('Delete', { exact: true }));
+
+    await waitFor(() => expect(mocks.removePhotoRefs).toHaveBeenCalledWith([
+      { transactionId: 1, uri: DATA_1 },
+      { transactionId: 2, uri: DATA_1 },
+    ]));
   });
 
   it('opens the viewer from a photo tile and navigates from headers', async () => {

@@ -2,10 +2,26 @@ import type { Category, Transaction } from '../database/types';
 import type { StoredPhotoFile } from './photoStorage';
 import { MAX_BACKUP_BYTES, PERCENT_MAX } from '../constants/types';
 
+export interface PhotoOwner {
+  categoryId: number;
+  categoryName: string;
+  transactionId: number;
+  description: string | null;
+}
+
 export interface PhotoEntry {
   uri: string;
   bytes: number;
   missing: boolean;
+  /** Distinct transactions that reference this photo (content-addressed files are shared). */
+  sharedWith: number;
+  /** Every transaction (with its category) that references this photo. */
+  owners: PhotoOwner[];
+}
+
+export interface PhotoOwnersTarget {
+  photo: PhotoEntry;
+  currentTransactionId: number;
 }
 
 export interface PhotoTransaction {

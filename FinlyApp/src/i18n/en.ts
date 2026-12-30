@@ -435,7 +435,7 @@ export const en = {
   details_photo: 'Photos',
   photo_remove: 'Remove photo',
   photo_delete_title: 'Delete photo',
-  photo_delete_message: 'Are you sure you want to delete this photo?',
+  photo_delete_message: 'The photo is removed from this transaction. If no other transaction uses it, the file will be permanently deleted.',
 
   // Modify transaction
   modify_title: 'Modify transaction',
@@ -607,6 +607,7 @@ export const en = {
   photos_section_count: (count: number, size: string) => `${count} photo${count === 1 ? '' : 's'} · ${size}`,
   photos_backup_estimate: (size: string, cap: string) => `Backup estimate ${size} of ${cap}`,
   photos_missing_count: (count: number) => `${count} missing photo${count === 1 ? '' : 's'}`,
+  photos_missing_message: 'The original files are gone. Only the references remain.',
   photos_show_missing: 'Show only missing',
   photos_show_all: 'Show all photos',
   photos_unlinked: (size: string) => `Unlinked stored files: ${size}`,
@@ -616,13 +617,16 @@ export const en = {
   photos_select_all: 'Select all photos',
   photos_deselect_all: 'Deselect all',
   photos_bulk_delete: (n: number) => `Delete (${n})`,
-  photos_delete_title: (count: number) => `Remove ${count} photo${count === 1 ? '' : 's'}?`,
-  photos_delete_message: 'The selected photos are removed from every transaction that uses them. Files are deleted only when no transaction references them.',
+  photos_delete_title: (count: number) => `Remove ${count} photo reference${count === 1 ? '' : 's'}?`,
+  photos_delete_message: 'The selected references are removed from their transactions. Files still used by another transaction are kept.',
   photos_remove_missing: 'Remove missing',
   photos_remove_missing_title: (count: number) => `Remove ${count} missing photo reference${count === 1 ? '' : 's'}?`,
   photos_remove_missing_message: 'The original files are gone. Only their broken references will be removed.',
   photos_missing_photo: 'Missing photo',
   photos_photo_label: (size: string) => `Photo, ${size}`,
+  photos_also_in: (item: string) => `Also in ${item}`,
+  photos_also_in_count: (count: number) => count === 1 ? 'Also in 1 transaction' : `Also in ${count} transactions`,
+  photos_used_in: 'Used in',
 };
 
 export type Language = typeof en;

@@ -437,7 +437,7 @@ export const fr: Language = {
   details_photo: 'Photos',
   photo_remove: 'Supprimer la photo',
   photo_delete_title: 'Supprimer la photo',
-  photo_delete_message: 'Êtes-vous sûr de vouloir supprimer cette photo ?',
+  photo_delete_message: 'La photo est retirée de cette transaction. Si aucune autre transaction ne l\'utilise, le fichier sera définitivement supprimé.',
 
   // Modify transaction
   modify_title: 'Modifier la transaction',
@@ -609,6 +609,7 @@ export const fr: Language = {
   photos_section_count: (count: number, size: string) => `${count} photo${count === 1 ? '' : 's'} · ${size}`,
   photos_backup_estimate: (size: string, cap: string) => `Estimation de sauvegarde : ${size} sur ${cap}`,
   photos_missing_count: (count: number) => `${count} photo${count === 1 ? ' manquante' : 's manquantes'}`,
+  photos_missing_message: 'Les fichiers originaux ont disparu. Seules les références restent.',
   photos_show_missing: 'Afficher seulement les manquantes',
   photos_show_all: 'Afficher toutes les photos',
   photos_unlinked: (size: string) => `Fichiers stockés non liés : ${size}`,
@@ -618,11 +619,14 @@ export const fr: Language = {
   photos_select_all: 'Sélectionner toutes les photos',
   photos_deselect_all: 'Tout désélectionner',
   photos_bulk_delete: (n: number) => `Supprimer (${n})`,
-  photos_delete_title: (count: number) => `Supprimer ${count} photo${count === 1 ? '' : 's'} ?`,
-  photos_delete_message: 'Les photos sélectionnées sont retirées de toutes les transactions qui les utilisent. Les fichiers ne sont supprimés que lorsqu\'aucune transaction ne les référence.',
+  photos_delete_title: (count: number) => count === 1 ? 'Supprimer 1 référence de photo ?' : `Supprimer ${count} références de photo ?`,
+  photos_delete_message: 'Les références sélectionnées sont retirées de leurs transactions. Les fichiers encore utilisés par une autre transaction sont conservés.',
   photos_remove_missing: 'Supprimer les manquantes',
   photos_remove_missing_title: (count: number) => `Supprimer ${count} référence${count === 1 ? '' : 's'} de photo manquante${count === 1 ? '' : 's'} ?`,
   photos_remove_missing_message: 'Les fichiers d\'origine ont disparu. Seules leurs références cassées seront supprimées.',
   photos_missing_photo: 'Photo manquante',
   photos_photo_label: (size: string) => `Photo, ${size}`,
+  photos_also_in: (item: string) => `Aussi dans ${item}`,
+  photos_also_in_count: (count: number) => count === 1 ? 'Aussi dans 1 transaction' : `Aussi dans ${count} transactions`,
+  photos_used_in: 'Utilisée dans',
 };

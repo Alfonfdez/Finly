@@ -437,7 +437,7 @@ export const ca: Language = {
   details_photo: 'Fotos',
   photo_remove: 'Eliminar foto',
   photo_delete_title: 'Eliminar foto',
-  photo_delete_message: 'Estàs segur que vols eliminar aquesta foto?',
+  photo_delete_message: 'La foto es treu d\'aquesta transacció. Si cap altra transacció la fa servir, el fitxer s\'eliminarà permanentment.',
 
   // Modify transaction
   modify_title: 'Modificar transacció',
@@ -609,6 +609,7 @@ export const ca: Language = {
   photos_section_count: (count: number, size: string) => `${count} foto${count === 1 ? '' : 's'} · ${size}`,
   photos_backup_estimate: (size: string, cap: string) => `Estimació de còpia: ${size} de ${cap}`,
   photos_missing_count: (count: number) => `${count} foto${count === 1 ? ' no trobada' : 's no trobades'}`,
+  photos_missing_message: 'Els fitxers originals ja no existeixen. Només queden les referències.',
   photos_show_missing: 'Mostra només les que falten',
   photos_show_all: 'Mostra totes les fotos',
   photos_unlinked: (size: string) => `Fitxers emmagatzemats sense vincular: ${size}`,
@@ -618,11 +619,14 @@ export const ca: Language = {
   photos_select_all: 'Selecciona totes les fotos',
   photos_deselect_all: 'Desselecciona-ho tot',
   photos_bulk_delete: (n: number) => `Elimina (${n})`,
-  photos_delete_title: (count: number) => `Vols treure ${count} foto${count === 1 ? '' : 's'}?`,
-  photos_delete_message: 'Les fotos seleccionades es treuen de totes les transaccions que les fan servir. Els fitxers només s\'eliminen quan cap transacció els referencia.',
+  photos_delete_title: (count: number) => count === 1 ? 'Vols treure 1 referència de foto?' : `Vols treure ${count} referències de foto?`,
+  photos_delete_message: 'Les referències seleccionades es treuen de les seves transaccions. Els fitxers que encara fa servir una altra transacció es conserven.',
   photos_remove_missing: 'Treu les que falten',
   photos_remove_missing_title: (count: number) => `Treure ${count} referència${count === 1 ? '' : 'es'} de foto${count === 1 ? '' : 's'} que falta${count === 1 ? '' : 'n'}?`,
   photos_remove_missing_message: 'Els fitxers originals ja no hi són. Només es trauran les seves referències trencades.',
   photos_missing_photo: 'Foto no trobada',
   photos_photo_label: (size: string) => `Foto, ${size}`,
+  photos_also_in: (item: string) => `També a ${item}`,
+  photos_also_in_count: (count: number) => count === 1 ? 'També en 1 transacció' : `També en ${count} transaccions`,
+  photos_used_in: 'Utilitzada a',
 };

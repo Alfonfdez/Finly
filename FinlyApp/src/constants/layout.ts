@@ -29,12 +29,39 @@ export const PHOTO_LIBRARY_METRICS = {
   cellWidth: 64,
   rowGap: SPACING.sm,
   rowGapBefore: SPACING.smMid,
+  cellGap: SPACING.xs,
   selectionChipSize: 28,
   badgeOffset: 3,
+  badgeSize: 16,
+  badgePadding: SPACING.xs,
+  sharedCaptionLines: 3,
   sectionBadgeSize: 32,
   progressHeight: 8,
   progressFillHeight: 6,
   progressRadius: 4,
   progressFillRadius: 3,
   emptyMinHeight: 260,
+} as const;
+
+/** Metrics for the missing-photo card and the photo owners sheet. */
+export const PHOTO_CARD_METRICS = {
+  missing: {
+    padding: SPACING.mdMid,
+    marginBottom: SPACING.lg,
+    gap: SPACING.smMid,
+    headerGap: SPACING.smMid,
+    textGap: SPACING.xxs,
+    actionsGap: SPACING.sm,
+    buttonBasis: 140,
+    buttonPaddingHorizontal: SPACING.sm,
+    buttonPaddingVertical: SPACING.sm,
+  },
+  owners: {
+    listMarginTop: SPACING.md,
+    rowGap: SPACING.sm,
+    rowInnerGap: SPACING.smMid,
+    textGap: SPACING.xxs,
+    closeMarginTop: SPACING.mdMid,
+    closePaddingVertical: SPACING.smMid,
+  },
 } as const;

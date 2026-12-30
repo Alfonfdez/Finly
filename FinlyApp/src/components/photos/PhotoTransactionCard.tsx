@@ -23,6 +23,7 @@ interface Props {
   selectedIds: ReadonlySet<string>;
   onOpenTransaction: (transactionId: number) => void;
   onPhotoPress: (transaction: PhotoTransaction, photo: PhotoEntry, index: number) => void;
+  onShowOwners: (photo: PhotoEntry, currentTransactionId: number) => void;
 }
 
 /** One transaction inside a category section: header and its photo cells. */
@@ -33,6 +34,7 @@ function PhotoTransactionCard({
   selectedIds,
   onOpenTransaction,
   onPhotoPress,
+  onShowOwners,
 }: Props) {
   const { activeColors: c, config } = useConfig();
   const fs = useFontSize();
@@ -80,10 +82,12 @@ function PhotoTransactionCard({
         {transaction.photos.map((photo, index) => (
           <PhotoCell
             key={`${photo.uri}-${index}`}
+            transactionId={transaction.id}
             photo={photo}
             selectMode={selectMode}
-            selected={selectedIds.has(photo.uri)}
+            selectedIds={selectedIds}
             onPress={() => onPhotoPress(transaction, photo, index)}
+            onShowOwners={onShowOwners}
           />
         ))}
       </View>
