@@ -127,7 +127,8 @@ export default function TagsScreen() {
         leading={selectMode ? <SelectionCheckbox selected={selected} /> : undefined}
         right={!selectMode ? <Ionicons name={ICONS.chevronForward} size={ICON_SIZES.action} color={c.textSecondary} /> : undefined}
         divider
-        accessibilityState={selectMode ? { selected } : undefined}
+        accessibilityRole={selectMode ? 'checkbox' : undefined}
+        accessibilityState={selectMode ? { checked: selected } : undefined}
         accessibilityLabel={`${item.name}, ${labels.tags_used_in(usage.get(item.id) ?? 0)}, ${labels.tags_created_on(createdText)}`}
         style={[styles.row, { backgroundColor: c.surface }]}
         onPress={() => (selectMode ? toggleItem(item.id) : navigation.navigate('ModifyTag', { tagId: item.id }))}

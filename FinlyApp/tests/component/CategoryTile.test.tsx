@@ -43,4 +43,27 @@ describe('CategoryTile', () => {
     await fireEvent.press(view.getByRole('button', { name: 'Groceries' }));
     expect(onPress).toHaveBeenCalled();
   });
+
+  it('uses a corner checkbox chip and primary border in multi-select mode', async () => {
+    const selectedView = await render(
+      <CategoryTile icon="cart" color="#22D3EE" shape={BADGE_SHAPES.rounded} label="Groceries" selected selectMode onPress={() => {}} />,
+    );
+    const selectedTile = selectedView.getByRole('checkbox', { name: 'Groceries' });
+    expect(selectedTile.props.accessibilityState).toMatchObject({ checked: true });
+    expect(selectedView.getByText('checkbox')).toBeTruthy();
+    expect(selectedView.queryByText('checkmark')).toBeNull();
+    const selectedStyle = flattenStyle(selectedTile.props.style);
+    expect(selectedStyle.borderColor).toBe('#22D3EE');
+    expect(selectedStyle.backgroundColor).toBe('#22D3EE33');
+
+    const unselectedView = await render(
+      <CategoryTile icon="cart" color="#22D3EE" shape={BADGE_SHAPES.rounded} label="Groceries" selectMode onPress={() => {}} />,
+    );
+    const unselectedTile = unselectedView.getByRole('checkbox', { name: 'Groceries' });
+    expect(unselectedTile.props.accessibilityState).toMatchObject({ checked: false });
+    expect(unselectedView.getByText('checkbox-outline')).toBeTruthy();
+    const unselectedStyle = flattenStyle(unselectedTile.props.style);
+    expect(unselectedStyle.borderColor).toBe('#334155');
+    expect(unselectedStyle.backgroundColor).toBe('#1E293B');
+  });
 });

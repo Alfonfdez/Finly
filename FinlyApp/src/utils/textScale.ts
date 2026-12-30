@@ -1,16 +1,11 @@
-import { TEXT_SIZES, type TextSize } from '../constants/types';
+import type { TextSize } from '../constants/types';
+import { STACKED_LAYOUT_FONT_SCALE, TEXT_SIZE_SCALE } from '../constants/typography';
 
 interface FitFontSizeOptions {
   factor?: number;
   safety?: number;
   minSize?: number;
 }
-
-const FACTORS: Record<TextSize, number> = {
-  [TEXT_SIZES.small]: 0.85,
-  [TEXT_SIZES.medium]: 1.0,
-  [TEXT_SIZES.large]: 1.15,
-};
 
 export function fitFontSize(
   text: string,
@@ -25,5 +20,24 @@ export function fitFontSize(
 }
 
 export function scaleFontSize(size: number, textSize: TextSize): number {
-  return Math.round(size * FACTORS[textSize]);
+  return Math.round(size * TEXT_SIZE_SCALE[textSize]);
+}
+
+function normalizedFontScale(fontScale: number): number {
+  return Number.isFinite(fontScale) && fontScale > 0 ? fontScale : 1;
+}
+
+/** Effective text scale: app text-size multiplier times the OS font scale. */
+export function effectiveTextScale(textSize: TextSize, fontScale: number): number {
+  return TEXT_SIZE_SCALE[textSize] * normalizedFontScale(fontScale);
+}
+
+/** Whether an already-computed effective text scale should stack controls full-width. */
+export function isStackedTextScale(scale: number): boolean {
+  return scale > STACKED_LAYOUT_FONT_SCALE;
+}
+
+/** Whether controls should stack full-width above the large effective-scale threshold. */
+export function usesStackedLayout(textSize: TextSize, fontScale: number): boolean {
+  return isStackedTextScale(effectiveTextScale(textSize, fontScale));
 }

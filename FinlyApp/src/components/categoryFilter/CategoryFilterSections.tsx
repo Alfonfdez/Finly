@@ -49,7 +49,7 @@ export default function CategoryFilterSections({ sections, selectedIds, onToggle
                 shape={badgeShapeFor(config, 'category')}
                 label={getDisplayCategoryName(cat)}
                 selected={selectedIds.includes(cat.id)}
-                checkmark
+                selectMode
                 onPress={() => onToggle(cat.id)}
               />
             ))}

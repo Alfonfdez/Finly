@@ -117,7 +117,8 @@ export default function CommentsScreen() {
         leading={selectMode ? <SelectionCheckbox selected={selected} /> : undefined}
         right={!selectMode ? <Ionicons name={ICONS.chevronForward} size={ICON_SIZES.action} color={c.textSecondary} /> : undefined}
         divider
-        accessibilityState={selectMode ? { selected } : undefined}
+        accessibilityRole={selectMode ? 'checkbox' : undefined}
+        accessibilityState={selectMode ? { checked: selected } : undefined}
         accessibilityLabel={`${item.description}, ${labels.comments_used_in(item.count)}, ${labels.comments_last_used(lastUsedText)}`}
         style={[styles.row, { backgroundColor: c.surface }]}
         onPress={() => (selectMode ? toggleItem(item.description) : navigation.navigate('ModifyComment', { comment: item.description }))}

@@ -2390,3 +2390,15 @@ Shared photo owners, per-reference deletion, missing-photo card and automatic le
 - Tests: 247 files / 2015 tests green; web 375 px verified shared badge/captions, Used in sheet navigation, per-reference delete keeping the other owner, last delete clearing the library, missing card filter/remove; Galaxy S24 Ultra verified two transactions sharing one `photo_<sha256>.jpg` with one export entry matching the hash, deleting one reference keeps the file and the other photo, deleting the last removes it, legacy duplicate backup import auto-merges two names into one canonical file with both transactions repointed, missing card filter/remove, regression flows smoke/004/015/016/017/023 pass, logcat clean.
 
 Spec: spec/features/032-photo-sharing/.
+
+## 033-selection-search-ux
+Status: completed.
+
+Selection and search UX parity across every selectable list surface (Listly 045 port applied to Finly):
+- Responsive select-all row: `TEXT_SIZE_SCALE`/`STACKED_LAYOUT_FONT_SCALE` (1.5) and `effectiveTextScale`/`isStackedTextScale`/`usesStackedLayout` in `textScale.ts` plus `useStackedLayout`; `SelectAllRow` stacks the label (2-line cap) above the count when app text size x OS font scale > 1.5 and stays inline otherwise. Existing pinned select-all rows remain on Accounts, Categories, Comments, Recurring, Tags, All/ Category transactions and Photos, hidden when nothing is visible.
+- Shared `SelectionChip` with chip size/radius/border and corner-inset tokens; `SelectionCheckbox` accepts a chip glyph size. Photos reuse the chip with the primary selected border and neutral otherwise; multi-select `CategoryTile` shows a corner chip on every tile with the theme-primary 2 px border and stronger tint (old icon check circle removed); single-select category pickers keep their existing look.
+- Checkbox semantics: `ListItemRow` accepts a role and passes checked state through `ariaStateFrom` (web `aria-checked`), with select-mode rows in transactions, accounts (Total stays a button), comments, tags and recurring using checkbox role/checked state; category tiles too; labels stay entity details. `PhotoCellThumbnail` also emits `aria-checked`.
+- Search toggle and inline search remain visible/functional in select mode; filtering reconciles selections and select-all acts on visible items. No schema, backup or i18n changes.
+- Tests: 250 files / 2032 tests green; web 375 px verified category checkbox chips/primary border, AllTransactions select-all + search pruning, Comments checkbox roles, Photos aria-checked/chips; Galaxy S24 Ultra verified every selectable surface shows Select all with counts, checkbox classes/checked states on categories/accounts/photos, and stacked select-all row at app Large text + OS font scale 1.4 (effective 1.61, label above count); restored OS/app scale, regression flows smoke/004/015/016/023 pass, logcat clean.
+
+Spec: spec/features/033-selection-search-ux/.

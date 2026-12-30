@@ -74,7 +74,7 @@ FinlyApp/
 |   |   +-- CalculatorModal.tsx       <- calculator popup
 |   |   +-- CalendarModal.tsx         <- calendar container modal
 |   |   +-- CalendarPicker.tsx        <- text-based date selector
-|   |   +-- CategoryGrid.tsx          <- 4xN category grid
+|   |   +-- CategoryGrid.tsx (+ CategoryTile.tsx) <- 4xN category grid with corner checkbox chip / primary border in multi-select
 |   |   +-- CategoryList.tsx          <- category breakdown list
 |   |   +-- ColorGrid.tsx             <- color grid for categories
 |   |   +-- ColorPickerModal.tsx      <- color picker modal
@@ -87,6 +87,10 @@ FinlyApp/
 |   |   +-- ProgressBar.tsx           <- thin progress track (photo backup estimate)
 |   |   +-- PhotoSection.tsx          <- photo section (camera / gallery)
 |   |   +-- SearchBar.tsx             <- reusable search bar
+|   |   +-- SelectionCheckbox.tsx     <- standard leading checkbox glyph (optional chip glyph size)
+|   |   +-- SelectionChip.tsx         <- corner checkbox chip overlaid on selectable tiles
+|   |   +-- SelectAllRow.tsx          <- adaptive Select all / Deselect all row (stacks above 1.5 effective text scale)
+|   |   +-- ListItemRow.tsx           <- shared row with button or checkbox accessibility semantics
 |   |   +-- SortToggle.tsx            <- date / amount sort toggle
 |   |   +-- TabBar.tsx                <- expense / income segmented control
 |   |   +-- TagChip.tsx               <- tag chip
@@ -241,6 +245,7 @@ FinlyApp/
 |   |
 |   +-- hooks/
 |   |   +-- useFontSize.ts           <- text scaling hook
+|   |   +-- useStackedLayout.ts      <- app text size x OS font scale stacked-control threshold
 |   |   +-- useTransactionFilters.ts <- transaction filtering, sorting, and grouping
 |   |   +-- useFocusLoad.ts          <- load-on-focus data hook
 |   |   +-- useTransactionListScreen.tsx <- shared list-screen logic
@@ -293,7 +298,7 @@ FinlyApp/
 |       +-- dateMath.ts             <- date-only strings, day/week/period math, bounds, dayAfter
 |       +-- dateFormat.ts           <- localized date and period formatting
 |       +-- dbDates.ts              <- DB date/timestamp formatting, parsing and compare boundaries
-|       +-- textScale.ts            <- font scaling + text fitting
+|       +-- textScale.ts            <- font scaling, effective text scale / stacked-layout threshold + text fitting
 |       +-- backupFileName.ts       <- local-date backup file name
 |       +-- calendarBounds.ts        <- shared min/max calendar date-bound convention
 |       +-- recurrence.ts            <- recurrence schedule core (advance / catch-up / status)

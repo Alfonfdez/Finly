@@ -15,4 +15,9 @@ describe('SelectionCheckbox', () => {
     const checked = await render(<SelectionCheckbox selected />);
     expect(checked.getByText('checkbox')).toBeTruthy();
   });
+
+  it('supports a custom glyph size for chips', async () => {
+    const view = await render(<SelectionCheckbox selected={false} size={18} />);
+    expect(view.getByText('checkbox-outline').props.size).toBe(18);
+  });
 });

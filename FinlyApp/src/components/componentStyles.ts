@@ -59,7 +59,10 @@ export const CONTROL_BORDER_RADIUS = 8;
 export const CHIP_BORDER_RADIUS = 16;
 /** Square control/swatch/icon-button size (sign button, stepper, color swatch, logos). */
 export const SMALL_CONTROL_SIZE = 36;
-export const SELECTION_BADGE_SIZE = 18;
+export const SELECTION_CHIP_SIZE = 28;
+export const SELECTION_CHIP_RADIUS = 6;
+export const SELECTION_CHIP_BORDER_WIDTH = 1;
+export const TILE_CORNER_INSET = SPACING.xs;
 export const COUNT_BADGE_MIN_SIZE = 16;
 export const LEGEND_DOT_SIZE = 10;
 export const PHOTO_REMOVE_BADGE_SIZE = 22;
@@ -73,6 +76,18 @@ export const BORDER_WIDTH = {
   thick: 2,
   heavy: 3,
 } as const;
+/** Full-width column used when large text or narrow width stacks controls. */
+export const STACKED_COLUMN = {
+  flexDirection: 'column' as const,
+  alignItems: 'stretch' as const,
+};
+
+/** A fixed-basis control that fills the row once stacked. */
+export const STACKED_CONTROL = {
+  flex: 0,
+  alignSelf: 'stretch' as const,
+};
+
 export const ACTION_BUTTON_HEIGHT = 56;
 export const COMPACT_FOOTER_BUTTON_WIDTH = 128;
 export const COMPACT_FOOTER_BUTTON_MAX_WIDTH = '47%' as const;

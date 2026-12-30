@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import type { ReactNode } from 'react';
-import type { AccessibilityState, StyleProp, ViewStyle } from 'react-native';
+import type { AccessibilityRole, AccessibilityState, StyleProp, ViewStyle } from 'react-native';
 import type { BadgeShape } from '../constants/types';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
@@ -47,6 +47,8 @@ interface Props {
   rightStyle?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
   accessibilityState?: AccessibilityState;
+  /** Defaults to a button; select-mode rows use a checkbox with a checked state. */
+  accessibilityRole?: AccessibilityRole;
 }
 
 function ListItemRow({
@@ -76,13 +78,18 @@ function ListItemRow({
   rightStyle,
   accessibilityLabel,
   accessibilityState,
+  accessibilityRole,
 }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
-  const ariaProps = {
-    ...ariaStateFrom(accessibilityState ? { ...accessibilityState, selected: undefined } : undefined),
-    ...ariaPressed(accessibilityState?.selected),
-  };
+  const role = accessibilityRole ?? 'button';
+  const isCheckbox = role === 'checkbox';
+  const ariaProps = isCheckbox
+    ? ariaStateFrom(accessibilityState)
+    : {
+      ...ariaStateFrom(accessibilityState ? { ...accessibilityState, selected: undefined } : undefined),
+      ...ariaPressed(accessibilityState?.selected),
+    };
 
   const content = (
     <>
@@ -125,7 +132,7 @@ function ListItemRow({
     <TouchableOpacity
       style={rowStyle}
       onPress={onPress}
-      accessibilityRole="button"
+      accessibilityRole={role}
       activeOpacity={activeOpacity}
       hitSlop={hitSlop}
       accessibilityLabel={accessibilityLabel}

@@ -220,9 +220,13 @@ describe('AccountsScreen', () => {
     await waitFor(() => expect(view.getByText('Delete (0)')).toBeTruthy());
 
     expect(view.getByText(/100,00/)).toBeTruthy();
+    expect(view.getByRole('checkbox', { name: /Cash/ }).props.accessibilityState)
+      .toMatchObject({ checked: false });
     const boxes = view.getAllByText('checkbox-outline');
     await ue.press(boxes[1]);
     await waitFor(() => expect(view.getByText('Delete (1)')).toBeTruthy());
+    expect(view.getAllByRole('checkbox')[1].props.accessibilityState)
+      .toMatchObject({ checked: true });
   });
 
   it('selects all non-total accounts when Select all is pressed', async () => {

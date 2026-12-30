@@ -1,17 +1,24 @@
 import { memo } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import type { StyleProp, ViewStyle } from 'react-native';
 import type { BadgeShape } from '../constants/types';
 import { BADGE_SHAPES } from '../constants/types';
-import { ICONS, ICON_SIZES } from '../constants/icons';
+import { ICON_SIZES } from '../constants/icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { ariaPressed } from '../utils/accessibility';
+import { ariaPressed, ariaStateFrom } from '../utils/accessibility';
 import { withAlpha } from '../utils/color';
 import { TRANSPARENT } from '../constants/themes';
 import IconBadge from './IconBadge';
-import { PILL_RADIUS, CONTROL_BORDER_RADIUS, BORDER_WIDTH, SELECTION_BADGE_SIZE, COUNT_BADGE_MIN_SIZE } from './componentStyles';
+import SelectionChip from './SelectionChip';
+import {
+  PILL_RADIUS,
+  CONTROL_BORDER_RADIUS,
+  BORDER_WIDTH,
+  COUNT_BADGE_MIN_SIZE,
+  SELECTION_CHIP_SIZE,
+  TILE_CORNER_INSET,
+} from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
@@ -23,7 +30,8 @@ interface Props {
   shape: BadgeShape;
   label: string;
   selected?: boolean;
-  checkmark?: boolean;
+  /** Bulk select mode: corner checkbox chip on every tile and primary selected border. */
+  selectMode?: boolean;
   /** Lifetime usage shown as a small badge over the icon (Categories screen). */
   count?: number;
   dashed?: boolean;
@@ -38,7 +46,7 @@ function CategoryTile({
   shape,
   label,
   selected = false,
-  checkmark = false,
+  selectMode = false,
   count,
   dashed = false,
   onPress,
@@ -48,6 +56,7 @@ function CategoryTile({
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const round = shape === BADGE_SHAPES.circle;
+  const selectedBorderColor = selectMode ? c.primary : color;
 
   return (
     <TouchableOpacity
@@ -59,13 +68,16 @@ function CategoryTile({
           ? [styles.dashedItem, { borderColor: c.border }]
           : {
             backgroundColor: selected ? withAlpha(color, ALPHA_HIGHLIGHT) : c.surface,
-            ...(selected && { borderWidth: BORDER_WIDTH.thick, borderColor: color }),
+            ...(selectMode && {
+              borderColor: selected ? selectedBorderColor : c.border,
+            }),
+            ...(!selectMode && selected && { borderColor: selectedBorderColor }),
           },
       ]}
       onPress={onPress}
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      {...ariaPressed(selected)}
+      accessibilityRole={selectMode ? 'checkbox' : 'button'}
+      accessibilityState={selectMode ? { checked: selected } : { selected }}
+      {...(selectMode ? ariaStateFrom({ checked: selected }) : ariaPressed(selected))}
       accessibilityLabel={accessibilityLabel ?? label}
     >
       <View style={styles.iconWrap}>
@@ -78,11 +90,6 @@ function CategoryTile({
           roundedRadius={12}
           backgroundAlpha={ALPHA_CHIP}
         />
-        {checkmark && selected && (
-          <View style={[styles.checkmark, { backgroundColor: color }]}>
-            <Ionicons name={ICONS.check} size={ICON_SIZES.mark} color={c.background} />
-          </View>
-        )}
         {count != null && count > 0 && (
           <View style={[styles.countBadge, { backgroundColor: c.background, borderColor: c.border }]}>
             <Text style={{ color: c.textSecondary, fontSize: fs(FONT_SIZES.micro), fontWeight: FONT_WEIGHTS.bold }}>{count}</Text>
@@ -102,6 +109,11 @@ function CategoryTile({
       >
         {label}
       </Text>
+      {selectMode && !dashed && (
+        <View style={styles.selectionChip}>
+          <SelectionChip selected={selected} size={SELECTION_CHIP_SIZE} />
+        </View>
+      )}
     </TouchableOpacity>
   );
 }
@@ -131,15 +143,10 @@ const styles = StyleSheet.create({
     position: 'relative',
     marginBottom: SPACING.xs,
   },
-  checkmark: {
+  selectionChip: {
     position: 'absolute',
-    top: -SPACING.xxs,
-    right: -SPACING.xxs,
-    width: SELECTION_BADGE_SIZE,
-    height: SELECTION_BADGE_SIZE,
-    borderRadius: PILL_RADIUS,
-    alignItems: 'center',
-    justifyContent: 'center',
+    top: TILE_CORNER_INSET,
+    right: TILE_CORNER_INSET,
   },
   countBadge: {
     position: 'absolute',
