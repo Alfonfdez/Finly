@@ -1,20 +1,13 @@
-import { useState, useCallback } from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
-import { formatDateRangeLines, formatPeriodText, formatWeekRangeLines } from '../utils/dateFormat';
 import type { Period } from './calendars/types';
 import { FOOTER_LAYOUTS, PERIODS } from '../constants/types';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { useResetOnOpen } from '../hooks/useResetOnOpen';
+import { useCalendarModalState } from '../hooks/useCalendarModalState';
 import { ICONS } from '../constants/icons';
-import { t } from '../i18n';
 import type { Language } from '../i18n/en';
 import type { StringKeyOf } from '../constants/types';
-import DayPicker from './calendars/DayPicker';
-import WeekPicker from './calendars/WeekPicker';
-import MonthGrid from './calendars/MonthGrid';
-import YearGrid from './calendars/YearGrid';
-import PeriodPicker from './calendars/PeriodPicker';
+import CalendarModalPickers from './calendars/CalendarModalPickers';
 import { MIN_DATE } from './calendars/calendarStyles';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
@@ -43,84 +36,20 @@ const TITLE_KEYS: Record<Period, StringKeyOf<Language>> = {
   [PERIODS.custom]: 'cal_select_period',
 };
 
-const PICKER_KEY = {
-  open: 'open',
-  closed: 'closed',
-} as const;
-
 export default function CalendarModal({
   visible, period, date, rangeStart, rangeEnd,
   minDate, maxDate,
   onSelectDate, onSelectRange, onClose,
 }: Props) {
-  const [tempDate, setTempDate] = useState(date);
-  const [tempRangeStart, setTempRangeStart] = useState(rangeStart ?? MIN_DATE);
-  const [tempRangeEnd, setTempRangeEnd] = useState(rangeEnd ?? new Date());
-  const [customSelectingEnd, setCustomSelectingEnd] = useState(false);
-  const { activeColors: c, config } = useConfig();
+  const { activeColors: c } = useConfig();
   const fs = useFontSize();
-  const labels = t();
-
-  const infoLines: [string, string] = (() => {
-    switch (period) {
-      case PERIODS.week: {
-        const lines = formatWeekRangeLines(tempDate, labels.months, config.firstDayOfWeek);
-        return [lines.start, lines.end];
-      }
-      case PERIODS.custom: {
-        const lines = formatDateRangeLines(
-          tempRangeStart,
-          tempRangeEnd,
-          labels.months,
-          labels.cal_range_start,
-          labels.cal_range_end,
-        );
-        return [lines.start, customSelectingEnd ? '' : lines.end];
-      }
-      case PERIODS.day:
-      case PERIODS.month:
-      case PERIODS.year:
-        return [formatPeriodText(period, tempDate, labels.months, config.firstDayOfWeek), ''];
-    }
-  })();
-
-  const resetOnOpen = useCallback(() => {
-    setTempDate(date);
-    setTempRangeStart(rangeStart ?? MIN_DATE);
-    setTempRangeEnd(rangeEnd ?? new Date());
-    setCustomSelectingEnd(false);
-  }, [date, rangeStart, rangeEnd]);
-  useResetOnOpen(visible, resetOnOpen);
-
-  const handleSelect = useCallback((d: Date) => {
-    setTempDate(d);
-  }, []);
-
-  const handleRangeChange = useCallback((start: Date, end: Date) => {
-    setTempRangeStart(start);
-    setTempRangeEnd(end);
-  }, []);
-
-  const okDisabled = period === PERIODS.custom && customSelectingEnd;
-
-  const handleOk = useCallback(() => {
-    if (okDisabled) return;
-    if (period === PERIODS.custom) {
-      onSelectRange?.(tempRangeStart, tempRangeEnd);
-    } else {
-      onSelectDate(tempDate);
-    }
-    setCustomSelectingEnd(false);
-    onClose();
-  }, [okDisabled, period, tempDate, tempRangeStart, tempRangeEnd, onSelectDate, onSelectRange, onClose]);
-
-  const handleCancel = useCallback(() => {
-    setTempDate(date);
-    setTempRangeStart(rangeStart ?? MIN_DATE);
-    setTempRangeEnd(rangeEnd ?? new Date());
-    setCustomSelectingEnd(false);
-    onClose();
-  }, [date, rangeStart, rangeEnd, onClose]);
+  const {
+    tempDate, tempRangeStart, tempRangeEnd, setCustomSelectingEnd,
+    labels, infoLines, okDisabled,
+    handleSelect, handleRangeChange, handleOk, handleCancel,
+  } = useCalendarModalState({
+    visible, period, date, rangeStart, rangeEnd, minRangeStart: MIN_DATE, onSelectDate, onSelectRange, onClose,
+  });
 
   return (
     <ModalShell
@@ -146,27 +75,18 @@ export default function CalendarModal({
       </View>
 
       <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent}>
-        {period === PERIODS.day && (
-          <DayPicker key={visible ? PICKER_KEY.open : PICKER_KEY.closed} date={tempDate} onSelect={handleSelect} minDate={minDate} maxDate={maxDate} />
-        )}
-        {period === PERIODS.week && (
-          <WeekPicker key={visible ? PICKER_KEY.open : PICKER_KEY.closed} date={tempDate} onSelect={handleSelect} minDate={minDate} maxDate={maxDate} />
-        )}
-        {period === PERIODS.month && (
-          <MonthGrid key={visible ? PICKER_KEY.open : PICKER_KEY.closed} date={tempDate} onSelect={handleSelect} minDate={minDate} maxDate={maxDate} />
-        )}
-        {period === PERIODS.year && (
-          <YearGrid key={visible ? PICKER_KEY.open : PICKER_KEY.closed} date={tempDate} onSelect={handleSelect} minDate={minDate} maxDate={maxDate} />
-        )}
-        {period === PERIODS.custom && (
-          <PeriodPicker
-            key={visible ? PICKER_KEY.open : PICKER_KEY.closed}
-            tempStart={tempRangeStart}
-            tempEnd={tempRangeEnd}
-            onTempRangeChange={handleRangeChange}
-            onSelectingEndChange={setCustomSelectingEnd}
-          />
-        )}
+        <CalendarModalPickers
+          visible={visible}
+          period={period}
+          tempDate={tempDate}
+          tempRangeStart={tempRangeStart}
+          tempRangeEnd={tempRangeEnd}
+          minDate={minDate}
+          maxDate={maxDate}
+          onSelect={handleSelect}
+          onRangeChange={handleRangeChange}
+          onSelectingEndChange={setCustomSelectingEnd}
+        />
       </ScrollView>
 
       <ModalFooter

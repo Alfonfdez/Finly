@@ -1,15 +1,15 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { useAmountInput } from '../hooks/useAmountInput';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TRANSPARENT } from '../constants/themes';
 import { getCurrencySymbol } from '../constants/currencies';
 import { t } from '../i18n';
-import { parseAmountInput, formatAmountDisplay, parseAmountValue } from '../utils/amountInput';
-import { ariaPressed, ariaStateFrom } from '../utils/accessibility';
-import { CARD_BORDER_RADIUS, MUTED_OPACITY, BORDER_WIDTH, PILL_RADIUS, SMALL_CONTROL_SIZE } from './componentStyles';
+import AmountSignButton from './form/AmountSignButton';
+import { CARD_BORDER_RADIUS, BORDER_WIDTH } from './componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
@@ -34,18 +34,12 @@ export default function AmountInput({ raw, onChangeRaw, onOpenCalculator, label,
   const { activeColors: c, config } = useConfig();
   const fs = useFontSize();
   const labels = t();
-  const [focused, setFocused] = useState(false);
+  const {
+    focused, displayAmount, isNegative, canToggleSign, showError,
+    toggleSign, handleChangeText, handleFocus, handleBlur,
+  } = useAmountInput({ raw, onChangeRaw, allowNegative });
 
-  const displayAmount = formatAmountDisplay(raw, config.decimalSeparator);
-  const isNegative = raw.startsWith('-');
-  const numericValue = parseAmountValue(raw);
-  const canToggleSign = allowNegative && numericValue !== null && numericValue !== 0;
-  const showError = raw.length > 0 && raw !== '-' && numericValue === null;
   const invalid = showError || !!error;
-  const toggleSign = () => {
-    if (!canToggleSign) return;
-    onChangeRaw(isNegative ? raw.slice(1) : `-${raw}`);
-  };
 
   return (
     <>
@@ -69,19 +63,9 @@ export default function AmountInput({ raw, onChangeRaw, onOpenCalculator, label,
           placeholder="0"
           placeholderTextColor={c.textSecondary}
           value={displayAmount}
-          onChangeText={(text) => {
-            const clean = parseAmountInput(text, allowNegative);
-            if (clean === null) return;
-            onChangeRaw(clean);
-          }}
-          onFocus={() => setFocused(true)}
-          onBlur={() => {
-            setFocused(false);
-            // A zero balance has no meaningful negative representation.
-            if (allowNegative && raw.startsWith('-') && parseAmountValue(raw) === 0) {
-              onChangeRaw('0');
-            }
-          }}
+          onChangeText={handleChangeText}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
           keyboardType="decimal-pad"
           accessibilityLabel={accessibilityLabel ?? labels.a11y_amount}
         />
@@ -89,24 +73,12 @@ export default function AmountInput({ raw, onChangeRaw, onOpenCalculator, label,
           {getCurrencySymbol(config.currency)}
         </Text>
         {allowNegative && (
-          <TouchableOpacity
-            style={[
-              styles.signButton,
-              { backgroundColor: c.surface, borderColor: c.border },
-              !canToggleSign && styles.signButtonDisabled,
-            ]}
-            onPress={toggleSign}
+          <AmountSignButton
+            isNegative={isNegative}
             disabled={!canToggleSign}
-            accessibilityRole="button"
-            accessibilityLabel={labels.a11y_toggle_sign}
-            accessibilityState={{ selected: isNegative, disabled: !canToggleSign }}
-            {...ariaPressed(isNegative)}
-            {...ariaStateFrom({ disabled: !canToggleSign })}
-          >
-            <Text style={[styles.signText, { color: c.primary, fontSize: fs(FONT_SIZES.heading) }]}>
-              {isNegative ? '+' : '-'}
-            </Text>
-          </TouchableOpacity>
+            label={labels.a11y_toggle_sign}
+            onPress={toggleSign}
+          />
         )}
         {onOpenCalculator && (
           <TouchableOpacity
@@ -157,20 +129,6 @@ const styles = StyleSheet.create({
   currencySymbol: {
     marginRight: SPACING.sm,
     fontWeight: FONT_WEIGHTS.semibold,
-  },
-  signButton: {
-    width: SMALL_CONTROL_SIZE,
-    height: SMALL_CONTROL_SIZE,
-    borderRadius: PILL_RADIUS,
-    borderWidth: BORDER_WIDTH.hairline,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  signButtonDisabled: {
-    opacity: MUTED_OPACITY,
-  },
-  signText: {
-    fontWeight: FONT_WEIGHTS.bold,
   },
   calculatorButton: {
     padding: SPACING.sm,

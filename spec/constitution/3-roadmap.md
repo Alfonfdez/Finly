@@ -2327,3 +2327,18 @@ Applied 2026-12-30:
 - Verified on the Galaxy S24 Ultra: fast Gradle APK installed; `flow-smoke`, `flow-004-add-transaction`, `flow-008-categories`, `flow-015-all-transactions`, `flow-021-category-filter`, `flow-022-total-account`, `flow-028-recurring`, `flow-032-language-relabel` pass; Settings → Appearance theme options checked; logcat clean.
 
 Spec: spec/constitution/2-tech-stack.md (context/navigation tree).
+
+## Second-tier component modules
+Status: completed.
+
+Applied 2026-12-30:
+- `CalendarPicker` (197 lines) → `hooks/useCalendarPicker.ts` (display text, range lines, forward/jump flags, period navigation); `CalendarModal` (184 lines) → `hooks/useCalendarModalState.ts` (temp date/range, reset-on-open, info lines, OK/cancel) + `components/calendars/CalendarModalPickers.tsx` (per-period picker switch).
+- `PhotoSection` (193 lines) → `hooks/usePhotoSection.ts` (source/delete modal state + confirm/cancel) + `components/photos/PhotoThumbnailGrid.tsx` + `PhotoSourceModal.tsx`.
+- `AmountInput` (176 lines) → `hooks/useAmountInput.ts` (focus, derived display/error/sign, blur zero normalization) + `components/form/AmountSignButton.tsx`.
+- `CategoryTransferModal` (196 lines) + `BulkCategoryTransferModal` (183 lines) → `components/categoryTransfer/CategoryTransferBody.tsx`, `BulkCategoryDecisionList.tsx`, `BulkCategoryPickerView.tsx` + `hooks/useBulkCategoryTransfer.ts` (picker state, decision labels, resolve check); `CategoryTransferModal` keeps the named `CategoryTransferBody` re-export.
+- `TransactionGroup` (176 lines) → `components/transactionList/TransactionRow.tsx`, `TransactionDateHeader.tsx`, `formatTransactionDateHeader.ts`; `TransactionGroup.tsx` remains the re-export facade.
+- `RecurringRow` (199 lines) → `components/recurring/RecurringRowInfo.tsx` + `RecurringRowSide.tsx`; `CategoryList` (167 lines) → `components/categoryList/CategoryListRow.tsx` + `CategoryTagChips.tsx`.
+- No behaviour or visual change: all suites pass unchanged (`232 files / 1878 tests`); `TransactionForm`/`RepeatSection` containers and sub-160-line presentational components untouched.
+- Verified on the Galaxy S24 Ultra: fast Gradle APK installed; `flow-smoke`, `flow-004-add-transaction`, `flow-007-amount-calculator`, `flow-008-categories`, `flow-015-all-transactions`, `flow-016-transaction-details`, `flow-021-category-filter`, `flow-022-total-account`, `flow-023-photo-attachment`, `flow-028-recurring`, `flow-032-language-relabel`, `flow-034-period-arrows`, `flow-035-huge-amount` pass; Categories bulk move picker + single-category move modal checked; logcat clean.
+
+Spec: spec/constitution/2-tech-stack.md (components/hooks tree).

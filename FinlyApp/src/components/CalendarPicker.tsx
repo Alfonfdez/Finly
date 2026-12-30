@@ -1,15 +1,11 @@
-import { useCallback } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { formatDayShort, formatDateRangeLines, formatWeekRange } from '../utils/dateFormat';
-import { canGoForward, canJumpToCurrent, shiftPeriod } from '../utils/periodNavigation';
 import CalendarModal from './CalendarModal';
 import type { Period } from './calendars/types';
 import { PERIODS } from '../constants/types';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { useToday } from '../hooks/useToday';
-import { t } from '../i18n';
+import { useCalendarPicker } from '../hooks/useCalendarPicker';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import DateIcon from './DateIcon';
 import { BUTTON_BORDER_RADIUS, MIN_TOUCH_TARGET, TOUCH_TARGET_STYLE, HIT_SLOP } from './componentStyles';
@@ -45,41 +41,12 @@ export default function CalendarPicker({
   period, date, onDateChange, onRangeChange,
   rangeStart, rangeEnd, visible = false, onOpen, onClose,
 }: Props) {
-  const { activeColors: c, config } = useConfig();
+  const { activeColors: c } = useConfig();
   const fs = useFontSize();
-  const labels = t();
-  const months = labels.months;
-  const shortMonths = labels.months_short;
-  // Read fresh on every render so "the current period" flips correctly after midnight.
-  const today = useToday();
-  const showNavigation = period !== PERIODS.custom;
-
-  const rangeLines = period === PERIODS.custom
-    ? formatDateRangeLines(
-      rangeStart ?? new Date(today.getFullYear(), 0, 1),
-      rangeEnd ?? today,
-      months,
-      labels.cal_range_start,
-      labels.cal_range_end,
-    )
-    : null;
-
-  const dateText = (() => {
-    switch (period) {
-      case PERIODS.day: return formatDayShort(date, shortMonths);
-      case PERIODS.week: return formatWeekRange(date, shortMonths, config.firstDayOfWeek);
-      case PERIODS.month: return `${months[date.getMonth()]} ${date.getFullYear()}`;
-      case PERIODS.year: return date.getFullYear().toString();
-      case PERIODS.custom: return '';
-    }
-  })();
-
-  const showNext = showNavigation && canGoForward(period, date, today, config.firstDayOfWeek);
-  const showJump = showNavigation && canJumpToCurrent(period, date, today, config.firstDayOfWeek);
-
-  const goBack = useCallback(() => onDateChange(shiftPeriod(period, date, -1)), [onDateChange, period, date]);
-  const goForward = useCallback(() => onDateChange(shiftPeriod(period, date, 1)), [onDateChange, period, date]);
-  const goToCurrent = useCallback(() => onDateChange(new Date()), [onDateChange]);
+  const {
+    labels, showNavigation, rangeLines, dateText, showNext, showJump,
+    goBack, goForward, goToCurrent,
+  } = useCalendarPicker({ period, date, onDateChange, rangeStart, rangeEnd });
 
   return (
     <>
