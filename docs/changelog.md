@@ -5294,3 +5294,9 @@
 - Reused existing tokens/helpers: BADGE_KINDS for badge shapes, formatDayShort for dated rows, isTotalAccount/TOTAL_ACCOUNT_FLAGS in config cleanup, one category-config key map, and Language-keyed Regional flag maps.
 - Replaced raw font, badge, radio, radius, timing, typography-fit and scrollbar literals with tokens/constants; moved inline font weights to FONT_WEIGHTS and negative spacing literals to -SPACING.
 - Extended tooling guards for raw fontSize/typography props, roundedRadius/size props, negative spacing and magic strings; npm run test:all green (251 files / 2038 tests); web smoke at 375px passed across drawer routes, Settings Appearance/Regional, transaction details/modify/add and recurring form.
+
+[2026-12-30] refactor | FinlyApp/src/hooks/useTransactionForm.ts, FinlyApp/src/hooks/useTransactionFormDirty.ts, FinlyApp/src/hooks/useTransactionFormSubmit.ts, FinlyApp/src/hooks/useTransactionFormController.ts, FinlyApp/src/hooks/useTransactionFormStatus.ts, FinlyApp/src/components/TransactionForm.tsx, FinlyApp/src/components/RepeatSection.tsx, FinlyApp/tests/component/RepeatSection.test.tsx, FinlyApp/tests/component/recurringSummary.test.tsx
+- Split transaction form orchestration into useTransactionFormDirty (baseline, dirty/canSubmit, rule state) and useTransactionFormSubmit (submitting guard, save, photo finalize, navigation) while keeping the flat useTransactionForm API.
+- Added useTransactionFormController to compose form state with useTransactionFormStatus; grouped status input into config/initial/draft and made TransactionForm consume status from the controller.
+- Grouped RepeatSection props into draft and rule groups and updated the RepeatSection and recurring summary test helpers.
+- Verified test:all (251 files / 2038 tests), web 375px Add/Modify transaction and recurring form/summary, and rebuilt the release APK for Galaxy S24 Ultra smoke (Add/Modify transaction, CreateRecurring form/summary); logcat clean.

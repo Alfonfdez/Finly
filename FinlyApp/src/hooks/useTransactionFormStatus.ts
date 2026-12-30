@@ -13,8 +13,7 @@ import { toDateOnly, todayDateOnly } from '../utils/dateMath';
 import { formFieldVisibility, FORM_MODES, type FormMode } from '../utils/formFieldVisibility';
 import { getTransactionFormHintText } from '../utils/formHints';
 
-export interface UseTransactionFormStatusProps {
-  config: Config;
+export interface TransactionFormStatusInitial {
   ruleMode?: boolean;
   transactionId?: number;
   initialDay: Date;
@@ -27,6 +26,9 @@ export interface UseTransactionFormStatusProps {
   repeatScope?: RecurrenceScope;
   initialRuleSkippedFrom?: string | null;
   initialRuleOccurrenceDates?: string[];
+}
+
+export interface TransactionFormStatusDraft {
   day: Date;
   repeatFrequency: RecurrenceFrequency;
   repeatInterval: number;
@@ -42,35 +44,47 @@ export interface UseTransactionFormStatusProps {
   repeatMinDate: Date;
 }
 
+export interface UseTransactionFormStatusProps {
+  config: Config;
+  initial: TransactionFormStatusInitial;
+  draft: TransactionFormStatusDraft;
+}
+
 /** Derived validation, hint and visibility state for the transaction form. */
 export function useTransactionFormStatus({
   config,
-  ruleMode,
-  transactionId,
-  initialDay,
-  initialRuleNextDue,
-  initialRuleActive,
-  initialRepeatFrequency,
-  initialRepeatInterval,
-  initialRepeatEnd,
-  initialRepeatLastDay,
-  repeatScope,
-  initialRuleSkippedFrom,
-  initialRuleOccurrenceDates,
-  day,
-  repeatFrequency,
-  repeatInterval,
-  repeatEnd,
-  repeatLastDay,
-  ruleUnmaterialized,
-  canSubmit,
-  submitting,
-  categoryId,
-  numericAmount,
-  accountId,
-  repeatNameError,
-  repeatMinDate,
+  initial,
+  draft,
 }: UseTransactionFormStatusProps) {
+  const {
+    ruleMode,
+    transactionId,
+    initialDay,
+    initialRuleNextDue,
+    initialRuleActive,
+    initialRepeatFrequency,
+    initialRepeatInterval,
+    initialRepeatEnd,
+    initialRepeatLastDay,
+    repeatScope,
+    initialRuleSkippedFrom,
+    initialRuleOccurrenceDates,
+  } = initial;
+  const {
+    day,
+    repeatFrequency,
+    repeatInterval,
+    repeatEnd,
+    repeatLastDay,
+    ruleUnmaterialized,
+    canSubmit,
+    submitting,
+    categoryId,
+    numericAmount,
+    accountId,
+    repeatNameError,
+    repeatMinDate,
+  } = draft;
   const labels = t();
 
   // Which optional sections to show depends on the screen: Add vs Modify

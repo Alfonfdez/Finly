@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
 import { usePhotos } from './usePhotos';
@@ -6,19 +6,16 @@ import { useDeferredRefresh } from './useDeferredRefresh';
 import { useRecurringDraft } from './useRecurringDraft';
 import { useRecurringEditScope } from './useRecurringEditScope';
 import { useTransactionFields } from './useTransactionFields';
+import { useTransactionFormDirty } from './useTransactionFormDirty';
+import { useTransactionFormSubmit } from './useTransactionFormSubmit';
 import {
   type TransactionType,
   type RecurrenceFrequency,
   type TransactionDraft,
   type RecurrenceDraft,
   type RecurrenceScope,
-  RECURRENCE_SCOPES,
 } from '../constants/types';
-import { buildTransactionBaseline, isRuleDraftChanged, isTransactionDraftDirty } from '../utils/transactionFormDirty';
-import { formatDateForDB } from '../utils/dbDates';
-import { isRuleUnmaterialized, lastDayAnchorUseful } from '../utils/recurrence';
-import { toDateOnly } from '../utils/dateMath';
-import { ERROR_PREFIXES, alertError, describeError, logError } from '../utils/errors';
+import { lastDayAnchorUseful } from '../utils/recurrence';
 
 export type { TransactionDraft, RecurrenceDraft } from '../constants/types';
 
@@ -129,9 +126,6 @@ export function useTransactionForm({
   const navigation = useNavigation();
   const { photos, handleTakePhoto, handlePickFromGallery, handleRemovePhoto, finalizePhotos } = usePhotos(initialPhotos);
 
-  const [submitting, setSubmitting] = useState(false);
-  const submittingRef = useRef(false);
-
   const {
     repeatFrequency, setRepeatFrequency,
     repeatInterval, setRepeatInterval,
@@ -159,60 +153,50 @@ export function useTransactionForm({
   const [modalCalendarVisible, setModalCalendarVisible] = useState(false);
   const [calculatorVisible, setCalculatorVisible] = useState(false);
 
-  // What the draft is measured against: the row as stored right now. Building it from the
-  // props (instead of freezing it at mount) means an external rewrite — e.g. a
-  // "Future + past" rule edit touching this row — re-baselines the comparison, so the
-  // draft is compared with what is actually stored and picking the stored value back
-  // leaves nothing to save.
-  const baseline = useMemo(() => buildTransactionBaseline({
-    type: initialType,
-    initialAmount,
-    accountId: initialAccountId,
-    categoryId: initialCategoryId,
-    initialDay,
-    initialComment,
-    initialTagIds,
-    initialPhotos,
-  }), [
-    initialType, initialAmount, initialAccountId, initialCategoryId, initialDay,
-    initialComment, initialTagIds, initialPhotos,
-  ]);
-
-  /** Whether the transaction fields differ from what is stored (see `baseline`). */
-  const transactionDirty = useMemo(() => isTransactionDraftDirty({
-    type,
-    numericAmount,
-    accountId,
-    categoryId,
-    day,
-    comment,
-    selectedTags,
-    photos,
-  }, baseline), [type, numericAmount, accountId, categoryId, day, comment, selectedTags, photos, baseline]);
-
-  /** Rule mode only: whether the recurring draft differs from the loaded rule. */
-  const ruleDraftChanged = useMemo(() => isRuleDraftChanged({
-    repeatName,
-    repeatFrequency,
-    repeatInterval,
-    repeatEnd,
-    repeatLastDay,
-  }, {
+  const {
+    isDirty,
+    canSubmit,
+    ruleUnmaterialized,
+    ruleStartMovedEarlier,
+  } = useTransactionFormDirty({
+    draft: {
+      type,
+      numericAmount,
+      accountId,
+      categoryId,
+      day,
+      comment,
+      selectedTags,
+      photos,
+      repeatName,
+      repeatFrequency,
+      repeatInterval,
+      repeatEnd,
+      repeatLastDay,
+      repeatNameError,
+      repeatMinDate,
+    },
+    initial: {
+      initialType,
+      initialAmount,
+      initialAccountId,
+      initialCategoryId,
+      initialDay,
+      initialComment,
+      initialTagIds,
+      initialPhotos,
+      initialRuleNextDue,
+      initialRuleOccurrenceDates,
+      initialRepeatName,
+      initialRepeatFrequency,
+      initialRepeatInterval,
+      initialRepeatEnd,
+      initialRepeatLastDay,
+    },
     ruleMode,
-    initialRepeatName,
-    initialRepeatFrequency,
-    initialRepeatInterval,
-    initialRepeatEnd,
-    initialRepeatLastDay,
-    initialDay,
-  }), [
-    ruleMode, repeatName, initialRepeatName, repeatFrequency, initialRepeatFrequency,
-    repeatInterval, initialRepeatInterval, repeatEnd, initialRepeatEnd,
-    repeatLastDay, initialRepeatLastDay, initialDay,
-  ]);
-
-  /** Whether the draft differs from what is stored (see `baseline`). */
-  const isDirty = transactionDirty || ruleDraftChanged;
+    editing,
+    repeatScope,
+  });
 
   // The last-day checkbox is only offered on a month-end date (see spec 028 §4).
   // Clearing the flag when it is hidden keeps "checkbox visible" and "rule anchored
@@ -223,36 +207,6 @@ export function useTransactionForm({
       setRepeatLastDay(false);
     }
   }, [repeatFrequency, day, repeatLastDay, setRepeatLastDay]);
-
-  const canSubmit = useMemo(() => {
-    if (categoryId === null) return false;
-    if (numericAmount === null || numericAmount <= 0) return false;
-    if (day === null) return false;
-    if (accountId === undefined) return false;
-    if (ruleMode && repeatNameError) return false;
-    if (ruleMode && repeatEnd && repeatEnd < repeatMinDate) return false;
-    // On an edit screen Save only applies a real change — and picking the original
-    // value back counts as "no change". Switching the rule edit scope away from the
-    // default is itself a change (it back-fills/handles the past).
-    const scopeChanged = ruleMode && repeatScope !== undefined && repeatScope !== RECURRENCE_SCOPES.future;
-    if (editing && !isDirty && !scopeChanged) return false;
-    return true;
-  }, [
-    categoryId, numericAmount, day, accountId, ruleMode, repeatNameError, repeatEnd, repeatMinDate,
-    editing, isDirty, repeatScope,
-  ]);
-
-  // A rule whose cursor still equals its start and that has never generated a
-  // transaction is "fresh": editing the start date re-anchors it from the new start
-  // instead of keeping the stale (future) cursor.
-  const hasGeneratedOccurrences = (initialRuleOccurrenceDates?.length ?? 0) > 0;
-  const ruleUnmaterialized =
-    initialRuleNextDue != null &&
-    !hasGeneratedOccurrences &&
-    isRuleUnmaterialized({ next_due: initialRuleNextDue, start_date: toDateOnly(initialDay) });
-  // Editing a rule that already generated transactions with an earlier start does
-  // not recreate the past occurrences (the cursor floor keeps them skipped).
-  const ruleStartMovedEarlier = initialRuleNextDue != null && !ruleUnmaterialized && toDateOnly(day) < toDateOnly(initialDay);
 
   const { recurringPastAffected, recurringDetailsChanged } = useRecurringEditScope({
     ruleMode,
@@ -289,43 +243,27 @@ export function useTransactionForm({
     setModalCalendarVisible(false);
   }, [selectDate]);
 
-  const handleSubmit = useCallback(async () => {
-    if (!canSubmit || submittingRef.current) return;
-    if (categoryId === null || numericAmount === null || accountId === undefined) return;
-    submittingRef.current = true;
-    setSubmitting(true);
-
-    try {
-      const dateStr = formatDateForDB(day);
-      const draft: TransactionDraft = {
-        account_id: accountId,
-        category_id: categoryId,
-        type,
-        amount: numericAmount,
-        description: comment.trim() || null,
-        photo: photos.length > 0 ? JSON.stringify(photos) : null,
-        date: dateStr,
-      };
-
-      if (ruleMode && onSubmitRule) {
-        const recurrence = buildRecurrence();
-        if (onBeforeSubmitRule && !(await onBeforeSubmitRule(draft, recurrence))) return;
-        await onSubmitRule(draft, selectedTags, recurrence);
-      } else {
-        await onSubmit?.(draft, selectedTags);
-      }
-      await finalizePhotos();
-
-      navigation.goBack();
-      deferredRefresh();
-    } catch (err) {
-      logError(ERROR_PREFIXES.transactionSubmit, describeError(err));
-      alertError(errorTitle, errorMessage);
-    } finally {
-      submittingRef.current = false;
-      setSubmitting(false);
-    }
-  }, [canSubmit, categoryId, numericAmount, accountId, type, day, comment, photos, selectedTags, buildRecurrence, ruleMode, onSubmit, onSubmitRule, onBeforeSubmitRule, finalizePhotos, deferredRefresh, navigation, errorTitle, errorMessage]);
+  const { submitting, handleSubmit } = useTransactionFormSubmit({
+    canSubmit,
+    categoryId,
+    numericAmount,
+    accountId,
+    type,
+    day,
+    comment,
+    photos,
+    selectedTags,
+    buildRecurrence,
+    ruleMode,
+    onSubmit,
+    onSubmitRule,
+    onBeforeSubmitRule,
+    finalizePhotos,
+    deferredRefresh,
+    navigation,
+    errorTitle,
+    errorMessage,
+  });
 
   return {
     type, setType,

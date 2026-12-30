@@ -1,8 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import type { ComponentProps } from 'react';
 import { render } from '@testing-library/react-native';
 import { resetStub, setConfig } from './helpers/configStub';
-import RepeatSection from '../../src/components/RepeatSection';
+import RepeatSection, { type RepeatSectionDraftProps, type RepeatSectionRuleProps } from '../../src/components/RepeatSection';
 
 // Pin "today" so the Summary block is deterministic (2026-10-06).
 vi.mock('../../src/utils/dateMath', async (importOriginal) => {
@@ -10,7 +9,7 @@ vi.mock('../../src/utils/dateMath', async (importOriginal) => {
   return { ...actual, todayDateOnly: () => '2026-10-06' };
 });
 
-type Props = ComponentProps<typeof RepeatSection>;
+type Props = RepeatSectionDraftProps & RepeatSectionRuleProps;
 
 function renderSummary(overrides: Partial<Props>) {
   const props: Props = {
@@ -27,7 +26,41 @@ function renderSummary(overrides: Partial<Props>) {
     nameError: null,
     ...overrides,
   };
-  return render(<RepeatSection {...props} />);
+  const draft: RepeatSectionDraftProps = {
+    frequency: props.frequency,
+    onChangeFrequency: props.onChangeFrequency,
+    interval: props.interval,
+    onChangeInterval: props.onChangeInterval,
+    startDay: props.startDay,
+    endDate: props.endDate,
+    onOpenEndDate: props.onOpenEndDate,
+    onClearEndDate: props.onClearEndDate,
+    lastDay: props.lastDay,
+    onChangeLastDay: props.onChangeLastDay,
+    name: props.name,
+    onChangeName: props.onChangeName,
+    namePlaceholder: props.namePlaceholder,
+    nameError: props.nameError,
+    onNameFocus: props.onNameFocus,
+    onNameBlur: props.onNameBlur,
+    onSectionLayout: props.onSectionLayout,
+  };
+  const rule: RepeatSectionRuleProps = {
+    ruleNextDue: props.ruleNextDue,
+    ruleActive: props.ruleActive,
+    ruleSkippedFrom: props.ruleSkippedFrom,
+    ruleOccurrenceDates: props.ruleOccurrenceDates,
+    ruleUnmaterialized: props.ruleUnmaterialized,
+    ruleStartMovedEarlier: props.ruleStartMovedEarlier,
+    previousSchedule: props.previousSchedule,
+    pastDetailsChanged: props.pastDetailsChanged,
+    showScope: props.showScope,
+    scope: props.scope,
+    onChangeScope: props.onChangeScope,
+    scopeDisabled: props.scopeDisabled,
+    tooMany: props.tooMany,
+  };
+  return render(<RepeatSection draft={draft} rule={rule} />);
 }
 
 describe('recurring Summary block', () => {
