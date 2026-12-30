@@ -2273,3 +2273,15 @@ Applied 2026-12-30:
 - Verified on the Galaxy S24 Ultra: fast Gradle APK installed; `flow-smoke`, `flow-028-recurring`, `flow-028-recurring-dirty-form`, `flow-015-all-transactions`, `flow-004-add-transaction` pass; logcat clean.
 
 Spec: spec/constitution/2-tech-stack.md (database module tree).
+
+## Transaction form decomposition
+Status: completed.
+
+Applied 2026-12-30:
+- Split `TransactionForm.tsx` (471 lines) into the container (`TransactionForm.tsx`: hook/status/reveal wiring + Repeat/Tag/Comment/Photo sections + `FormActions`) and `components/transactionForm/` view pieces: `TransactionCoreFields.tsx` (tabs, amount, account trigger, category grid, day selector), `TransactionSubmitButton.tsx` and `TransactionFormModals.tsx`; `TransactionFormProps` now extends the exported `UseTransactionFormProps` instead of duplicating it.
+- Split `useTransactionForm.ts` (432 lines) into `useTransactionFields.ts` (core field state, pending-category focus effect + 90-day usage load, category grid sorting/visibility, tags, refs) and the facade `useTransactionForm.ts` (recurring draft/edit scope, dirty/validation, submit); extracted pure dirty helpers to `utils/transactionFormDirty.ts` with `tests/utils/transactionFormDirty.test.ts`; added `useTransactionFormStatus.ts` (field visibility, repeat preview/backlog guard, hints) and `useTransactionFormReveal.ts` (keyboard reveal + repeat-section scroll).
+- Split `RepeatSection.tsx` (422 lines) into `components/repeat/` (`RepeatNameField`, `RepeatFrequencyChips`, `RepeatIntervalStepper`, `RepeatEndDateField`, `RepeatScopeToggle`) while `RepeatSection.tsx` keeps props, schedule/info derivation, last-day checkbox, info block and styles; test IDs/accessibility unchanged.
+- No behaviour change: all existing form/recurring suites pass unchanged; new dirty helpers cover 8 assertions (`232 files / 1878 tests`).
+- Verified on the Galaxy S24 Ultra: fast Gradle APK installed; `flow-smoke`, `flow-004-add-transaction`, `flow-028-recurring`, `flow-028-recurring-hints`, `flow-028-recurring-dirty-form`, `flow-017-modify-transaction`, `flow-016-transaction-details` pass; logcat clean.
+
+Spec: spec/constitution/2-tech-stack.md (components/hooks/utils tree).

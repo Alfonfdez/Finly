@@ -1,37 +1,28 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { type TextInput, type ScrollView } from 'react-native';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
-import { useConfig } from '../context/ConfigContext';
+import { useNavigation } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
 import { usePhotos } from './usePhotos';
 import { useDeferredRefresh } from './useDeferredRefresh';
 import { useRecurringDraft } from './useRecurringDraft';
 import { useRecurringEditScope } from './useRecurringEditScope';
+import { useTransactionFields } from './useTransactionFields';
 import {
   type TransactionType,
   type RecurrenceFrequency,
   type TransactionDraft,
   type RecurrenceDraft,
   type RecurrenceScope,
-  CATEGORY_USAGE_WINDOW_DAYS,
-  USER_ID,
-  MAX_VISIBLE_CATEGORIES,
   RECURRENCE_SCOPES,
 } from '../constants/types';
+import { buildTransactionBaseline, isRuleDraftChanged, isTransactionDraftDirty } from '../utils/transactionFormDirty';
 import { formatDateForDB } from '../utils/dbDates';
 import { isRuleUnmaterialized, lastDayAnchorUseful } from '../utils/recurrence';
 import { toDateOnly } from '../utils/dateMath';
-import { categoriesOfType } from '../utils/categoryUtils';
-import { parseAmountValue } from '../utils/amountInput';
-import { areIdListsEqual } from '../utils/arrays';
-import { transactionRepository, tagRepository } from '../database';
-import { isTotalAccount } from '../database/helpers';
-import { consumePendingCategory } from '../utils/pendingCategory';
 import { ERROR_PREFIXES, alertError, describeError, logError } from '../utils/errors';
 
 export type { TransactionDraft, RecurrenceDraft } from '../constants/types';
 
-type UseTransactionFormProps = {
+export interface UseTransactionFormProps {
   initialType: TransactionType;
   initialAccountId: number | undefined;
   initialCategoryId: number | null;
@@ -65,10 +56,7 @@ type UseTransactionFormProps = {
   editing?: boolean;
   /** Recurring edit scope; outside the default (`future`) it counts as a change. */
   repeatScope?: RecurrenceScope;
-};
-
-/** Let the newly created category card mount before scrolling the grid to the top. */
-const CATEGORY_SCROLL_DELAY_MS = 100;
+}
 
 export function useTransactionForm({
   initialType,
@@ -102,28 +90,47 @@ export function useTransactionForm({
   editing = false,
   repeatScope,
 }: UseTransactionFormProps) {
-  const { config } = useConfig();
-  const { accounts, categories, accountsWithBalance, tags, refresh: refreshAll, refreshTags } = useApp();
+  const {
+    type, setType,
+    amountRaw, setAmountRaw,
+    accountId,
+    categoryId, setCategoryId,
+    day, setDay,
+    selectedTags,
+    comment, setComment,
+    numericAmount,
+    selectableAccounts,
+    selectedAccount,
+    visibleCategories,
+    hasMore,
+    handleToggleTag,
+    handleCreateTag,
+    selectAccount,
+    selectDate,
+    inputRef,
+    scrollRef,
+    config,
+    tags,
+  } = useTransactionFields({
+    initialType,
+    initialAccountId,
+    initialCategoryId,
+    initialReorderedCategory,
+    initialDay,
+    initialComment,
+    initialAmount,
+    initialTagIds,
+    resetTagsOnFirstFocus,
+    onError,
+  });
+
+  const { refresh: refreshAll } = useApp();
   const deferredRefresh = useDeferredRefresh(refreshAll);
   const navigation = useNavigation();
+  const { photos, handleTakePhoto, handlePickFromGallery, handleRemovePhoto, finalizePhotos } = usePhotos(initialPhotos);
 
-  const selectableAccounts = useMemo(
-    () => accountsWithBalance.filter(a => !isTotalAccount(a)),
-    [accountsWithBalance],
-  );
-
-  const [type, setType] = useState<TransactionType>(initialType);
-  const [amountRaw, setAmountRaw] = useState<string>(initialAmount ?? '');
-  const [accountId, setAccountId] = useState<number | undefined>(initialAccountId);
-  const [categoryId, setCategoryId] = useState<number | null>(initialCategoryId);
-  const [reorderedCategory, setReorderedCategory] = useState<number | null>(initialReorderedCategory);
-  const [day, setDay] = useState<Date>(initialDay);
-  const [categoryUsage, setCategoryUsage] = useState<Map<number, number>>(new Map());
-  const [selectedTags, setSelectedTags] = useState<number[]>(initialTagIds ?? []);
-  const [comment, setComment] = useState(initialComment);
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
-  const { photos, handleTakePhoto, handlePickFromGallery, handleRemovePhoto, finalizePhotos } = usePhotos(initialPhotos);
 
   const {
     repeatFrequency, setRepeatFrequency,
@@ -152,80 +159,60 @@ export function useTransactionForm({
   const [modalCalendarVisible, setModalCalendarVisible] = useState(false);
   const [calculatorVisible, setCalculatorVisible] = useState(false);
 
-  const inputRef = useRef<TextInput>(null);
-  const scrollRef = useRef<ScrollView>(null);
-  const prevType = useRef(type);
-  /** Type applied by a pending (newly created) category: the switch must not clear it. */
-  const pendingTypeRef = useRef<TransactionType | null>(null);
-  const isFirstFocus = useRef(true);
-
   // What the draft is measured against: the row as stored right now. Building it from the
   // props (instead of freezing it at mount) means an external rewrite — e.g. a
   // "Future + past" rule edit touching this row — re-baselines the comparison, so the
   // draft is compared with what is actually stored and picking the stored value back
   // leaves nothing to save.
-  const baseline = useMemo(() => ({
+  const baseline = useMemo(() => buildTransactionBaseline({
     type: initialType,
-    amount: initialAmount !== undefined ? parseAmountValue(initialAmount) : null,
+    initialAmount,
     accountId: initialAccountId,
     categoryId: initialCategoryId,
-    day: toDateOnly(initialDay),
-    comment: initialComment.trim() || null,
-    tagIds: initialTagIds ?? [],
-    photos: initialPhotos,
+    initialDay,
+    initialComment,
+    initialTagIds,
+    initialPhotos,
   }), [
     initialType, initialAmount, initialAccountId, initialCategoryId, initialDay,
     initialComment, initialTagIds, initialPhotos,
   ]);
 
-  useFocusEffect(useCallback(() => {
-    let active = true;
-    if (resetTagsOnFirstFocus && isFirstFocus.current) {
-      setSelectedTags([]);
-      isFirstFocus.current = false;
-    }
-    const pending = consumePendingCategory();
-    if (pending) {
-      if (pending.type !== type) {
-        // The type change comes from the newly created category: the effect below must
-        // not clear the category it is about to select.
-        pendingTypeRef.current = pending.type;
-        setType(pending.type);
-      }
-      setCategoryId(pending.categoryId);
-      // Spec 005 §4: the category picked in "Add category" always goes to the first
-      // grid position. It cannot be derived from the alphabetical AppContext order:
-      // the grid ranks by 90-day per-account usage, so a category can be ranked out
-      // of the visible 7 while still sitting early in the alphabetical list.
-      setReorderedCategory(pending.categoryId);
-      setTimeout(() => {
-        scrollRef.current?.scrollTo({ y: 0, animated: false });
-      }, CATEGORY_SCROLL_DELAY_MS);
-    }
-    const loadUsage = async () => {
-      if (accountId === undefined) return;
-      const startDate = new Date();
-      startDate.setDate(startDate.getDate() - CATEGORY_USAGE_WINDOW_DAYS);
-      const counts = await transactionRepository.getCategoryUsageCounts(USER_ID, type, formatDateForDB(startDate), accountId);
-      if (active) setCategoryUsage(new Map(counts.map(c => [c.id, c.count])));
-    };
-    loadUsage().catch(onError ?? (() => {}));
-    return () => { active = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- onError is optional and stable; re-running would repeat the usage query
-  }, [type, accountId, resetTagsOnFirstFocus]));
+  /** Whether the transaction fields differ from what is stored (see `baseline`). */
+  const transactionDirty = useMemo(() => isTransactionDraftDirty({
+    type,
+    numericAmount,
+    accountId,
+    categoryId,
+    day,
+    comment,
+    selectedTags,
+    photos,
+  }, baseline), [type, numericAmount, accountId, categoryId, day, comment, selectedTags, photos, baseline]);
 
-  useEffect(() => {
-    if (prevType.current !== type) {
-      prevType.current = type;
-      if (pendingTypeRef.current === type) {
-        // The switch came from a freshly created category of the other type: keep it.
-        pendingTypeRef.current = null;
-        return;
-      }
-      setCategoryId(null);
-      setReorderedCategory(null);
-    }
-  }, [type]);
+  /** Rule mode only: whether the recurring draft differs from the loaded rule. */
+  const ruleDraftChanged = useMemo(() => isRuleDraftChanged({
+    repeatName,
+    repeatFrequency,
+    repeatInterval,
+    repeatEnd,
+    repeatLastDay,
+  }, {
+    ruleMode,
+    initialRepeatName,
+    initialRepeatFrequency,
+    initialRepeatInterval,
+    initialRepeatEnd,
+    initialRepeatLastDay,
+    initialDay,
+  }), [
+    ruleMode, repeatName, initialRepeatName, repeatFrequency, initialRepeatFrequency,
+    repeatInterval, initialRepeatInterval, repeatEnd, initialRepeatEnd,
+    repeatLastDay, initialRepeatLastDay, initialDay,
+  ]);
+
+  /** Whether the draft differs from what is stored (see `baseline`). */
+  const isDirty = transactionDirty || ruleDraftChanged;
 
   // The last-day checkbox is only offered on a month-end date (see spec 028 §4).
   // Clearing the flag when it is hidden keeps "checkbox visible" and "rule anchored
@@ -236,52 +223,6 @@ export function useTransactionForm({
       setRepeatLastDay(false);
     }
   }, [repeatFrequency, day, repeatLastDay, setRepeatLastDay]);
-
-  const numericAmount = useMemo(() => parseAmountValue(amountRaw), [amountRaw]);
-
-  /** Whether the transaction fields differ from what is stored (see `baseline`). */
-  const transactionDirty = useMemo(() => (
-    type !== baseline.type ||
-    numericAmount !== baseline.amount ||
-    accountId !== baseline.accountId ||
-    categoryId !== baseline.categoryId ||
-    toDateOnly(day) !== baseline.day ||
-    (comment.trim() || null) !== baseline.comment ||
-    !areIdListsEqual(selectedTags, baseline.tagIds) ||
-    photos.length !== baseline.photos.length ||
-    photos.some((p, i) => p !== baseline.photos[i])
-  ), [type, numericAmount, accountId, categoryId, day, comment, selectedTags, photos, baseline]);
-
-  /**
-   * Rule mode only: whether the recurring draft differs from the loaded rule — the
-   * name (trimmed, as it is stored), frequency, interval, end date and the last-day
-   * anchor. Without these an editor that only changes the rule would keep Save
-   * disabled, since they are not transaction fields.
-   */
-  const ruleDraftChanged = useMemo(() => {
-    if (!ruleMode) return false;
-    const initialEnd = initialRepeatEnd ? toDateOnly(initialRepeatEnd) : null;
-    const currentEnd = repeatEnd ? toDateOnly(repeatEnd) : null;
-    // The flag is cleared when the start date makes the control hidden, so compare
-    // against the effective initial intent: a 31-based last-day rule reads as
-    // "not last day" on load and must not look changed.
-    const initialLastDay = (initialRepeatLastDay ?? false)
-      && lastDayAnchorUseful(initialRepeatFrequency ?? repeatFrequency, initialDay);
-    return (
-      repeatName.trim() !== (initialRepeatName ?? '').trim() ||
-      repeatFrequency !== (initialRepeatFrequency ?? repeatFrequency) ||
-      repeatInterval !== (initialRepeatInterval ?? repeatInterval) ||
-      currentEnd !== initialEnd ||
-      repeatLastDay !== initialLastDay
-    );
-  }, [
-    ruleMode, repeatName, initialRepeatName, repeatFrequency, initialRepeatFrequency,
-    repeatInterval, initialRepeatInterval, repeatEnd, initialRepeatEnd,
-    repeatLastDay, initialRepeatLastDay, initialDay,
-  ]);
-
-  /** Whether the draft differs from what is stored (see `baseline`). */
-  const isDirty = transactionDirty || ruleDraftChanged;
 
   const canSubmit = useMemo(() => {
     if (categoryId === null) return false;
@@ -338,34 +279,15 @@ export function useTransactionForm({
     initialRuleSkippedFrom,
   });
 
-  const handleToggleTag = useCallback((id: number) => {
-    setSelectedTags(prev =>
-      prev.includes(id) ? prev.filter(e => e !== id) : [...prev, id],
-    );
-  }, []);
-
-  const handleCreateTag = useCallback(async (name: string) => {
-    const existing = tags.some(t => t.name.toLowerCase() === name.toLowerCase());
-    if (existing) return false;
-    try {
-      const created = await tagRepository.create({ user_id: USER_ID, name });
-      await refreshTags();
-      setSelectedTags(prev => prev.includes(created.id) ? prev : [...prev, created.id]);
-      return true;
-    } catch {
-      return false;
-    }
-  }, [tags, refreshTags]);
-
   const handleSelectAccount = useCallback((id: number) => {
-    setAccountId(id);
+    selectAccount(id);
     setModalAccountVisible(false);
-  }, []);
+  }, [selectAccount]);
 
   const handleSelectDate = useCallback((date: Date) => {
-    setDay(date);
+    selectDate(date);
     setModalCalendarVisible(false);
-  }, []);
+  }, [selectDate]);
 
   const handleSubmit = useCallback(async () => {
     if (!canSubmit || submittingRef.current) return;
@@ -404,29 +326,6 @@ export function useTransactionForm({
       setSubmitting(false);
     }
   }, [canSubmit, categoryId, numericAmount, accountId, type, day, comment, photos, selectedTags, buildRecurrence, ruleMode, onSubmit, onSubmitRule, onBeforeSubmitRule, finalizePhotos, deferredRefresh, navigation, errorTitle, errorMessage]);
-
-  const categoriesByType = useMemo(() => {
-    const byType = categoriesOfType(categories, type);
-    return [...byType].sort((a, b) => {
-      const countA = categoryUsage.get(a.id) ?? 0;
-      const countB = categoryUsage.get(b.id) ?? 0;
-      if (countB !== countA) return countB - countA;
-      return a.name.localeCompare(b.name);
-    });
-  }, [categories, type, categoryUsage]);
-  const hasMore = categoriesByType.length > MAX_VISIBLE_CATEGORIES;
-
-  const visibleCategories = useMemo(() => {
-    if (reorderedCategory) {
-      const selected = categoriesByType.find(c => c.id === reorderedCategory);
-      if (selected) {
-        return [selected, ...categoriesByType.filter(c => c.id !== reorderedCategory)].slice(0, MAX_VISIBLE_CATEGORIES);
-      }
-    }
-    return categoriesByType.slice(0, MAX_VISIBLE_CATEGORIES);
-  }, [categoriesByType, reorderedCategory]);
-
-  const selectedAccount = useMemo(() => accounts.find(a => a.id === accountId), [accounts, accountId]);
 
   return {
     type, setType,
