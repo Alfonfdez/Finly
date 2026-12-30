@@ -80,6 +80,29 @@ describe('photoLibrary build', () => {
     expect(summary.backupEstimate).toBe(estimateBackupBytes(5000, files));
   });
 
+  it('counts a shared content-addressed file once across transactions and categories', () => {
+    const sharedName = `photo_${'f'.repeat(64)}.jpg`;
+    const sharedUri = `file:///doc/photos/${sharedName}`;
+    const sharedTransactions = [
+      { id: 1, category_id: 3, description: 'A', type: 'expense' as const, amount: 1, date: '2026-12-30 10:00:00', photo: JSON.stringify([sharedUri]) },
+      { id: 2, category_id: 19, description: 'B', type: 'expense' as const, amount: 1, date: '2026-12-29 10:00:00', photo: JSON.stringify([sharedUri]) },
+    ];
+    const library = buildPhotoLibrary({
+      transactions: sharedTransactions,
+      categories,
+      files: [{ name: sharedName, size: 1234 }],
+      web: false,
+      baseBytes: 100,
+    });
+
+    expect(library.groups.map(group => group.photoCount)).toEqual([1, 1]);
+    expect(library.groups.map(group => group.bytes)).toEqual([1234, 1234]);
+    expect(library.summary.photoCount).toBe(1);
+    expect(library.summary.bytes).toBe(1234);
+    expect(library.summary.storedBytes).toBe(1234);
+    expect(library.summary.unlinkedBytes).toBe(0);
+  });
+
   it('treats legacy file references as missing on web and includes encoded data in the web estimate', () => {
     const library = buildPhotoLibrary({ transactions, categories, files: [{ name: 'photo_1_0.jpg', size: 1000 }], web: true, baseBytes: 5000 });
     expect(library.groups[1].transactions[0].photos.every(photo => photo.missing)).toBe(true);

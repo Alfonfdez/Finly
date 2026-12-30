@@ -8,6 +8,8 @@ vi.mock('../../src/database/photoCleanup', () => ({
   collectAllTransactionPhotos: vi.fn(async () => []),
   deletePhotoUris: vi.fn(async () => {}),
   deleteUnreferencedPhotoUris: vi.fn(async () => {}),
+  photoUrisFromRows: vi.fn(() => []),
+  releasedPhotoUris: vi.fn(async () => []),
 }));
 
 vi.mock('expo-sqlite', async () => {

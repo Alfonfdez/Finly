@@ -14,6 +14,10 @@ describe('photoUri', () => {
   it('accepts app photo filenames only', () => {
     expect(isPhotoFileName('photo_123_0.jpg')).toBe(true);
     expect(isPhotoFileName('photo_123_0.PNG')).toBe(true);
+    expect(isPhotoFileName(`photo_${'a'.repeat(64)}.jpg`)).toBe(true);
+    expect(isPhotoFileName(`photo_${'A'.repeat(64)}.png`)).toBe(true);
+    expect(isPhotoFileName(`photo_${'a'.repeat(63)}.jpg`)).toBe(false);
+    expect(isPhotoFileName(`photo_${'g'.repeat(64)}.jpg`)).toBe(false);
     expect(isPhotoFileName('photo_123.jpg')).toBe(false);
     expect(isPhotoFileName('Finly.db')).toBe(false);
     expect(isPhotoFileName('finly-backup-2026-10-28.json')).toBe(false);
@@ -40,6 +44,11 @@ describe('photoUri', () => {
     expect(parsePhotoFilePath('file:///data/user/0/app/files/photos/photo_1_0.jpg')).toEqual({
       path: '/data/user/0/app/files/photos/photo_1_0.jpg',
       name: 'photo_1_0.jpg',
+    });
+    const hashName = `photo_${'b'.repeat(64)}.jpg`;
+    expect(parsePhotoFilePath(`file:///data/user/0/app/files/photos/${hashName}`)).toEqual({
+      path: `/data/user/0/app/files/photos/${hashName}`,
+      name: hashName,
     });
   });
 

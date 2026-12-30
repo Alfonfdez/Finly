@@ -6,6 +6,8 @@ import {
   collectAllTransactionPhotosStrict,
   deletePhotoUris,
   deleteUnreferencedPhotoUris,
+  photoUrisFromRows,
+  releasedPhotoUris,
 } from '../../src/database/photoCleanup';
 
 const mocks = vi.hoisted(() => {
@@ -114,5 +116,34 @@ describe('photoCleanup', () => {
     });
     await deleteUnreferencedPhotoUris(['a.jpg']);
     expect(mocks.deletePhotoFile).not.toHaveBeenCalled();
+  });
+
+  it('photoUrisFromRows parses photo arrays and skips null rows', () => {
+    mocks.parsePhotos.mockImplementation((photo) => (photo ? JSON.parse(photo) as string[] : []));
+    expect(photoUrisFromRows([
+      { photo: JSON.stringify(['a.jpg', 'b.jpg']) },
+      { photo: null },
+      { photo: JSON.stringify(['a.jpg']) },
+    ])).toEqual(['a.jpg', 'b.jpg', 'a.jpg']);
+  });
+
+  it('releasedPhotoUris returns candidates no remaining transaction references', async () => {
+    mocks.parsePhotos.mockImplementation((photo) => (photo ? JSON.parse(photo) as string[] : []));
+    mocks.fakeDb.select.mockImplementation(() => rowsFor([
+      { photo: JSON.stringify(['file:///shared.jpg']) },
+    ]));
+
+    const released = await releasedPhotoUris(
+      mocks.fakeDb as never,
+      ['file:///shared.jpg', 'file:///gone.jpg', 'file:///gone.jpg', 'data:image/jpeg;base64,AAAA'],
+    );
+
+    expect(released).toEqual(['file:///gone.jpg']);
+    expect(mocks.fakeDb.select).toHaveBeenCalledTimes(1);
+  });
+
+  it('releasedPhotoUris skips the reference query when there are no file candidates', async () => {
+    await expect(releasedPhotoUris(mocks.fakeDb as never, ['data:image/jpeg;base64,AAAA'])).resolves.toEqual([]);
+    expect(mocks.fakeDb.select).not.toHaveBeenCalled();
   });
 });

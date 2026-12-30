@@ -1,5 +1,6 @@
 import { Directory, File, Paths } from 'expo-file-system';
 import { isWeb } from './platform';
+import { PHOTO_FILE_EXTENSION, PHOTO_FILE_PREFIX } from '../constants/photo';
 import { isPhotoFileName, PHOTO_DIRECTORY } from './photoUri';
 
 export interface StoredPhotoFile {
@@ -15,6 +16,11 @@ function documentRootUri(): string {
 /** Absolute URI of an app photo stored in the canonical `photos/` directory. */
 export function appPhotoUri(name: string): string {
   return `${documentRootUri()}${PHOTO_DIRECTORY}/${name}`;
+}
+
+/** Content-addressed photo file name: identical bytes always share one file. */
+export function contentPhotoFileName(hash: string): string {
+  return `${PHOTO_FILE_PREFIX}${hash}${PHOTO_FILE_EXTENSION}`;
 }
 
 /** Legacy Finly builds stored photos directly in the document directory. */
@@ -73,7 +79,7 @@ export function listStoredPhotoFiles(): StoredPhotoFile[] {
 
 /** Absolute URIs of every stored app photo file (empty on web). */
 export function listStoredPhotoUris(): string[] {
-  return listStoredPhotoFiles().map(file => appPhotoUri(file.name));
+  return listStoredPhotoFiles().map(file => storedPhotoUri(file.name) ?? appPhotoUri(file.name));
 }
 
 export async function readStoredPhotoBase64(name: string): Promise<string> {

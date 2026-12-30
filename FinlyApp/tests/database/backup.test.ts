@@ -307,9 +307,16 @@ describe('backup validation', () => {
 
   it('accepts embedded photos but rejects malformed photos payloads', () => {
     const base = JSON.parse(snapshotWith()) as { data: Record<string, unknown> };
+    const contentName = `photo_${'f'.repeat(64)}.jpg`;
     const valid = {
       ...base,
-      data: { ...base.data, photos: { 'photo_1_0.jpg': 'data:image/jpeg;base64,QUJD' } },
+      data: {
+        ...base.data,
+        photos: {
+          'photo_1_0.jpg': 'data:image/jpeg;base64,QUJD',
+          [contentName]: 'data:image/jpeg;base64,REVG',
+        },
+      },
     };
     expect(parseBackup(JSON.stringify(valid)).data.photos).toEqual(valid.data.photos);
 
@@ -537,6 +544,7 @@ describe('backup validation', () => {
       expect(() => assertImportableBackup(copy)).not.toThrow();
     };
     accept(JSON.stringify(['file:///data/user/0/app/files/photo_123_0.jpg']));
+    accept(JSON.stringify([`file:///data/user/0/app/files/photos/photo_${'a'.repeat(64)}.jpg`]));
     accept(JSON.stringify(['data:image/png;base64,AAAA']));
     accept(JSON.stringify(['data:image/heic;base64,AAAA']));
 
@@ -695,6 +703,37 @@ describe('backup facades', () => {
     expect(photoStorageMock.writes).toContainEqual({ name: 'photo_1_0.jpg', base64: 'QUJD' });
     const row = await db.getFirstAsync<{ photo: string }>('SELECT photo FROM transactions');
     expect(JSON.parse(row?.photo ?? '[]')).toEqual([photoUri]);
+  });
+
+  it('exports a shared content-addressed photo once and imports both name formats', async () => {
+    const db = dbHolder.db as SqlJsDatabase;
+    const contentName = `photo_${'c'.repeat(64)}.jpg`;
+    const contentUri = `file:///doc/photos/${contentName}`;
+    await db.runAsync(
+      "INSERT INTO transactions (account_id, category_id, type, amount, description, photo, date, created_at) VALUES (1, 3, 'expense', 10, 'One', ?, '2026-08-09', '2026-08-09')",
+      JSON.stringify([contentUri]),
+    );
+    await db.runAsync(
+      "INSERT INTO transactions (account_id, category_id, type, amount, description, photo, date, created_at) VALUES (1, 3, 'expense', 20, 'Two', ?, '2026-08-10', '2026-08-10')",
+      JSON.stringify([contentUri]),
+    );
+    photoStorageMock.files.set(contentName, 'QUJD');
+    photoStorageMock.sizes.push({ name: contentName, size: 3 });
+
+    const json = await exportBackup();
+    const exported = JSON.parse(json) as { data: { photos: Record<string, string> } };
+    expect(Object.keys(exported.data.photos)).toEqual([contentName]);
+    expect(exported.data.photos[contentName]).toBe('data:image/jpeg;base64,QUJD');
+
+    await db.runAsync('DELETE FROM transactions');
+    photoStorageMock.files.clear();
+    photoStorageMock.sizes.length = 0;
+    photoStorageMock.writes.length = 0;
+
+    await expect(importBackup(json)).resolves.toEqual({ missingPhotos: 0 });
+    expect(photoStorageMock.writes).toEqual([{ name: contentName, base64: 'QUJD' }]);
+    const rows = await db.getAllAsync<{ photo: string }>('SELECT photo FROM transactions ORDER BY id');
+    expect(rows.map(row => JSON.parse(row.photo))).toEqual([[contentUri], [contentUri]]);
   });
 
   it('imports a format-1 backup and reports missing photo files', async () => {

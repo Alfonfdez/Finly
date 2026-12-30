@@ -6,7 +6,7 @@ import type { Category } from '../types';
 import type { TransactionType } from '../../constants/types';
 import { categorySchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
-import { collectTransactionPhotos, deleteUnreferencedPhotoUris } from '../photoCleanup';
+import { deletePhotoUris, photoUrisFromRows, releasedPhotoUris } from '../photoCleanup';
 import { serializeWrites } from '../transactionQueue';
 import { dbTimestamp } from '../../utils/dbDates';
 import { existsByName, pickDefined } from './repoHelpers';
@@ -85,11 +85,14 @@ const categoryRepoBase = {
   },
 
   async delete(id: number): Promise<void> {
-    const uris = await collectTransactionPhotos('category_id', id);
-    await withTransaction(async (db) => {
+    const released = await withTransaction(async (db) => {
+      const candidates = photoUrisFromRows(
+        await db.select({ photo: transactions.photo }).from(transactions).where(eq(transactions.category_id, id)).all(),
+      );
       await deleteCategoryData(db, [id]);
+      return candidates.length > 0 ? releasedPhotoUris(db, candidates) : [];
     });
-    await deleteUnreferencedPhotoUris(uris);
+    if (released.length > 0) await deletePhotoUris(released);
   },
 
   async reassignAndDelete(oldCategoryId: number, newCategoryId: number): Promise<void> {
@@ -101,11 +104,14 @@ const categoryRepoBase = {
 
   async deleteMany(ids: number[]): Promise<void> {
     if (ids.length === 0) return;
-    const uris = await collectTransactionPhotos('category_id', ...ids);
-    await withTransaction(async (db) => {
+    const released = await withTransaction(async (db) => {
+      const candidates = photoUrisFromRows(
+        await db.select({ photo: transactions.photo }).from(transactions).where(inArray(transactions.category_id, ids)).all(),
+      );
       await deleteCategoryData(db, ids);
+      return candidates.length > 0 ? releasedPhotoUris(db, candidates) : [];
     });
-    await deleteUnreferencedPhotoUris(uris);
+    if (released.length > 0) await deletePhotoUris(released);
   },
 
   async reassignManyAndDelete(ids: number[], targetId: number): Promise<void> {
@@ -119,19 +125,22 @@ const categoryRepoBase = {
   async bulkDeleteWithTargets(items: { id: number; targetId: number | null }[]): Promise<void> {
     if (items.length === 0) return;
     const deleteIds = items.filter((item) => item.targetId === null).map((item) => item.id);
-    let uris: string[] = [];
-    if (deleteIds.length > 0) {
-      uris = await collectTransactionPhotos('category_id', ...deleteIds);
-    }
-    await withTransaction(async (db) => {
+    const released = await withTransaction(async (db) => {
+      const candidates = deleteIds.length > 0
+        ? photoUrisFromRows(
+          await db.select({ photo: transactions.photo }).from(transactions)
+            .where(inArray(transactions.category_id, deleteIds)).all(),
+        )
+        : [];
       for (const item of items) {
         if (item.targetId !== null) {
           await moveCategoryData(db, [item.id], item.targetId);
         }
       }
       await deleteCategoryRows(db, items.map((item) => item.id));
+      return candidates.length > 0 ? releasedPhotoUris(db, candidates) : [];
     });
-    await deleteUnreferencedPhotoUris(uris);
+    if (released.length > 0) await deletePhotoUris(released);
   },
 
   async deleteAll(): Promise<void> {

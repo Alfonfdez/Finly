@@ -4,7 +4,9 @@ import * as ImagePicker from 'expo-image-picker';
 
 import { usePhotos } from '../../src/hooks/usePhotos';
 
-const mockSavePickedPhoto = vi.fn(async (_asset: unknown) => 'file:///doc/photos/photo_1_0.jpg');
+const mockSavePickedPhoto = vi.fn(async (_asset: unknown) => ({
+  uri: 'file:///doc/photos/photo_1_0.jpg', created: true,
+}));
 const mockDeletePhotoFile = vi.fn(async (..._args: unknown[]) => {});
 
 vi.mock('expo-image-picker', () => ({
@@ -32,7 +34,9 @@ function setPermission(kind: 'camera' | 'library', granted: boolean) {
 
 describe('usePhotos', () => {
   beforeEach(() => {
-    mockSavePickedPhoto.mockReset().mockResolvedValue('file:///doc/photos/photo_1_0.jpg');
+    mockSavePickedPhoto.mockReset().mockResolvedValue({
+      uri: 'file:///doc/photos/photo_1_0.jpg', created: true,
+    });
     const cam = ImagePicker.requestCameraPermissionsAsync as ReturnType<typeof vi.fn>;
     const lib = ImagePicker.requestMediaLibraryPermissionsAsync as ReturnType<typeof vi.fn>;
     cam.mockReset();
@@ -90,8 +94,8 @@ describe('usePhotos', () => {
       canceled: false,
       assets: [{ uri: 'file:///tmp/snap.jpg' }],
     });
-    let resolveSave: ((uri: string) => void) | undefined;
-    mockSavePickedPhoto.mockImplementationOnce(() => new Promise<string>((resolve) => { resolveSave = resolve; }));
+    let resolveSave: ((saved: { uri: string; created: boolean }) => void) | undefined;
+    mockSavePickedPhoto.mockImplementationOnce(() => new Promise((resolve) => { resolveSave = resolve; }));
     const { result } = await renderHook(() => usePhotos());
 
     const action = result.current.handleTakePhoto();
@@ -99,7 +103,7 @@ describe('usePhotos', () => {
     expect(result.current.photos).toEqual([]);
 
     await act(async () => {
-      resolveSave?.('file:///doc/photos/photo_2_0.jpg');
+      resolveSave?.({ uri: 'file:///doc/photos/photo_2_0.jpg', created: true });
       await action;
     });
     expect(result.current.photos).toEqual(['file:///doc/photos/photo_2_0.jpg']);
@@ -162,7 +166,7 @@ describe('usePhotos', () => {
     expect(mockDeletePhotoFile).not.toHaveBeenCalled();
   });
 
-  it('deletes a newly added photo that is removed before save', async () => {
+  it('deletes a newly added photo immediately when removed before save', async () => {
     setPermission('camera', true);
     (ImagePicker.launchCameraAsync as ReturnType<typeof vi.fn>).mockResolvedValue({
       canceled: false,
@@ -173,8 +177,9 @@ describe('usePhotos', () => {
     const created = result.current.photos[0];
 
     await act(() => result.current.handleRemovePhoto(created));
-    await act(() => result.current.finalizePhotos());
     expect(mockDeletePhotoFile).toHaveBeenCalledWith(created);
+    await act(() => result.current.finalizePhotos());
+    expect(mockDeletePhotoFile).toHaveBeenCalledTimes(1);
   });
 
   it('deletes unsaved new photos when the form unmounts', async () => {
@@ -190,5 +195,54 @@ describe('usePhotos', () => {
 
     await unmount();
     expect(mockDeletePhotoFile).toHaveBeenCalledWith(created);
+  });
+
+  it('deduplicates the same photo added twice to one draft', async () => {
+    setPermission('library', true);
+    (ImagePicker.launchImageLibraryAsync as ReturnType<typeof vi.fn>).mockResolvedValue({
+      canceled: false,
+      assets: [{ uri: 'file:///tmp/same.jpg' }],
+    });
+    mockSavePickedPhoto
+      .mockResolvedValueOnce({ uri: 'file:///doc/photos/photo_same.jpg', created: true })
+      .mockResolvedValueOnce({ uri: 'file:///doc/photos/photo_same.jpg', created: false });
+    const { result } = await renderHook(() => usePhotos());
+
+    await act(() => result.current.handlePickFromGallery());
+    await act(() => result.current.handlePickFromGallery());
+
+    expect(result.current.photos).toEqual(['file:///doc/photos/photo_same.jpg']);
+  });
+
+  it('never deletes a reused/shared photo when removed or when the form unmounts', async () => {
+    setPermission('library', true);
+    (ImagePicker.launchImageLibraryAsync as ReturnType<typeof vi.fn>).mockResolvedValue({
+      canceled: false,
+      assets: [{ uri: 'file:///tmp/shared.jpg' }],
+    });
+    mockSavePickedPhoto.mockResolvedValue({ uri: 'file:///doc/photos/photo_shared.jpg', created: false });
+    const { result, unmount } = await renderHook(() => usePhotos());
+
+    await act(() => result.current.handlePickFromGallery());
+    await act(() => result.current.handleRemovePhoto('file:///doc/photos/photo_shared.jpg'));
+    expect(mockDeletePhotoFile).not.toHaveBeenCalled();
+
+    await act(() => result.current.handlePickFromGallery());
+    await unmount();
+    expect(mockDeletePhotoFile).not.toHaveBeenCalled();
+  });
+
+  it('keeps a saved created photo on unmount after finalize', async () => {
+    setPermission('camera', true);
+    (ImagePicker.launchCameraAsync as ReturnType<typeof vi.fn>).mockResolvedValue({
+      canceled: false,
+      assets: [{ uri: 'file:///tmp/snap.jpg' }],
+    });
+    const { result, unmount } = await renderHook(() => usePhotos());
+    await act(() => result.current.handleTakePhoto());
+    await act(() => result.current.finalizePhotos());
+
+    await unmount();
+    expect(mockDeletePhotoFile).not.toHaveBeenCalled();
   });
 });

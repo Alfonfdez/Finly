@@ -4,7 +4,8 @@ import { transactionWrites } from '../../src/database/repositories/transactionRe
 
 const mocks = vi.hoisted(() => {
   const calls: string[] = [];
-  let collectResult: string[] = [];
+  let selectedRows: { photo: string | null }[] = [];
+  let releasedResult: string[] = [];
   const run = () => {
     calls.push('run');
     return Promise.resolve({});
@@ -19,23 +20,35 @@ const mocks = vi.hoisted(() => {
       calls.push('update');
       return { set: vi.fn(() => ({ where: vi.fn(() => ({ run })) })) };
     }),
-    select: vi.fn(() => ({ from: vi.fn(() => ({ where: vi.fn(() => ({ all: vi.fn(async () => []) })) })) })),
+    select: vi.fn(() => {
+      calls.push('select');
+      const rows = selectedRows;
+      return {
+        from: vi.fn(() => ({
+          where: vi.fn(() => ({ all: vi.fn(async () => rows) })),
+          all: vi.fn(async () => rows),
+        })),
+      };
+    }),
   };
   return {
     calls,
     fakeDb,
-    setCollectResult: (uris: string[]) => {
-      collectResult = uris;
+    setSelectedRows: (rows: { photo: string | null }[]) => {
+      selectedRows = rows;
     },
-    collectTransactionPhotos: vi.fn(async (...values: (string | number)[]) => {
-      calls.push(`collect:${values.join(',')}`);
-      return collectResult;
+    setReleased: (uris: string[]) => {
+      releasedResult = uris;
+    },
+    photoUrisFromRows: vi.fn((rows: { photo: string | null }[]) => {
+      calls.push(`photos:${rows.length}`);
+      return rows.flatMap(row => (row.photo ? JSON.parse(row.photo) as string[] : []));
     }),
-    collectAllTransactionPhotos: vi.fn(async () => {
-      calls.push('collectAll');
-      return collectResult;
+    releasedPhotoUris: vi.fn(async (_db: unknown, candidates: Iterable<string>) => {
+      calls.push(`releaseScan:${[...candidates].join(',')}`);
+      return releasedResult;
     }),
-    deleteUnreferencedPhotoUris: vi.fn(async (uris: string[]) => {
+    deletePhotoUris: vi.fn(async (uris: string[]) => {
       calls.push(`cleanup:${uris.join(',')}`);
     }),
     withTransaction: vi.fn(async (task: (db: unknown) => Promise<unknown>) => {
@@ -51,66 +64,97 @@ vi.mock('../../src/database/drizzle/engine', () => ({
 }));
 
 vi.mock('../../src/database/photoCleanup', () => ({
-  collectTransactionPhotos: mocks.collectTransactionPhotos,
-  collectAllTransactionPhotos: mocks.collectAllTransactionPhotos,
-  deleteUnreferencedPhotoUris: mocks.deleteUnreferencedPhotoUris,
+  photoUrisFromRows: mocks.photoUrisFromRows,
+  releasedPhotoUris: mocks.releasedPhotoUris,
+  deletePhotoUris: mocks.deletePhotoUris,
 }));
 
 describe('transaction photo cleanup ordering', () => {
   beforeEach(() => {
     mocks.calls.length = 0;
-    mocks.setCollectResult([]);
-    mocks.collectTransactionPhotos.mockClear();
-    mocks.collectAllTransactionPhotos.mockClear();
-    mocks.deleteUnreferencedPhotoUris.mockClear();
-    mocks.withTransaction.mockClear();
-  });
-
-  it('delete removes the DB row inside a transaction before cleaning photos', async () => {
-    mocks.setCollectResult(['a', 'b']);
-    await transactionWrites.delete(7);
-    expect(mocks.calls).toEqual(['collect:id,7', 'withTransaction', 'delete', 'run', 'cleanup:a,b']);
-  });
-
-  it('deleteMany captures photos up front and cleans them after the rows are gone', async () => {
-    await transactionWrites.deleteMany([1, 2]);
-    expect(mocks.calls).toEqual(['collect:id,1,2', 'withTransaction', 'delete', 'run', 'cleanup:']);
-  });
-
-  it('deleteAllTransactions collects every photo and cleans after the full clear', async () => {
-    mocks.setCollectResult(['x', 'y']);
-    await transactionWrites.deleteAllTransactions();
-    expect(mocks.calls).toEqual(['collectAll', 'withTransaction', 'delete', 'run', 'cleanup:x,y']);
-  });
-
-  it('never deletes photos when the DB transaction fails', async () => {
-    mocks.withTransaction.mockImplementationOnce(async () => {
+    mocks.setSelectedRows([]);
+    mocks.setReleased([]);
+    mocks.photoUrisFromRows.mockClear();
+    mocks.releasedPhotoUris.mockClear();
+    mocks.deletePhotoUris.mockClear();
+    mocks.withTransaction.mockReset().mockImplementation(async (task) => {
       mocks.calls.push('withTransaction');
-      throw new Error('db boom');
+      return task(mocks.fakeDb);
     });
-    await expect(transactionWrites.delete(3)).rejects.toThrow('db boom');
-    expect(mocks.calls).toEqual(['collect:id,3', 'withTransaction']);
-    expect(mocks.deleteUnreferencedPhotoUris).not.toHaveBeenCalled();
+    mocks.fakeDb.delete.mockClear();
+    mocks.fakeDb.insert.mockClear();
+    mocks.fakeDb.update.mockClear();
+    mocks.fakeDb.select.mockClear();
   });
 
-  it('updateWithTags cleans old photos only after the update commits', async () => {
-    mocks.setCollectResult(['old.jpg']);
-    await transactionWrites.updateWithTags(7, { photo: null }, []);
+  it('delete captures the row photos inside the transaction, scans after the mutation and cleans after commit', async () => {
+    mocks.setSelectedRows([{ photo: JSON.stringify(['a.jpg', 'b.jpg']) }]);
+    mocks.setReleased(['b.jpg']);
+
+    await transactionWrites.delete(7);
 
     expect(mocks.calls).toEqual([
-      'collect:id,7',
-      'withTransaction',
-      'update',
-      'run',
-      'delete',
-      'run',
-      'cleanup:old.jpg',
+      'withTransaction', 'select', 'photos:1', 'delete', 'run', 'releaseScan:a.jpg,b.jpg', 'cleanup:b.jpg',
     ]);
   });
 
-  it('skips photo bookkeeping entirely when there are no rows to delete', async () => {
+  it('deleteMany captures photos in batches before deleting rows', async () => {
+    mocks.setSelectedRows([{ photo: JSON.stringify(['a.jpg']) }]);
+    mocks.setReleased(['a.jpg']);
+
+    await transactionWrites.deleteMany([1, 2]);
+
+    expect(mocks.calls).toEqual([
+      'withTransaction', 'select', 'photos:1', 'delete', 'run', 'releaseScan:a.jpg', 'cleanup:a.jpg',
+    ]);
+  });
+
+  it('deleteAllTransactions scans all photos after the full clear', async () => {
+    mocks.setSelectedRows([{ photo: JSON.stringify(['x.jpg', 'y.jpg']) }]);
+    mocks.setReleased(['x.jpg', 'y.jpg']);
+
+    await transactionWrites.deleteAllTransactions();
+
+    expect(mocks.calls).toEqual([
+      'withTransaction', 'select', 'photos:1', 'delete', 'run', 'releaseScan:x.jpg,y.jpg', 'cleanup:x.jpg,y.jpg',
+    ]);
+  });
+
+  it('updateWithTags scans old photos after the update and cleans them after commit', async () => {
+    mocks.setSelectedRows([{ photo: JSON.stringify(['old.jpg']) }]);
+    mocks.setReleased(['old.jpg']);
+
+    await transactionWrites.updateWithTags(7, { photo: null }, []);
+
+    expect(mocks.calls).toEqual([
+      'withTransaction', 'select', 'photos:1', 'update', 'run', 'delete', 'run',
+      'releaseScan:old.jpg', 'cleanup:old.jpg',
+    ]);
+  });
+
+  it('update scans and cleans only when the photo field is part of the update', async () => {
+    mocks.setSelectedRows([{ photo: JSON.stringify(['old.jpg']) }]);
+    mocks.setReleased(['old.jpg']);
+
+    await transactionWrites.update(7, { photo: null });
+    expect(mocks.calls).toEqual([
+      'withTransaction', 'select', 'photos:1', 'update', 'run', 'releaseScan:old.jpg', 'cleanup:old.jpg',
+    ]);
+
+    mocks.calls.length = 0;
+    await transactionWrites.update(7, { amount: 5 });
+    expect(mocks.calls).toEqual(['withTransaction', 'update', 'run']);
+  });
+
+  it('never deletes photos when the DB transaction fails', async () => {
+    mocks.withTransaction.mockRejectedValueOnce(new Error('db boom'));
+    await expect(transactionWrites.delete(3)).rejects.toThrow('db boom');
+    expect(mocks.deletePhotoUris).not.toHaveBeenCalled();
+  });
+
+  it('does not touch the database for empty work', async () => {
     await transactionWrites.deleteMany([]);
+    await transactionWrites.update(1, {});
     expect(mocks.calls).toEqual([]);
-    expect(mocks.deleteUnreferencedPhotoUris).not.toHaveBeenCalled();
   });
 });

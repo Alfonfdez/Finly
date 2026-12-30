@@ -6,7 +6,7 @@ import {
 
 const resetDatabase = vi.fn(async () => {});
 const clearDataKeepSettings = vi.fn(async () => {});
-const collectAllTransactionPhotos = vi.fn(async () => [] as string[]);
+const listStoredPhotoUris = vi.fn(() => [] as string[]);
 const deletePhotoUris = vi.fn(async (_uris: string[]) => {});
 
 vi.mock('../../src/database/database', () => ({
@@ -15,23 +15,26 @@ vi.mock('../../src/database/database', () => ({
 }));
 
 vi.mock('../../src/database/photoCleanup', () => ({
-  collectAllTransactionPhotos: () => collectAllTransactionPhotos(),
   deletePhotoUris: (uris: string[]) => deletePhotoUris(uris),
+}));
+
+vi.mock('../../src/utils/photoStorage', () => ({
+  listStoredPhotoUris: () => listStoredPhotoUris(),
 }));
 
 describe('data maintenance photo cleanup', () => {
   beforeEach(() => {
     resetDatabase.mockClear();
     clearDataKeepSettings.mockClear();
-    collectAllTransactionPhotos.mockReset().mockResolvedValue([]);
+    listStoredPhotoUris.mockReset().mockReturnValue([]);
     deletePhotoUris.mockClear();
   });
 
-  it('collects photos before a factory reset and deletes them after it commits', async () => {
+  it('collects every stored photo (including orphans) before a factory reset and deletes after commit', async () => {
     const events: string[] = [];
-    collectAllTransactionPhotos.mockImplementation(async () => {
+    listStoredPhotoUris.mockImplementation(() => {
       events.push('collect');
-      return ['file:///photo-a.jpg'];
+      return ['file:///photo-a.jpg', 'file:///doc/photo_legacy.jpg'];
     });
     resetDatabase.mockImplementation(async () => { events.push('reset'); });
     deletePhotoUris.mockImplementation(async () => { events.push('delete'); });
@@ -39,11 +42,11 @@ describe('data maintenance photo cleanup', () => {
     await resetDatabaseWithCleanup();
 
     expect(events).toEqual(['collect', 'reset', 'delete']);
-    expect(deletePhotoUris).toHaveBeenCalledWith(['file:///photo-a.jpg']);
+    expect(deletePhotoUris).toHaveBeenCalledWith(['file:///photo-a.jpg', 'file:///doc/photo_legacy.jpg']);
   });
 
   it('keeps photos when the factory reset fails', async () => {
-    collectAllTransactionPhotos.mockResolvedValue(['file:///photo-a.jpg']);
+    listStoredPhotoUris.mockReturnValue(['file:///photo-a.jpg']);
     resetDatabase.mockRejectedValueOnce(new Error('reset failed'));
 
     await expect(resetDatabaseWithCleanup()).rejects.toThrow('reset failed');
@@ -51,7 +54,7 @@ describe('data maintenance photo cleanup', () => {
   });
 
   it('cleans photos for delete-all-data after the wipe commits', async () => {
-    collectAllTransactionPhotos.mockResolvedValue(['file:///photo-b.jpg']);
+    listStoredPhotoUris.mockReturnValue(['file:///photo-b.jpg']);
 
     await clearDataKeepSettingsWithCleanup();
 

@@ -9,8 +9,12 @@ import { ERROR_PREFIXES, logError, showErrorAlert } from '../utils/errors';
 export function usePhotos(initialPhotos: string[] = []) {
   const [photos, setPhotos] = useState<string[]>(initialPhotos);
   const initialPhotoSet = useRef(new Set(initialPhotos));
-  const removedPhotos = useRef(new Set<string>());
   const createdPhotos = useRef(new Set<string>());
+  const photosRef = useRef(photos);
+
+  useEffect(() => {
+    photosRef.current = photos;
+  }, [photos]);
 
   useEffect(() => () => {
     const uris = [...createdPhotos.current];
@@ -20,9 +24,9 @@ export function usePhotos(initialPhotos: string[] = []) {
 
   const addAsset = useCallback(async (asset: ImagePicker.ImagePickerAsset) => {
     try {
-      const uri = await savePickedPhoto(asset);
-      createdPhotos.current.add(uri);
-      setPhotos(prev => [...prev, uri]);
+      const saved = await savePickedPhoto(asset);
+      if (saved.created) createdPhotos.current.add(saved.uri);
+      setPhotos(prev => (prev.includes(saved.uri) ? prev : [...prev, saved.uri]));
     } catch (err) {
       logError(ERROR_PREFIXES.photoEncode, err);
       showErrorAlert(t());
@@ -48,25 +52,20 @@ export function usePhotos(initialPhotos: string[] = []) {
   }, [addAsset]);
 
   const handleRemovePhoto = useCallback(async (uri: string) => {
-    // Existing photos are still referenced by the saved row until the repository
-    // update commits; only files created in this form session can be deleted here.
     if (createdPhotos.current.has(uri) && !initialPhotoSet.current.has(uri)) {
-      removedPhotos.current.add(uri);
-    }
-    setPhotos(prev => prev.filter(p => p !== uri));
-  }, []);
-
-  const finalizePhotos = useCallback(async () => {
-    const uris = [...removedPhotos.current];
-    removedPhotos.current.clear();
-    createdPhotos.current.clear();
-    for (const uri of uris) {
+      createdPhotos.current.delete(uri);
       try {
         await deletePhotoFile(uri);
       } catch (err) {
         logError(ERROR_PREFIXES.photoDelete, err);
       }
     }
+    setPhotos(prev => prev.filter(p => p !== uri));
+  }, []);
+
+  const finalizePhotos = useCallback(async () => {
+    createdPhotos.current.clear();
+    initialPhotoSet.current = new Set(photosRef.current);
   }, []);
 
   return { photos, handleTakePhoto, handlePickFromGallery, handleRemovePhoto, finalizePhotos };
