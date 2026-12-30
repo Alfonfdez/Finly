@@ -113,6 +113,19 @@ FinlyApp/
 |   |       +-- SettingsRow.tsx       <- labelled row
 |   |       +-- SettingsSelectRow.tsx <- selector row
 |   |       +-- ToggleRow.tsx         <- switch row
+|   |   +-- accounts/                  <- accounts screen pieces
+|   |   |   +-- AccountsTotalHeader.tsx <- total card with amount + visibility toggle
+|   |   |   +-- AccountListRow.tsx    <- account row + total separator
+|   |   +-- allTransactions/          <- all-transactions screen pieces
+|   |   |   +-- AllTransactionsControls.tsx <- account trigger, balance, filters, sort row
+|   |   |   +-- AllTransactionsPeriod.tsx <- period tabs + calendar picker
+|   |   +-- categories/               <- category screen pieces
+|   |   |   +-- CategoryDeleteModals.tsx <- delete + move-target modals
+|   |   +-- recurring/                <- recurring screen pieces
+|   |   |   +-- RecurringControls.tsx <- account trigger, status chip, sort row
+|   |   +-- transactionDetails/       <- transaction details pieces
+|   |       +-- TransactionDetailsData.tsx <- data rows + entity badge + photo grid
+|   |       +-- TransactionDetailsActions.tsx <- delete/edit actions + timestamps
 |   |
 |   +-- context/
 |   |   +-- AppContext.tsx            <- business state (accounts, categories, transactions)
@@ -177,6 +190,13 @@ FinlyApp/
 |   |   +-- useBalanceVisibility.ts  <- balance show/hide
 |   |   +-- useBulkDelete.ts         <- bulk delete state
 |   |   +-- usePeriodNavigation.ts   <- period navigation (Week / Month / Year)
+|   |   +-- useTransactionDetails.ts <- transaction details data/derivations
+|   |   +-- useAccountsList.ts        <- accounts list data/filter/delete flow
+|   |   +-- useAllTransactionsCategoryFilter.ts <- per-tab category filter persistence
+|   |   +-- useRecurringListScreen.ts <- recurring list data/filter/toggle/delete flow
+|   |   +-- useModifyCategoryForm.ts  <- category form fields/save flow
+|   |   +-- useCategoryDeleteFlow.ts  <- category delete/move flow
+|   |   +-- useDataScreenActions.ts   <- backup/import/reset actions
 |   |
 |   +-- constants/
 |   |   +-- themes.ts                <- dark + light palettes (ColorPalette)

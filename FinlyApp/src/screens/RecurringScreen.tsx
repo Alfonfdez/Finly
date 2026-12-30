@@ -1,11 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback } from 'react';
 import { View, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import ScreenShell from '../components/ScreenShell';
-import { CONTROLS_GROUP_TOP_GAP, BORDER_WIDTH } from '../components/componentStyles';
 import Fab from '../components/Fab';
-import AccountTrigger from '../components/AccountTrigger';
 import AccountModal from '../components/AccountModal';
 import TabBar, { typeTabs } from '../components/TabBar';
 import RecurringRow from '../components/RecurringRow';
@@ -14,186 +11,72 @@ import { ICONS } from '../constants/icons';
 import ListOrEmpty from '../components/ListOrEmpty';
 import SelectionActionBar from '../components/SelectionActionBar';
 import SelectAllRow from '../components/SelectAllRow';
-import SortToggle, { recurringSortFields } from '../components/SortToggle';
-import RecurringStatusChip from '../components/RecurringStatusChip';
-import SortRow from '../components/SortRow';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
 import SelectSearchHeader from '../components/SelectSearchHeader';
 import ScreenSearchBar from '../components/ScreenSearchBar';
 import LoadErrorState from '../components/LoadErrorState';
+import RecurringControls from '../components/recurring/RecurringControls';
 import { useConfig } from '../context/ConfigContext';
-import { useApp } from '../context/AppContext';
-import { useFocusLoad } from '../hooks/useFocusLoad';
-import { useSortPreference } from '../hooks/useSortPreference';
-import { useSelectAndSearch } from '../hooks/useSelectAndSearch';
 import { useSelectableList } from '../hooks/useSelectableList';
-import { useSearchFilter } from '../hooks/useSearchFilter';
-import { useBulkDelete } from '../hooks/useBulkDelete';
-import { t, getDisplayCategoryName } from '../i18n';
-import { USER_ID, RULE_INACTIVE, TYPE_FILTERS, type RootStackParamList, type RecurringStatus, type TransactionTypeFilter } from '../constants/types';
+import { useRecurringListScreen } from '../hooks/useRecurringListScreen';
+import { t } from '../i18n';
+import { TYPE_FILTERS, type NavigationProp } from '../constants/types';
 import { TEST_IDS } from '../constants/testIds';
-import { isRecurrenceEnded, recurringStatus } from '../utils/recurrence';
-import { todayDateOnly } from '../utils/dateMath';
-import { recurrenceFrequencyLabels } from '../utils/recurrenceSummary';
-import { defaultRecurringSortDirection, sortRecurringRules } from '../utils/recurringSort';
-import { filterRecurringRules } from '../utils/recurringFilter';
-import { isTotalAccount } from '../database/helpers';
-import { recurringRepository } from '../database';
-import { setRecurringRuleActive } from '../database/recurringService';
-import { ERROR_PREFIXES, runWithErrorAlert } from '../utils/errors';
-import type { RecurringRule } from '../database/types';
 import { SPACING } from '../constants/spacing';
-
-type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Recurring'>;
+import type { RecurringRule } from '../database/types';
 
 export default function RecurringScreen() {
-  const { activeColors: c, config, updateConfig } = useConfig();
+  const { activeColors: c } = useConfig();
   const labels = t();
-  const navigation = useNavigation<NavigationProp>();
-  const { accountsWithBalance, categoriesById, refresh } = useApp();
+  const navigation = useNavigation<NavigationProp<'Recurring'>>();
 
-  const loadRules = useCallback(async () => {
-    const rules = await recurringRepository.list(USER_ID);
-    const counts = await recurringRepository.countOccurrencesByRuleIds(rules.map(r => r.id));
-    return { rules, counts };
-  }, []);
   const {
-    data, setData, loading, error, retry,
-  } = useFocusLoad(
-    loadRules,
-    { rules: [] as RecurringRule[], counts: new Map<number, number>() },
-  );
-  const { rules, counts } = data;
-  const today = todayDateOnly();
-
-  const sortBy = config.recurringSortBy;
-  const sortDirection = config.recurringSortDirection;
-  const statusFilter = config.recurringStatusFilter;
-  const [typeTab, setTypeTab] = useState<TransactionTypeFilter>(TYPE_FILTERS.all);
-  const [selectedAccountId, setSelectedAccountId] = useState<number | undefined>(undefined);
-  const [accountModalVisible, setAccountModalVisible] = useState(false);
-  // A ref mirrors the state so a same-tick double tap is still rejected (the settled
-  // state would only be visible on the next render).
-  const busyRuleIdsRef = useRef<Set<number>>(new Set());
-  const [busyRuleIds, setBusyRuleIds] = useState<ReadonlySet<number>>(() => new Set());
-  const setRuleBusy = useCallback((ruleId: number, busy: boolean) => {
-    const next = new Set(busyRuleIdsRef.current);
-    if (busy) next.add(ruleId); else next.delete(ruleId);
-    busyRuleIdsRef.current = next;
-    setBusyRuleIds(next);
-  }, []);
-
-  // Default to the "Total" account (every rule) once accounts load.
-  const totalAccountId = useMemo(() => accountsWithBalance.find(isTotalAccount)?.id, [accountsWithBalance]);
-  useEffect(() => {
-    if (selectedAccountId !== undefined) return;
-    const fallback = totalAccountId ?? accountsWithBalance[0]?.id;
-    if (fallback !== undefined) setSelectedAccountId(fallback);
-  }, [selectedAccountId, totalAccountId, accountsWithBalance]);
-
-  const handleStatusFilterChange = useCallback((next: RecurringStatus[]) => {
-    updateConfig({ recurringStatusFilter: next });
-  }, [updateConfig]);
-
-  const selectedAccount = accountsWithBalance.find(a => a.id === selectedAccountId);
-  const isTotal = !selectedAccount || isTotalAccount(selectedAccount);
-
-  const openAccountModal = useCallback(() => setAccountModalVisible(true), []);
-  const closeAccountModal = useCallback(() => setAccountModalVisible(false), []);
-  const selectAccount = useCallback((id: number) => {
-    setSelectedAccountId(id);
-    setAccountModalVisible(false);
-  }, []);
-
-  const { handleToggleSort, handleToggleDirection } = useSortPreference({
+    rules,
+    counts,
+    loading,
+    error,
+    retry,
+    today,
+    accountsWithBalance,
+    categoriesById,
     sortBy,
     sortDirection,
-    defaultDirection: defaultRecurringSortDirection,
-    onChange: next => updateConfig({ recurringSortBy: next.by, recurringSortDirection: next.direction }),
-  });
+    statusFilter,
+    typeTab,
+    setTypeTab,
+    selectedAccountId,
+    accountModalVisible,
+    openAccountModal,
+    closeAccountModal,
+    selectAccount,
+    handleStatusFilterChange,
+    handleToggleSort,
+    handleToggleDirection,
+    select,
+    visibleIds,
+    sortedRules,
+    busyRuleIds,
+    handleToggleActive,
+    handleRulePress,
+    deleteModalVisible,
+    busy,
+    openDeleteModal,
+    closeDeleteModal,
+    confirmBulkDelete,
+  } = useRecurringListScreen(navigation);
 
-  const select = useSelectAndSearch<number>();
   const {
     searchActive, searchText, setSearchText,
     selectMode, selectedIds,
-    toggleItem, exitSelectMode,
+    exitSelectMode,
     closeSearch,
   } = select;
-
-  const frequencyLabels = recurrenceFrequencyLabels(labels);
-
-  const typeAndAccountRules = useMemo(
-    () => filterRecurringRules(rules, { type: typeTab, accountId: selectedAccountId, isTotal }),
-    [rules, typeTab, selectedAccountId, isTotal],
-  );
-
-  const statusFilteredRules = useMemo(
-    () => (statusFilter.length === 0 ? typeAndAccountRules : typeAndAccountRules.filter(rule => statusFilter.includes(recurringStatus(rule, today)))),
-    [typeAndAccountRules, statusFilter, today],
-  );
-
-  const filteredRules = useSearchFilter(statusFilteredRules, searchText, (rule) => {
-    const category = categoriesById.get(rule.category_id);
-    return [
-      rule.name,
-      category ? getDisplayCategoryName(category) : '',
-      rule.description ?? '',
-      frequencyLabels[rule.frequency],
-    ];
-  });
-
-  const visibleIds = useMemo(() => filteredRules.map((rule) => rule.id), [filteredRules]);
 
   useSelectableList({
     navigation, select, visibleIds,
     showHeader: !loading && rules.length > 0,
     ready: !loading,
     headerRight: () => <SelectSearchHeader select={select} />,
-  });
-
-  const sortedRules = useMemo(
-    () => sortRecurringRules(filteredRules, sortBy, sortDirection),
-    [filteredRules, sortBy, sortDirection],
-  );
-
-  const handleToggleActive = useCallback(async (rule: RecurringRule, value: boolean) => {
-    // The switch is disabled for finished rules; guard here anyway (the service
-    // also refuses to resume an ended rule). Pausing clears the flag; resuming
-    // skips the paused window.
-    if (isRecurrenceEnded(rule, rule.next_due, todayDateOnly())) return;
-    // One write per rule at a time: a second tap while resuming would interleave
-    // the optimistic pause with the reloaded list.
-    if (busyRuleIdsRef.current.has(rule.id)) return;
-    setRuleBusy(rule.id, true);
-    try {
-      await runWithErrorAlert(async () => {
-        await setRecurringRuleActive(rule.id, value);
-        if (value) {
-          setData(await loadRules());
-          refresh();
-        } else {
-          setData(prev => ({ ...prev, rules: prev.rules.map(r => (r.id === rule.id ? { ...r, active: RULE_INACTIVE } : r)) }));
-        }
-      }, ERROR_PREFIXES.recurringUpdate);
-    } finally {
-      setRuleBusy(rule.id, false);
-    }
-  }, [setData, refresh, loadRules, setRuleBusy]);
-
-  const handleRulePress = useCallback((rule: RecurringRule) => {
-    if (selectMode) { toggleItem(rule.id); return; }
-    navigation.navigate('ModifyRecurring', { ruleId: rule.id });
-  }, [selectMode, toggleItem, navigation]);
-
-  const {
-    deleteModalVisible, busy, openDeleteModal, closeDeleteModal, confirmBulkDelete,
-  } = useBulkDelete({
-    selectedIds,
-    visibleIds,
-    exitSelectMode,
-    deleteFn: (ids) => recurringRepository.deleteMany(ids),
-    afterDelete: async () => { setData(await loadRules()); refresh(); },
-    errorPrefix: ERROR_PREFIXES.recurringDelete,
   });
 
   const renderItem = useCallback(({ item }: { item: RecurringRule }) => (
@@ -244,27 +127,17 @@ export default function RecurringScreen() {
         onClose={closeSearch}
       />
 
-      <View style={[styles.controls, { borderBottomColor: c.border }]}>
-        <AccountTrigger
-          accountId={selectedAccountId}
-          accounts={accountsWithBalance}
-          onPress={openAccountModal}
-        />
-
-        <View style={CONTROLS_GROUP_TOP_GAP}>
-          <RecurringStatusChip selected={statusFilter} onChange={handleStatusFilterChange} />
-        </View>
-
-        <SortRow>
-          <SortToggle
-            fields={recurringSortFields(labels)}
-            sortBy={sortBy}
-            direction={sortDirection}
-            onToggleSort={handleToggleSort}
-            onToggleDirection={handleToggleDirection}
-          />
-        </SortRow>
-      </View>
+      <RecurringControls
+        selectedAccountId={selectedAccountId}
+        accountsWithBalance={accountsWithBalance}
+        onOpenAccount={openAccountModal}
+        statusFilter={statusFilter}
+        onStatusFilterChange={handleStatusFilterChange}
+        sortBy={sortBy}
+        sortDirection={sortDirection}
+        onToggleSort={handleToggleSort}
+        onToggleDirection={handleToggleDirection}
+      />
 
       {selectMode && visibleIds.length > 0 && (
         <SelectAllRow
@@ -331,12 +204,5 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingBottom: 128,
-  },
-  controls: {
-    alignItems: 'center',
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
-    borderBottomWidth: BORDER_WIDTH.hairline,
-    gap: SPACING.sm,
   },
 });
