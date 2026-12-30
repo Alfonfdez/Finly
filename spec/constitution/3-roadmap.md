@@ -2315,3 +2315,15 @@ Applied 2026-12-30:
 - Verified on the Galaxy S24 Ultra: fast Gradle APK installed; `flow-smoke`, `flow-004-add-transaction`, `flow-007-amount-calculator`, `flow-008-categories`, `flow-015-all-transactions`, `flow-021-category-filter`, `flow-028-recurring` pass; logcat clean.
 
 Spec: spec/constitution/2-tech-stack.md (components/hooks tree).
+
+## Context and navigation modules
+Status: completed.
+
+Applied 2026-12-30:
+- Split `AppContext` (311 lines) into `useAppHomeSelection` (home selection, defaults, active-account reconciliation, tag pruning/filter reset), `useAppReferenceData` (reference lists/loading/error, startup load + recurring materialization, home-default effects, refresh/reload) and a thin `AppContext` provider composing the transaction window, filters, recurring materialization and `resetAll`.
+- Split `ConfigContext` (160 lines) into `useConfigStore` (initial load, optimistic update, serialized save queue, rollback/reload, language), `configTheme` (`resolveTheme`/`resolveColors`), `useConfigTheme` (derived `activeColors`, Appearance system listener, web scrollbar style) and a thin `ConfigContext` provider.
+- Split `AppNavigator` (298 lines) into `stackNavigation` (stack navigation ref), `HeaderTitle`, `CustomDrawerContent`, `HomeStack` (26 screen definitions/options + `HomeNavCapture`) and the `NavigationContainer`/Drawer shell; `drawerNavigation.ts` untouched.
+- No behaviour change: existing context/navigation suites pass unchanged (`232 files / 1878 tests`).
+- Verified on the Galaxy S24 Ultra: fast Gradle APK installed; `flow-smoke`, `flow-004-add-transaction`, `flow-008-categories`, `flow-015-all-transactions`, `flow-021-category-filter`, `flow-022-total-account`, `flow-028-recurring`, `flow-032-language-relabel` pass; Settings → Appearance theme options checked; logcat clean.
+
+Spec: spec/constitution/2-tech-stack.md (context/navigation tree).
