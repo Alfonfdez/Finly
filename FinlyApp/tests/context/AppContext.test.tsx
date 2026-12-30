@@ -14,6 +14,7 @@ const mockTagList = vi.fn();
 const mockCategoryTotals = vi.fn();
 const mockTotalByPeriod = vi.fn();
 const mockGetBalances = vi.fn();
+const mockAutoMerge = vi.fn(async () => ({ files: 0, freedBytes: 0 }));
 
 vi.mock('../../src/database', () => ({
   accountRepository: {
@@ -32,6 +33,7 @@ vi.mock('../../src/database', () => ({
     totalByPeriod: (accountId: number | null, type: unknown, start: unknown, end: unknown) =>
       mockTotalByPeriod(accountId, type, start, end),
   },
+  autoMergeDuplicatePhotos: () => mockAutoMerge(),
 }));
 
 vi.mock('../../src/database/recurringService', () => ({
@@ -55,6 +57,7 @@ describe('AppProvider', () => {
     mockCategoryTotals.mockResolvedValue(new Map());
     mockTotalByPeriod.mockResolvedValue(0);
     mockGetBalances.mockResolvedValue([{ account_id: 1, balance: 100 }]);
+    mockAutoMerge.mockResolvedValue({ files: 0, freedBytes: 0 });
     resetStub();
   });
 
@@ -70,6 +73,14 @@ describe('AppProvider', () => {
     expect(result.current.categories).toEqual([catFood]);
     expect(result.current.tags).toEqual([]);
     expect(mockAccountList).toHaveBeenCalled();
+  });
+
+  it('runs legacy duplicate photo cleanup once after loading and refreshes when files merge', async () => {
+    mockAutoMerge.mockResolvedValueOnce({ files: 1, freedBytes: 10 });
+    const { result } = await renderHook(() => useApp(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await waitFor(() => expect(mockAutoMerge).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(result.current.transactionsVersion).toBe(1));
   });
 
   it('does not reload reference data or re-materialize when a Home default changes', async () => {

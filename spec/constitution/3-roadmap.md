@@ -2378,3 +2378,15 @@ Content-addressed photo storage with transactional reference-aware cleanup (List
 - Tests: 243 files / 1986 tests green; web verified duplicate draft photo, shared photo across transactions and edit removal preserving the other owner; Galaxy S24 Ultra verified two transactions sharing one `photo_<sha256>.jpg` (export one embedded entry matching SHA-256 of base64), removing one keeps the file, removing the last deletes it, legacy timestamp + orphan fixture export/wipe cleanup, logcat clean.
 
 Spec: spec/features/031-content-addressed-photos/.
+
+## 032-photo-sharing
+Status: completed.
+
+Shared photo owners, per-reference deletion, missing-photo card and automatic legacy duplicate cleanup (Listly 044 adapted to Finly transactions):
+- Library owners: `PhotoOwner` (category + transaction) on every `PhotoEntry` with `sharedWith`; `visiblePhotoRefs`/`photoRefKey` select `transactionId:uri` independently; `photoItemMeta` builds the "Also in <transaction>" / "Also in N transactions" caption.
+- Photos UI: shared count badge on the tile, 3-line tappable caption, **Used in** owner sheet with current-transaction highlight and `TransactionDetails` navigation; `MissingPhotosCard` + `MissingPhotosActions` replace the old banner with explanation and centred wrapping filter/remove buttons.
+- Per-reference deletion: `transactionRepo.removePhotoRefs` removes only the selected transaction occurrences in one transaction, scans remaining references inside the transaction and deletes files only after commit; form and bulk delete copy updated in all 9 languages; missing cleanup stays URI-level.
+- Automatic dedupe: `photoMerge` groups files by size, hashes same-size candidates with SHA-256 and maps both canonical and legacy-root URIs to `photos/photo_<hash>.jpg`; `autoMergeDuplicatePhotos` repoints all transactions via `replacePhotoUris` (deduping, keeping `updated_at`) and deletes old copies after commit. Runs silently once after initial load and after backup import; web no-op.
+- Tests: 247 files / 2015 tests green; web 375 px verified shared badge/captions, Used in sheet navigation, per-reference delete keeping the other owner, last delete clearing the library, missing card filter/remove; Galaxy S24 Ultra verified two transactions sharing one `photo_<sha256>.jpg` with one export entry matching the hash, deleting one reference keeps the file and the other photo, deleting the last removes it, legacy duplicate backup import auto-merges two names into one canonical file with both transactions repointed, missing card filter/remove, regression flows smoke/004/015/016/017/023 pass, logcat clean.
+
+Spec: spec/features/032-photo-sharing/.

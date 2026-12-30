@@ -2,7 +2,7 @@ import { View, StyleSheet } from 'react-native';
 import { SPACING } from '../../constants/spacing';
 import SearchBar from '../SearchBar';
 import PhotoSummaryCard from './PhotoSummaryCard';
-import MissingPhotosBanner from './MissingPhotosBanner';
+import MissingPhotosCard from './MissingPhotosCard';
 import type { PhotoSummary } from '../../utils/photoLibrary';
 
 interface Props {
@@ -18,7 +18,7 @@ interface Props {
   searchPlaceholder: string;
 }
 
-/** Photos screen header: summary card, missing-reference banner and search bar. */
+/** Photos screen header: summary card, missing-reference card and search bar. */
 export default function PhotosHeader({
   summary,
   missingCount,
@@ -36,7 +36,7 @@ export default function PhotosHeader({
       <PhotoSummaryCard summary={summary} />
 
       {missingCount > 0 ? (
-        <MissingPhotosBanner
+        <MissingPhotosCard
           missingCount={missingCount}
           missingOnly={missingOnly}
           onToggleFilter={onToggleMissing}

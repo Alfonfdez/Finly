@@ -1,4 +1,3 @@
-import * as Crypto from 'expo-crypto';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { Directory, File, Paths } from 'expo-file-system';
 import { isWeb } from './platform';
@@ -9,6 +8,7 @@ import {
 } from '../constants/photo';
 import { JPEG_DATA_URI_PREFIX } from './photoUri';
 import { appPhotoUri, contentPhotoFileName } from './photoStorage';
+import { sha256Base64 } from './photoHash';
 
 export interface PickedPhoto {
   uri: string;
@@ -54,8 +54,8 @@ export async function savePickedPhoto(asset: PickedPhoto): Promise<SavedPhoto> {
   try {
     const base64 = await cache.base64();
     if (!base64) throw new Error('Photo encoding produced no base64 payload');
-    const digest = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, base64);
-    const name = contentPhotoFileName(digest.toLowerCase());
+    const digest = await sha256Base64(base64);
+    const name = contentPhotoFileName(digest);
     const destUri = appPhotoUri(name);
     const destination = new File(destUri);
     const created = !destination.exists;

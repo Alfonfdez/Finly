@@ -2,18 +2,21 @@ import { useCallback, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { transactionRepository } from '../database';
 import { useBusyGuard } from './useBusyGuard';
-import { PHOTO_CONFIRM, type PhotoConfirm } from '../constants/types';
+import { PHOTO_CONFIRM, PHOTO_DELETE_TARGET_KINDS, type PhotoConfirm } from '../constants/types';
+import { resolvePhotoDeleteTargets } from '../utils/photoDeleteTargets';
+import type { PhotoRef } from '../utils/photoQueries';
 import { ERROR_PREFIXES, logError, showErrorAlert } from '../utils/errors';
 
 interface Options {
-  selectedUris: string[];
+  selectedIds: ReadonlySet<string>;
+  refsByKey: ReadonlyMap<string, PhotoRef>;
   missingUris: string[];
   onDone: () => void;
   onReload: () => Promise<void>;
 }
 
 /** Confirmation and delete/cleanup workflow for selected and missing photo references. */
-export function usePhotoDeleteFlow({ selectedUris, missingUris, onDone, onReload }: Options) {
+export function usePhotoDeleteFlow({ selectedIds, refsByKey, missingUris, onDone, onReload }: Options) {
   const { refresh } = useApp();
   const [confirm, setConfirm] = useState<PhotoConfirm | null>(null);
   const { busy, run } = useBusyGuard();
@@ -24,15 +27,18 @@ export function usePhotoDeleteFlow({ selectedUris, missingUris, onDone, onReload
 
   const acceptDelete = useCallback(async () => {
     if (confirm === null) return;
-    const deleting = confirm === PHOTO_CONFIRM.delete;
-    const targets = deleting ? selectedUris : missingUris;
-    if (targets.length === 0) {
+    const target = resolvePhotoDeleteTargets({ confirm, selectedIds, refsByKey, missingUris });
+    if (target.kind === PHOTO_DELETE_TARGET_KINDS.empty) {
       setConfirm(null);
       return;
     }
     await run(async () => {
       try {
-        await transactionRepository.removePhotoUris(targets, { deleteFiles: deleting });
+        if (target.kind === PHOTO_DELETE_TARGET_KINDS.refs) {
+          await transactionRepository.removePhotoRefs(target.refs);
+        } else {
+          await transactionRepository.removePhotoUris(target.uris, { deleteFiles: false });
+        }
         setConfirm(null);
         onDone();
         refresh();
@@ -43,7 +49,7 @@ export function usePhotoDeleteFlow({ selectedUris, missingUris, onDone, onReload
         showErrorAlert();
       }
     });
-  }, [confirm, selectedUris, missingUris, onDone, refresh, onReload, run]);
+  }, [confirm, selectedIds, refsByKey, missingUris, onDone, refresh, onReload, run]);
 
   return {
     confirm,

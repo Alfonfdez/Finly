@@ -437,7 +437,7 @@ export const it: Language = {
   details_photo: 'Foto',
   photo_remove: 'Rimuovi foto',
   photo_delete_title: 'Elimina foto',
-  photo_delete_message: 'Sei sicuro di voler eliminare questa foto?',
+  photo_delete_message: 'La foto viene rimossa da questa transazione. Se nessun\'altra transazione la usa, il file verrà eliminato definitivamente.',
 
   // Modify transaction
   modify_title: 'Modifica transazione',
@@ -609,6 +609,7 @@ export const it: Language = {
   photos_section_count: (count: number, size: string) => `${count} foto · ${size}`,
   photos_backup_estimate: (size: string, cap: string) => `Stima del backup: ${size} di ${cap}`,
   photos_missing_count: (count: number) => `${count} foto${count === 1 ? ' mancante' : ' mancanti'}`,
+  photos_missing_message: 'I file originali non esistono più. Restano solo i riferimenti.',
   photos_show_missing: 'Mostra solo le mancanti',
   photos_show_all: 'Mostra tutte le foto',
   photos_unlinked: (size: string) => `File archiviati non collegati: ${size}`,
@@ -618,11 +619,14 @@ export const it: Language = {
   photos_select_all: 'Seleziona tutte le foto',
   photos_deselect_all: 'Deseleziona tutto',
   photos_bulk_delete: (n: number) => `Elimina (${n})`,
-  photos_delete_title: (count: number) => `Rimuovere ${count} foto?`,
-  photos_delete_message: 'Le foto selezionate vengono rimosse da tutte le transazioni che le usano. I file vengono eliminati solo quando nessuna transazione li referenzia.',
+  photos_delete_title: (count: number) => count === 1 ? 'Rimuovere 1 riferimento foto?' : `Rimuovere ${count} riferimenti foto?`,
+  photos_delete_message: 'I riferimenti selezionati vengono rimossi dalle loro transazioni. I file ancora usati da un\'altra transazione vengono conservati.',
   photos_remove_missing: 'Rimuovi mancanti',
   photos_remove_missing_title: (count: number) => `Rimuovere ${count} riferimento${count === 1 ? '' : 'i'} a foto mancante${count === 1 ? '' : 'i'}?`,
   photos_remove_missing_message: 'I file originali non esistono più. Verranno rimossi solo i loro riferimenti interrotti.',
   photos_missing_photo: 'Foto mancante',
   photos_photo_label: (size: string) => `Foto, ${size}`,
+  photos_also_in: (item: string) => `Anche in ${item}`,
+  photos_also_in_count: (count: number) => count === 1 ? 'Anche in 1 transazione' : `Anche in ${count} transazioni`,
+  photos_used_in: 'Usata in',
 };

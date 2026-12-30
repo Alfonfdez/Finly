@@ -72,5 +72,8 @@ export async function importBackup(json: string): Promise<ImportBackupResult> {
     throw error;
   }
   await deleteUnreferencedImportPhotos(previousPhotos, prepared.snapshot, prepared.written);
+  // Legacy files in a backup may contain the same photo under several names.
+  const { autoMergeDuplicatePhotos } = await import('./photoDedupe');
+  await autoMergeDuplicatePhotos();
   return { missingPhotos: prepared.missingPhotos };
 }

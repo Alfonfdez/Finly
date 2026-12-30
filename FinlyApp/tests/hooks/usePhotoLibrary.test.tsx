@@ -85,8 +85,8 @@ describe('usePhotoLibrary', () => {
     expect(result.current.loading).toBe(false);
     expect(result.current.error).toBe(false);
     expect(result.current.library?.groups).toHaveLength(1);
-    expect(result.current.library?.groups[0].transactions[0].photos[0]).toEqual({
-      uri: 'data:image/jpeg;base64,QUJD', bytes: 3, missing: false,
+    expect(result.current.library?.groups[0].transactions[0].photos[0]).toMatchObject({
+      uri: 'data:image/jpeg;base64,QUJD', bytes: 3, missing: false, sharedWith: 1,
     });
     expect(result.current.library?.summary.storedBytes).toBe(3);
     expect(result.current.library?.summary.backupEstimate).toBeGreaterThan(8000);

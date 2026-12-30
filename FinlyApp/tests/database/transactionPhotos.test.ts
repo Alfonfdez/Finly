@@ -178,6 +178,102 @@ describe('transaction photos repository', () => {
     expect(photoCleanup.deletePhotoUris).toHaveBeenCalledWith([sharedUri]);
   });
 
+  it('removes only the selected transaction reference and keeps a shared file until the last reference', async () => {
+    const { db, transactionRepo } = await seed();
+    const sharedName = `photo_${'f'.repeat(64)}.jpg`;
+    const sharedUri = `file:///doc/photos/${sharedName}`;
+    await db.runAsync(INSERT_TX, 3, 'ref-shared-1', JSON.stringify([sharedUri]), '2026-12-25 10:00:00', '2026-12-25 10:00:00');
+    await db.runAsync(INSERT_TX, 3, 'ref-shared-2', JSON.stringify([sharedUri]), '2026-12-24 10:00:00', '2026-12-24 10:00:00');
+    const rows = await db.getAllAsync<{ id: number; description: string }>(
+      "SELECT id, description FROM transactions WHERE description IN ('ref-shared-1', 'ref-shared-2') ORDER BY id",
+    );
+    const first = rows.find(row => row.description === 'ref-shared-1')!;
+    const second = rows.find(row => row.description === 'ref-shared-2')!;
+
+    const firstResult = await transactionRepo.removePhotoRefs([{ transactionId: first.id, uri: sharedUri }]);
+    expect(firstResult).toEqual({ refsRemoved: 1, releasedUris: [sharedUri] });
+    expect(await getPhotoRow(db, 'ref-shared-1')).toMatchObject({ photo: null });
+    expect((await getPhotoRow(db, 'ref-shared-1'))?.updated_at).not.toBeNull();
+    expect(await getPhotoRow(db, 'ref-shared-2')).toMatchObject({ photo: JSON.stringify([sharedUri]) });
+    expect(photoCleanup.deletePhotoUris).not.toHaveBeenCalled();
+
+    const secondResult = await transactionRepo.removePhotoRefs([{ transactionId: second.id, uri: sharedUri }]);
+    expect(secondResult).toEqual({ refsRemoved: 1, releasedUris: [sharedUri] });
+    expect(await getPhotoRow(db, 'ref-shared-2')).toMatchObject({ photo: null });
+    expect(photoCleanup.deletePhotoUris).toHaveBeenCalledWith([sharedUri]);
+  });
+
+  it('ignores unknown references and removes only the targeted transaction occurrence', async () => {
+    const { db, transactionRepo } = await seed();
+    const before = await db.getAllAsync('SELECT id, photo, updated_at FROM transactions ORDER BY id');
+
+    expect(await transactionRepo.removePhotoRefs([{ transactionId: 999, uri: DATA_1 }]))
+      .toEqual({ refsRemoved: 0, releasedUris: [] });
+    expect(await transactionRepo.removePhotoRefs([{ transactionId: 1, uri: 'missing-uri' }]))
+      .toEqual({ refsRemoved: 0, releasedUris: [] });
+    expect(await db.getAllAsync('SELECT id, photo, updated_at FROM transactions ORDER BY id')).toEqual(before);
+    expect(photoCleanup.deletePhotoUris).not.toHaveBeenCalled();
+  });
+
+  it('rolls back removePhotoRefs when the transaction fails and cleans no files', async () => {
+    const { db, transactionRepo } = await seed();
+    const rows = await db.getAllAsync<{ id: number; description: string }>(
+      "SELECT id, description FROM transactions WHERE description IN ('newer', 'older') ORDER BY id",
+    );
+    const newer = rows.find(row => row.description === 'newer')!;
+    await db.execAsync(`
+      CREATE TRIGGER fail_remove_ref BEFORE UPDATE ON transactions
+      WHEN NEW.description = 'newer'
+      BEGIN SELECT RAISE(ABORT, 'update failed'); END;
+    `);
+
+    await expect(transactionRepo.removePhotoRefs([{ transactionId: newer.id, uri: DATA_1 }])).rejects.toThrow();
+    expect(await getPhotoRow(db, 'newer')).toMatchObject({ photo: JSON.stringify([DATA_1, DATA_2]) });
+    expect(photoCleanup.deletePhotoUris).not.toHaveBeenCalled();
+  });
+
+  it('repoints old photo URIs to the canonical file, dedupes, keeps updated_at and deletes old files after commit', async () => {
+    const { db, transactionRepo } = await seed();
+    const canonicalName = `photo_${'1'.repeat(64)}.jpg`;
+    const canonicalUri = `file:///doc/photos/${canonicalName}`;
+    const oldCanonical = 'file:///doc/photos/photo_1_0.jpg';
+    const oldLegacy = 'file:///doc/photo_1_0.jpg';
+    await db.runAsync(INSERT_TX, 3, 'dedupe-1', JSON.stringify([FILE_1, FILE_1]), '2026-12-25 10:00:00', '2026-12-25 10:00:00');
+    await db.runAsync(INSERT_TX, 3, 'dedupe-2', JSON.stringify([oldLegacy]), '2026-12-24 10:00:00', '2026-12-24 10:00:00');
+    const mapping = new Map([
+      [FILE_1, canonicalUri],
+      [oldCanonical, canonicalUri],
+      [oldLegacy, canonicalUri],
+    ]);
+
+    const result = await transactionRepo.replacePhotoUris(mapping);
+
+    expect(result).toEqual({ refsUpdated: 4, filesReleased: 2 });
+    // FILE_1 appeared twice and was mapped twice; the stored row is deduped.
+    expect(await getPhotoRow(db, 'dedupe-1')).toEqual({ photo: JSON.stringify([canonicalUri]), updated_at: null });
+    expect(await getPhotoRow(db, 'dedupe-2')).toEqual({ photo: JSON.stringify([canonicalUri]), updated_at: null });
+    expect(photoCleanup.deletePhotoUris).toHaveBeenCalledWith([FILE_1, oldLegacy]);
+  });
+
+  it('does nothing for an empty mapping and rolls back replacePhotoUris without deleting files', async () => {
+    const { db, transactionRepo } = await seed();
+    const before = await db.getAllAsync('SELECT id, photo, updated_at FROM transactions ORDER BY id');
+
+    expect(await transactionRepo.replacePhotoUris(new Map())).toEqual({ refsUpdated: 0, filesReleased: 0 });
+    expect(await db.getAllAsync('SELECT id, photo, updated_at FROM transactions ORDER BY id')).toEqual(before);
+
+    await db.execAsync(`
+      CREATE TRIGGER fail_replace_photo BEFORE UPDATE ON transactions
+      WHEN NEW.description = 'older'
+      BEGIN SELECT RAISE(ABORT, 'update failed'); END;
+    `);
+    const canonicalUri = `file:///doc/photos/photo_${'2'.repeat(64)}.jpg`;
+    await expect(transactionRepo.replacePhotoUris(new Map([[DATA_1, canonicalUri]]))).rejects.toThrow();
+    expect(await getPhotoRow(db, 'newer')).toMatchObject({ photo: JSON.stringify([DATA_1, DATA_2]) });
+    expect(await getPhotoRow(db, 'older')).toMatchObject({ photo: JSON.stringify([DATA_1]) });
+    expect(photoCleanup.deletePhotoUris).not.toHaveBeenCalled();
+  });
+
   it('releases account-shared photos only when the last referencing account is deleted', async () => {
     const { db } = await boot();
     const { accountRepo } = await import('../../src/database/repositories/accountRepo');

@@ -1,5 +1,6 @@
-import { createContext, useContext, useState, useMemo, useCallback, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, useMemo, useCallback, type ReactNode } from 'react';
 import type { Account, Category, Tag } from '../database/types';
+import { autoMergeDuplicatePhotos } from '../database';
 import { type Period, type TransactionType, type CategoryWithTotal } from '../constants/types';
 import { useConfig } from './ConfigContext';
 import { ERROR_PREFIXES, logError, showErrorAlert } from '../utils/errors';
@@ -102,6 +103,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
   });
 
   useRecurringMaterialization(refresh);
+
+  // Legacy photos may still be stored as separate copies; collapse them once
+  // in the background so the user never has to run a cleanup.
+  const dedupeStarted = useRef(false);
+  useEffect(() => {
+    if (data.loading || dedupeStarted.current) return undefined;
+    dedupeStarted.current = true;
+    let active = true;
+    void (async () => {
+      const result = await autoMergeDuplicatePhotos();
+      if (active && result.files > 0) refresh();
+    })();
+    return () => {
+      active = false;
+    };
+  }, [data.loading, refresh]);
 
   const resetAll = useCallback(async (options: ResetAllOptions = {}) => {
     const notifyOnError = options.notifyOnError ?? true;

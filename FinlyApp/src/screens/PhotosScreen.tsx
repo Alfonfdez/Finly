@@ -54,7 +54,8 @@ export default function PhotosScreen() {
   }, [exitSelectMode, resetMissingFilter]);
 
   const deleteFlow = usePhotoDeleteFlow({
-    selectedUris: [...selectedIds],
+    selectedIds,
+    refsByKey: view.refsByKey,
     missingUris: view.missingUris,
     onDone: handleDeleted,
     onReload: reload,
@@ -65,7 +66,7 @@ export default function PhotosScreen() {
   useSelectableList({
     navigation,
     select,
-    visibleIds: view.visibleUris,
+    visibleIds: view.visibleKeys,
     showHeader: hasAnyPhotos,
     ready: !loading && !error,
     headerRight: () => <SelectSearchHeader select={select} />,
@@ -112,18 +113,19 @@ export default function PhotosScreen() {
       onOpenCategory={interactions.openCategory}
       onOpenTransaction={interactions.openTransaction}
       onPhotoPress={interactions.onPhotoPress}
+      onShowOwners={interactions.showOwners}
     />
   );
 
   return (
     <ScreenShell>
-      {selectMode && view.visibleUris.length > 0 ? (
+      {selectMode && view.visibleKeys.length > 0 ? (
         <SelectAllRow
-          allSelected={allSelected(view.visibleUris)}
-          countLabel={labels.photos_count(view.visibleUris.length)}
+          allSelected={allSelected(view.visibleKeys)}
+          countLabel={labels.photos_count(view.visibleKeys.length)}
           selectAllLabel={labels.photos_select_all}
           deselectAllLabel={labels.photos_deselect_all}
-          onToggle={() => toggleSelectAll(view.visibleUris)}
+          onToggle={() => toggleSelectAll(view.visibleKeys)}
         />
       ) : null}
 
@@ -163,6 +165,9 @@ export default function PhotosScreen() {
         missingCount={view.missingUris.length}
         onConfirmCancel={deleteFlow.closeConfirm}
         onConfirmDelete={() => { void deleteFlow.acceptDelete(); }}
+        ownersFor={interactions.ownersFor}
+        onCloseOwners={interactions.closeOwners}
+        onOpenTransaction={interactions.openOwnerTransaction}
         viewer={interactions.viewer}
         onCloseViewer={interactions.closeViewer}
       />

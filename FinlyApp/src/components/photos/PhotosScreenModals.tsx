@@ -1,8 +1,10 @@
 import { t } from '../../i18n';
 import { ICONS } from '../../constants/icons';
 import { PHOTO_CONFIRM, type PhotoConfirm } from '../../constants/types';
+import type { PhotoOwnersTarget } from '../../utils/photoLibrary';
 import DeleteConfirmationModal from '../DeleteConfirmationModal';
 import PhotoViewer from '../PhotoViewer';
+import PhotoOwnersSheet from './PhotoOwnersSheet';
 
 interface ViewerState {
   photos: string[];
@@ -16,11 +18,14 @@ interface Props {
   missingCount: number;
   onConfirmCancel: () => void;
   onConfirmDelete: () => void;
+  ownersFor: PhotoOwnersTarget | null;
+  onCloseOwners: () => void;
+  onOpenTransaction: (transactionId: number) => void;
   viewer: ViewerState | null;
   onCloseViewer: () => void;
 }
 
-/** Delete/remove-missing confirmations and the fullscreen photo viewer. */
+/** Delete/remove-missing confirmations, owners sheet and the fullscreen photo viewer. */
 export default function PhotosScreenModals({
   confirm,
   busy,
@@ -28,6 +33,9 @@ export default function PhotosScreenModals({
   missingCount,
   onConfirmCancel,
   onConfirmDelete,
+  ownersFor,
+  onCloseOwners,
+  onOpenTransaction,
   viewer,
   onCloseViewer,
 }: Props) {
@@ -56,6 +64,12 @@ export default function PhotosScreenModals({
         onConfirm={onConfirmDelete}
         onCancel={onConfirmCancel}
         busy={busy}
+      />
+
+      <PhotoOwnersSheet
+        ownersFor={ownersFor}
+        onClose={onCloseOwners}
+        onOpenTransaction={onOpenTransaction}
       />
 
       <PhotoViewer

@@ -8,6 +8,7 @@ const collectAllTransactionPhotos = vi.fn(async () => [] as string[]);
 const prepareImportedPhotos = vi.fn();
 const restorePhotosWrittenByImport = vi.fn(async (_written: unknown[]) => {});
 const deleteUnreferencedImportPhotos = vi.fn(async (_previous: string[], _snapshot: unknown, _written: unknown[]) => {});
+const autoMergeDuplicatePhotos = vi.fn(async () => ({ files: 0, freedBytes: 0 }));
 
 vi.mock('../../src/database/backup', () => ({
   applyBackup: (db: unknown, snapshot: unknown) => applyBackup(db, snapshot),
@@ -40,6 +41,10 @@ vi.mock('../../src/database/photoCleanup', () => ({
   collectAllTransactionPhotos: () => collectAllTransactionPhotos(),
 }));
 
+vi.mock('../../src/database/photoDedupe', () => ({
+  autoMergeDuplicatePhotos: () => autoMergeDuplicatePhotos(),
+}));
+
 vi.mock('../../src/database/backupPhotos', () => ({
   embedBackupPhotos: vi.fn(),
   prepareImportedPhotos: (snapshot: unknown) => prepareImportedPhotos(snapshot),
@@ -61,6 +66,7 @@ describe('importBackup orchestration', () => {
     prepareImportedPhotos.mockReset();
     restorePhotosWrittenByImport.mockClear();
     deleteUnreferencedImportPhotos.mockClear();
+    autoMergeDuplicatePhotos.mockClear();
   });
 
   it('prepares photos, applies the snapshot and cleans old files after the commit', async () => {
@@ -86,6 +92,7 @@ describe('importBackup orchestration', () => {
       prepared.written,
     );
     expect(restorePhotosWrittenByImport).not.toHaveBeenCalled();
+    expect(autoMergeDuplicatePhotos).toHaveBeenCalledTimes(1);
   });
 
   it('restores written photos and skips old-file cleanup when apply fails', async () => {

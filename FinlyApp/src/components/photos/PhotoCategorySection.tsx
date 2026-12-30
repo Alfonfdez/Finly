@@ -12,6 +12,7 @@ interface Props {
   onOpenCategory: (categoryId: number) => void;
   onOpenTransaction: (transactionId: number) => void;
   onPhotoPress: (transaction: PhotoTransaction, photo: PhotoEntry, index: number) => void;
+  onShowOwners: (photo: PhotoEntry, currentTransactionId: number) => void;
 }
 
 /** One category group in the Photos list: header and transaction cards. */
@@ -22,6 +23,7 @@ function PhotoCategorySection({
   onOpenCategory,
   onOpenTransaction,
   onPhotoPress,
+  onShowOwners,
 }: Props) {
   return (
     <View style={styles.section}>
@@ -39,6 +41,7 @@ function PhotoCategorySection({
           selectedIds={selectedIds}
           onOpenTransaction={onOpenTransaction}
           onPhotoPress={onPhotoPress}
+          onShowOwners={onShowOwners}
         />
       ))}
     </View>

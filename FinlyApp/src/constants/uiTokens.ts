@@ -40,3 +40,11 @@ export const PHOTO_CONFIRM = {
 } as const;
 
 export type PhotoConfirm = (typeof PHOTO_CONFIRM)[keyof typeof PHOTO_CONFIRM];
+
+export const PHOTO_DELETE_TARGET_KINDS = {
+  refs: 'refs',
+  uris: 'uris',
+  empty: 'empty',
+} as const;
+
+export type PhotoDeleteTargetKind = (typeof PHOTO_DELETE_TARGET_KINDS)[keyof typeof PHOTO_DELETE_TARGET_KINDS];

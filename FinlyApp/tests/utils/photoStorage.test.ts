@@ -3,6 +3,7 @@ import {
   appPhotoUri,
   canonicalPhotoExists,
   contentPhotoFileName,
+  legacyPhotoUri,
   listStoredPhotoFiles,
   listStoredPhotoUris,
   readStoredPhotoBase64,
@@ -84,6 +85,7 @@ describe('photoStorage', () => {
 
   it('builds the canonical photos directory URI and content-addressed file name', () => {
     expect(appPhotoUri('photo_1_0.jpg')).toBe('file:///doc/photos/photo_1_0.jpg');
+    expect(legacyPhotoUri('photo_1_0.jpg')).toBe('file:///doc/photo_1_0.jpg');
     expect(contentPhotoFileName('a'.repeat(64))).toBe(`photo_${'a'.repeat(64)}.jpg`);
   });
 
