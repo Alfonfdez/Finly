@@ -1,4 +1,4 @@
-import { eq, inArray, sql } from 'drizzle-orm';
+import { eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { DB_NOW } from '../drizzle/timestamps';
 import { getDrizzle, withTransaction } from '../drizzle/engine';
 import { transactionTags, transactions } from '../drizzle/schema';
@@ -8,6 +8,7 @@ import { dbTimestamp } from '../../utils/dbDates';
 import { chunkArray } from '../../utils/chunks';
 import { MAX_SQL_PARAM_BATCH } from '../../constants/types';
 import { collectTransactionPhotos, collectAllTransactionPhotos, deleteUnreferencedPhotoUris } from '../photoCleanup';
+import { parsePhotos, serializePhotos } from '../../utils/photoData';
 import { serializeWrites } from '../transactionQueue';
 import { pickDefined } from './repoHelpers';
 
@@ -74,6 +75,48 @@ const transactionWritesBase = {
       await db.delete(transactions).run();
     });
     await deleteUnreferencedPhotoUris(uris);
+  },
+
+  /**
+   * Removes the given photo URIs from every transaction that references them in
+   * one transaction. Files are deleted after commit only when `deleteFiles` is
+   * true and no remaining transaction references them.
+   */
+  async removePhotoUris(
+    uris: string[],
+    options: { deleteFiles?: boolean } = {},
+  ): Promise<{ refsRemoved: number; releasedUris: string[] }> {
+    const targets = new Set(uris);
+    if (targets.size === 0) return { refsRemoved: 0, releasedUris: [] };
+    const released = new Set<string>();
+    let refsRemoved = 0;
+    await withTransaction(async (db) => {
+      const rows = await db
+        .select({ id: transactions.id, photo: transactions.photo })
+        .from(transactions)
+        .where(isNotNull(transactions.photo))
+        .all();
+      for (const row of rows) {
+        if (!row.photo) continue;
+        const current = parsePhotos(row.photo);
+        const kept = current.filter(uri => !targets.has(uri));
+        if (kept.length === current.length) continue;
+        for (const uri of current) {
+          if (targets.has(uri)) released.add(uri);
+        }
+        refsRemoved += current.length - kept.length;
+        await db
+          .update(transactions)
+          .set({ photo: serializePhotos(kept), updated_at: DB_NOW })
+          .where(eq(transactions.id, row.id))
+          .run();
+      }
+    });
+    const releasedUris = [...released];
+    if ((options.deleteFiles ?? true) && releasedUris.length > 0) {
+      await deleteUnreferencedPhotoUris(releasedUris);
+    }
+    return { refsRemoved, releasedUris };
   },
 
   async updateComment(oldComment: string, newComment: string): Promise<number> {

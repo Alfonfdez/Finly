@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, ne } from 'drizzle-orm';
 import { getDrizzle } from '../drizzle/engine';
 import { tags, transactionTags, transactions } from '../drizzle/schema';
 import type { Transaction } from '../types';
@@ -36,6 +36,18 @@ export const transactionReads = {
     const db = await getDrizzle();
     const row = await db.select().from(transactions).where(eq(transactions.id, id)).get();
     return parseRowOrNull(transactionSchema, 'transactions', row);
+  },
+
+  /** Transactions that carry a non-empty photo field, newest first. */
+  async listWithPhotos(): Promise<Transaction[]> {
+    const db = await getDrizzle();
+    const rows = await db
+      .select()
+      .from(transactions)
+      .where(and(isNotNull(transactions.photo), ne(transactions.photo, '')))
+      .orderBy(desc(transactions.date), desc(transactions.id))
+      .all();
+    return parseRows(transactionSchema, 'transactions', rows);
   },
 
   async getTagsByTransactionId(transactionId: number): Promise<number[]> {

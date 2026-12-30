@@ -127,6 +127,8 @@ export const ERROR_PREFIXES = {
   photoDelete: 'Failed to delete photo',
   photoEncode: 'Failed to encode photo',
   photoBackup: 'Failed to embed or restore backup photo',
+  photosLoad: 'Failed to load photo library',
+  photosDelete: 'Failed to remove photos',
   webPersist: 'Failed to persist web database',
   errorBoundary: 'ErrorBoundary caught',
   statementRetry: 'Retried database statement after a released shared object',

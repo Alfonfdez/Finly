@@ -62,6 +62,7 @@ export default function CustomDrawerContent(props: DrawerContentComponentProps) 
     { label: labels.nav_categories, icon: ICONS.grid, screen: DRAWER_SCREENS.categories },
     { label: labels.nav_tags, icon: ICONS.tag, screen: DRAWER_SCREENS.tags },
     { label: labels.nav_comments, icon: ICONS.comments, screen: DRAWER_SCREENS.comments },
+    { label: labels.nav_photos, icon: ICONS.gallery, screen: DRAWER_SCREENS.photos },
     { separator: true },
     { label: labels.nav_settings, icon: ICONS.settings, screen: DRAWER_SCREENS.settings },
   ];

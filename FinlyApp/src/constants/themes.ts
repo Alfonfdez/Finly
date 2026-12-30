@@ -1,4 +1,4 @@
-import { PRIMARY, ACCENT, GREEN, RED } from './colors';
+import { PRIMARY, ACCENT, GREEN, RED, AMBER, YELLOW } from './colors';
 
 export const WHITE = '#FFFFFF';
 export const BLACK = '#000000';
@@ -13,6 +13,7 @@ export interface ColorPalette {
   accent: string;
   green: string;
   red: string;
+  warning: string;
   border: string;
   switchTrackOff: string;
   switchThumb: string;
@@ -27,6 +28,7 @@ export const darkColors: ColorPalette = {
   accent: ACCENT,
   green: GREEN,
   red: RED,
+  warning: AMBER,
   border: '#334155',
   switchTrackOff: '#475569',
   switchThumb: '#F8FAFC',
@@ -41,6 +43,7 @@ export const lightColors: ColorPalette = {
   accent: '#7C3AED',
   green: '#059669',
   red: '#DC2626',
+  warning: YELLOW,
   border: '#E2E8F0',
   switchTrackOff: '#94A3B8',
   switchThumb: WHITE,

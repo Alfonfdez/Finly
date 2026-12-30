@@ -44,6 +44,7 @@ FinlyApp/
 |   |   +-- ModifyTransactionScreen.tsx <- modify transaction (017)
 |   |   +-- CommentsScreen.tsx        <- comments list (027)
 |   |   +-- ModifyCommentScreen.tsx   <- edit/delete comment
+|   |   +-- PhotosScreen.tsx          <- photo library grouped by category and transaction (030)
 |   |   +-- AccountsScreen.tsx        <- account list
 |   |   +-- CreateAccountScreen.tsx   <- create account
 |   |   +-- ModifyAccountScreen.tsx   <- edit account
@@ -82,6 +83,7 @@ FinlyApp/
 |   |   +-- Fab.tsx                   <- floating action button
 |   |   +-- IconGrid.tsx              <- icon grid for categories
 |   |   +-- PeriodTabs.tsx            <- Day / Week / Month / Year / Period tabs
+|   |   +-- ProgressBar.tsx           <- thin progress track (photo backup estimate)
 |   |   +-- PhotoSection.tsx          <- photo section (camera / gallery)
 |   |   +-- SearchBar.tsx             <- reusable search bar
 |   |   +-- SortToggle.tsx            <- date / amount sort toggle
@@ -163,8 +165,17 @@ FinlyApp/
 |   |   |   +-- RecurringRowInfo.tsx  <- row info column: badge, title, dates
 |   |   |   +-- RecurringRowSide.tsx  <- row amount + active/paused switch
 |   |   +-- transactionDetails/       <- transaction details pieces
-|   |       +-- TransactionDetailsData.tsx <- data rows + entity badge + photo grid
-|   |       +-- TransactionDetailsActions.tsx <- delete/edit actions + timestamps
+|   |   |   +-- TransactionDetailsData.tsx <- data rows + entity badge + photo grid
+|   |   |   +-- TransactionDetailsActions.tsx <- delete/edit actions + timestamps
+|   |   +-- photos/                   <- photos library screen pieces
+|   |       +-- PhotosHeader.tsx      <- summary, missing banner and search bar
+|   |       +-- PhotoSummaryCard.tsx  <- count, size, backup estimate bar, unlinked size
+|   |       +-- MissingPhotosBanner.tsx <- missing filter toggle + Remove missing
+|   |       +-- PhotoCategorySection.tsx + PhotoCategoryHeader.tsx <- category header and cards
+|   |       +-- PhotoTransactionCard.tsx <- transaction header + photo cells
+|   |       +-- PhotoCell.tsx         <- thumbnail, missing placeholder, selection state, size
+|   |       +-- PhotosEmptyState.tsx  <- empty and no-results states
+|   |       +-- PhotosScreenModals.tsx <- delete/missing confirmations + viewer
 |   |
 |   +-- context/
 |   |   +-- AppContext.tsx            <- business state facade (composition + provider)
@@ -208,7 +219,7 @@ FinlyApp/
 |   |       +-- categoryRepo.ts       <- category CRUD + deleteAll()
 |   |       +-- tagRepo.ts            <- tag CRUD + deleteAll()
 |   |       +-- configRepo.ts         <- config persistence
-|   |       +-- transactionRepo.ts (+ .reads.ts / .filters.ts / .stats.ts / .comments.ts / .writes.ts) <- transaction CRUD + queries + aggregations + deleteAll()
+|   |       +-- transactionRepo.ts (+ .reads.ts / .filters.ts / .stats.ts / .comments.ts / .writes.ts) <- transaction CRUD + queries + aggregations + deleteAll() + listWithPhotos/removePhotoUris
 |   |       +-- recurringRepo.ts (+ .types.ts) + recurringOccurrenceRepo.ts <- recurring rule CRUD + tags + due query + occurrence queries/materialisation
 |   |   +-- recurringService.ts (+ recurringQueue.ts / recurringMaterialize.ts / recurringRuleEditService.ts) <- reconciliation + rule create/edit/pause flows
 |   |
@@ -252,17 +263,21 @@ FinlyApp/
 |   |   +-- useCalendarPicker.ts      <- calendar picker display text + period navigation
 |   |   +-- useCalendarModalState.ts  <- calendar modal temp date/range + confirm/cancel
 |   |   +-- usePhotoSection.ts        <- photo source/delete modal state
+|   |   +-- useFormatBytes.ts         <- byte formatter bound to the configured decimal separator
+|   |   +-- usePhotoLibrary.ts        <- photo library load/build + stale-load guard + reload
+|   |   +-- usePhotoScreenInteractions.ts <- missing filter, viewer and photos navigation
+|   |   +-- usePhotoDeleteFlow.ts     <- selected/missing photo deletion + refresh/reload
 |   |   +-- useAmountInput.ts         <- amount input focus, sign toggle, validation display
 |   |   +-- useBulkCategoryTransfer.ts <- bulk category move decisions + picker state
 |   |
 |   +-- constants/
-|   |   +-- themes.ts                <- dark + light palettes (ColorPalette)
+|   |   +-- themes.ts                <- dark + light palettes (ColorPalette incl. warning)
 |   |   +-- colors.ts                <- legacy palette (dark only)
 |   |   +-- types.ts                 <- barrel re-exporting domainTokens / uiTokens / limits / routes
 |   |   +-- domainTokens.ts          <- domain vocabularies, IconName, IDs, drafts (Period, TransactionType)
 |   |   +-- uiTokens.ts              <- presentation vocabularies (badge shapes, chart types, footer layouts)
-|   |   +-- limits.ts                <- MAX_* limits, counts, intervals, timings
-|   |   +-- routes.ts                <- RootStackParamList + NavigationProp
+|   |   +-- limits.ts                <- MAX_* limits, counts, intervals, timings, byte/percent/backup thresholds
+|   |   +-- routes.ts                <- RootStackParamList (incl. Photos) + NavigationProp
 |   |   +-- accountIcons.ts          <- available account icons list
 |   |   +-- languages.ts             <- language map + type (9 languages)
 |   |   +-- currencies.ts            <- currency list + symbols
@@ -291,7 +306,13 @@ FinlyApp/
 |       +-- photoData.ts             <- JSON photo column parse/serialize
 |       +-- photoStorage.ts          <- stored photo listing (photos/ + legacy root), read/write base64
 |       +-- photoSave.ts             <- JPEG re-encode/downscale + native photos/ storage, web data URI
-|       +-- byteSize.ts              <- UTF-8/base64 byte helpers + backup size estimate
+|       +-- byteSize.ts              <- UTF-8/base64 byte helpers + backup and snapshot base estimates
+|       +-- formatBytes.ts           <- B/KB/MB/GB formatter for photo sizes
+|       +-- photoLibrary.ts          <- photo library types, backup percent and counts
+|       +-- photoLibraryBuild.ts     <- category -> transaction library build, sizes/missing/unlinked/estimate
+|       +-- photoLibraryView.ts      <- derived filtered photo-library view
+|       +-- photoQueries.ts          <- accent-insensitive photo search, missing and visible URIs
+|       +-- photoSummary.ts          <- backup bar thresholds, sliver and tone
 |       +-- backupIO.ts (+ .web.ts)  <- platform backup import/export (temp export cleanup, size cap)
 |
 +-- assets/
