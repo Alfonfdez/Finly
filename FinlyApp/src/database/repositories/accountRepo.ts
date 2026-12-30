@@ -6,7 +6,7 @@ import type { Account } from '../types';
 import { accountSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { existsByName, pickDefined } from './repoHelpers';
-import { collectTransactionPhotos, deleteUnreferencedPhotoUris } from '../photoCleanup';
+import { deletePhotoUris, photoUrisFromRows, releasedPhotoUris } from '../photoCleanup';
 import { serializeWrites } from '../transactionQueue';
 import { dbTimestamp } from '../../utils/dbDates';
 import { TRANSACTION_TYPES } from '../../constants/types';
@@ -54,7 +54,7 @@ const accountRepoBase = {
   },
 
   async delete(id: number): Promise<void> {
-    const uris = await withTransaction(async (db) => {
+    const released = await withTransaction(async (db) => {
       // Guard before touching the linked rows: deleting the pseudo-total account
       // must never delete its transactions (the account itself is not deletable).
       const account = await db
@@ -63,17 +63,20 @@ const accountRepoBase = {
         .where(eq(accounts.id, id))
         .get();
       if (!account || account.is_total === 1) return [];
-      const photos = await collectTransactionPhotos('account_id', id);
+      const candidates = photoUrisFromRows(
+        await db.select({ photo: transactions.photo }).from(transactions)
+          .where(eq(transactions.account_id, id)).all(),
+      );
       await db.delete(transactions).where(eq(transactions.account_id, id)).run();
       await db.delete(accounts).where(eq(accounts.id, id)).run();
-      return photos;
+      return candidates.length > 0 ? releasedPhotoUris(db, candidates) : [];
     });
-    await deleteUnreferencedPhotoUris(uris);
+    if (released.length > 0) await deletePhotoUris(released);
   },
 
   async deleteMany(ids: number[]): Promise<void> {
     if (ids.length === 0) return;
-    const uris = await withTransaction(async (db) => {
+    const released = await withTransaction(async (db) => {
       const rows = await db
         .select({ id: accounts.id })
         .from(accounts)
@@ -81,12 +84,15 @@ const accountRepoBase = {
         .all();
       const deletable = rows.map(row => row.id);
       if (deletable.length === 0) return [];
-      const photos = await collectTransactionPhotos('account_id', ...deletable);
+      const candidates = photoUrisFromRows(
+        await db.select({ photo: transactions.photo }).from(transactions)
+          .where(inArray(transactions.account_id, deletable)).all(),
+      );
       await db.delete(transactions).where(inArray(transactions.account_id, deletable)).run();
       await db.delete(accounts).where(inArray(accounts.id, deletable)).run();
-      return photos;
+      return candidates.length > 0 ? releasedPhotoUris(db, candidates) : [];
     });
-    await deleteUnreferencedPhotoUris(uris);
+    if (released.length > 0) await deletePhotoUris(released);
   },
 
   async deleteAll(): Promise<void> {

@@ -1,18 +1,27 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { savePickedPhoto } from '../../src/utils/photoSave';
 
+const HASH = 'a'.repeat(64);
+
 const mocks = vi.hoisted(() => ({
   manipulate: vi.fn(),
   resize: vi.fn(),
   renderAsync: vi.fn(),
   saveAsync: vi.fn(),
+  digest: vi.fn(async (_algorithm: string, _data: string) => 'a'.repeat(64)),
   copy: vi.fn(),
   delete: vi.fn(),
   create: vi.fn(),
   deletedUris: [] as string[],
   copies: [] as { from: string; to: string }[],
-  cacheExists: true,
+  existingUris: new Set<string>(['file:///cache/rendered.jpg']),
   platform: { isWeb: false },
+}));
+
+vi.mock('expo-crypto', () => ({
+  CryptoDigestAlgorithm: { SHA256: 'SHA-256' },
+  CryptoEncoding: { HEX: 'hex' },
+  digestStringAsync: (algorithm: string, data: string) => mocks.digest(algorithm, data),
 }));
 
 vi.mock('expo-image-manipulator', () => ({
@@ -58,15 +67,21 @@ vi.mock('expo-file-system', () => {
       }
     }
     get exists(): boolean {
-      return this.uri === 'file:///cache/rendered.jpg' && mocks.cacheExists;
+      return mocks.existingUris.has(this.uri);
+    }
+    async base64(): Promise<string> {
+      if (!mocks.existingUris.has(this.uri)) throw new Error('missing photo');
+      return 'BASE64';
     }
     async copy(dest: { uri: string }) {
       await mocks.copy(this.uri, dest.uri);
       mocks.copies.push({ from: this.uri, to: dest.uri });
+      mocks.existingUris.add(dest.uri);
     }
     delete() {
       mocks.delete(this.uri);
       mocks.deletedUris.push(this.uri);
+      mocks.existingUris.delete(this.uri);
     }
   }
   return {
@@ -75,6 +90,8 @@ vi.mock('expo-file-system', () => {
     File: MockFile,
   };
 });
+
+const DEST = `file:///doc/photos/photo_${HASH}.jpg`;
 
 describe('savePickedPhoto', () => {
   beforeEach(() => {
@@ -85,17 +102,19 @@ describe('savePickedPhoto', () => {
       uri: 'file:///cache/rendered.jpg',
       base64: 'QUJD',
     });
+    mocks.digest.mockReset().mockResolvedValue(HASH);
     mocks.copy.mockReset().mockResolvedValue(undefined);
     mocks.delete.mockReset();
     mocks.create.mockReset();
     mocks.deletedUris.length = 0;
     mocks.copies.length = 0;
-    mocks.cacheExists = true;
+    mocks.existingUris.clear();
+    mocks.existingUris.add('file:///cache/rendered.jpg');
     mocks.platform.isWeb = false;
   });
 
-  it('re-encodes native photos as JPEG and removes the cache copy', async () => {
-    const uri = await savePickedPhoto({ uri: 'file:///tmp/pick.jpg', width: 800, height: 600 });
+  it('re-encodes a native photo, stores it content-addressed and removes the cache copy', async () => {
+    const result = await savePickedPhoto({ uri: 'file:///tmp/pick.jpg', width: 800, height: 600 });
 
     expect(mocks.manipulate).toHaveBeenCalledWith('file:///tmp/pick.jpg');
     expect(mocks.resize).not.toHaveBeenCalled();
@@ -104,10 +123,30 @@ describe('savePickedPhoto', () => {
       format: 'jpeg',
       base64: false,
     });
+    expect(mocks.digest).toHaveBeenCalledWith('SHA-256', 'BASE64');
+    expect(result).toEqual({ uri: DEST, created: true });
     expect(mocks.create).toHaveBeenCalledWith('file:///doc/photos/');
-    expect(uri).toMatch(/^file:\/\/\/doc\/photos\/photo_\d+_\d+\.jpg$/);
-    expect(mocks.copies).toEqual([{ from: 'file:///cache/rendered.jpg', to: uri }]);
+    expect(mocks.copies).toEqual([{ from: 'file:///cache/rendered.jpg', to: DEST }]);
     expect(mocks.deletedUris).toEqual(['file:///cache/rendered.jpg']);
+  });
+
+  it('reuses an existing content-addressed file and reports created false', async () => {
+    mocks.existingUris.add(DEST);
+
+    const result = await savePickedPhoto({ uri: 'file:///tmp/pick.jpg' });
+
+    expect(result).toEqual({ uri: DEST, created: false });
+    expect(mocks.copy).not.toHaveBeenCalled();
+    expect(mocks.create).not.toHaveBeenCalled();
+    expect(mocks.deletedUris).toEqual(['file:///cache/rendered.jpg']);
+  });
+
+  it('normalizes the digest to lowercase in the file name', async () => {
+    mocks.digest.mockResolvedValue(HASH.toUpperCase());
+
+    const result = await savePickedPhoto({ uri: 'file:///tmp/pick.jpg' });
+
+    expect(result.uri).toBe(DEST);
   });
 
   it('downscales a landscape photo to 1600 px on the longest side', async () => {
@@ -134,17 +173,18 @@ describe('savePickedPhoto', () => {
     expect(mocks.resize).not.toHaveBeenCalled();
   });
 
-  it('returns an inline JPEG data URI on web', async () => {
+  it('returns an inline JPEG data URI on web and reports created false', async () => {
     mocks.platform.isWeb = true;
 
-    const uri = await savePickedPhoto({ uri: 'blob:web-photo', width: 800, height: 600 });
+    const result = await savePickedPhoto({ uri: 'blob:web-photo', width: 800, height: 600 });
 
-    expect(uri).toBe('data:image/jpeg;base64,QUJD');
+    expect(result).toEqual({ uri: 'data:image/jpeg;base64,QUJD', created: false });
     expect(mocks.saveAsync).toHaveBeenCalledWith({
       compress: 0.7,
       format: 'jpeg',
       base64: true,
     });
+    expect(mocks.digest).not.toHaveBeenCalled();
     expect(mocks.create).not.toHaveBeenCalled();
     expect(mocks.copy).not.toHaveBeenCalled();
   });
@@ -163,11 +203,14 @@ describe('savePickedPhoto', () => {
     expect(mocks.deletedUris).toEqual(['file:///cache/rendered.jpg']);
   });
 
-  it('cleans up the cache copy only when it exists', async () => {
-    mocks.cacheExists = false;
+  it('removes the cache copy when hashing fails and rejects a missing cache base64', async () => {
+    mocks.digest.mockRejectedValueOnce(new Error('crypto failed'));
+    await expect(savePickedPhoto({ uri: 'file:///tmp/pick.jpg' })).rejects.toThrow('crypto failed');
+    expect(mocks.deletedUris).toEqual(['file:///cache/rendered.jpg']);
 
-    await savePickedPhoto({ uri: 'file:///tmp/pick.jpg' });
-
-    expect(mocks.delete).not.toHaveBeenCalled();
+    mocks.deletedUris.length = 0;
+    mocks.existingUris.delete('file:///cache/rendered.jpg');
+    await expect(savePickedPhoto({ uri: 'file:///tmp/pick.jpg' })).rejects.toThrow('missing photo');
+    expect(mocks.deletedUris).toEqual([]);
   });
 });

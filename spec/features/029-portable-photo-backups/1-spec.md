@@ -12,10 +12,11 @@ photos small.
      downscaled to `MAX_PHOTO_DIMENSION` (1600 px) on its longest side, on
      native and web (`expo-image-manipulator`); images within the limit are
      not upscaled.
-   - Native keeps a file in the document directory's `photos/` folder with the
-     existing `photo_<timestamp>_<counter>.jpg` name; the cache copy is
-     deleted, even when copying fails. Web keeps an inline
-     `data:image/jpeg;base64,...` URI.
+   - Native keeps a file in the document directory's `photos/` folder; new
+     saves use content-addressed `photo_<64hex>.jpg` names since
+     031-content-addressed-photos (legacy `photo_<timestamp>_<counter>.jpg`
+     names stay valid). The cache copy is deleted, even when copying fails.
+     Web keeps an inline `data:image/jpeg;base64,...` URI.
    - Legacy root and `photos/` files remain valid for reads, deletion, backup
      export and import.
 2. **Self-contained format**

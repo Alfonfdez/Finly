@@ -10,8 +10,8 @@ export const DATA_URI_BASE64_MARKER = ';base64,';
 /** Prefix of the JPEG data URI written by the app. */
 export const JPEG_DATA_URI_PREFIX = `data:image/jpeg${DATA_URI_BASE64_MARKER}`;
 
-/** Files created by the app: photo_<timestamp>_<counter>.<ext>. */
-const PHOTO_FILE_RE = new RegExp(`^${PHOTO_FILE_PREFIX}\\d+_\\d+\\.(?:jpe?g|png|webp)$`, 'i');
+/** Files created by the app: photo_<timestamp>_<counter>.<ext> or photo_<sha256>.<ext>. */
+const PHOTO_FILE_RE = new RegExp(`^${PHOTO_FILE_PREFIX}(?:\\d+_\\d+|[a-f0-9]{64})\\.(?:jpe?g|png|webp)$`, 'i');
 
 /**
  * Web photos are embedded as base64 data URIs. Keep the check broad for image

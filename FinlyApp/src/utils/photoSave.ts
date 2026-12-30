@@ -1,16 +1,14 @@
+import * as Crypto from 'expo-crypto';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { Directory, File, Paths } from 'expo-file-system';
 import { isWeb } from './platform';
 import { MAX_PHOTO_DIMENSION } from '../constants/types';
 import {
   PHOTO_DIRECTORY,
-  PHOTO_FILE_EXTENSION,
-  PHOTO_FILE_PREFIX,
   PHOTO_QUALITY,
 } from '../constants/photo';
 import { JPEG_DATA_URI_PREFIX } from './photoUri';
-
-let photoCounter = 0;
+import { appPhotoUri, contentPhotoFileName } from './photoStorage';
 
 export interface PickedPhoto {
   uri: string;
@@ -18,13 +16,19 @@ export interface PickedPhoto {
   height?: number;
 }
 
+export interface SavedPhoto {
+  uri: string;
+  /** False when an identical photo already existed and was reused. */
+  created: boolean;
+}
+
 /**
  * Re-encodes a picked/taken photo as JPEG, downscales it to
- * `MAX_PHOTO_DIMENSION` on the longest side and stores it: a file in the
- * canonical `photos/` directory on native (deleting the cache copy), or an
- * inline JPEG data URI on web.
+ * `MAX_PHOTO_DIMENSION` on the longest side and stores it: a content-addressed
+ * file on native (SHA-256 of the stored base64) or an inline JPEG data URI on
+ * web. The cache copy is always removed.
  */
-export async function savePickedPhoto(asset: PickedPhoto): Promise<string> {
+export async function savePickedPhoto(asset: PickedPhoto): Promise<SavedPhoto> {
   const context = ImageManipulator.manipulate(asset.uri);
   const width = asset.width ?? 0;
   const height = asset.height ?? 0;
@@ -44,18 +48,24 @@ export async function savePickedPhoto(asset: PickedPhoto): Promise<string> {
   });
   if (isWeb) {
     if (!saved.base64) throw new Error('Photo encoding produced no base64 payload');
-    return `${JPEG_DATA_URI_PREFIX}${saved.base64}`;
+    return { uri: `${JPEG_DATA_URI_PREFIX}${saved.base64}`, created: false };
   }
+  const cache = new File(saved.uri);
   try {
-    const photosDir = new Directory(Paths.document, PHOTO_DIRECTORY);
-    photosDir.create({ idempotent: true, intermediates: true });
-    const destFile = new File(photosDir, `${PHOTO_FILE_PREFIX}${Date.now()}_${photoCounter}${PHOTO_FILE_EXTENSION}`);
-    photoCounter += 1;
-    await new File(saved.uri).copy(destFile);
-    return destFile.uri;
+    const base64 = await cache.base64();
+    if (!base64) throw new Error('Photo encoding produced no base64 payload');
+    const digest = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, base64);
+    const name = contentPhotoFileName(digest.toLowerCase());
+    const destUri = appPhotoUri(name);
+    const destination = new File(destUri);
+    const created = !destination.exists;
+    if (created) {
+      new Directory(Paths.document, PHOTO_DIRECTORY).create({ idempotent: true, intermediates: true });
+      await cache.copy(destination);
+    }
+    return { uri: destUri, created };
   } finally {
     try {
-      const cache = new File(saved.uri);
       if (cache.exists) cache.delete();
     } catch {
       // The cache copy is disposable; a failed cleanup must not lose the photo.

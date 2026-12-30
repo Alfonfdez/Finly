@@ -1,5 +1,5 @@
 import { sql, type Column } from 'drizzle-orm';
-import { getDrizzle } from './drizzle/engine';
+import { getDrizzle, type DrizzleDb } from './drizzle/engine';
 import { transactions } from './drizzle/schema';
 import { parsePhotos } from '../utils/photoData';
 import { ERROR_PREFIXES, logError } from '../utils/errors';
@@ -12,7 +12,8 @@ const COLUMN_MAP: Record<string, Column> = {
   category_id: transactions.category_id,
 };
 
-function photoUrisOf(rows: { photo: string | null }[]): string[] {
+/** Parses every photo URI referenced by the given transaction rows. */
+export function photoUrisFromRows(rows: { photo: string | null }[]): string[] {
   const uris: string[] = [];
   for (const row of rows) {
     if (row.photo) {
@@ -20,6 +21,30 @@ function photoUrisOf(rows: { photo: string | null }[]): string[] {
     }
   }
   return uris;
+}
+
+function photoUrisOf(rows: { photo: string | null }[]): string[] {
+  return photoUrisFromRows(rows);
+}
+
+/**
+ * Candidate file URIs that no remaining transaction references. Must run
+ * inside the mutation transaction after the row change so a rollback leaves
+ * every file untouched; callers delete the returned files only after commit.
+ */
+export async function releasedPhotoUris(
+  db: DrizzleDb,
+  candidates: Iterable<string>,
+): Promise<string[]> {
+  const list = [...new Set(candidates)].filter(uri => typeof uri === 'string' && !uri.startsWith('data:'));
+  if (list.length === 0) return [];
+  const rows = await db
+    .select({ photo: transactions.photo })
+    .from(transactions)
+    .where(sql`${transactions.photo} IS NOT NULL`)
+    .all();
+  const referenced = new Set(photoUrisOf(rows));
+  return list.filter(uri => !referenced.has(uri));
 }
 
 async function selectPhotoRows(column: string, values: (string | number)[]): Promise<string[]> {

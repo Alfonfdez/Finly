@@ -4,7 +4,8 @@ import { categoryRepo } from '../../src/database/repositories/categoryRepo';
 
 const mocks = vi.hoisted(() => {
   const calls: string[] = [];
-  let collectResult: string[] = [];
+  let selectedRows: { photo: string | null }[] = [];
+  let releasedResult: string[] = [];
   const run = () => {
     calls.push('run');
     return Promise.resolve({});
@@ -18,18 +19,34 @@ const mocks = vi.hoisted(() => {
       calls.push('update');
       return { set: vi.fn(() => ({ where: vi.fn(() => ({ run })) })) };
     }),
+    select: vi.fn(() => {
+      calls.push('select');
+      const rows = selectedRows;
+      return {
+        from: vi.fn(() => ({
+          where: vi.fn(() => ({ all: vi.fn(async () => rows) })),
+        })),
+      };
+    }),
   };
   return {
     calls,
     fakeDb,
-    setCollectResult: (uris: string[]) => {
-      collectResult = uris;
+    setSelectedRows: (rows: { photo: string | null }[]) => {
+      selectedRows = rows;
     },
-    collectTransactionPhotos: vi.fn(async (...values: (string | number)[]) => {
-      calls.push(`collect:${values.join(',')}`);
-      return collectResult;
+    setReleased: (uris: string[]) => {
+      releasedResult = uris;
+    },
+    photoUrisFromRows: vi.fn((rows: { photo: string | null }[]) => {
+      calls.push(`photos:${rows.length}`);
+      return rows.flatMap(row => (row.photo ? JSON.parse(row.photo) as string[] : []));
     }),
-    deleteUnreferencedPhotoUris: vi.fn(async (uris: string[]) => {
+    releasedPhotoUris: vi.fn(async (_db: unknown, candidates: Iterable<string>) => {
+      calls.push(`releaseScan:${[...candidates].join(',')}`);
+      return releasedResult;
+    }),
+    deletePhotoUris: vi.fn(async (uris: string[]) => {
       calls.push(`cleanup:${uris.join(',')}`);
     }),
     withTransaction: vi.fn(async (task: (db: unknown) => Promise<unknown>) => {
@@ -45,50 +62,48 @@ vi.mock('../../src/database/drizzle/engine', () => ({
 }));
 
 vi.mock('../../src/database/photoCleanup', () => ({
-  collectTransactionPhotos: mocks.collectTransactionPhotos,
-  deleteUnreferencedPhotoUris: mocks.deleteUnreferencedPhotoUris,
+  photoUrisFromRows: mocks.photoUrisFromRows,
+  releasedPhotoUris: mocks.releasedPhotoUris,
+  deletePhotoUris: mocks.deletePhotoUris,
 }));
 
 describe('category mutation ordering', () => {
   beforeEach(() => {
     mocks.calls.length = 0;
-    mocks.setCollectResult([]);
-    mocks.collectTransactionPhotos.mockClear();
-    mocks.deleteUnreferencedPhotoUris.mockClear();
-    mocks.withTransaction.mockClear();
+    mocks.setSelectedRows([]);
+    mocks.setReleased([]);
+    mocks.photoUrisFromRows.mockClear();
+    mocks.releasedPhotoUris.mockClear();
+    mocks.deletePhotoUris.mockClear();
+    mocks.withTransaction.mockReset().mockImplementation(async (task) => {
+      mocks.calls.push('withTransaction');
+      return task(mocks.fakeDb);
+    });
     mocks.fakeDb.delete.mockClear();
     mocks.fakeDb.update.mockClear();
+    mocks.fakeDb.select.mockClear();
   });
 
-  it('delete removes transactions and the category inside the transaction before cleanup', async () => {
-    mocks.setCollectResult(['a.jpg']);
+  it('delete captures category transaction photos, deletes rows, scans remaining refs and cleans after commit', async () => {
+    mocks.setSelectedRows([{ photo: JSON.stringify(['a.jpg']) }]);
+    mocks.setReleased(['a.jpg']);
 
     await categoryRepo.delete(7);
 
     expect(mocks.calls).toEqual([
-      'collect:category_id,7',
-      'withTransaction',
-      'delete',
-      'run',
-      'delete',
-      'run',
-      'cleanup:a.jpg',
+      'withTransaction', 'select', 'photos:1', 'delete', 'run', 'delete', 'run', 'releaseScan:a.jpg', 'cleanup:a.jpg',
     ]);
   });
 
   it('deleteMany handles all ids in one transaction', async () => {
-    mocks.setCollectResult(['a.jpg', 'b.jpg']);
+    mocks.setSelectedRows([{ photo: JSON.stringify(['a.jpg', 'b.jpg']) }]);
+    mocks.setReleased(['a.jpg', 'b.jpg']);
 
     await categoryRepo.deleteMany([1, 2]);
 
     expect(mocks.calls).toEqual([
-      'collect:category_id,1,2',
-      'withTransaction',
-      'delete',
-      'run',
-      'delete',
-      'run',
-      'cleanup:a.jpg,b.jpg',
+      'withTransaction', 'select', 'photos:1', 'delete', 'run', 'delete', 'run',
+      'releaseScan:a.jpg,b.jpg', 'cleanup:a.jpg,b.jpg',
     ]);
   });
 
@@ -96,32 +111,22 @@ describe('category mutation ordering', () => {
     await categoryRepo.reassignAndDelete(1, 2);
 
     expect(mocks.calls).toEqual([
-      'withTransaction',
-      'update',
-      'run',
-      'update',
-      'run',
-      'delete',
-      'run',
+      'withTransaction', 'update', 'run', 'update', 'run', 'delete', 'run',
     ]);
+    expect(mocks.deletePhotoUris).not.toHaveBeenCalled();
   });
 
   it('reassignManyAndDelete updates once for the whole batch', async () => {
     await categoryRepo.reassignManyAndDelete([1, 2], 3);
 
     expect(mocks.calls).toEqual([
-      'withTransaction',
-      'update',
-      'run',
-      'update',
-      'run',
-      'delete',
-      'run',
+      'withTransaction', 'update', 'run', 'update', 'run', 'delete', 'run',
     ]);
   });
 
   it('bulkDeleteWithTargets collects photos only for categories being deleted', async () => {
-    mocks.setCollectResult(['deleted.jpg']);
+    mocks.setSelectedRows([{ photo: JSON.stringify(['deleted.jpg']) }]);
+    mocks.setReleased(['deleted.jpg']);
 
     await categoryRepo.bulkDeleteWithTargets([
       { id: 1, targetId: 9 },
@@ -129,15 +134,8 @@ describe('category mutation ordering', () => {
     ]);
 
     expect(mocks.calls).toEqual([
-      'collect:category_id,2',
-      'withTransaction',
-      'update',
-      'run',
-      'update',
-      'run',
-      'delete',
-      'run',
-      'cleanup:deleted.jpg',
+      'withTransaction', 'select', 'photos:1', 'update', 'run', 'update', 'run', 'delete', 'run',
+      'releaseScan:deleted.jpg', 'cleanup:deleted.jpg',
     ]);
   });
 
@@ -145,16 +143,11 @@ describe('category mutation ordering', () => {
     await categoryRepo.bulkDeleteWithTargets([{ id: 1, targetId: 9 }]);
 
     expect(mocks.calls).toEqual([
-      'withTransaction',
-      'update',
-      'run',
-      'update',
-      'run',
-      'delete',
-      'run',
-      'cleanup:',
+      'withTransaction', 'update', 'run', 'update', 'run', 'delete', 'run',
     ]);
-    expect(mocks.collectTransactionPhotos).not.toHaveBeenCalled();
+    expect(mocks.photoUrisFromRows).not.toHaveBeenCalled();
+    expect(mocks.releasedPhotoUris).not.toHaveBeenCalled();
+    expect(mocks.deletePhotoUris).not.toHaveBeenCalled();
   });
 
   it('skips everything for an empty batch', async () => {
@@ -164,14 +157,10 @@ describe('category mutation ordering', () => {
   });
 
   it('never cleans photos when the transaction fails', async () => {
-    mocks.withTransaction.mockImplementationOnce(async () => {
-      mocks.calls.push('withTransaction');
-      throw new Error('db boom');
-    });
+    mocks.withTransaction.mockRejectedValueOnce(new Error('db boom'));
 
     await expect(categoryRepo.delete(3)).rejects.toThrow('db boom');
 
-    expect(mocks.calls).toEqual(['collect:category_id,3', 'withTransaction']);
-    expect(mocks.deleteUnreferencedPhotoUris).not.toHaveBeenCalled();
+    expect(mocks.deletePhotoUris).not.toHaveBeenCalled();
   });
 });

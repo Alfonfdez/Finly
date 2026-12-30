@@ -40,7 +40,7 @@ On web the modal shows only "Add from gallery" and "Cancel": camera capture is n
   - `mediaTypes: ['images']`
   - `quality: 0.7` (compressed to reduce storage footprint)
   - `allowsEditing: false`
-- The captured image is re-encoded through `expo-image-manipulator` as JPEG (`PHOTO_QUALITY` 0.7) and downscaled to at most 1600 px on its longest side (no upscale), then copied to the app's `documentDirectory/photos/` with a unique `photo_<timestamp>_<counter>.jpg` filename (029-portable-photo-backups). The temporary cache copy is deleted.
+- The captured image is re-encoded through `expo-image-manipulator` as JPEG (`PHOTO_QUALITY` 0.7) and downscaled to at most 1600 px on its longest side (no upscale), then stored in the app's `documentDirectory/photos/` as content-addressed `photo_<64hex>.jpg` (029-portable-photo-backups, 031-content-addressed-photos; legacy timestamp names stay valid). The temporary cache copy is deleted.
 - The save promise is awaited before the URI is added to the preview state, so the first photo cannot render against a file that is not written yet.
 - The permanent URI is appended to the photos array and displayed as a thumbnail.
 - If permission is denied, no action is taken (the modal closes silently).
@@ -53,7 +53,7 @@ On web the modal shows only "Add from gallery" and "Cancel": camera capture is n
   - `allowsEditing: false`
 - No permission request is needed for the gallery on iOS/Android (handled by the system).
 - On web, the picker opens the browser file input and the selected image is re-encoded through the same JPEG 1600 px pipeline to a base64 JPEG data URI instead of being copied to a directory (see 024).
-- On native, the selected image uses the same JPEG/1600 px pipeline and is stored in `documentDirectory/photos/` with a unique filename.
+- On native, the selected image uses the same JPEG/1600 px pipeline and is stored content-addressed in `documentDirectory/photos/`, reusing an existing identical file.
 - The permanent URI or data URI is appended to the photos array and displayed as a thumbnail.
 
 ### 5. Photo thumbnail in PhotoSection

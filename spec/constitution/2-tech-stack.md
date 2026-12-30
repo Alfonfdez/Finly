@@ -11,6 +11,7 @@
 - **react-native-svg** — custom donut chart and bar chart.
 - **reanimated-color-picker** - dynamic color picker (CreateCategoryScreen).
 - **expo-image-manipulator** - JPEG re-encode and 1600 px downscale for photos and portable backups (029).
+- **expo-crypto** - SHA-256 hex digest for content-addressed photo file names (031).
 - **React Context** — global app state (AppContext + ConfigContext).
 - **react-native-reanimated** — animations and worklets.
 - **react-native-gesture-handler** — gesture support (required by navigation and drawer).
@@ -202,7 +203,8 @@ FinlyApp/
 |   |   +-- configDefaults.ts         <- default config values
 |   |   +-- backup.ts (public facade) + backupFormat.ts / backupValidate.ts / backupBuild.ts / backupApply.ts + backupService.ts <- backup / restore logic (format 2 embeds photos)
 |   |   +-- backupPhotos.ts           <- embed stored photos on export, restore/rewrite them on import, rollback cleanup
-|   |   +-- photoCleanup.ts           <- photo cleanup for deleted transactions/accounts/categories
+|   |   +-- photoCleanup.ts           <- transactional reference-aware photo release + file deletion for deleted transactions/accounts/categories
+|   |   +-- maintenance.ts            <- destructive wipes: collect every stored photo before wipe, delete after commit
 |   |   +-- transactionQueue.ts       <- one queue for every explicit SQLite transaction
 |   |   +-- drizzle/
 |   |   |   +-- schema.ts             <- Drizzle schema over DatabaseHandle
@@ -302,10 +304,10 @@ FinlyApp/
 |       +-- transactionFormDirty.ts  <- transaction baseline + rule draft dirty comparisons
 |       +-- search.ts                <- accent-insensitive search helpers + SQL LIKE escaping
 |       +-- photoUtils.ts            <- photo file deletion + app photo URI allowlist
-|       +-- photoUri.ts              <- photo filename/data-URI helpers + importable photo check
+|       +-- photoUri.ts              <- photo filename/data-URI helpers (legacy timestamp + content-addressed names) + importable photo check
 |       +-- photoData.ts             <- JSON photo column parse/serialize
-|       +-- photoStorage.ts          <- stored photo listing (photos/ + legacy root), read/write base64
-|       +-- photoSave.ts             <- JPEG re-encode/downscale + native photos/ storage, web data URI
+|       +-- photoStorage.ts          <- stored photo listing (photos/ + legacy root), actual URI resolution, content-addressed file names, read/write base64
+|       +-- photoSave.ts             <- JPEG re-encode/downscale + SHA-256 content-addressed native storage (reuse existing file), web data URI
 |       +-- byteSize.ts              <- UTF-8/base64 byte helpers + backup and snapshot base estimates
 |       +-- formatBytes.ts           <- B/KB/MB/GB formatter for photo sizes
 |       +-- photoLibrary.ts          <- photo library types, backup percent and counts

@@ -1,16 +1,51 @@
 import { eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { DB_NOW } from '../drizzle/timestamps';
-import { getDrizzle, withTransaction } from '../drizzle/engine';
+import { getDrizzle, withTransaction, type DrizzleDb } from '../drizzle/engine';
 import { transactionTags, transactions } from '../drizzle/schema';
 import { runResultOf } from '../drizzle/proxy';
 import type { Transaction } from '../types';
 import { dbTimestamp } from '../../utils/dbDates';
 import { chunkArray } from '../../utils/chunks';
 import { MAX_SQL_PARAM_BATCH } from '../../constants/types';
-import { collectTransactionPhotos, collectAllTransactionPhotos, deleteUnreferencedPhotoUris } from '../photoCleanup';
+import { deletePhotoUris, photoUrisFromRows, releasedPhotoUris } from '../photoCleanup';
 import { parsePhotos, serializePhotos } from '../../utils/photoData';
 import { serializeWrites } from '../transactionQueue';
 import { pickDefined } from './repoHelpers';
+
+const UPDATE_FIELDS = [
+  'account_id',
+  'category_id',
+  'type',
+  'amount',
+  'description',
+  'photo',
+  'date',
+] as const;
+
+function transactionUpdateSet(data: Partial<Omit<Transaction, 'id' | 'created_at' | 'updated_at'>>) {
+  return pickDefined(data, [...UPDATE_FIELDS]);
+}
+
+/** Applies a transaction update inside the caller's transaction, returning old photo candidates. */
+async function applyTransactionUpdate(
+  db: DrizzleDb,
+  id: number,
+  data: Partial<Omit<Transaction, 'id' | 'created_at' | 'updated_at'>>,
+): Promise<string[]> {
+  const set = transactionUpdateSet(data);
+  if (Object.keys(set).length === 0) return [];
+  const candidates = 'photo' in set
+    ? photoUrisFromRows(
+      await db.select({ photo: transactions.photo }).from(transactions).where(eq(transactions.id, id)).all(),
+    )
+    : [];
+  await db
+    .update(transactions)
+    .set({ ...set, updated_at: DB_NOW })
+    .where(eq(transactions.id, id))
+    .run();
+  return candidates;
+}
 
 const transactionWritesBase = {
   async create(data: Omit<Transaction, 'id' | 'created_at' | 'updated_at'>): Promise<Transaction> {
@@ -31,50 +66,55 @@ const transactionWritesBase = {
   },
 
   async update(id: number, data: Partial<Omit<Transaction, 'id' | 'created_at' | 'updated_at'>>): Promise<void> {
-    const db = await getDrizzle();
-    const set = pickDefined(data, [
-      'account_id',
-      'category_id',
-      'type',
-      'amount',
-      'description',
-      'photo',
-      'date',
-    ]);
-    if (Object.keys(set).length === 0) return;
-    await db
-      .update(transactions)
-      .set({ ...set, updated_at: DB_NOW })
-      .where(eq(transactions.id, id))
-      .run();
+    if (Object.keys(transactionUpdateSet(data)).length === 0) return;
+    const released = await withTransaction(async (db) => {
+      const candidates = await applyTransactionUpdate(db, id, data);
+      return candidates.length > 0 ? releasedPhotoUris(db, candidates) : [];
+    });
+    if (released.length > 0) await deletePhotoUris(released);
   },
 
   async delete(id: number): Promise<void> {
-    const uris = await collectTransactionPhotos('id', id);
-    await withTransaction(async (db) => {
+    const released = await withTransaction(async (db) => {
+      const candidates = photoUrisFromRows(
+        await db.select({ photo: transactions.photo }).from(transactions).where(eq(transactions.id, id)).all(),
+      );
       await db.delete(transactions).where(eq(transactions.id, id)).run();
+      return candidates.length > 0 ? releasedPhotoUris(db, candidates) : [];
     });
-    await deleteUnreferencedPhotoUris(uris);
+    if (released.length > 0) await deletePhotoUris(released);
   },
 
   async deleteMany(ids: number[]): Promise<void> {
     if (ids.length === 0) return;
-    const uris = await collectTransactionPhotos('id', ...ids);
-    await withTransaction(async (db) => {
+    const released = await withTransaction(async (db) => {
+      const candidates: string[] = [];
+      for (const batch of chunkArray(ids, MAX_SQL_PARAM_BATCH)) {
+        const rows = await db
+          .select({ photo: transactions.photo })
+          .from(transactions)
+          .where(inArray(transactions.id, batch))
+          .all();
+        candidates.push(...photoUrisFromRows(rows));
+      }
       // "Select all" can exceed the host-parameter limit on a long history.
       for (const batch of chunkArray(ids, MAX_SQL_PARAM_BATCH)) {
         await db.delete(transactions).where(inArray(transactions.id, batch)).run();
       }
+      return candidates.length > 0 ? releasedPhotoUris(db, candidates) : [];
     });
-    await deleteUnreferencedPhotoUris(uris);
+    if (released.length > 0) await deletePhotoUris(released);
   },
 
   async deleteAllTransactions(): Promise<void> {
-    const uris = await collectAllTransactionPhotos();
-    await withTransaction(async (db) => {
+    const released = await withTransaction(async (db) => {
+      const candidates = photoUrisFromRows(
+        await db.select({ photo: transactions.photo }).from(transactions).all(),
+      );
       await db.delete(transactions).run();
+      return candidates.length > 0 ? releasedPhotoUris(db, candidates) : [];
     });
-    await deleteUnreferencedPhotoUris(uris);
+    if (released.length > 0) await deletePhotoUris(released);
   },
 
   /**
@@ -90,6 +130,7 @@ const transactionWritesBase = {
     if (targets.size === 0) return { refsRemoved: 0, releasedUris: [] };
     const released = new Set<string>();
     let refsRemoved = 0;
+    let filesToDelete: string[] = [];
     await withTransaction(async (db) => {
       const rows = await db
         .select({ id: transactions.id, photo: transactions.photo })
@@ -111,12 +152,12 @@ const transactionWritesBase = {
           .where(eq(transactions.id, row.id))
           .run();
       }
+      if ((options.deleteFiles ?? true) && released.size > 0) {
+        filesToDelete = await releasedPhotoUris(db, released);
+      }
     });
-    const releasedUris = [...released];
-    if ((options.deleteFiles ?? true) && releasedUris.length > 0) {
-      await deleteUnreferencedPhotoUris(releasedUris);
-    }
-    return { refsRemoved, releasedUris };
+    if (filesToDelete.length > 0) await deletePhotoUris(filesToDelete);
+    return { refsRemoved, releasedUris: [...released] };
   },
 
   async updateComment(oldComment: string, newComment: string): Promise<number> {
@@ -171,9 +212,8 @@ const transactionWritesBase = {
     data: Partial<Omit<Transaction, 'id' | 'created_at' | 'updated_at'>>,
     tagIds: number[],
   ): Promise<void> {
-    const oldPhotos = await collectTransactionPhotos('id', id);
-    await withTransaction(async (db) => {
-      await transactionWrites.update(id, data);
+    const released = await withTransaction(async (db) => {
+      const candidates = await applyTransactionUpdate(db, id, data);
       await db.delete(transactionTags).where(eq(transactionTags.transaction_id, id)).run();
       if (tagIds.length > 0) {
         await db
@@ -181,8 +221,9 @@ const transactionWritesBase = {
           .values(tagIds.map(tagId => ({ transaction_id: id, tag_id: tagId })))
           .run();
       }
+      return candidates.length > 0 ? releasedPhotoUris(db, candidates) : [];
     });
-    await deleteUnreferencedPhotoUris(oldPhotos);
+    if (released.length > 0) await deletePhotoUris(released);
   },
 };
 

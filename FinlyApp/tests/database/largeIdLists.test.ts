@@ -5,7 +5,7 @@ import { initSqliteHarness, bootSqliteDb as boot } from './helpers/sqliteHarness
 // filesystem cleanup, which is native-only.
 vi.mock('../../src/database/photoCleanup', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../src/database/photoCleanup')>();
-  return { ...actual, deleteUnreferencedPhotoUris: vi.fn(async () => {}) };
+  return { ...actual, deleteUnreferencedPhotoUris: vi.fn(async () => {}), deletePhotoUris: vi.fn(async () => {}) };
 });
 
 vi.mock('expo-sqlite', async () => {

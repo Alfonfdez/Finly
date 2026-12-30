@@ -2365,3 +2365,16 @@ Photo library grouped by category then transaction (Listly 1.4.0 feature 042 ada
 - Tests: 243 files / 1969 tests green; web verified summary/grouping/search/viewer/select-all delete/category navigation; Galaxy S24 Ultra verified embedded+orphan fixture (unlinked 3 B), viewer, select-all delete removes the file from export while the orphan remains, real format-1 missing banner/filter/remove missing, regression flows and logcat clean.
 
 Spec: spec/features/030-photos-library/.
+
+## 031-content-addressed-photos
+Status: completed.
+
+Content-addressed photo storage with transactional reference-aware cleanup (Listly 043 adapted to Finly):
+- Photo save (native) hashes the stored base64 with `expo-crypto` SHA-256 and writes `photos/photo_<64hex>.jpg`, reusing an existing identical file (`created = false`); the cache copy is always deleted. Web keeps the inline JPEG data URI (`created = false`). Legacy `photo_<timestamp>_<counter>` names remain valid across validation, storage listing, Photos library, backups and cleanup.
+- Draft form state tracks created files only, dedupes identical URIs in the draft, deletes an unsaved created file on remove/unmount, and never deletes a reused or shared existing file.
+- Reference-aware deletion: `photoCleanup.releasedPhotoUris` scans remaining transaction references inside the same transaction after row mutations; transaction, category, account and Photos deletion/update paths collect candidates before mutating, scan inside the transaction and delete files only after commit, so rolls-back delete nothing and shared files survive until their last reference is gone.
+- Wipe (delete all data / factory reset) collects every stored app photo URI including orphans and legacy root files before the wipe and deletes them only after commit.
+- Backups unchanged: format 2 `data.photos` has one entry per file name, exports shared files once and accepts both naming formats.
+- Tests: 243 files / 1986 tests green; web verified duplicate draft photo, shared photo across transactions and edit removal preserving the other owner; Galaxy S24 Ultra verified two transactions sharing one `photo_<sha256>.jpg` (export one embedded entry matching SHA-256 of base64), removing one keeps the file, removing the last deletes it, legacy timestamp + orphan fixture export/wipe cleanup, logcat clean.
+
+Spec: spec/features/031-content-addressed-photos/.

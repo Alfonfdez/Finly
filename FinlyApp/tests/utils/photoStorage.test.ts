@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   appPhotoUri,
   canonicalPhotoExists,
+  contentPhotoFileName,
   listStoredPhotoFiles,
   listStoredPhotoUris,
   readStoredPhotoBase64,
@@ -81,8 +82,14 @@ describe('photoStorage', () => {
     fs.createdDirs.length = 0;
   });
 
-  it('builds the canonical photos directory URI', () => {
+  it('builds the canonical photos directory URI and content-addressed file name', () => {
     expect(appPhotoUri('photo_1_0.jpg')).toBe('file:///doc/photos/photo_1_0.jpg');
+    expect(contentPhotoFileName('a'.repeat(64))).toBe(`photo_${'a'.repeat(64)}.jpg`);
+  });
+
+  it('lists actual legacy root URIs when a photo only exists at the legacy location', () => {
+    put(`${ROOT}photo_1_0.jpg`);
+    expect(listStoredPhotoUris()).toEqual(['file:///doc/photo_1_0.jpg']);
   });
 
   it('lists app photo files from the photos dir and the legacy root, deduped and sorted', () => {
