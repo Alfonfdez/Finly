@@ -99,14 +99,23 @@ FinlyApp/
 |   |   |   +-- RepeatIntervalStepper.tsx <- interval label and stepper
 |   |   |   +-- RepeatEndDateField.tsx <- end-date field and clear button
 |   |   |   +-- RepeatScopeToggle.tsx <- future / future-and-past segmented control
-|   |   +-- TransactionGroup.tsx      <- transactions grouped by date
+|   |   +-- TransactionGroup.tsx      <- facade re-exporting transaction row + date header
 |   |   +-- form/                     <- form building blocks (048)
+|   |   |   +-- AmountSignButton.tsx  <- positive/negative sign toggle
 |   |   |   +-- DeleteButton.tsx      <- destructive action row
 |   |   |   +-- FormScrollView.tsx    <- scrollable form wrapper
 |   |   |   +-- LabeledTextField.tsx  <- label + TextInput + counter
 |   |   |   +-- PrimaryButton.tsx     <- primary CTA
 |   |   |   +-- SectionTitle.tsx      <- form section heading
+|   |   +-- photos/                   <- photo section pieces
+|   |   |   +-- PhotoThumbnailGrid.tsx <- thumbnails, remove badges, add button
+|   |   |   +-- PhotoSourceModal.tsx  <- camera/gallery source sheet
+|   |   +-- categoryTransfer/         <- category move/delete modal pieces
+|   |   |   +-- CategoryTransferBody.tsx <- reusable category/delete target list
+|   |   |   +-- BulkCategoryDecisionList.tsx <- per-category decision list
+|   |   |   +-- BulkCategoryPickerView.tsx <- target picker for one category
 |   |   +-- calendars/                <- date pickers
+|   |   |   +-- CalendarModalPickers.tsx <- per-period picker switch
 |   |   |   +-- DayPicker.tsx         <- monthly day grid (year + month navigation)
 |   |   |   +-- MonthGrid.tsx         <- 12-month grid
 |   |   |   +-- MonthNav.tsx          <- previous/next month navigation (bounds-aware)
@@ -125,6 +134,9 @@ FinlyApp/
 |   |   +-- categoryFilter/            <- category filter modal pieces
 |   |   |   +-- CategoryFilterPresets.tsx <- one-tap preset chips
 |   |   |   +-- CategoryFilterSections.tsx <- sectioned category grid
+|   |   +-- categoryList/             <- home category list pieces
+|   |   |   +-- CategoryListRow.tsx    <- category row with progress bar and total
+|   |   |   +-- CategoryTagChips.tsx   <- tag chips with expand/collapse
 |   |   +-- comments/                  <- comment input pieces
 |   |   |   +-- CommentSuggestionsPanel.tsx <- suggestion list panel
 |   |   +-- modal/                     <- shared modal footer pieces
@@ -134,7 +146,10 @@ FinlyApp/
 |   |   |   +-- TagCreateModal.tsx     <- create-tag modal shell/content
 |   |   |   +-- TagSectionChips.tsx    <- tag search + chips
 |   |   +-- transactionList/           <- shared transaction list pieces
-|   |       +-- TransactionListContent.tsx <- loading/empty/list/pagination
+|   |   |   +-- TransactionListContent.tsx <- loading/empty/list/pagination
+|   |   |   +-- TransactionRow.tsx      <- memoized transaction row
+|   |   |   +-- TransactionDateHeader.tsx <- date section header
+|   |   |   +-- formatTransactionDateHeader.ts <- pure date header formatter
 |   |   |   +-- AccountsTotalHeader.tsx <- total card with amount + visibility toggle
 |   |   |   +-- AccountListRow.tsx    <- account row + total separator
 |   |   +-- allTransactions/          <- all-transactions screen pieces
@@ -144,6 +159,8 @@ FinlyApp/
 |   |   |   +-- CategoryDeleteModals.tsx <- delete + move-target modals
 |   |   +-- recurring/                <- recurring screen pieces
 |   |   |   +-- RecurringControls.tsx <- account trigger, status chip, sort row
+|   |   |   +-- RecurringRowInfo.tsx  <- row info column: badge, title, dates
+|   |   |   +-- RecurringRowSide.tsx  <- row amount + active/paused switch
 |   |   +-- transactionDetails/       <- transaction details pieces
 |   |       +-- TransactionDetailsData.tsx <- data rows + entity badge + photo grid
 |   |       +-- TransactionDetailsActions.tsx <- delete/edit actions + timestamps
@@ -230,6 +247,11 @@ FinlyApp/
 |   |   +-- useCategoryFilterSelection.ts <- category filter selection/presets/sections
 |   |   +-- useCommentSuggestions.ts  <- debounced comment suggestions
 |   |   +-- useTagSection.ts          <- tag search/create/duplicate state
+|   |   +-- useCalendarPicker.ts      <- calendar picker display text + period navigation
+|   |   +-- useCalendarModalState.ts  <- calendar modal temp date/range + confirm/cancel
+|   |   +-- usePhotoSection.ts        <- photo source/delete modal state
+|   |   +-- useAmountInput.ts         <- amount input focus, sign toggle, validation display
+|   |   +-- useBulkCategoryTransfer.ts <- bulk category move decisions + picker state
 |   |
 |   +-- constants/
 |   |   +-- themes.ts                <- dark + light palettes (ColorPalette)
