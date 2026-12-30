@@ -145,7 +145,11 @@ describe('TagsScreen', () => {
 
     const ue = userEvent.setup();
     await ue.press(view.getByLabelText('Enter select mode'));
+    expect(view.getByRole('checkbox', { name: /Alpha/ }).props.accessibilityState)
+      .toMatchObject({ checked: false });
     await ue.press(view.getByText('Alpha'));
+    expect(view.getByRole('checkbox', { name: /Alpha/ }).props.accessibilityState)
+      .toMatchObject({ checked: true });
     await ue.press(view.getByText('Beta'));
     await waitFor(() => expect(view.getByText('Delete (2)')).toBeTruthy());
 

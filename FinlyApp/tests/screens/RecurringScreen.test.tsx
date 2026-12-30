@@ -211,8 +211,12 @@ describe('RecurringScreen', () => {
     await waitFor(() => expect(view.getByText('Delete (0)')).toBeTruthy());
     // The Select all row and the rule rows both show an unchecked checkbox.
     expect(view.getAllByText('checkbox-outline').length).toBeGreaterThan(0);
+    expect(view.getByRole('checkbox', { name: 'Rent' }).props.accessibilityState)
+      .toMatchObject({ checked: false });
     await ue.press(view.getByLabelText('Rent'));
     await waitFor(() => expect(view.getByText('Delete (1)')).toBeTruthy());
+    expect(view.getByRole('checkbox', { name: 'Rent' }).props.accessibilityState)
+      .toMatchObject({ checked: true });
     await ue.press(view.getByText('Delete (1)'));
     await ue.press(await view.findByRole('button', { name: 'Delete' }));
 

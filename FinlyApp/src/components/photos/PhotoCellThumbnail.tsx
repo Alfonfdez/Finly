@@ -4,10 +4,15 @@ import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { PHOTO_LIBRARY_METRICS } from '../../constants/layout';
+import { ariaStateFrom } from '../../utils/accessibility';
 import { FONT_SIZES } from '../../constants/fontSizes';
 import { FONT_WEIGHTS } from '../../constants/fontWeights';
-import { BORDER_WIDTH, CONTROL_BORDER_RADIUS } from '../componentStyles';
-import SelectionCheckbox from '../SelectionCheckbox';
+import {
+  BORDER_WIDTH,
+  CONTROL_BORDER_RADIUS,
+  SELECTION_CHIP_SIZE,
+} from '../componentStyles';
+import SelectionChip from '../SelectionChip';
 import type { PhotoEntry } from '../../utils/photoLibrary';
 
 interface Props {
@@ -44,6 +49,7 @@ export default function PhotoCellThumbnail({
       accessibilityRole={selectMode && !photo.missing ? 'checkbox' : 'button'}
       accessibilityLabel={accessibilityLabel}
       accessibilityState={selectMode && !photo.missing ? { checked: selected } : undefined}
+      {...(selectMode && !photo.missing ? ariaStateFrom({ checked: selected }) : {})}
     >
       {photo.missing ? (
         <Ionicons name={ICONS.warning} size={ICON_SIZES.large} color={c.warning} />
@@ -58,9 +64,7 @@ export default function PhotoCellThumbnail({
         </View>
       ) : null}
       {selectMode && !photo.missing ? (
-        <View style={[styles.selectionChip, { backgroundColor: c.surface, borderColor: c.border }]}>
-          <SelectionCheckbox selected={selected} />
-        </View>
+        <SelectionChip selected={selected} size={SELECTION_CHIP_SIZE} style={styles.selectionChip} />
       ) : null}
     </Pressable>
   );
@@ -98,11 +102,5 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: PHOTO_LIBRARY_METRICS.badgeOffset,
     left: PHOTO_LIBRARY_METRICS.badgeOffset,
-    width: PHOTO_LIBRARY_METRICS.selectionChipSize,
-    height: PHOTO_LIBRARY_METRICS.selectionChipSize,
-    borderRadius: PHOTO_LIBRARY_METRICS.selectionChipSize / 2,
-    borderWidth: BORDER_WIDTH.hairline,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

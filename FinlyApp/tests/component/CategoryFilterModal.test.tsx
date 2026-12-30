@@ -66,9 +66,9 @@ describe('CategoryFilterModal', () => {
 
   it('shows every tile and the matching preset as selected when no filter is applied', async () => {
     const view = await renderFilter({ categories: threeCategories });
-    expect(view.getByLabelText('Food').props.accessibilityState).toEqual({ selected: true });
-    expect(view.getByLabelText('Travel').props.accessibilityState).toEqual({ selected: true });
-    expect(view.getByLabelText('Salary').props.accessibilityState).toEqual({ selected: true });
+    expect(view.getByLabelText('Food').props.accessibilityState).toMatchObject({ checked: true });
+    expect(view.getByLabelText('Travel').props.accessibilityState).toMatchObject({ checked: true });
+    expect(view.getByLabelText('Salary').props.accessibilityState).toMatchObject({ checked: true });
     expect(view.getByTestId(`${TEST_IDS.categoryFilterPresetPrefix}-all`).props.accessibilityState).toEqual({ selected: true });
     expect(view.getByTestId(`${TEST_IDS.categoryFilterPresetPrefix}-expenses`).props.accessibilityState).toEqual({ selected: false });
     expect(view.getByTestId(`${TEST_IDS.categoryFilterPresetPrefix}-income`).props.accessibilityState).toEqual({ selected: false });
@@ -77,20 +77,20 @@ describe('CategoryFilterModal', () => {
 
   it('shows the type tiles and preset as selected when no filter is applied on a type tab', async () => {
     const expenseView = await renderFilter({ type: TRANSACTION_TYPES.expense });
-    expect(expenseView.getByLabelText('Food').props.accessibilityState).toEqual({ selected: true });
+    expect(expenseView.getByLabelText('Food').props.accessibilityState).toMatchObject({ checked: true });
     expect(expenseView.queryByLabelText('Salary')).toBeNull();
     expect(expenseView.getByTestId(`${TEST_IDS.categoryFilterPresetPrefix}-expenses`).props.accessibilityState).toEqual({ selected: true });
 
     const incomeView = await renderFilter({ type: TRANSACTION_TYPES.income });
-    expect(incomeView.getByLabelText('Salary').props.accessibilityState).toEqual({ selected: true });
+    expect(incomeView.getByLabelText('Salary').props.accessibilityState).toMatchObject({ checked: true });
     expect(incomeView.queryByLabelText('Food')).toBeNull();
     expect(incomeView.getByTestId(`${TEST_IDS.categoryFilterPresetPrefix}-income`).props.accessibilityState).toEqual({ selected: true });
   });
 
   it('marks only the provided ids when the filter is not empty', async () => {
     const view = await renderFilter({ selectedIds: [1] });
-    expect(view.getByLabelText('Food').props.accessibilityState).toEqual({ selected: true });
-    expect(view.getByLabelText('Salary').props.accessibilityState).toEqual({ selected: false });
+    expect(view.getByLabelText('Food').props.accessibilityState).toMatchObject({ checked: true });
+    expect(view.getByLabelText('Salary').props.accessibilityState).toMatchObject({ checked: false });
   });
 
   it('offers the three presets on the All tab and only the matching one on a type tab', async () => {
@@ -112,9 +112,9 @@ describe('CategoryFilterModal', () => {
   it('deselects and reselects a category from the all-selected state', async () => {
     const view = await renderFilter({ categories: threeCategories });
     await fireEvent.press(view.getByText('Food'));
-    expect(view.getByLabelText('Food').props.accessibilityState).toEqual({ selected: false });
-    expect(view.getByLabelText('Travel').props.accessibilityState).toEqual({ selected: true });
-    expect(view.getByLabelText('Salary').props.accessibilityState).toEqual({ selected: true });
+    expect(view.getByLabelText('Food').props.accessibilityState).toMatchObject({ checked: false });
+    expect(view.getByLabelText('Travel').props.accessibilityState).toMatchObject({ checked: true });
+    expect(view.getByLabelText('Salary').props.accessibilityState).toMatchObject({ checked: true });
     await fireEvent.press(view.getByText('Apply (2)'));
     expect(mockOnApply).toHaveBeenCalledWith([3, 2]);
 
@@ -168,9 +168,9 @@ describe('CategoryFilterModal', () => {
   it('clears every category when the active preset is tapped again', async () => {
     const view = await renderFilter({ categories: threeCategories });
     await fireEvent.press(view.getByText('All categories'));
-    expect(view.getByLabelText('Food').props.accessibilityState).toEqual({ selected: false });
-    expect(view.getByLabelText('Travel').props.accessibilityState).toEqual({ selected: false });
-    expect(view.getByLabelText('Salary').props.accessibilityState).toEqual({ selected: false });
+    expect(view.getByLabelText('Food').props.accessibilityState).toMatchObject({ checked: false });
+    expect(view.getByLabelText('Travel').props.accessibilityState).toMatchObject({ checked: false });
+    expect(view.getByLabelText('Salary').props.accessibilityState).toMatchObject({ checked: false });
     expect(view.getByTestId(`${TEST_IDS.categoryFilterPresetPrefix}-all`).props.accessibilityState).toEqual({ selected: false });
     expect(view.getByText('Select at least one category.')).toBeTruthy();
     expect(view.getByText('Apply (0)')).toBeTruthy();
@@ -215,7 +215,7 @@ describe('CategoryFilterModal', () => {
   it('keeps matching tiles selected when searching the all-selected state', async () => {
     const view = await renderFilter();
     await fireEvent.changeText(view.getByPlaceholderText('Search category'), 'Food');
-    expect(view.getByLabelText('Food').props.accessibilityState).toEqual({ selected: true });
+    expect(view.getByLabelText('Food').props.accessibilityState).toMatchObject({ checked: true });
   });
 
   it('shows a no-results state when the search matches nothing', async () => {

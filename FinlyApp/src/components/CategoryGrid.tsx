@@ -40,7 +40,7 @@ function CategoryGridInner({ categories, selectedCategory, onSelect, onAddMore, 
         shape={badgeShapeFor(config, 'category')}
         label={categoryName}
         selected={selectedIds ? multiSelected : cat.id === selectedCategory}
-        checkmark={!!selectedIds}
+        selectMode={!!selectedIds}
         count={count}
         onPress={() => onSelect(cat.id)}
         accessibilityLabel={`${labels.a11y_category} ${categoryName}${count ? `, ${count}` : ''}`}

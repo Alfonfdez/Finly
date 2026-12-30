@@ -30,7 +30,6 @@ export const PHOTO_LIBRARY_METRICS = {
   rowGap: SPACING.sm,
   rowGapBefore: SPACING.smMid,
   cellGap: SPACING.xs,
-  selectionChipSize: 28,
   badgeOffset: 3,
   badgeSize: 16,
   badgePadding: SPACING.xs,

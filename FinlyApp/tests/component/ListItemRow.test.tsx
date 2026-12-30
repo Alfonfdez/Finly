@@ -52,6 +52,19 @@ describe('ListItemRow', () => {
     expect(staticView.queryByRole('button')).toBeNull();
   });
 
+  it('supports checkbox rows with checked state', async () => {
+    const view = await render(
+      <ListItemRow
+        title="Title"
+        onPress={() => {}}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: true }}
+      />,
+    );
+    const row = view.getByRole('checkbox');
+    expect(row.props.accessibilityState).toMatchObject({ checked: true });
+  });
+
   it('forwards custom title and subtitle line limits', async () => {
     const view = await render(
       <ListItemRow title="Title" titleLines={2} subtitle="Subtitle" subtitleLines={3} />,

@@ -52,6 +52,28 @@ describe('CategoryGrid', () => {
     expect(view.queryByText('Categories')).toBeNull();
   });
 
+  it('shows a selection chip on every tile and a primary border on selected tiles in multi-select', async () => {
+    const view = await render(
+      <CategoryGrid
+        categories={categories}
+        selectedCategory={null}
+        selectedIds={new Set([101])}
+        onSelect={() => {}}
+        onAddMore={() => {}}
+      />,
+    );
+
+    const selected = view.getByRole('checkbox', { name: 'Category Groceries' });
+    const unselected = view.getByRole('checkbox', { name: 'Category Salary' });
+    expect(selected.props.accessibilityState).toMatchObject({ checked: true });
+    expect(unselected.props.accessibilityState).toMatchObject({ checked: false });
+    expect(view.getAllByText('checkbox').length).toBe(1);
+    expect(view.getAllByText('checkbox-outline').length).toBe(1);
+    const selectedStyle = flattenStyle(selected.props.style);
+    expect(selectedStyle.borderColor).toBe('#22D3EE');
+    expect(flattenStyle(unselected.props.style)).toMatchObject({ borderColor: '#334155', backgroundColor: '#1E293B' });
+  });
+
   it('highlights the selected category tile', async () => {
     const view = await render(<CategoryGrid categories={categories} selectedCategory={101} onSelect={() => {}} onAddMore={() => {}} />);
 

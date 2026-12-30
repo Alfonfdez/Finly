@@ -5,7 +5,7 @@ import { t, getDisplayCategoryName } from '../../i18n';
 import IconBadge from '../IconBadge';
 import SelectionCheckbox from '../SelectionCheckbox';
 import DateIcon from '../DateIcon';
-import { ariaPressed } from '../../utils/accessibility';
+import { ariaPressed, ariaStateFrom } from '../../utils/accessibility';
 import { BADGE_SHAPES } from '../../constants/types';
 import { formatDateLong } from '../../utils/dateFormat';
 import { parseDbDate } from '../../utils/dbDates';
@@ -42,10 +42,10 @@ export default function RecurringRowInfo({
     <TouchableOpacity
       style={styles.left}
       onPress={onPress}
-      accessibilityRole="button"
+      accessibilityRole={selectMode ? 'checkbox' : 'button'}
       accessibilityLabel={rule.name}
-      accessibilityState={selectMode ? { selected } : undefined}
-      {...ariaPressed(selectMode ? selected : undefined)}
+      accessibilityState={selectMode ? { checked: !!selected } : undefined}
+      {...(selectMode ? ariaStateFrom({ checked: !!selected }) : ariaPressed(selected))}
     >
       {selectMode && (
         <View style={styles.checkbox}>

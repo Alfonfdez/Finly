@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { fitFontSize, scaleFontSize } from '../../src/utils/textScale';
+import {
+  effectiveTextScale,
+  fitFontSize,
+  isStackedTextScale,
+  scaleFontSize,
+  usesStackedLayout,
+} from '../../src/utils/textScale';
 import { TEXT_SIZES } from '../../src/constants/types';
 
 describe('fitFontSize', () => {
@@ -36,5 +42,22 @@ describe('font scaling', () => {
     expect(scaleFontSize(16, TEXT_SIZES.small)).toBe(14);
     expect(scaleFontSize(16, TEXT_SIZES.medium)).toBe(16);
     expect(scaleFontSize(16, TEXT_SIZES.large)).toBe(18);
+  });
+
+  it('computes the effective scale from app text size and OS font scale', () => {
+    expect(effectiveTextScale(TEXT_SIZES.medium, 1)).toBe(1);
+    expect(effectiveTextScale(TEXT_SIZES.large, 1.4)).toBeCloseTo(1.61);
+    expect(effectiveTextScale(TEXT_SIZES.small, 1)).toBeCloseTo(0.85);
+    // Invalid OS scales fall back to 1 instead of zeroing or blowing up.
+    expect(effectiveTextScale(TEXT_SIZES.large, 0)).toBeCloseTo(1.15);
+    expect(effectiveTextScale(TEXT_SIZES.large, Number.NaN)).toBeCloseTo(1.15);
+  });
+
+  it('stacks controls only above an effective scale of 1.5', () => {
+    expect(isStackedTextScale(1.5)).toBe(false);
+    expect(isStackedTextScale(1.51)).toBe(true);
+    expect(usesStackedLayout(TEXT_SIZES.large, 1.3)).toBe(false);
+    expect(usesStackedLayout(TEXT_SIZES.large, 1.4)).toBe(true);
+    expect(usesStackedLayout(TEXT_SIZES.medium, 2)).toBe(true);
   });
 });

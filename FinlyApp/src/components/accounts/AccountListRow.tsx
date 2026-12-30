@@ -47,7 +47,8 @@ export default function AccountListRow({ item, isBalanceHidden, selectMode, sele
         badgeIconSize={ICON_SIZES.large}
         badgeRadius={12}
         badgeAlpha={ALPHA_CHIP}
-        accessibilityState={selectMode && selectable ? { selected } : undefined}
+        accessibilityRole={selectMode && selectable ? 'checkbox' : undefined}
+        accessibilityState={selectMode && selectable ? { checked: selected } : undefined}
         leading={selectMode && selectable ? <SelectionCheckbox selected={selected} /> : undefined}
         middle={(
           <AmountText
