@@ -5284,3 +5284,7 @@
 - Updated and added tests: textScale, useStackedLayout, SelectAllRow, SelectionChip, SelectionCheckbox, ListItemRow, SelectableRowRoles, CategoryTile, CategoryGrid, CategoryFilterModal, Accounts/Comments/Tags/Recurring screen assertions; baseline 250 files / 2032 tests green.
 - Verified on web 375 px (category chips/primary border/aria-checked, select-all + search pruning, Comments checkbox roles, Photos aria-checked/chips) and Galaxy S24 Ultra (all selectable surfaces show Select all + counts, checkbox classes/checked states, stacked select-all row at Large text + OS font scale 1.4, regression flows pass, logcat clean).
 - Updated spec/features/033-selection-search-ux, tech-stack and roadmap.
+
+[2026-12-30] fix | FinlyApp/package.json, FinlyApp/package-lock.json
+- Bump react-native-reanimated 4.5.1 -> 4.5.5, which includes upstream PR #9527 (backported as #9987) fixing settled animated values reverting to stale state after app pause/re-animation; this caused the Android drawer to stay visually stuck open after importing data or background/resume. Keep react-native-worklets on 0.10.1 and list react-native-reanimated in expo.install.exclude because Expo SDK 57 still pins 4.5.1.
+- Verified on the Galaxy S24 Ultra (local debug-signed release APK): imported the 98-transaction/19-tag backup, edge-swiped the drawer from Data and navigated Home (drawer closed), backgrounded and resumed with the drawer open (Close drawer stayed functional), and tapping outside closed it; data intact and logcat clean. npm run test:all green (250 files / 2032 tests).
