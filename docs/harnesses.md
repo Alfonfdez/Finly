@@ -36,7 +36,7 @@ All commands run from the `FinlyApp/` directory.
 
 ### Current suite baseline
 
-Verified 2026-12-30: **231 test files / 1870 tests** (`npm run test:all`, vitest; three projects, ~11-13 s full suite). The count only grows as tests are added - a drop in the baseline is a regression signal. Update this line after any session that adds or removes tests.
+Verified 2026-12-30: **232 test files / 1878 tests** (`npm run test:all`, vitest; three projects, ~11-13 s full suite). The count only grows as tests are added - a drop in the baseline is a regression signal. Update this line after any session that adds or removes tests.
 
 Dependency baseline (2026-10-29): `npx expo install --check` reports all dependencies up to date, `npx expo-doctor` passes 21/21 checks, and `npm audit` reports 8 remaining issues (5 low, 3 high), all in Expo CLI/tooling transitive dependencies. The direct high/critical issues in `zod`, `sharp`, `vitest`, `eslint-plugin-boundaries` and `happy-dom` were fixed.
 
@@ -100,6 +100,7 @@ Regression seeds come from real bugs previously fixed in this project.
 | `tests/utils/dateFormat.test.ts` | `src/utils/dateFormat.ts` - localized long/short dates, month names, week ranges and period labels |
 | `tests/utils/textScale.test.ts` | `src/utils/textScale.ts` - `fitFontSize` and font scaling factors |
 | `tests/utils/backupFileName.test.ts` | `src/utils/backupFileName.ts` - local-date backup file name (timezone-safe) |
+| `tests/utils/transactionFormDirty.test.ts` | `src/utils/transactionFormDirty.ts` - transaction baseline normalization, dirty comparisons, rule draft change checks |
 | `tests/utils/amountInput.test.ts` | `src/utils/amountInput.ts` — 9-integer / 2-decimal rules, separator normalization, display formatting, signed parsing |
 | `tests/utils/categoryUtils.test.ts` | `src/utils/categoryUtils.ts` — `Others`/`Other` forced last, alphabetical order, no input mutation |
 | `tests/utils/transactionTags.test.ts` | `src/utils/transactionTags.ts` — tag grouping by transaction |

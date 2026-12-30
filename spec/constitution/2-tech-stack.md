@@ -82,7 +82,18 @@ FinlyApp/
 |   |   +-- TabBar.tsx                <- expense / income segmented control
 |   |   +-- TagChip.tsx               <- tag chip
 |   |   +-- TagSection.tsx            <- tags section
-|   |   +-- TransactionForm.tsx       <- shared expense/income form (047)
+|   |   +-- TransactionForm.tsx       <- shared expense/income form container (047)
+|   |   +-- RepeatSection.tsx         <- recurring-rule form section (028)
+|   |   +-- transactionForm/          <- transaction form view pieces
+|   |   |   +-- TransactionCoreFields.tsx  <- type tabs, amount, account trigger, category grid, day selector
+|   |   |   +-- TransactionSubmitButton.tsx <- submit button with disabled/busy state
+|   |   |   +-- TransactionFormModals.tsx   <- account, date, repeat-end and calculator modals
+|   |   +-- repeat/                   <- recurring form controls
+|   |   |   +-- RepeatNameField.tsx   <- name label, counter and input
+|   |   |   +-- RepeatFrequencyChips.tsx <- frequency label and chips
+|   |   |   +-- RepeatIntervalStepper.tsx <- interval label and stepper
+|   |   |   +-- RepeatEndDateField.tsx <- end-date field and clear button
+|   |   |   +-- RepeatScopeToggle.tsx <- future / future-and-past segmented control
 |   |   +-- TransactionGroup.tsx      <- transactions grouped by date
 |   |   +-- form/                     <- form building blocks (048)
 |   |   |   +-- DeleteButton.tsx      <- destructive action row
@@ -157,7 +168,10 @@ FinlyApp/
 |   |   +-- useTransactionFilters.ts <- transaction filtering, sorting, and grouping
 |   |   +-- useFocusLoad.ts          <- load-on-focus data hook
 |   |   +-- useTransactionListScreen.tsx <- shared list-screen logic
-|   |   +-- useTransactionForm.ts    <- shared transaction form logic
+|   |   +-- useTransactionForm.ts    <- transaction form facade (recurring draft, dirty, submit)
+|   |   +-- useTransactionFields.ts <- field state, pending category, usage, category grid
+|   |   +-- useTransactionFormStatus.ts <- form visibility, repeat preview/backlog guard, hints
+|   |   +-- useTransactionFormReveal.ts <- keyboard reveal wiring for the form
 |   |   +-- usePhotos.ts             <- camera / gallery photo handling
 |   |   +-- useNameDuplicateCheck.ts <- debounced duplicate-name guard
 |   |   +-- useBalanceVisibility.ts  <- balance show/hide
@@ -193,6 +207,7 @@ FinlyApp/
 |       +-- platform.ts              <- centralized platform checks
 |       +-- language.ts              <- language re-exports + isCatalan() / isGalician() / isBasque()
 |       +-- amountInput.ts           <- amount input parsing / formatting
+|       +-- transactionFormDirty.ts  <- transaction baseline + rule draft dirty comparisons
 |       +-- search.ts                <- accent-insensitive search helpers + SQL LIKE escaping
 |       +-- photoUtils.ts            <- photo helpers (web)
 |       +-- backupIO.ts (+ .web.ts)  <- platform backup import/export
