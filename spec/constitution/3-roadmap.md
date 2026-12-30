@@ -2300,3 +2300,18 @@ Applied 2026-12-30:
 - Verified on the Galaxy S24 Ultra: fast Gradle APK installed; `flow-smoke`, `flow-008-categories`, `flow-015-all-transactions`, `flow-016-transaction-details`, `flow-017-modify-transaction`, `flow-021-category-filter`, `flow-022-total-account`, `flow-028-recurring`, `flow-028-recurring-dirty-form` pass; Settings → Data rows checked; logcat clean.
 
 Spec: spec/constitution/2-tech-stack.md (screens/components/hooks tree).
+
+## Component modules
+Status: completed.
+
+Applied 2026-12-30:
+- `ModalFooter` (327 lines) → `components/modal/FooterButton.tsx` + `ModalFooterLayouts.tsx` (`SingleFooter`/`StackedFooter`/`CompactFooter`/`RowFooter`) and a slim `ModalFooter` deriving colors/state/layout.
+- `CalculatorModal` (290 lines) → `hooks/useCalculator.ts` (state machine, reset-on-open, shared operator keys) + `components/calculator/CalculatorDisplay.tsx` + `CalculatorKeypad.tsx`; modal keeps only shell/header/footer.
+- `CategoryFilterModal` (284 lines) → `hooks/useCategoryFilterSelection.ts` (selection, presets, search, sections, apply label) + `components/categoryFilter/CategoryFilterPresets.tsx` + `CategoryFilterSections.tsx`.
+- `CommentInput` (239 lines) → `hooks/useCommentSuggestions.ts` (debounced search, focus/blur/refocus, web press guards) + `components/comments/CommentSuggestionsPanel.tsx`.
+- `TagSection` (236 lines) → `hooks/useTagSection.ts` (search/create/duplicate check) + `components/tags/TagSectionChips.tsx` + `TagCreateModal.tsx`.
+- `TransactionListBody` (209 lines) → `components/transactionList/TransactionListContent.tsx` (loading/empty/FlatList/SectionList/pagination) + chrome-only `TransactionListBody`.
+- No behaviour or visual change: all component/screen suites pass unchanged (`232 files / 1878 tests`); test IDs and accessibility labels preserved.
+- Verified on the Galaxy S24 Ultra: fast Gradle APK installed; `flow-smoke`, `flow-004-add-transaction`, `flow-007-amount-calculator`, `flow-008-categories`, `flow-015-all-transactions`, `flow-021-category-filter`, `flow-028-recurring` pass; logcat clean.
+
+Spec: spec/constitution/2-tech-stack.md (components/hooks tree).

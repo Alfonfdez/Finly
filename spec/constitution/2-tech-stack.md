@@ -114,6 +114,22 @@ FinlyApp/
 |   |       +-- SettingsSelectRow.tsx <- selector row
 |   |       +-- ToggleRow.tsx         <- switch row
 |   |   +-- accounts/                  <- accounts screen pieces
+|   |   +-- calculator/                <- calculator modal pieces
+|   |   |   +-- CalculatorDisplay.tsx  <- expression/result display
+|   |   |   +-- CalculatorKeypad.tsx   <- keypad grid + key tones
+|   |   +-- categoryFilter/            <- category filter modal pieces
+|   |   |   +-- CategoryFilterPresets.tsx <- one-tap preset chips
+|   |   |   +-- CategoryFilterSections.tsx <- sectioned category grid
+|   |   +-- comments/                  <- comment input pieces
+|   |   |   +-- CommentSuggestionsPanel.tsx <- suggestion list panel
+|   |   +-- modal/                     <- shared modal footer pieces
+|   |   |   +-- FooterButton.tsx       <- footer button with loading/aria
+|   |   |   +-- ModalFooterLayouts.tsx <- single/stacked/compact/row footers
+|   |   +-- tags/                      <- tag section pieces
+|   |   |   +-- TagCreateModal.tsx     <- create-tag modal shell/content
+|   |   |   +-- TagSectionChips.tsx    <- tag search + chips
+|   |   +-- transactionList/           <- shared transaction list pieces
+|   |       +-- TransactionListContent.tsx <- loading/empty/list/pagination
 |   |   |   +-- AccountsTotalHeader.tsx <- total card with amount + visibility toggle
 |   |   |   +-- AccountListRow.tsx    <- account row + total separator
 |   |   +-- allTransactions/          <- all-transactions screen pieces
@@ -197,6 +213,10 @@ FinlyApp/
 |   |   +-- useModifyCategoryForm.ts  <- category form fields/save flow
 |   |   +-- useCategoryDeleteFlow.ts  <- category delete/move flow
 |   |   +-- useDataScreenActions.ts   <- backup/import/reset actions
+|   |   +-- useCalculator.ts          <- calculator expression state machine
+|   |   +-- useCategoryFilterSelection.ts <- category filter selection/presets/sections
+|   |   +-- useCommentSuggestions.ts  <- debounced comment suggestions
+|   |   +-- useTagSection.ts          <- tag search/create/duplicate state
 |   |
 |   +-- constants/
 |   |   +-- themes.ts                <- dark + light palettes (ColorPalette)

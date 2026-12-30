@@ -1,25 +1,23 @@
-import { useCallback } from 'react';
 import type { ReactNode } from 'react';
-import { View, SectionList, FlatList, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { t } from '../i18n';
-import { LIST_BOTTOM_FAB_PADDING } from '../constants/layout';
-import { TEST_IDS } from '../constants/testIds';
-import { SORT_BY, type IconName } from '../constants/types';
-import type { Account, Category, Tag, Transaction } from '../database/types';
+import { type IconName } from '../constants/types';
+import type { Account, Category, Tag } from '../database/types';
 import type { useTransactionListScreen } from '../hooks/useTransactionListScreen';
 import type { useSelectAndSearch } from '../hooks/useSelectAndSearch';
 import AccountModal from './AccountModal';
 import SelectAllRow from './SelectAllRow';
 import TagFilterBar from './TagFilterBar';
 import ScreenSearchBar from './ScreenSearchBar';
-import EmptyState, { emptyStateProps } from './EmptyState';
-import ListOrEmpty from './ListOrEmpty';
 import SelectionActionBar from './SelectionActionBar';
 import DeleteConfirmationModal from './DeleteConfirmationModal';
-import { TransactionRow, TransactionDateHeader } from './TransactionGroup';
+import TransactionListContent from './transactionList/TransactionListContent';
+import type { ListPagination } from './transactionList/TransactionListContent';
 import { SPACING } from '../constants/spacing';
 import { BORDER_WIDTH } from './componentStyles';
+
+export type { ListPagination } from './transactionList/TransactionListContent';
 
 type ListController = ReturnType<typeof useTransactionListScreen>;
 type SelectController = ReturnType<typeof useSelectAndSearch<number>>;
@@ -46,12 +44,6 @@ interface Props {
   pagination?: ListPagination;
 }
 
-export interface ListPagination {
-  hasMore: boolean;
-  loadingMore: boolean;
-  onEndReached: () => void;
-}
-
 /**
  * Shared chrome for the transaction list screens: search bar, controls/period
  * slots, tag filter, the sectioned list (or empty state), the account modal,
@@ -66,37 +58,13 @@ export default function TransactionListBody({
   const labels = t();
 
   const {
-    filters, visibleIds, keyExtractor, handleTransactionPress,
+    filters, visibleIds,
     deleteModalVisible, busy, openDeleteModal, closeDeleteModal, confirmBulkDelete,
   } = list;
   const {
     searchActive, searchText, setSearchText, closeSearch,
     selectMode, selectedIds, exitSelectMode,
   } = select;
-  const isSearching = searchActive && !!searchText.trim();
-
-  const renderItem = useCallback(({ item }: { item: Transaction }) => (
-    <TransactionRow
-      tx={item}
-      category={categoriesById.get(item.category_id)}
-      tags={filters.tagsByTransaction.get(item.id)}
-      recurringName={item.recurring_rule_id != null ? recurringNames.get(item.recurring_rule_id) : undefined}
-      onPress={handleTransactionPress}
-      selectMode={selectMode}
-      selected={selectedIds.has(item.id)}
-      showDate={filters.sortBy === SORT_BY.amount}
-    />
-  ), [categoriesById, filters.tagsByTransaction, filters.sortBy, recurringNames, handleTransactionPress, selectMode, selectedIds]);
-
-  const renderSectionHeader = useCallback(({ section }: { section: { date: string } }) => (
-    <TransactionDateHeader date={section.date} />
-  ), []);
-
-  const listFooter = pagination?.loadingMore ? (
-    <View style={styles.loadingMore}>
-      <ActivityIndicator testID={TEST_IDS.listLoadingMore} color={c.primary} />
-    </View>
-  ) : null;
 
   return (
     <>
@@ -134,44 +102,16 @@ export default function TransactionListBody({
         />
       )}
 
-      {loading ? (
-        <View style={styles.loading}>
-          <ActivityIndicator testID={TEST_IDS.listLoading} color={c.primary} />
-        </View>
-      ) : (
-        <ListOrEmpty
-          empty={filters.sections.length === 0}
-          emptyState={<EmptyState {...emptyStateProps(isSearching, emptyIcon, emptyMessage)} />}
-        >
-          {filters.sortBy === SORT_BY.amount ? (
-            <FlatList
-              contentContainerStyle={styles.listContent}
-              data={filters.filtered}
-              keyExtractor={keyExtractor}
-              renderItem={renderItem}
-              initialNumToRender={12}
-              windowSize={7}
-              onEndReached={pagination?.onEndReached}
-              onEndReachedThreshold={0.4}
-              ListFooterComponent={listFooter}
-            />
-          ) : (
-            <SectionList
-              contentContainerStyle={styles.listContent}
-              sections={filters.sections}
-              keyExtractor={keyExtractor}
-              renderSectionHeader={renderSectionHeader}
-              renderItem={renderItem}
-              stickySectionHeadersEnabled={false}
-              initialNumToRender={12}
-              windowSize={7}
-              onEndReached={pagination?.onEndReached}
-              onEndReachedThreshold={0.4}
-              ListFooterComponent={listFooter}
-            />
-          )}
-        </ListOrEmpty>
-      )}
+      <TransactionListContent
+        list={list}
+        select={select}
+        categoriesById={categoriesById}
+        recurringNames={recurringNames}
+        loading={loading}
+        emptyIcon={emptyIcon}
+        emptyMessage={emptyMessage}
+        pagination={pagination}
+      />
 
       <AccountModal
         visible={filters.accountModalVisible}
@@ -214,16 +154,6 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.md,
     borderBottomWidth: BORDER_WIDTH.hairline,
     gap: SPACING.sm,
-  },
-  loading: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  listContent: { ...LIST_BOTTOM_FAB_PADDING },
-  loadingMore: {
-    paddingVertical: SPACING.lg,
-    alignItems: 'center',
   },
   tagFilter: { marginTop: SPACING.md },
 });
