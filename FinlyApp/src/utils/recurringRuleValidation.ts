@@ -38,3 +38,9 @@ export class InvalidRecurringRuleError extends Error {
     this.code = code;
   }
 }
+
+/** Throw when a draft violates an intrinsic rule invariant. */
+export function assertValidRecurringRule(draft: RecurringRuleDraft): void {
+  const error = validateRecurringRuleDraft(draft);
+  if (error) throw new InvalidRecurringRuleError(error);
+}
