@@ -5306,3 +5306,9 @@
 - Made recurring_skip_warning_title and recurring_skip_warning_confirm count-aware in every language and updated ModifyRecurringScreen to pass skipWarning.count.
 - Added table-driven tests/i18n/recurrencePlurals.test.ts covering singular/plural copy for all 9 languages, updated the i18n render test regex for typed function returns, and added a Spanish singular recurrenceInfo test; npm run test:all green (252 files / 2049 tests).
 - Verified in Spanish on web at 375px ("Se creará 1 transacción") and rebuilt the release APK for Galaxy S24 Ultra showing the singular copy; logcat clean.
+
+[2026-12-31] refactor | FinlyApp/src/components/flags/FlagGlyphs.tsx, FinlyApp/src/components/flags/LanguageFlag.tsx, FinlyApp/src/screens/settings/RegionalScreen.tsx, FinlyApp/src/hooks/useModifyAccountForm.ts, FinlyApp/src/hooks/useAccountDeleteFlow.ts, FinlyApp/src/screens/ModifyAccountScreen.tsx, FinlyApp/tests/component/LanguageFlag.test.tsx, FinlyApp/tests/hooks/useAccountDeleteFlow.test.tsx
+- Extract RegionalScreen flag glyphs and LanguageFlag dispatcher into components/flags; typed language maps, preserved native emoji vs SVG behavior and forwarded SVG size on web.
+- Extract ModifyAccount form state, prefill, validation, save and delete/config cleanup into useModifyAccountForm and useAccountDeleteFlow; ModifyAccountScreen now composes the hooks and renders AccountForm/delete modal.
+- Add LanguageFlag component tests (web/native paths, size) and useAccountDeleteFlow hook tests (delete cleanup, refresh, last-account state); npm run test:all green (254 files / 2055 tests).
+- Verified web 375px Settings Regional flags/language picker and Accounts ModifyAccount dirty/save/delete-disabled behavior; rebuilt release APK for Galaxy S24 Ultra and smoke-tested Regional + ModifyAccount; logcat clean.
