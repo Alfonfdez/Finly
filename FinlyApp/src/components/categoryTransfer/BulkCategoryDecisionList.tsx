@@ -17,6 +17,7 @@ import { FONT_WEIGHTS } from '../../constants/fontWeights';
 import { ALPHA_HIGHLIGHT } from '../../constants/alpha';
 import { LIST_MODAL_MAX_HEIGHT } from '../../constants/layout';
 import { LINE_HEIGHTS } from '../../constants/typography';
+import { MIN_TOUCH_TARGET } from '../componentStyles';
 
 interface Props {
   categories: BulkCategoryItem[];
@@ -88,7 +89,7 @@ export default function BulkCategoryDecisionList({
         onCancel={onCancel}
         onConfirm={onConfirm}
         confirmDisabled={!allResolved}
-        minHeight={44}
+        minHeight={MIN_TOUCH_TARGET}
         disabledBg={c.textSecondary}
         disabledTextColor={WHITE}
       />

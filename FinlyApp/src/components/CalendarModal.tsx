@@ -97,8 +97,8 @@ export default function CalendarModal({
         onConfirm={handleOk}
         confirmDisabled={okDisabled}
         borderTop
-        verticalPadding={12}
-        textSize={14}
+        verticalPadding={SPACING.md}
+        textSize={FONT_SIZES.body}
         containerStyle={styles.buttons}
       />
     </ModalShell>

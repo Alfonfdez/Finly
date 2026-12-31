@@ -12,6 +12,7 @@ import { WHITE } from '../constants/themes';
 import type { IconName, TransferTargetId } from '../constants/types';
 import { ICONS } from '../constants/icons';
 import { SPACING } from '../constants/spacing';
+import { MIN_TOUCH_TARGET } from './componentStyles';
 
 export { CategoryTransferBody };
 
@@ -72,7 +73,7 @@ export default function CategoryTransferModal({
         onCancel={onCancel}
         onConfirm={onConfirm}
         confirmDisabled={selectedId === null}
-        minHeight={44}
+        minHeight={MIN_TOUCH_TARGET}
         disabledBg={c.textSecondary}
         disabledTextColor={WHITE}
       />

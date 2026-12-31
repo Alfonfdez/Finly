@@ -12,6 +12,7 @@ import type { BulkCategoryItem } from '../../hooks/useCategoryBulkDelete';
 import { WHITE } from '../../constants/themes';
 import { ICONS } from '../../constants/icons';
 import { SPACING } from '../../constants/spacing';
+import { MIN_TOUCH_TARGET } from '../componentStyles';
 
 interface Props {
   pickerCategory?: BulkCategoryItem;
@@ -53,7 +54,7 @@ export default function BulkCategoryPickerView({
         onCancel={onClose}
         onConfirm={onClose}
         confirmDisabled={pickerDecision === null}
-        minHeight={44}
+        minHeight={MIN_TOUCH_TARGET}
         disabledBg={c.textSecondary}
         disabledTextColor={WHITE}
       />

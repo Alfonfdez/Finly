@@ -79,8 +79,8 @@ export default function TagCreateModal({
         confirmDisabled={isDisabled}
         disabledBg={c.surface}
         disabledTextColor={c.textSecondary}
-        verticalPadding={12}
-        textSize={14}
+        verticalPadding={SPACING.md}
+        textSize={FONT_SIZES.body}
       />
     </ModalShell>
   );

@@ -3,6 +3,8 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { WHITE } from '../constants/themes';
 import { FOOTER_LAYOUTS, type FooterLayout } from '../constants/types';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 import { CompactFooter, RowFooter, SingleFooter, StackedFooter, type FooterModel } from './modal/ModalFooterLayouts';
 
 interface Props {
@@ -41,9 +43,9 @@ export default function ModalFooter({
   destructive = false,
   layout = FOOTER_LAYOUTS.row,
   borderTop = false,
-  verticalPadding = 12,
+  verticalPadding = SPACING.md,
   minHeight,
-  textSize = 14,
+  textSize = FONT_SIZES.body,
   disabledBg,
   disabledTextColor,
   horizontalInset = 0,
