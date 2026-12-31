@@ -556,9 +556,9 @@ export const eu: Language = {
   // Recurring summary block
   recurring_info_title: 'Laburpena',
   recurring_info_next: (date: string) => `Hurrengoa: ${date}`,
-  recurring_info_count: (n: number) => (n === 0 ? 'Orain ez da transakziorik sortuko' : `${n} transakzio sortuko dira`),
-  recurring_info_skipped: (n: number) => `${n} errepikapen saltatuko dira`,
-  recurring_info_backfill: (n: number) => `${n} falta diren transakzio gehitzen ditu`,
+  recurring_info_count: (n: number) => (n === 0 ? 'Orain ez da transakziorik sortuko' : n === 1 ? '1 transakzio sortuko da' : `${n} transakzio sortuko dira`),
+  recurring_info_skipped: (n: number) => (n === 1 ? '1 errepikapen saltatuko da' : `${n} errepikapen saltatuko dira`),
+  recurring_info_backfill: (n: number) => (n === 1 ? '1 falta den transakzio gehitzen du' : `${n} falta diren transakzio gehitzen ditu`),
   recurring_info_backfill_from: (date: string) => `Osatu hemendik: ${date}`,
   recurring_info_updates: (n: number) => (n === 1 ? 'Iraganeko transakzio bat eguneratuko du' : `Iraganeko ${n} transakzio eguneratuko ditu`),
   recurring_too_many_occurrences: (limit: number) => `Arau honek ${limit} transakzio baino gehiago sortuko lituzke. Mugitu hasiera-data beranduago edo gehitu amaiera-data`,
@@ -567,9 +567,9 @@ export const eu: Language = {
   recurring_info_ended: 'Arau hau amaitu da: ez da etorkizuneko transakzio gehiagorik sortuko.',
 
   // Recurring skip warning
-  recurring_skip_warning_title: 'Errepikapenak saihestu?',
-  recurring_skip_warning_message: (count: number, from: string) => `${from}(e)tik aurrera ${count} errepikapen saihestuko dira. Orain ez da transakziorik sortuko haientzat. Geroago gehitu ditzakezu "Etorkizuna + iragana" aukerarekin.`,
-  recurring_skip_warning_confirm: 'Saihestu',
+  recurring_skip_warning_title: (count: number) => (count === 1 ? 'Errepikapena saihestu?' : 'Errepikapenak saihestu?'),
+  recurring_skip_warning_message: (count: number, from: string) => `${from}(e)tik aurrera ${count} errepikapen ${count === 1 ? 'saihestuko da' : 'saihestuko dira'}. Orain ez da transakziorik sortuko ${count === 1 ? 'harentzat' : 'haientzat'}. Geroago ${count === 1 ? 'gehitu dezakezu' : 'gehitu ditzakezu'} "Etorkizuna + iragana" aukerarekin.`,
+  recurring_skip_warning_confirm: (count: number) => (count === 1 ? 'Saihestu' : 'Saihestu'),
 
   // Home tag filter
   home_tag_all: 'Guztiak',

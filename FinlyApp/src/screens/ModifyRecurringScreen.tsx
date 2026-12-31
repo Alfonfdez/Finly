@@ -234,14 +234,14 @@ export default function ModifyRecurringScreen() {
 
       <ConfirmationModal
         visible={skipWarning !== null}
-        title={labels.recurring_skip_warning_title}
+        title={skipWarning ? labels.recurring_skip_warning_title(skipWarning.count) : ''}
         message={skipWarning
           ? labels.recurring_skip_warning_message(
             skipWarning.count,
             formatDateLong(fromDateOnly(skipWarning.from), config.language),
           )
           : undefined}
-        confirmLabel={labels.recurring_skip_warning_confirm}
+        confirmLabel={skipWarning ? labels.recurring_skip_warning_confirm(skipWarning.count) : ''}
         cancelLabel={labels.cancel}
         onConfirm={() => resolveSkipWarning(true)}
         onCancel={() => resolveSkipWarning(false)}

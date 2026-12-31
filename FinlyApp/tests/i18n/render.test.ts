@@ -19,7 +19,7 @@ function functionParams(): Map<string, string[]> {
   // vitest runs with cwd = FinlyApp/ (see package.json scripts).
   const source = readFileSync(path.join(process.cwd(), 'src', 'i18n', 'en.ts'), 'utf8');
   const params = new Map<string, string[]>();
-  const re = /^\s{2}([A-Za-z0-9_]+):\s*\(([^)]*)\)\s*=>/gm;
+  const re = /^\s{2}([A-Za-z0-9_]+):\s*\(([^)]*)\)\s*(?::\s*[^=]+?)?=>/gm;
   let match: RegExpExecArray | null;
   while ((match = re.exec(source))) {
     params.set(match[1], match[2].split(',').map(p => p.trim().split(':')[0].trim()).filter(Boolean));

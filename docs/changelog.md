@@ -5300,3 +5300,9 @@
 - Added useTransactionFormController to compose form state with useTransactionFormStatus; grouped status input into config/initial/draft and made TransactionForm consume status from the controller.
 - Grouped RepeatSection props into draft and rule groups and updated the RepeatSection and recurring summary test helpers.
 - Verified test:all (251 files / 2038 tests), web 375px Add/Modify transaction and recurring form/summary, and rebuilt the release APK for Galaxy S24 Ultra smoke (Add/Modify transaction, CreateRecurring form/summary); logcat clean.
+
+[2026-12-31] fix | FinlyApp/src/i18n/en.ts, FinlyApp/src/i18n/es.ts, FinlyApp/src/i18n/ca.ts, FinlyApp/src/i18n/gl.ts, FinlyApp/src/i18n/eu.ts, FinlyApp/src/i18n/fr.ts, FinlyApp/src/i18n/de.ts, FinlyApp/src/i18n/pt.ts, FinlyApp/src/i18n/it.ts, FinlyApp/src/screens/ModifyRecurringScreen.tsx, FinlyApp/tests/i18n/recurrencePlurals.test.ts, FinlyApp/tests/i18n/render.test.ts, FinlyApp/tests/utils/recurrenceInfo.test.ts
+- Fixed recurring singular/plural copy across all 9 languages: Spanish/Catalan/Galician/Basque creation and skip verbs, Basque backfill agreement, and skip-warning verbs, pronouns and objects; these now render correctly for 1 vs 2 occurrences, e.g. Spanish "Se creará 1 transacción".
+- Made recurring_skip_warning_title and recurring_skip_warning_confirm count-aware in every language and updated ModifyRecurringScreen to pass skipWarning.count.
+- Added table-driven tests/i18n/recurrencePlurals.test.ts covering singular/plural copy for all 9 languages, updated the i18n render test regex for typed function returns, and added a Spanish singular recurrenceInfo test; npm run test:all green (252 files / 2049 tests).
+- Verified in Spanish on web at 375px ("Se creará 1 transacción") and rebuilt the release APK for Galaxy S24 Ultra showing the singular copy; logcat clean.

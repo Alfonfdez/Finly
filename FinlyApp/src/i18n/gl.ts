@@ -556,8 +556,8 @@ export const gl: Language = {
   // Recurring summary block
   recurring_info_title: 'Resumo',
   recurring_info_next: (date: string) => `Próxima: ${date}`,
-  recurring_info_count: (n: number) => (n === 0 ? 'Non se creará ningunha transacción agora' : `Crearanse ${n} ${n === 1 ? 'transacción' : 'transaccións'}`),
-  recurring_info_skipped: (n: number) => `Omitiranse ${n} ${n === 1 ? 'ocorrencia' : 'ocorrencias'}`,
+  recurring_info_count: (n: number) => (n === 0 ? 'Non se creará ningunha transacción agora' : n === 1 ? 'Crearase 1 transacción' : `Crearanse ${n} transaccións`),
+  recurring_info_skipped: (n: number) => (n === 1 ? 'Omitirase 1 ocorrencia' : `Omitiranse ${n} ocorrencias`),
   recurring_info_backfill: (n: number) => `Engade ${n} ${n === 1 ? 'transacción omitida' : 'transaccións omitidas'}`,
   recurring_info_backfill_from: (date: string) => `Enche desde: ${date}`,
   recurring_info_updates: (n: number) => (n === 1 ? 'Actualiza 1 transacción pasada' : `Actualiza ${n} transaccións pasadas`),
@@ -567,9 +567,9 @@ export const gl: Language = {
   recurring_info_ended: 'Esta regra rematou: non se crearán máis transaccións futuras.',
 
   // Recurring skip warning
-  recurring_skip_warning_title: 'Omitir ocorrencias?',
-  recurring_skip_warning_message: (count: number, from: string) => `Omitiranse ${count} ${count === 1 ? 'ocorrencia' : 'ocorrencias'} a partir de ${from}. Non se creará ningunha transacción por elas agora. Podes engadilas máis tarde con "Futuro + pasado".`,
-  recurring_skip_warning_confirm: 'Omitilas',
+  recurring_skip_warning_title: (count: number) => (count === 1 ? 'Omitir a ocorrencia?' : 'Omitir ocorrencias?'),
+  recurring_skip_warning_message: (count: number, from: string) => `${count === 1 ? 'Omitirase' : 'Omitiranse'} ${count} ${count === 1 ? 'ocorrencia' : 'ocorrencias'} a partir de ${from}. Non se creará ningunha transacción por ${count === 1 ? 'ela' : 'elas'} agora. Podes engadi${count === 1 ? 'la' : 'las'} máis tarde con "Futuro + pasado".`,
+  recurring_skip_warning_confirm: (count: number) => (count === 1 ? 'Omitila' : 'Omitilas'),
 
   // Home tag filter
   home_tag_all: 'Todas',

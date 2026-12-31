@@ -209,6 +209,18 @@ describe('recurrenceInfoLines', () => {
     });
   });
 
+  it('uses the singular verb when only one transaction is created in Spanish', () => {
+    setLanguage('es');
+    expect(recurrenceInfoLines(
+      schedule({ start_date: '2026-04-06' }),
+      { today: '2026-04-15', cursor: null, scope: 'future' },
+      LANGUAGES.es,
+    )).toMatchObject({
+      firstLine: 'Primera transacción: 6 de abril de 2026',
+      detailLines: ['Se creará 1 transacción'],
+    });
+  });
+
   it('adds the month-by-month line when the occurrence day varies', () => {
     const lastDay = schedule({ day_of_month: 31, start_date: '2026-10-31' });
     const lines = recurrenceInfoLines(lastDay, { today: '2026-10-17', cursor: null, scope: 'future' }, LANGUAGES.en);

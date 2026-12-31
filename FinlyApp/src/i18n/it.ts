@@ -567,9 +567,9 @@ export const it: Language = {
   recurring_info_ended: 'Questa regola è terminata: non verranno create altre transazioni future.',
 
   // Recurring skip warning
-  recurring_skip_warning_title: 'Ignorare le occorrenze?',
-  recurring_skip_warning_message: (count: number, from: string) => `${count} ${count === 1 ? 'occorrenza sarà ignorata' : 'occorrenze saranno ignorate'} a partire dal ${from}. Nessuna transazione verrà creata per esse ora. Puoi aggiungerle più tardi con "Futuro + passato".`,
-  recurring_skip_warning_confirm: 'Ignorale',
+  recurring_skip_warning_title: (count: number) => (count === 1 ? 'Ignorare l\'occorrenza?' : 'Ignorare le occorrenze?'),
+  recurring_skip_warning_message: (count: number, from: string) => `${count} ${count === 1 ? 'occorrenza sarà ignorata' : 'occorrenze saranno ignorate'} a partire dal ${from}. Nessuna transazione verrà creata per ${count === 1 ? 'essa' : 'esse'} ora. Puoi ${count === 1 ? 'aggiungerla' : 'aggiungerle'} più tardi con "Futuro + passato".`,
+  recurring_skip_warning_confirm: (count: number) => (count === 1 ? 'Ignorarla' : 'Ignorarle'),
 
   // Home tag filter
   home_tag_all: 'Tutti',

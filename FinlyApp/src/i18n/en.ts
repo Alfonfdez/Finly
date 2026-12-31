@@ -565,9 +565,9 @@ export const en = {
   recurring_info_ended: 'This rule has ended: no future transactions will be created.',
 
   // Recurring skip warning
-  recurring_skip_warning_title: 'Skip occurrences?',
-  recurring_skip_warning_message: (count: number, from: string) => `This will skip ${count} ${count === 1 ? 'occurrence' : 'occurrences'} starting ${from}. No transactions will be created for them now. You can add them later with "Future + past".`,
-  recurring_skip_warning_confirm: 'Skip them',
+  recurring_skip_warning_title: (count: number): string => (count === 1 ? 'Skip occurrence?' : 'Skip occurrences?'),
+  recurring_skip_warning_message: (count: number, from: string) => `This will skip ${count} ${count === 1 ? 'occurrence' : 'occurrences'} starting ${from}. No transactions will be created for ${count === 1 ? 'it' : 'them'} now. You can add ${count === 1 ? 'it' : 'them'} later with "Future + past".`,
+  recurring_skip_warning_confirm: (count: number): string => (count === 1 ? 'Skip it' : 'Skip them'),
 
   // Home tag filter
   home_tag_all: 'All',

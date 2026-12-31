@@ -556,8 +556,8 @@ export const es: Language = {
   // Recurring summary block
   recurring_info_title: 'Resumen',
   recurring_info_next: (date: string) => `Próxima: ${date}`,
-  recurring_info_count: (n: number) => (n === 0 ? 'No se creará ninguna transacción ahora' : `Se crearán ${n} ${n === 1 ? 'transacción' : 'transacciones'}`),
-  recurring_info_skipped: (n: number) => `Se omitirán ${n} ${n === 1 ? 'ocurrencia' : 'ocurrencias'}`,
+  recurring_info_count: (n: number) => (n === 0 ? 'No se creará ninguna transacción ahora' : n === 1 ? 'Se creará 1 transacción' : `Se crearán ${n} transacciones`),
+  recurring_info_skipped: (n: number) => (n === 1 ? 'Se omitirá 1 ocurrencia' : `Se omitirán ${n} ocurrencias`),
   recurring_info_backfill: (n: number) => `Añade ${n} ${n === 1 ? 'transacción omitida' : 'transacciones omitidas'}`,
   recurring_info_backfill_from: (date: string) => `Rellenar desde: ${date}`,
   recurring_info_updates: (n: number) => (n === 1 ? 'Actualiza 1 transacción pasada' : `Actualiza ${n} transacciones pasadas`),
@@ -567,9 +567,9 @@ export const es: Language = {
   recurring_info_ended: 'Esta regla ha finalizado: no se crearán más transacciones futuras.',
 
   // Recurring skip warning
-  recurring_skip_warning_title: '¿Omitir ocurrencias?',
-  recurring_skip_warning_message: (count: number, from: string) => `Se omitirán ${count} ${count === 1 ? 'ocurrencia' : 'ocurrencias'} a partir de ${from}. No se creará ninguna transacción por ellas ahora. Puedes añadirlas más tarde con "Futuro + pasado".`,
-  recurring_skip_warning_confirm: 'Omitirlas',
+  recurring_skip_warning_title: (count: number) => (count === 1 ? '¿Omitir la ocurrencia?' : '¿Omitir las ocurrencias?'),
+  recurring_skip_warning_message: (count: number, from: string) => `Se omitir${count === 1 ? 'á' : 'án'} ${count} ${count === 1 ? 'ocurrencia' : 'ocurrencias'} a partir de ${from}. No se creará ninguna transacción por ${count === 1 ? 'ella' : 'ellas'} ahora. Puedes añadir${count === 1 ? 'la' : 'las'} más tarde con "Futuro + pasado".`,
+  recurring_skip_warning_confirm: (count: number) => (count === 1 ? 'Omitirla' : 'Omitirlas'),
 
   // Home tag filter
   home_tag_all: 'Todos',

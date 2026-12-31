@@ -567,9 +567,9 @@ export const de: Language = {
   recurring_info_ended: 'Diese Regel ist beendet: Es werden keine zukünftigen Transaktionen mehr erstellt.',
 
   // Recurring skip warning
-  recurring_skip_warning_title: 'Vorkommen überspringen?',
-  recurring_skip_warning_message: (count: number, from: string) => `${count} ${count === 1 ? 'Vorkommen wird' : 'Vorkommen werden'} ab ${from} übersprungen. Es werden jetzt keine Transaktionen dafür erstellt. Du kannst sie später mit "Zukunft + Vergangenheit" hinzufügen.`,
-  recurring_skip_warning_confirm: 'Überspringen',
+  recurring_skip_warning_title: (count: number) => (count === 1 ? 'Vorkommen überspringen?' : 'Vorkommen überspringen?'),
+  recurring_skip_warning_message: (count: number, from: string) => `${count} ${count === 1 ? 'Vorkommen wird' : 'Vorkommen werden'} ab ${from} übersprungen. Es werden jetzt keine Transaktionen dafür erstellt. Du kannst ${count === 1 ? 'es' : 'sie'} später mit "Zukunft + Vergangenheit" hinzufügen.`,
+  recurring_skip_warning_confirm: (count: number) => (count === 1 ? 'Überspringen' : 'Überspringen'),
 
   // Home tag filter
   home_tag_all: 'Alle',
