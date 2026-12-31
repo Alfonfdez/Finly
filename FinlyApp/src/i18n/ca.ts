@@ -556,8 +556,8 @@ export const ca: Language = {
   // Recurring summary block
   recurring_info_title: 'Resum',
   recurring_info_next: (date: string) => `Propera: ${date}`,
-  recurring_info_count: (n: number) => (n === 0 ? 'No es crearà cap transacció ara' : `Es crearan ${n} ${n === 1 ? 'transacció' : 'transaccions'}`),
-  recurring_info_skipped: (n: number) => `S'ometran ${n} ${n === 1 ? 'ocurrència' : 'ocurrències'}`,
+  recurring_info_count: (n: number) => (n === 0 ? 'No es crearà cap transacció ara' : n === 1 ? 'Es crearà 1 transacció' : `Es crearan ${n} transaccions`),
+  recurring_info_skipped: (n: number) => (n === 1 ? 'S\'ometrà 1 ocurrència' : `S'ometran ${n} ocurrències`),
   recurring_info_backfill: (n: number) => `Afegeix ${n} ${n === 1 ? 'transacció omesa' : 'transaccions omeses'}`,
   recurring_info_backfill_from: (date: string) => `Omple des de: ${date}`,
   recurring_info_updates: (n: number) => (n === 1 ? 'Actualitza 1 transacció passada' : `Actualitza ${n} transaccions passades`),
@@ -567,9 +567,9 @@ export const ca: Language = {
   recurring_info_ended: 'Aquesta regla ha finalitzat: no es crearan més transaccions futures.',
 
   // Recurring skip warning
-  recurring_skip_warning_title: 'Ometre ocurrències?',
-  recurring_skip_warning_message: (count: number, from: string) => `Ometrà ${count} ${count === 1 ? 'ocurrència' : 'ocurrències'} a partir de ${from}. No es crearà cap transacció per elles ara. Pots afegir-les més tard amb "Futur + passat".`,
-  recurring_skip_warning_confirm: 'Ometre-les',
+  recurring_skip_warning_title: (count: number) => (count === 1 ? 'Ometre l\'ocurrència?' : 'Ometre ocurrències?'),
+  recurring_skip_warning_message: (count: number, from: string) => `Ometrà ${count} ${count === 1 ? 'ocurrència' : 'ocurrències'} a partir de ${from}. No es crearà cap transacció per ${count === 1 ? 'ella' : 'elles'} ara. Pots afegir-${count === 1 ? 'la' : 'les'} més tard amb "Futur + passat".`,
+  recurring_skip_warning_confirm: (count: number) => (count === 1 ? 'Ometre-la' : 'Ometre-les'),
 
   // Home tag filter
   home_tag_all: 'Tots',
