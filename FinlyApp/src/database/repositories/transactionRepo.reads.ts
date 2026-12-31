@@ -7,6 +7,7 @@ import { transactionSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { chunkArray } from '../../utils/chunks';
 import { buildTransactionConditions, type TransactionFilters } from './transactionRepo.filters';
+import { transactionCountReads } from './transactionRepo.counts';
 import { transactionStatsReads } from './transactionRepo.stats';
 import { transactionCommentReads } from './transactionRepo.comments';
 
@@ -82,5 +83,6 @@ export const transactionReads = {
   },
 
   ...transactionStatsReads,
+  ...transactionCountReads,
   ...transactionCommentReads,
 };
