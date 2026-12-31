@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import ModifyCategoryScreen from '../../src/screens/ModifyCategoryScreen';
 import { buildAppMock, setAppData, resetAppStub } from '../component/helpers/appStub';
 import { TEST_IDS } from '../../src/constants/testIds';
-import type { Category, Transaction } from '../../src/database/types';
+import type { Category } from '../../src/database/types';
 
 const nav = { setOptions: vi.fn(), navigate: vi.fn(), goBack: vi.fn() };
 const routeParams: Record<string, unknown> = { categoryId: 7 };
@@ -14,7 +14,7 @@ const mockCategoryExists = vi.fn(async (_userId: number, name: string, _excludeI
 const mockCategoryUpdate = vi.fn(async (_id: number, data: unknown) => {});
 const mockCategoryDelete = vi.fn(async (_id: number) => {});
 const mockReassignAndDelete = vi.fn(async (_id: number, _targetId: number) => {});
-const mockTxList = vi.fn(async (_filter: unknown) => [] as Transaction[]);
+const mockTxCounts = vi.fn(async (_ids: number[]) => ({} as Record<number, number>));
 const mockRuleCounts = vi.fn(async (_ids: number[]) => ({} as Record<number, number>));
 
 vi.mock('reanimated-color-picker', () => ({
@@ -37,7 +37,7 @@ vi.mock('../../src/database', () => ({
     countByCategoryIds: (ids: number[]) => mockRuleCounts(ids),
   },
   transactionRepository: {
-    list: (filter: unknown) => mockTxList(filter),
+    countByCategoryIdsMap: (ids: number[]) => mockTxCounts(ids),
   },
 }));
 
@@ -74,7 +74,7 @@ describe('ModifyCategoryScreen', () => {
     mockCategoryUpdate.mockClear();
     mockCategoryDelete.mockClear();
     mockReassignAndDelete.mockClear();
-    mockTxList.mockClear().mockResolvedValue([]);
+    mockTxCounts.mockClear().mockResolvedValue({});
     mockRuleCounts.mockClear().mockResolvedValue({});
     setAppData({ categories: [category] });
   });
@@ -200,7 +200,7 @@ describe('ModifyCategoryScreen', () => {
   it('moves to a target using the same move modal as the bulk flow', async () => {
     const travel = { ...category, id: 8, name: 'Travel' } as Category;
     setAppData({ categories: [category, travel] });
-    mockTxList.mockResolvedValue([{ id: 1 } as Transaction]);
+    mockTxCounts.mockResolvedValue({ 7: 1 });
     const view = await render(<ModifyCategoryScreen />);
     await view.findByDisplayValue('Food');
 
@@ -223,13 +223,13 @@ describe('ModifyCategoryScreen', () => {
 
   it('warns that the transactions are deleted too', async () => {
     setAppData({ categories: [category, { ...category, id: 8, name: 'Travel' } as Category] });
-    mockTxList.mockResolvedValue([{ id: 1 } as Transaction]);
+    mockTxCounts.mockResolvedValue({ 7: 1 });
     const view = await render(<ModifyCategoryScreen />);
     await view.findByDisplayValue('Food');
 
     await fireEvent.press(view.getByText('Delete'));
 
-    await waitFor(() => expect(mockTxList).toHaveBeenCalled());
+    await waitFor(() => expect(mockTxCounts).toHaveBeenCalledWith([7]));
     expect(view.getByText(
       'Deleting this category will also delete its transactions, unless you choose to move them to another category',
     )).toBeTruthy();
@@ -238,7 +238,7 @@ describe('ModifyCategoryScreen', () => {
 
   it('warns about transactions and rules together', async () => {
     setAppData({ categories: [category, { ...category, id: 8, name: 'Travel' } as Category] });
-    mockTxList.mockResolvedValue([{ id: 1 } as Transaction]);
+    mockTxCounts.mockResolvedValue({ 7: 1 });
     mockRuleCounts.mockResolvedValue({ 7: 1 });
     const view = await render(<ModifyCategoryScreen />);
     await view.findByDisplayValue('Food');
@@ -265,7 +265,7 @@ describe('ModifyCategoryScreen', () => {
 
   it('assumes data when the linked-data check fails', async () => {
     setAppData({ categories: [category, { ...category, id: 8, name: 'Travel' } as Category] });
-    mockTxList.mockRejectedValue(new Error('offline'));
+    mockTxCounts.mockRejectedValue(new Error('offline'));
     mockRuleCounts.mockRejectedValue(new Error('offline'));
     const view = await render(<ModifyCategoryScreen />);
     await view.findByDisplayValue('Food');

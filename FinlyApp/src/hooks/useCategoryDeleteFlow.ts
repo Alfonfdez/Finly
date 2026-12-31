@@ -50,12 +50,12 @@ export function useCategoryDeleteFlow({
   const handleDeletePress = async () => {
     if (!category || isLastOfType) return;
     try {
-      const [linkedTransactions, ruleCounts] = await Promise.all([
-        transactionRepository.list({ category_id: category.id }),
+      const [txCounts, ruleCounts] = await Promise.all([
+        transactionRepository.countByCategoryIdsMap([category.id]),
         recurringRepository.countByCategoryIds([category.id]),
       ]);
       setDeleteCounts({
-        tx: linkedTransactions.length,
+        tx: txCounts[category.id] ?? 0,
         rules: ruleCounts[category.id] ?? 0,
       });
       setDeleteCountsUnknown(false);

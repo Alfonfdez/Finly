@@ -5346,3 +5346,9 @@
 - Extract AppProvider transactionsVersion, dataRefreshing, refresh, recurring materialization and post-load duplicate-photo cleanup into useAppLifecycle; keep the useApp() context contract unchanged.
 - Extract resetAll reload/filter/version sequencing and error handling into useAppReset; AppContext now composes hooks as a thin provider and re-exports ResetAllOptions.
 - Update the context tree in spec/constitution/2-tech-stack.md; verify test:all (257 files / 2066 tests), web 375px Home/Recurring smoke with no console errors, and rebuilt release APK on the Galaxy S24 Ultra (Home and Recurring load; logcat clean).
+
+[2026-12-31] fix | FinlyApp/src/hooks/useTransactionPage.ts, FinlyApp/src/hooks/useNameDuplicateCheck.ts, FinlyApp/src/hooks/useTagSection.ts, FinlyApp/src/hooks/useCommentSuggestions.ts, FinlyApp/src/hooks/useCategoryDeleteFlow.ts, FinlyApp/tests/hooks/useTransactionPage.test.tsx, FinlyApp/tests/hooks/useNameDuplicateCheck.test.tsx, FinlyApp/tests/hooks/useTagSection.test.tsx, FinlyApp/tests/component/CommentInput.test.tsx, FinlyApp/tests/screens/ModifyCategoryScreen.test.tsx
+- Fix All Transactions staying empty after adding the first transaction: useTransactionPage now skips only the initial mount focus and reloads on later focus events even with zero rows.
+- Fix duplicate-name check race by invalidating in-flight checks on every name change; block double-tap tag creation with an in-flight guard and synchronous duplicate check, and invalidate stale comment-suggestion searches on input changes.
+- Replace category-delete transaction listing with countByCategoryIdsMap; add regression tests for focus refresh, stale duplicate check, tag creation guard, stale comment suggestions and updated category-delete mocks.
+- Verified test:all (258 files / 2072 tests), web 375px All Transactions/Add transaction smoke with no console errors, and rebuilt release APK on the Galaxy S24 Ultra (Home and All Transactions load; logcat clean).

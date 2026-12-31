@@ -61,6 +61,9 @@ export function useNameDuplicateCheck(options: UseNameDuplicateCheckOptions) {
     setName(value);
     setNameError(null);
     setCheckingName(true);
+    // Invalidate any check still in flight for an older value: its result must
+    // not clear checkingName/nameError before this value's check runs.
+    checkId.current += 1;
     scheduleCheck(value);
   }, [scheduleCheck]);
 

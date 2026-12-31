@@ -69,6 +69,9 @@ export function useCommentSuggestions({ comment, onChange, onFocus, onBlur, ref 
       setSuggestions([]);
       return;
     }
+    // Invalidate an in-flight search for the previous text so its result cannot
+    // land while the new debounce is still waiting.
+    searchId.current += 1;
     debouncedSearch(comment.trim());
   }, [comment, debouncedSearch, focused]);
 

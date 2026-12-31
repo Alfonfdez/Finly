@@ -91,6 +91,7 @@ export function useTransactionPage({
   const onErrorRef = useRef(onError);
   const loadingMoreRef = useRef(false);
   const replacingRef = useRef(false);
+  const skipFirstFocus = useRef(true);
   rowsRef.current = rows;
   filtersRef.current = filters;
   rawTermRef.current = rawTerm;
@@ -247,11 +248,15 @@ export function useTransactionPage({
     loadFromStart(Math.max(pageSize, loadedLimit.current), silent);
   }, [enabled, reload, term, reloadKey, pageSize, loadFromStart]);
 
-  // Refetch on focus as well (rows changed elsewhere); the effect above only
-  // runs when the query changes.
+  // Refetch on focus as well (rows changed elsewhere, including an empty list
+  // that just gained its first row); the effect above only runs when the query
+  // changes. The mount focus is skipped because that effect already loads.
   useFocusEffect(useCallback(() => {
     if (!enabled) return;
-    if (rowsRef.current.length === 0) return;
+    if (skipFirstFocus.current) {
+      skipFirstFocus.current = false;
+      return;
+    }
     loadFromStart(Math.max(pageSize, loadedLimit.current), true);
   }, [enabled, pageSize, loadFromStart]));
 
