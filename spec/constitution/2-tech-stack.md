@@ -186,7 +186,9 @@ FinlyApp/
 |   +-- context/
 |   |   +-- AppContext.tsx            <- business state facade (composition + provider)
 |   |   +-- useAppHomeSelection.ts    <- home selection, defaults, account reconciliation, tag filter
-|   |   +-- useAppReferenceData.ts    <- reference data load/refresh + startup lifecycle
+|   |   +-- useAppReferenceData.ts    <- reference data load/refresh + initial load
+|   |   +-- useAppLifecycle.ts        <- transaction version, refresh/data-refreshing state, recurring materialization and post-load photo dedupe
+|   |   +-- useAppReset.ts            <- resetAll reload/filter/version sequencing + error alert
 |   |   +-- useAppFilters.ts          <- home chart aggregates for the active type
 |   |   +-- useTransactionWindow.ts   <- home period/account/tag aggregate queries
 |   |   +-- useRecurringMaterialization.ts <- foreground/midnight recurrence catch-up
