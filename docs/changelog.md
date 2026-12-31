@@ -5341,3 +5341,8 @@
 - Deduplicate ModalFooter layouts through shared confirm/cancel button helpers and a shared container style helper; all four layouts keep the same markup, styles, accessibility labels and callbacks.
 - Replace raw footer defaults and call-site metrics with existing tokens (SPACING.md/mdMid/lg, FONT_SIZES.body/title, MIN_TOUCH_TARGET) with identical values; add layout/state tests for row, single, stacked, loading/disabled and container styling.
 - Verified test:all (257 files / 2066 tests), web 375px calculator and calendar modal smoke with no console errors, and rebuilt release APK on the Galaxy S24 Ultra (calculator and calendar modals open; logcat clean).
+
+[2026-12-31] refactor | FinlyApp/src/context/AppContext.tsx, FinlyApp/src/context/useAppLifecycle.ts, FinlyApp/src/context/useAppReset.ts, spec/constitution/2-tech-stack.md
+- Extract AppProvider transactionsVersion, dataRefreshing, refresh, recurring materialization and post-load duplicate-photo cleanup into useAppLifecycle; keep the useApp() context contract unchanged.
+- Extract resetAll reload/filter/version sequencing and error handling into useAppReset; AppContext now composes hooks as a thin provider and re-exports ResetAllOptions.
+- Update the context tree in spec/constitution/2-tech-stack.md; verify test:all (257 files / 2066 tests), web 375px Home/Recurring smoke with no console errors, and rebuilt release APK on the Galaxy S24 Ultra (Home and Recurring load; logcat clean).

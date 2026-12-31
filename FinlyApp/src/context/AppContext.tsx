@@ -1,14 +1,15 @@
-import { createContext, useContext, useEffect, useRef, useState, useMemo, useCallback, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import type { Account, Category, Tag } from '../database/types';
-import { autoMergeDuplicatePhotos } from '../database';
 import { type Period, type TransactionType, type CategoryWithTotal } from '../constants/types';
 import { useConfig } from './ConfigContext';
-import { ERROR_PREFIXES, logError, showErrorAlert } from '../utils/errors';
 import { useAppHomeSelection } from './useAppHomeSelection';
 import { useAppReferenceData } from './useAppReferenceData';
 import { useAppFilters } from './useAppFilters';
-import { useRecurringMaterialization } from './useRecurringMaterialization';
 import { useTransactionWindow } from './useTransactionWindow';
+import { useAppLifecycle, useAppPostLoadEffects } from './useAppLifecycle';
+import { useAppReset, type ResetAllOptions } from './useAppReset';
+
+export type { ResetAllOptions } from './useAppReset';
 
 interface AppState {
   activeAccount: Account | null;
@@ -22,11 +23,6 @@ interface AppState {
   loading: boolean;
   loadError: boolean;
   categoriesById: Map<number, Category>;
-}
-
-export interface ResetAllOptions {
-  /** Show the generic reset-failure alert. Defaults to true. */
-  notifyOnError?: boolean;
 }
 
 interface AppContextType extends AppState {
@@ -60,13 +56,9 @@ const AppContext = createContext<AppContextType | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const { config: appConfig, loading: configLoading } = useConfig();
-  const [transactionsVersion, setTransactionsVersion] = useState(0);
-  const [dataRefreshing, setDataRefreshing] = useState(false);
+  const { transactionsVersion, dataRefreshing, setDataRefreshing, refresh } = useAppLifecycle();
 
   const selection = useAppHomeSelection(appConfig.homeDefaultPeriod);
-  const refresh = useCallback(() => {
-    setTransactionsVersion(v => v + 1);
-  }, []);
   const data = useAppReferenceData({
     config: appConfig,
     configLoading,
@@ -102,38 +94,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     categories: data.categories,
   });
 
-  useRecurringMaterialization(refresh);
+  useAppPostLoadEffects(data.loading, refresh);
 
-  // Legacy photos may still be stored as separate copies; collapse them once
-  // in the background so the user never has to run a cleanup.
-  const dedupeStarted = useRef(false);
-  useEffect(() => {
-    if (data.loading || dedupeStarted.current) return undefined;
-    dedupeStarted.current = true;
-    let active = true;
-    void (async () => {
-      const result = await autoMergeDuplicatePhotos();
-      if (active && result.files > 0) refresh();
-    })();
-    return () => {
-      active = false;
-    };
-  }, [data.loading, refresh]);
-
-  const resetAll = useCallback(async (options: ResetAllOptions = {}) => {
-    const notifyOnError = options.notifyOnError ?? true;
-    try {
-      await reloadReferenceData();
-      resetHomeFilters();
-      clearTransactionWindow();
-      setTransactionsVersion(v => v + 1);
-      return true;
-    } catch (error) {
-      logError(ERROR_PREFIXES.dataReset, error);
-      if (notifyOnError) showErrorAlert();
-      return false;
-    }
-  }, [reloadReferenceData, resetHomeFilters, clearTransactionWindow]);
+  const resetAll = useAppReset({
+    reloadReferenceData,
+    resetHomeFilters,
+    clearTransactionWindow,
+    refresh,
+  });
 
   const value: AppContextType = useMemo(() => ({
     activeAccount,
@@ -177,7 +145,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setActiveAccount, setActiveType, setActivePeriod, setSelectedDate, setCustomDate,
     activeCategories, accountsWithBalance,
     totalIncome, totalExpenses, totalIncomeAll, totalExpensesAll,
-    transactionsVersion, refresh, resetAll, dataRefreshing,
+    transactionsVersion, refresh, resetAll, dataRefreshing, setDataRefreshing,
     activeTagIds, selection.toggleTagId, selection.clearTagFilter,
   ]);
 
