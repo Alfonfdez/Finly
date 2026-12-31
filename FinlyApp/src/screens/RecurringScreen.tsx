@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { View, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
+import { FlatList, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import ScreenShell from '../components/ScreenShell';
 import Fab from '../components/Fab';
@@ -10,23 +10,21 @@ import EmptyState, { emptyStateProps } from '../components/EmptyState';
 import { ICONS } from '../constants/icons';
 import ListOrEmpty from '../components/ListOrEmpty';
 import SelectionActionBar from '../components/SelectionActionBar';
-import SelectAllRow from '../components/SelectAllRow';
+import SelectableListAllRow from '../components/SelectableListAllRow';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
 import SelectSearchHeader from '../components/SelectSearchHeader';
 import ScreenSearchBar from '../components/ScreenSearchBar';
 import LoadErrorState from '../components/LoadErrorState';
+import ScreenLoading from '../components/ScreenLoading';
 import RecurringControls from '../components/recurring/RecurringControls';
-import { useConfig } from '../context/ConfigContext';
 import { useSelectableList } from '../hooks/useSelectableList';
 import { useRecurringListScreen } from '../hooks/useRecurringListScreen';
 import { t } from '../i18n';
 import { ROUTES, TYPE_FILTERS, type NavigationProp } from '../constants/types';
 import { TEST_IDS } from '../constants/testIds';
-import { SPACING } from '../constants/spacing';
 import type { RecurringRule } from '../database/types';
 
 export default function RecurringScreen() {
-  const { activeColors: c } = useConfig();
   const labels = t();
   const navigation = useNavigation<NavigationProp<'Recurring'>>();
 
@@ -104,9 +102,7 @@ export default function RecurringScreen() {
   if (loading && rules.length === 0) {
     return (
       <ScreenShell>
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color={c.primary} />
-        </View>
+        <ScreenLoading />
       </ScreenShell>
     );
   }
@@ -139,15 +135,7 @@ export default function RecurringScreen() {
         onToggleDirection={handleToggleDirection}
       />
 
-      {selectMode && visibleIds.length > 0 && (
-        <SelectAllRow
-          allSelected={select.allSelected(visibleIds)}
-          countLabel={labels.items_count(visibleIds.length)}
-          selectAllLabel={labels.select_all}
-          deselectAllLabel={labels.deselect_all}
-          onToggle={() => select.toggleSelectAll(visibleIds)}
-        />
-      )}
+      <SelectableListAllRow select={select} visibleIds={visibleIds} />
 
       <ListOrEmpty
         empty={sortedRules.length === 0}
@@ -196,12 +184,6 @@ export default function RecurringScreen() {
 }
 
 const styles = StyleSheet.create({
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: SPACING.lg,
-  },
   listContent: {
     paddingBottom: 128,
   },

@@ -1,8 +1,9 @@
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { useRoute, useNavigation, type RouteProp } from '@react-navigation/native';
 import ScreenShell from '../components/ScreenShell';
 import EmptyState from '../components/EmptyState';
 import LoadErrorState from '../components/LoadErrorState';
+import ScreenLoading from '../components/ScreenLoading';
 import ConfirmationModal from '../components/ConfirmationModal';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
 import TransactionForm from '../components/TransactionForm';
@@ -21,7 +22,7 @@ export default function ModifyRecurringScreen() {
   const route = useRoute<ModifyRecurringRouteProp>();
   const { ruleId } = route.params;
   const navigation = useNavigation<NavigationProp<'ModifyRecurring'>>();
-  const { activeColors: c, config } = useConfig();
+  const { config } = useConfig();
   const labels = t();
 
   const {
@@ -57,9 +58,7 @@ export default function ModifyRecurringScreen() {
   if (loading && !rule) {
     return (
       <ScreenShell>
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color={c.primary} />
-        </View>
+        <ScreenLoading />
       </ScreenShell>
     );
   }

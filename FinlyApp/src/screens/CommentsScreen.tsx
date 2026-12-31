@@ -1,12 +1,10 @@
 import { useCallback, useMemo } from 'react';
-import { View, Text, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, FlatList, StyleSheet } from 'react-native';
 import ScreenShell from '../components/ScreenShell';
 import { COUNTER_STYLE } from '../components/componentStyles';
 import CharCounter from '../components/form/CharCounter';
-import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
 import { useFocusLoad } from '../hooks/useFocusLoad';
 import { useSelectAndSearch } from '../hooks/useSelectAndSearch';
 import { useSelectableList } from '../hooks/useSelectableList';
@@ -16,32 +14,29 @@ import { t } from '../i18n';
 import { transactionRepository } from '../database';
 import type { CommentUsage } from '../database/repositories/transactionRepo';
 import { ROUTES, type NavigationProp } from '../constants/types';
-import { ICONS, ICON_SIZES } from '../constants/icons';
+import { ICONS } from '../constants/icons';
 import { TEST_IDS } from '../constants/testIds';
 import { parseDbDate } from '../utils/dbDates';
 import { formatDayShort } from '../utils/dateFormat';
 import { defaultCommentSortDirection, sortComments } from '../utils/commentSort';
 import EmptyState, { emptyStateProps } from '../components/EmptyState';
-import ListItemRow from '../components/ListItemRow';
-import SelectionCheckbox from '../components/SelectionCheckbox';
-import DateIcon from '../components/DateIcon';
+import DatedListRow from '../components/DatedListRow';
 import ListOrEmpty from '../components/ListOrEmpty';
 import LoadErrorState from '../components/LoadErrorState';
+import ScreenLoading from '../components/ScreenLoading';
 import { useBulkDelete } from '../hooks/useBulkDelete';
 import { ERROR_PREFIXES } from '../utils/errors';
 import SelectionActionBar from '../components/SelectionActionBar';
-import SelectAllRow from '../components/SelectAllRow';
+import SelectableListAllRow from '../components/SelectableListAllRow';
 import SortToggle, { commentSortFields } from '../components/SortToggle';
 import SortRow from '../components/SortRow';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
 import SelectSearchHeader from '../components/SelectSearchHeader';
 import ScreenSearchBar from '../components/ScreenSearchBar';
-import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 
 export default function CommentsScreen() {
-  const { activeColors: c, config, updateConfig } = useConfig();
-  const fs = useFontSize();
+  const { config, updateConfig } = useConfig();
   const labels = t();
   const navigation = useNavigation<NavigationProp<'Comments'>>();
 
@@ -101,31 +96,21 @@ export default function CommentsScreen() {
     const selected = selectedComments.has(item.description);
     const lastUsed = parseDbDate(item.lastUsed);
     const lastUsedText = formatDayShort(lastUsed, labels.months_short);
+    const subtitle = labels.comments_used_in(item.count);
+    const dateLabel = labels.comments_last_used(lastUsedText);
     return (
-      <ListItemRow
+      <DatedListRow
         title={item.description}
-        titleSize={FONT_SIZES.label}
         titleLines={2}
-        subtitle={labels.comments_used_in(item.count)}
-        middle={
-          <View style={styles.dateRow}>
-            <DateIcon kind="time" size={ICON_SIZES.mark} />
-            <Text style={[styles.dateText, { color: c.textSecondary, fontSize: fs(FONT_SIZES.small) }]}>
-              {labels.comments_last_used(lastUsedText)}
-            </Text>
-          </View>
-        }
-        leading={selectMode ? <SelectionCheckbox selected={selected} /> : undefined}
-        right={!selectMode ? <Ionicons name={ICONS.chevronForward} size={ICON_SIZES.action} color={c.textSecondary} /> : undefined}
-        divider
-        accessibilityRole={selectMode ? 'checkbox' : undefined}
-        accessibilityState={selectMode ? { checked: selected } : undefined}
-        accessibilityLabel={`${item.description}, ${labels.comments_used_in(item.count)}, ${labels.comments_last_used(lastUsedText)}`}
-        style={[styles.row, { backgroundColor: c.surface }]}
+        subtitle={subtitle}
+        dateLabel={dateLabel}
+        accessibilityLabel={`${item.description}, ${subtitle}, ${dateLabel}`}
+        selected={selected}
+        selectMode={selectMode}
         onPress={() => (selectMode ? toggleItem(item.description) : navigation.navigate(ROUTES.modifyComment, { comment: item.description }))}
       />
     );
-  }, [selectedComments, selectMode, toggleItem, navigation, c, labels, fs]);
+  }, [selectedComments, selectMode, toggleItem, navigation, labels]);
 
   const renderEmpty = () => (
     <EmptyState {...emptyStateProps(searchActive, ICONS.comments, labels.comments_empty)} />
@@ -134,9 +119,7 @@ export default function CommentsScreen() {
   if (loading) {
     return (
       <ScreenShell>
-        <View style={styles.loading}>
-          <ActivityIndicator size="large" color={c.primary} testID={TEST_IDS.listLoading} />
-        </View>
+        <ScreenLoading testID={TEST_IDS.listLoading} />
       </ScreenShell>
     );
   }
@@ -176,15 +159,7 @@ export default function CommentsScreen() {
           />
         </SortRow>
 
-        {selectMode && visibleIds.length > 0 && (
-          <SelectAllRow
-            allSelected={select.allSelected(visibleIds)}
-            countLabel={labels.items_count(visibleIds.length)}
-            selectAllLabel={labels.select_all}
-            deselectAllLabel={labels.deselect_all}
-            onToggle={() => select.toggleSelectAll(visibleIds)}
-          />
-        )}
+        <SelectableListAllRow select={select} visibleIds={visibleIds} />
 
         <ListOrEmpty
           empty={sortedComments.length === 0}
@@ -226,18 +201,8 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
   },
-  loading: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   list: {
     padding: SPACING.lg,
     paddingBottom: SPACING.xxl,
   },
-  row: {
-    padding: SPACING.mdMid,
-  },
-  dateRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, marginTop: SPACING.xxs },
-  dateText: { flexShrink: 1 },
 });

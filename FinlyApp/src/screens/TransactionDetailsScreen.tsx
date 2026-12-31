@@ -1,19 +1,18 @@
-import { View, ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
+import { View, ScrollView, StyleSheet } from 'react-native';
 import { ROUTES } from '../constants/types';
 import ScreenShell from '../components/ScreenShell';
-import { useConfig } from '../context/ConfigContext';
 import { useTransactionDetails } from '../hooks/useTransactionDetails';
 import { t } from '../i18n';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
 import EmptyState from '../components/EmptyState';
 import LoadErrorState from '../components/LoadErrorState';
+import ScreenLoading from '../components/ScreenLoading';
 import PhotoViewer from '../components/PhotoViewer';
 import TransactionDetailsData from '../components/transactionDetails/TransactionDetailsData';
 import TransactionDetailsActions from '../components/transactionDetails/TransactionDetailsActions';
 import { SPACING } from '../constants/spacing';
 
 export default function TransactionDetailsScreen() {
-  const { activeColors: c } = useConfig();
   const labels = t();
   const {
     transactionId,
@@ -52,9 +51,7 @@ export default function TransactionDetailsScreen() {
   if (loading && !transaction) {
     return (
       <ScreenShell>
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-          <ActivityIndicator size="large" color={c.primary} />
-        </View>
+        <ScreenLoading />
       </ScreenShell>
     );
   }

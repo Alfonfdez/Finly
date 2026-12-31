@@ -1,4 +1,4 @@
-import { View, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import ScreenShell from '../components/ScreenShell';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { useConfig } from '../context/ConfigContext';
@@ -16,6 +16,7 @@ import { ACCOUNT_ICONS } from '../constants/accountIcons';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
 import EmptyState from '../components/EmptyState';
 import LoadErrorState from '../components/LoadErrorState';
+import ScreenLoading from '../components/ScreenLoading';
 import AccountForm from '../components/AccountForm';
 import ModalEntitySubject from '../components/ModalEntitySubject';
 import { BADGE_KINDS, badgeShapeFor } from '../utils/badgeShape';
@@ -23,7 +24,7 @@ import { BADGE_KINDS, badgeShapeFor } from '../utils/badgeShape';
 type ModifyAccountRouteProp = RouteProp<RootStackParamList, 'ModifyAccount'>;
 
 export default function ModifyAccountScreen() {
-  const { activeColors: c, config, updateConfig } = useConfig();
+  const { config, updateConfig } = useConfig();
   const { accounts, refreshAccounts } = useApp();
   const labels = t();
   const navigation = useNavigation<NavigationProp<'ModifyAccount'>>();
@@ -67,9 +68,7 @@ export default function ModifyAccountScreen() {
   if (loading && !account) {
     return (
       <ScreenShell>
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-          <ActivityIndicator size="large" color={c.primary} />
-        </View>
+        <ScreenLoading />
       </ScreenShell>
     );
   }

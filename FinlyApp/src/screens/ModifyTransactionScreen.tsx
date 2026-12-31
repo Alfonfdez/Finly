@@ -1,8 +1,7 @@
 import { useCallback } from 'react';
-import { View, ActivityIndicator } from 'react-native';
+import { View } from 'react-native';
 import ScreenShell from '../components/ScreenShell';
 import { useRoute, useNavigation, type RouteProp } from '@react-navigation/native';
-import { useConfig } from '../context/ConfigContext';
 import { useApp } from '../context/AppContext';
 import { t } from '../i18n';
 import { ROUTES, type NavigationProp, type RootStackParamList } from '../constants/types';
@@ -15,6 +14,7 @@ import TransactionForm from '../components/TransactionForm';
 import RecurringTransactionNotice from '../components/transactionForm/RecurringTransactionNotice';
 import EmptyState from '../components/EmptyState';
 import LoadErrorState from '../components/LoadErrorState';
+import ScreenLoading from '../components/ScreenLoading';
 
 type ModifyRouteProp = RouteProp<RootStackParamList, 'ModifyTransaction'>;
 
@@ -22,7 +22,6 @@ export default function ModifyTransactionScreen() {
   const route = useRoute<ModifyRouteProp>();
   const { transactionId } = route.params;
   const navigation = useNavigation<NavigationProp<'ModifyTransaction'>>();
-  const { activeColors: c } = useConfig();
   const { changeType } = useApp();
   const labels = t();
 
@@ -59,9 +58,7 @@ export default function ModifyTransactionScreen() {
   if (loading && !transaction) {
     return (
       <ScreenShell>
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-          <ActivityIndicator size="large" color={c.primary} />
-        </View>
+        <ScreenLoading />
       </ScreenShell>
     );
   }

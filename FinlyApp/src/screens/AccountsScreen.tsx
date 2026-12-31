@@ -1,8 +1,7 @@
 import { useCallback } from 'react';
-import { View, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
+import { FlatList, StyleSheet } from 'react-native';
 import ScreenShell from '../components/ScreenShell';
 import { useNavigation } from '@react-navigation/native';
-import { useConfig } from '../context/ConfigContext';
 import { useSelectableList } from '../hooks/useSelectableList';
 import { useAccountsList } from '../hooks/useAccountsList';
 import { t } from '../i18n';
@@ -14,10 +13,11 @@ import Fab from '../components/Fab';
 import EmptyState from '../components/EmptyState';
 import ListOrEmpty from '../components/ListOrEmpty';
 import LoadErrorState from '../components/LoadErrorState';
+import ScreenLoading from '../components/ScreenLoading';
 import SelectSearchHeader from '../components/SelectSearchHeader';
 import ScreenSearchBar from '../components/ScreenSearchBar';
 import SelectionActionBar from '../components/SelectionActionBar';
-import SelectAllRow from '../components/SelectAllRow';
+import SelectableListAllRow from '../components/SelectableListAllRow';
 import SortRow from '../components/SortRow';
 import SortToggle, { accountSortFields } from '../components/SortToggle';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
@@ -28,7 +28,6 @@ import type { AccountWithBalance } from '../utils/accountSort';
 import { SPACING } from '../constants/spacing';
 
 export default function AccountsScreen() {
-  const { activeColors: c } = useConfig();
   const labels = t();
   const navigation = useNavigation<NavigationProp<'Accounts'>>();
 
@@ -95,9 +94,7 @@ export default function AccountsScreen() {
   if (loading) {
     return (
       <ScreenShell>
-        <View style={styles.loading}>
-          <ActivityIndicator size="large" color={c.primary} testID={TEST_IDS.listLoading} />
-        </View>
+        <ScreenLoading testID={TEST_IDS.listLoading} />
       </ScreenShell>
     );
   }
@@ -134,15 +131,7 @@ export default function AccountsScreen() {
         />
       </SortRow>
 
-      {selectMode && visibleIds.length > 0 && (
-        <SelectAllRow
-          allSelected={select.allSelected(visibleIds)}
-          countLabel={labels.items_count(visibleIds.length)}
-          selectAllLabel={labels.select_all}
-          deselectAllLabel={labels.deselect_all}
-          onToggle={() => select.toggleSelectAll(visibleIds)}
-        />
-      )}
+      <SelectableListAllRow select={select} visibleIds={visibleIds} />
 
       <ListOrEmpty empty={visibleAccounts.length === 0} emptyState={renderEmpty()}>
         <FlatList
@@ -190,11 +179,6 @@ export default function AccountsScreen() {
 }
 
 const styles = StyleSheet.create({
-  loading: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   list: {
     padding: SPACING.lg,
     ...LIST_BOTTOM_FAB_PADDING,

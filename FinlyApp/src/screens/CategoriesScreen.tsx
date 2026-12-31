@@ -20,7 +20,7 @@ import ScreenSearchBar from '../components/ScreenSearchBar';
 import EmptyState, { emptyStateProps } from '../components/EmptyState';
 import ListOrEmpty from '../components/ListOrEmpty';
 import SelectionActionBar from '../components/SelectionActionBar';
-import SelectAllRow from '../components/SelectAllRow';
+import SelectableListAllRow from '../components/SelectableListAllRow';
 import SortRow from '../components/SortRow';
 import SortToggle, { categorySortFields } from '../components/SortToggle';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
@@ -152,15 +152,7 @@ export default function CategoriesScreen() {
         />
       </SortRow>
 
-      {selectMode && visibleIds.length > 0 && (
-        <SelectAllRow
-          allSelected={select.allSelected(visibleIds)}
-          countLabel={labels.items_count(visibleIds.length)}
-          selectAllLabel={labels.select_all}
-          deselectAllLabel={labels.deselect_all}
-          onToggle={() => select.toggleSelectAll(visibleIds)}
-        />
-      )}
+      <SelectableListAllRow select={select} visibleIds={visibleIds} />
 
       <View style={styles.listArea}>
         <ListOrEmpty
