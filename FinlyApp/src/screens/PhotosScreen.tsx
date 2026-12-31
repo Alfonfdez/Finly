@@ -1,7 +1,6 @@
 import { useCallback } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { useConfig } from '../context/ConfigContext';
 import { useSelectAndSearch } from '../hooks/useSelectAndSearch';
 import { useSelectableList } from '../hooks/useSelectableList';
 import { usePhotoLibrary } from '../hooks/usePhotoLibrary';
@@ -12,7 +11,8 @@ import { SPACING } from '../constants/spacing';
 import type { NavigationProp } from '../constants/types';
 import ScreenShell from '../components/ScreenShell';
 import LoadErrorState from '../components/LoadErrorState';
-import SelectAllRow from '../components/SelectAllRow';
+import ScreenLoading from '../components/ScreenLoading';
+import SelectableListAllRow from '../components/SelectableListAllRow';
 import SelectSearchHeader from '../components/SelectSearchHeader';
 import SelectionActionBar from '../components/SelectionActionBar';
 import PhotosHeader from '../components/photos/PhotosHeader';
@@ -24,14 +24,13 @@ import type { PhotoCategoryGroup } from '../utils/photoLibrary';
 
 export default function PhotosScreen() {
   const navigation = useNavigation<NavigationProp<'Photos'>>();
-  const { activeColors: c } = useConfig();
   const labels = t();
 
   const { library, loading, error, reload } = usePhotoLibrary();
   const select = useSelectAndSearch<string>();
   const {
     selectMode, selectedIds, searchActive, searchText, setSearchText,
-    closeSearch, exitSelectMode, toggleItem, toggleSelectAll, allSelected,
+    closeSearch, exitSelectMode, toggleItem,
   } = select;
 
   const interactions = usePhotoScreenInteractions({
@@ -75,9 +74,7 @@ export default function PhotosScreen() {
   if (loading && !library) {
     return (
       <ScreenShell>
-        <View style={styles.loading}>
-          <ActivityIndicator size="large" color={c.primary} />
-        </View>
+        <ScreenLoading />
       </ScreenShell>
     );
   }
@@ -119,15 +116,13 @@ export default function PhotosScreen() {
 
   return (
     <ScreenShell>
-      {selectMode && view.visibleKeys.length > 0 ? (
-        <SelectAllRow
-          allSelected={allSelected(view.visibleKeys)}
-          countLabel={labels.photos_count(view.visibleKeys.length)}
-          selectAllLabel={labels.photos_select_all}
-          deselectAllLabel={labels.photos_deselect_all}
-          onToggle={() => toggleSelectAll(view.visibleKeys)}
-        />
-      ) : null}
+      <SelectableListAllRow
+        select={select}
+        visibleIds={view.visibleKeys}
+        countLabel={labels.photos_count(view.visibleKeys.length)}
+        selectAllLabel={labels.photos_select_all}
+        deselectAllLabel={labels.photos_deselect_all}
+      />
 
       <FlatList
         data={view.visibleGroups}
@@ -176,11 +171,6 @@ export default function PhotosScreen() {
 }
 
 const styles = StyleSheet.create({
-  loading: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   listContent: {
     paddingBottom: SPACING.xxxl,
   },

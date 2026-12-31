@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
 import { useConfig } from '../context/ConfigContext';
@@ -22,6 +22,7 @@ import TagFilterBar from '../components/TagFilterBar';
 import Fab from '../components/Fab';
 import HomeHeader from '../components/HomeHeader';
 import ScreenShell from '../components/ScreenShell';
+import ScreenLoading from '../components/ScreenLoading';
 import { PRESSED_OPACITY, BUTTON_BORDER_RADIUS } from '../components/componentStyles';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
@@ -128,9 +129,7 @@ export default function HomeScreen() {
   if (loading || !activeAccount) {
     return (
       <ScreenShell>
-        <View style={[styles.container, { justifyContent: 'center', alignItems: 'center', backgroundColor: c.background }]}>
-          <ActivityIndicator size="large" color={c.primary} />
-        </View>
+        <ScreenLoading />
       </ScreenShell>
     );
   }
@@ -213,7 +212,6 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
   errorContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: SPACING.xxl, gap: SPACING.smMid },
   errorTitle: { fontWeight: FONT_WEIGHTS.bold, textAlign: 'center' },
   errorMessage: { textAlign: 'center' },

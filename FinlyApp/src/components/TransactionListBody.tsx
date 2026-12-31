@@ -7,7 +7,7 @@ import type { Account, Category, Tag } from '../database/types';
 import type { useTransactionListScreen } from '../hooks/useTransactionListScreen';
 import type { useSelectAndSearch } from '../hooks/useSelectAndSearch';
 import AccountModal from './AccountModal';
-import SelectAllRow from './SelectAllRow';
+import SelectableListAllRow from './SelectableListAllRow';
 import TagFilterBar from './TagFilterBar';
 import ScreenSearchBar from './ScreenSearchBar';
 import SelectionActionBar from './SelectionActionBar';
@@ -92,15 +92,7 @@ export default function TransactionListBody({
         style={styles.tagFilter}
       />
 
-      {selectMode && visibleIds.length > 0 && (
-        <SelectAllRow
-          allSelected={select.allSelected(visibleIds)}
-          countLabel={labels.items_count(visibleIds.length)}
-          selectAllLabel={labels.select_all}
-          deselectAllLabel={labels.deselect_all}
-          onToggle={() => select.toggleSelectAll(visibleIds)}
-        />
-      )}
+      <SelectableListAllRow select={select} visibleIds={visibleIds} />
 
       <TransactionListContent
         list={list}
