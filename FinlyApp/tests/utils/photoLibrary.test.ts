@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { backupPercent, nonMissingPhotoCount, type PhotoCategoryGroup } from '../../src/utils/photoLibrary';
 import { buildPhotoLibraryView } from '../../src/utils/photoLibraryView';
 import { buildPhotoLibrary, dataUriBytes, uniquePhotoTotals } from '../../src/utils/photoLibraryBuild';
@@ -6,6 +6,7 @@ import { filterPhotoLibrary, missingPhotoUris, photoRefKey, visiblePhotoRefs } f
 import { resolvePhotoSummaryProgress } from '../../src/utils/photoSummary';
 import { BACKUP_FILL_SLIVER_PERCENT, BACKUP_WARN_PERCENT, BACKUP_DANGER_PERCENT, MAX_BACKUP_BYTES } from '../../src/constants/types';
 import { estimateBackupBytes } from '../../src/utils/byteSize';
+import { setLanguage } from '../../src/i18n';
 
 const DATA_1 = 'data:image/jpeg;base64,QUJD';
 const DATA_2 = 'data:image/png;base64,REVGRA==';
@@ -38,6 +39,8 @@ const transactions = [
 ];
 
 describe('photoLibrary build', () => {
+  afterEach(() => setLanguage('en'));
+
   it('groups by category then transaction and sorts newest first', () => {
     const library = buildPhotoLibrary({ transactions, categories, files: [], web: true, baseBytes: 5000 });
 
@@ -45,6 +48,27 @@ describe('photoLibrary build', () => {
     expect(library.groups[0].transactions.map(tx => tx.id)).toEqual([11, 10]);
     expect(library.groups[1].transactions[0].id).toBe(12);
     expect(library.groups[0].name).toBe('Groceries');
+  });
+
+  it('sorts category groups by their localized display name', () => {
+    setLanguage('es');
+    const localizedCategories = [
+      { id: 40, name: 'Bebida', icon: 'cup', color: '#fff', type: 'expense' as const },
+      { id: 3, name: 'Groceries', icon: 'cart', color: '#22D3EE', type: 'expense' as const },
+    ];
+    const localizedTransactions = [
+      { id: 1, category_id: 40, description: null, type: 'expense' as const, amount: 5, date: '2026-12-28 10:00:00', photo: JSON.stringify([DATA_1]) },
+      { id: 2, category_id: 3, description: null, type: 'expense' as const, amount: 10, date: '2026-12-27 10:00:00', photo: JSON.stringify([DATA_2]) },
+    ];
+    const library = buildPhotoLibrary({
+      transactions: localizedTransactions,
+      categories: localizedCategories,
+      files: [],
+      web: true,
+      baseBytes: 0,
+    });
+
+    expect(library.groups.map(group => group.id)).toEqual([3, 40]);
   });
 
   it('computes per-photo, per-group and summary sizes with distinct URIs', () => {

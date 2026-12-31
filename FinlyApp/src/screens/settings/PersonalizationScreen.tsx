@@ -28,13 +28,13 @@ export default function PersonalizationScreen() {
   const fs = useFontSize();
   const labels = t();
 
-  const allAccounts = accounts.filter(a => isTotalAccount(a)).concat(
-    accounts.filter(a => !isTotalAccount(a)).sort((a, b) => a.name.localeCompare(b.name)),
-  );
+  const regularAccounts = accounts
+    .filter(a => !isTotalAccount(a))
+    .sort((a, b) => getDisplayAccountName(a).localeCompare(getDisplayAccountName(b)));
 
   const homeAccounts: Option<string>[] = [
     { label: labels.account_total, value: HOME_TOTAL_OPTION },
-    ...allAccounts.filter(a => !isTotalAccount(a)).map(a => ({
+    ...regularAccounts.map(a => ({
       label: getDisplayAccountName(a),
       value: String(a.id),
       icon: <IconBadge icon={a.icon} color={a.color} shape={badgeShapeFor(config, BADGE_KINDS.account)} size={BADGE_SIZES.compact} iconSize={ICON_SIZES.inline} />,
@@ -43,7 +43,7 @@ export default function PersonalizationScreen() {
 
   const notSelectedAccounts: Option<string>[] = [
     { label: labels.settings_not_selected, value: CONFIG_NULL_SENTINEL },
-    ...allAccounts.filter(a => !isTotalAccount(a)).sort((a, b) => a.name.localeCompare(b.name)).map(a => ({
+    ...regularAccounts.map(a => ({
       label: getDisplayAccountName(a),
       value: String(a.id),
       icon: <IconBadge icon={a.icon} color={a.color} shape={badgeShapeFor(config, BADGE_KINDS.account)} size={BADGE_SIZES.compact} iconSize={ICON_SIZES.inline} />,

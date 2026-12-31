@@ -5352,3 +5352,9 @@
 - Fix duplicate-name check race by invalidating in-flight checks on every name change; block double-tap tag creation with an in-flight guard and synchronous duplicate check, and invalidate stale comment-suggestion searches on input changes.
 - Replace category-delete transaction listing with countByCategoryIdsMap; add regression tests for focus refresh, stale duplicate check, tag creation guard, stale comment suggestions and updated category-delete mocks.
 - Verified test:all (258 files / 2072 tests), web 375px All Transactions/Add transaction smoke with no console errors, and rebuilt release APK on the Galaxy S24 Ultra (Home and All Transactions load; logcat clean).
+
+[2026-12-31] fix | FinlyApp/src/utils/currencyFormat.ts, FinlyApp/src/hooks/useBackupImport.ts, FinlyApp/src/hooks/useTransactionFields.ts, FinlyApp/src/utils/photoLibraryBuild.ts, FinlyApp/src/screens/settings/PersonalizationScreen.tsx, FinlyApp/tests/utils/currencyFormat.test.ts, FinlyApp/tests/screens/DataScreen.test.tsx, FinlyApp/tests/hooks/useTransactionForm.test.tsx, FinlyApp/tests/utils/photoLibrary.test.ts, FinlyApp/tests/screens/PersonalizationScreen.test.tsx
+- Normalize amounts before deriving currency signs so tiny negative floating-point sums render as 0,00 instead of -0,00 in both formatCurrency and formatSignedCurrency.
+- Catch up imported recurring rules immediately after a successful backup import by calling materializeDueRecurring (best-effort, logged) before resetAll; add import catch-up and failure tests.
+- Sort zero-usage transaction category chips, photo category groups and personalization account options by localized display names; add localized ordering tests.
+- Verified test:all (258 files / 2078 tests), web 375px Home/Data smoke with no console errors, and rebuilt release APK on the Galaxy S24 Ultra (Home and Data load; logcat clean).

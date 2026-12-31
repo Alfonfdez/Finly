@@ -10,6 +10,7 @@ import {
   MAX_VISIBLE_CATEGORIES,
 } from '../constants/types';
 import { formatDateForDB } from '../utils/dbDates';
+import { getDisplayCategoryName } from '../i18n';
 import { categoriesOfType } from '../utils/categoryUtils';
 import { parseAmountValue } from '../utils/amountInput';
 import { transactionRepository, tagRepository } from '../database';
@@ -153,7 +154,7 @@ export function useTransactionFields({
       const countA = categoryUsage.get(a.id) ?? 0;
       const countB = categoryUsage.get(b.id) ?? 0;
       if (countB !== countA) return countB - countA;
-      return a.name.localeCompare(b.name);
+      return getDisplayCategoryName(a).localeCompare(getDisplayCategoryName(b));
     });
   }, [categories, type, categoryUsage]);
   const hasMore = categoriesByType.length > MAX_VISIBLE_CATEGORIES;
