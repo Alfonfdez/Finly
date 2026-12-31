@@ -11,6 +11,8 @@ import FullScreenModalHeader from './FullScreenModalHeader';
 import { useCalculator } from '../hooks/useCalculator';
 import CalculatorDisplay from './calculator/CalculatorDisplay';
 import CalculatorKeypad from './calculator/CalculatorKeypad';
+import { FONT_SIZES } from '../constants/fontSizes';
+import { SPACING } from '../constants/spacing';
 
 interface Props {
   visible: boolean;
@@ -44,10 +46,10 @@ export default function CalculatorModal({ visible, onAccept, onCancel }: Props) 
         onConfirm={handleAccept}
         confirmDisabled={resultDisplay === null || resultDisplay <= 0 || hasError}
         borderTop
-        horizontalInset={16}
-        containerPaddingBottom={12}
-        verticalPadding={14}
-        textSize={16}
+        horizontalInset={SPACING.lg}
+        containerPaddingBottom={SPACING.md}
+        verticalPadding={SPACING.mdMid}
+        textSize={FONT_SIZES.title}
         disabledBg={c.border}
       />
     </>

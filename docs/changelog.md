@@ -5336,3 +5336,8 @@
 - Replace Home's custom load-error block and local error/retry styles with the shared LoadErrorState component; retry still calls retryInitialLoad inside ScreenShell.
 - Remove now-unused View/Text, useFontSize, FONT_SIZES, FONT_WEIGHTS and BUTTON_BORDER_RADIUS references from HomeScreen; no i18n or behavior changes to the normal Home flow.
 - Verified test:all (257 files / 2061 tests), web 375px Home smoke with no console errors, and rebuilt release APK on the Galaxy S24 Ultra (Home renders with data intact; logcat clean).
+
+[2026-12-31] refactor | FinlyApp/src/components/modal/ModalFooterLayouts.tsx, FinlyApp/src/components/ModalFooter.tsx, FinlyApp/src/components/CalculatorModal.tsx, FinlyApp/src/components/CalendarModal.tsx, FinlyApp/src/components/tags/TagCreateModal.tsx, FinlyApp/src/components/CategoryTransferModal.tsx, FinlyApp/src/components/categoryTransfer/BulkCategoryDecisionList.tsx, FinlyApp/src/components/categoryTransfer/BulkCategoryPickerView.tsx, FinlyApp/tests/component/ModalFooter.test.tsx
+- Deduplicate ModalFooter layouts through shared confirm/cancel button helpers and a shared container style helper; all four layouts keep the same markup, styles, accessibility labels and callbacks.
+- Replace raw footer defaults and call-site metrics with existing tokens (SPACING.md/mdMid/lg, FONT_SIZES.body/title, MIN_TOUCH_TARGET) with identical values; add layout/state tests for row, single, stacked, loading/disabled and container styling.
+- Verified test:all (257 files / 2066 tests), web 375px calculator and calendar modal smoke with no console errors, and rebuilt release APK on the Galaxy S24 Ultra (calculator and calendar modals open; logcat clean).

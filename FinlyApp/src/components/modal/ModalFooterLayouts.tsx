@@ -33,156 +33,113 @@ export interface FooterModel {
   containerStyle?: StyleProp<ViewStyle>;
 }
 
-export function SingleFooter({ confirmLabel, onConfirm, confirmInactive, confirmLoading, confirmBg, confirmFg, fontSize, verticalPadding, minHeight, horizontalInset, containerPaddingBottom }: FooterModel) {
+interface FooterButtonPresentation {
+  style?: StyleProp<ViewStyle>;
+  numberOfLines?: number;
+}
+
+function ConfirmFooterButton({ model, style, numberOfLines }: { model: FooterModel } & FooterButtonPresentation) {
   return (
-    <View style={[styles.column, { paddingHorizontal: horizontalInset, paddingBottom: containerPaddingBottom }]}>
-      <FooterButton
-        label={confirmLabel}
-        onPress={onConfirm}
-        disabled={confirmInactive}
-        loading={confirmLoading}
-        backgroundColor={confirmBg}
-        textColor={confirmFg}
-        fontSize={fontSize}
+    <FooterButton
+      label={model.confirmLabel}
+      onPress={model.onConfirm}
+      disabled={model.confirmInactive}
+      loading={model.confirmLoading}
+      backgroundColor={model.confirmBg}
+      textColor={model.confirmFg}
+      fontSize={model.fontSize}
+      style={style}
+      numberOfLines={numberOfLines}
+    />
+  );
+}
+
+function CancelFooterButton({ model, style, numberOfLines }: { model: FooterModel } & FooterButtonPresentation) {
+  if (!model.cancelLabel || !model.onCancel) return null;
+  return (
+    <FooterButton
+      label={model.cancelLabel}
+      onPress={model.onCancel}
+      disabled={model.cancelDisabled}
+      backgroundColor={model.c.background}
+      textColor={model.c.text}
+      fontSize={model.fontSize}
+      style={style}
+      borderColor={model.c.border}
+      numberOfLines={numberOfLines}
+    />
+  );
+}
+
+function footerContainerStyle(model: FooterModel, layoutStyle: StyleProp<ViewStyle>) {
+  return [
+    layoutStyle,
+    model.borderTop && styles.borderTop,
+    model.borderTop && { borderTopColor: model.c.border },
+    { paddingHorizontal: model.horizontalInset, paddingBottom: model.containerPaddingBottom },
+    model.containerStyle,
+  ];
+}
+
+export function SingleFooter(model: FooterModel) {
+  return (
+    <View style={footerContainerStyle(model, styles.column)}>
+      <ConfirmFooterButton
+        model={model}
         style={[
           styles.button,
           styles.stretchButton,
-          { paddingVertical: verticalPadding, minHeight },
+          { paddingVertical: model.verticalPadding, minHeight: model.minHeight },
         ]}
       />
     </View>
   );
 }
 
-export function StackedFooter({ c, confirmLabel, cancelLabel, moveLabel, onCancel, onConfirm, onMove, confirmInactive, confirmLoading, cancelDisabled, confirmBg, confirmFg, fontSize, horizontalInset, containerPaddingBottom }: FooterModel) {
+export function StackedFooter(model: FooterModel) {
   return (
-    <View style={[styles.column, { paddingHorizontal: horizontalInset, paddingBottom: containerPaddingBottom }]}>
+    <View style={footerContainerStyle(model, styles.column)}>
       <View style={styles.actionRow}>
         <FooterButton
-          label={moveLabel ?? ''}
-          onPress={onMove}
-          backgroundColor={c.primary}
-          textColor={c.background}
-          fontSize={fontSize}
+          label={model.moveLabel ?? ''}
+          onPress={model.onMove}
+          backgroundColor={model.c.primary}
+          textColor={model.c.background}
+          fontSize={model.fontSize}
           style={styles.stackedButton}
           numberOfLines={2}
         />
-        <FooterButton
-          label={confirmLabel}
-          onPress={onConfirm}
-          disabled={confirmInactive}
-          loading={confirmLoading}
-          backgroundColor={confirmBg}
-          textColor={confirmFg}
-          fontSize={fontSize}
-          style={styles.stackedButton}
-          numberOfLines={2}
-        />
+        <ConfirmFooterButton model={model} style={styles.stackedButton} numberOfLines={2} />
       </View>
-      {cancelLabel && onCancel ? (
-        <FooterButton
-          label={cancelLabel}
-          onPress={onCancel}
-          disabled={cancelDisabled}
-          backgroundColor={c.background}
-          textColor={c.text}
-          fontSize={fontSize}
-          style={[styles.stackedButton, styles.stackedCancel]}
-          borderColor={c.border}
-          numberOfLines={2}
-        />
-      ) : null}
+      <CancelFooterButton model={model} style={[styles.stackedButton, styles.stackedCancel]} numberOfLines={2} />
     </View>
   );
 }
 
-export function CompactFooter({ c, confirmLabel, cancelLabel, onCancel, onConfirm, confirmInactive, confirmLoading, cancelDisabled, confirmBg, confirmFg, fontSize, verticalPadding, minHeight, horizontalInset, containerPaddingBottom, borderTop, containerStyle }: FooterModel) {
+export function CompactFooter(model: FooterModel) {
+  const compactButtonStyle = [
+    styles.button,
+    styles.compactButton,
+    { paddingVertical: model.verticalPadding, minHeight: model.minHeight },
+  ];
   return (
-    <View
-      style={[
-        styles.compactRow,
-        borderTop && styles.borderTop,
-        borderTop && { borderTopColor: c.border },
-        { paddingHorizontal: horizontalInset, paddingBottom: containerPaddingBottom },
-        containerStyle,
-      ]}
-    >
-      {cancelLabel && onCancel ? (
-        <FooterButton
-          label={cancelLabel}
-          onPress={onCancel}
-          disabled={cancelDisabled}
-          backgroundColor={c.background}
-          textColor={c.text}
-          fontSize={fontSize}
-          style={[
-            styles.button,
-            styles.compactButton,
-            { paddingVertical: verticalPadding, minHeight },
-          ]}
-          borderColor={c.border}
-          numberOfLines={1}
-        />
-      ) : null}
-      <FooterButton
-        label={confirmLabel}
-        onPress={onConfirm}
-        disabled={confirmInactive}
-        loading={confirmLoading}
-        backgroundColor={confirmBg}
-        textColor={confirmFg}
-        fontSize={fontSize}
-        style={[
-          styles.button,
-          styles.compactButton,
-          { paddingVertical: verticalPadding, minHeight },
-        ]}
-        numberOfLines={1}
-      />
+    <View style={footerContainerStyle(model, styles.compactRow)}>
+      <CancelFooterButton model={model} style={compactButtonStyle} numberOfLines={1} />
+      <ConfirmFooterButton model={model} style={compactButtonStyle} numberOfLines={1} />
     </View>
   );
 }
 
-export function RowFooter({ c, confirmLabel, cancelLabel, onCancel, onConfirm, confirmInactive, confirmLoading, cancelDisabled, confirmBg, confirmFg, fontSize, verticalPadding, minHeight, horizontalInset, containerPaddingBottom, borderTop }: FooterModel) {
+export function RowFooter(model: FooterModel) {
+  const buttonStyle = [
+    styles.button,
+    styles.stretchButton,
+    { paddingVertical: model.verticalPadding, minHeight: model.minHeight },
+  ];
   return (
-    <View
-      style={[
-        styles.row,
-        borderTop && styles.borderTop,
-        borderTop && { borderTopColor: c.border },
-        { paddingHorizontal: horizontalInset, paddingBottom: containerPaddingBottom },
-      ]}
-    >
-      {cancelLabel && onCancel ? (
-        <FooterButton
-          label={cancelLabel}
-          onPress={onCancel}
-          disabled={cancelDisabled}
-          backgroundColor={c.background}
-          textColor={c.text}
-          fontSize={fontSize}
-          style={[
-            styles.button,
-            styles.stretchButton,
-            { paddingVertical: verticalPadding, minHeight },
-          ]}
-          borderColor={c.border}
-        />
-      ) : null}
-      <FooterButton
-        label={confirmLabel}
-        onPress={onConfirm}
-        disabled={confirmInactive}
-        loading={confirmLoading}
-        backgroundColor={confirmBg}
-        textColor={confirmFg}
-        fontSize={fontSize}
-        style={[
-          styles.button,
-          styles.stretchButton,
-          { paddingVertical: verticalPadding, minHeight },
-        ]}
-      />
+    <View style={footerContainerStyle(model, styles.row)}>
+      <CancelFooterButton model={model} style={buttonStyle} />
+      <ConfirmFooterButton model={model} style={buttonStyle} />
     </View>
   );
 }
