@@ -19,6 +19,7 @@ const importBackup = vi.fn(async (): Promise<{ missingPhotos: number }> => ({ mi
 const saveBackupFile = vi.fn<() => Promise<ShareResultValue>>(async () => ShareResult.SAVED);
 const saveBackupToDownloads = vi.fn<() => Promise<boolean>>(async () => false);
 const pickBackupFile = vi.fn<() => Promise<string | null>>(async () => null);
+const materializeDueRecurring = vi.fn(async () => 0);
 
 const validationMocks = vi.hoisted(() => {
   class BackupValidationError extends Error {
@@ -54,6 +55,10 @@ vi.mock('../../src/database', () => ({
 vi.mock('../../src/database/maintenance', () => ({
   clearDataKeepSettingsWithCleanup: () => clearDataKeepSettings(),
   resetDatabaseWithCleanup: () => resetDatabase(),
+}));
+
+vi.mock('../../src/database/recurringService', () => ({
+  materializeDueRecurring: () => materializeDueRecurring(),
 }));
 
 vi.mock('../../src/utils/backupIO', () => ({
@@ -103,6 +108,7 @@ describe('DataScreen', () => {
     saveBackupFile.mockReset().mockResolvedValue(ShareResult.SAVED);
     saveBackupToDownloads.mockReset().mockResolvedValue(false);
     pickBackupFile.mockReset().mockResolvedValue(null);
+    materializeDueRecurring.mockReset().mockResolvedValue(0);
     setConfig({ language: 'en' });
   });
 
@@ -247,12 +253,38 @@ describe('DataScreen', () => {
     const confirmButton = await view.findByRole('button', { name: t.settings_import_confirm });
     await ue.press(confirmButton);
     await waitFor(() => expect(importBackup).toHaveBeenCalledTimes(1));
+    expect(materializeDueRecurring).toHaveBeenCalledTimes(1);
+    expect(getAppStub().resetAll).toHaveBeenCalledTimes(1);
     expect(alertSpy).toHaveBeenCalledWith(
       t.settings_import_success_title,
       t.settings_import_success_message,
     );
     expect(getAppStub().setDataRefreshing).toHaveBeenNthCalledWith(1, true);
     expect(getAppStub().setDataRefreshing).toHaveBeenNthCalledWith(2, false);
+  });
+
+  it('still reports import success when recurring catch-up fails', async () => {
+    pickBackupFile.mockResolvedValue('{"app":"Finly","kind":"backup","formatVersion":1}');
+    materializeDueRecurring.mockRejectedValueOnce(new Error('catch-up failed'));
+    const alertSpy = vi.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const view = await render(<DataScreen />);
+    const ue = userEvent.setup();
+    fireEvent.press(view.getByText('Import data'));
+    await waitFor(() => expect(pickBackupFile).toHaveBeenCalledTimes(1));
+    const confirmButton = await view.findByRole('button', { name: t.settings_import_confirm });
+    await ue.press(confirmButton);
+
+    await waitFor(() => expect(alertSpy).toHaveBeenCalledWith(
+      t.settings_import_success_title,
+      t.settings_import_success_message,
+    ));
+    expect(getAppStub().resetAll).toHaveBeenCalledTimes(1);
+    expect(consoleErrorSpy).toHaveBeenCalledWith(
+      `${ERROR_PREFIXES.recurringMaterialize}:`,
+      expect.any(Error),
+    );
+    consoleErrorSpy.mockRestore();
   });
 
   it('shows the refresh-failure alert when the import applied but reset failed', async () => {

@@ -6,6 +6,7 @@ import {
   BackupValidationError,
   BACKUP_VALIDATION_CODES,
 } from '../database';
+import { materializeDueRecurring } from '../database/recurringService';
 import { pickBackupFile } from '../utils/backupIO';
 import { ERROR_PREFIXES, alertError, alertInfo, logError } from '../utils/errors';
 import { BACKUP_ERRORS } from '../constants/backup';
@@ -85,6 +86,11 @@ export function useBackupImport({
       try {
         const persistedConfig = await configRepository.get();
         const configSaved = await updateConfig(persistedConfig, { notifyOnError: false });
+        try {
+          await materializeDueRecurring();
+        } catch (error) {
+          logError(ERROR_PREFIXES.recurringMaterialize, error);
+        }
         const dataRefreshed = await resetAll({ notifyOnError: false });
         if (configSaved === false || dataRefreshed === false) {
           throw new Error(BACKUP_ERRORS.refreshFailed);

@@ -20,6 +20,12 @@ describe('formatCurrency', () => {
     expect(formatCurrency(999.999)).toBe('1.000,00 €');
     expect(formatCurrency(1234567.891)).toBe('1.234.567,89 €');
   });
+
+  it('normalizes tiny negative values that round to zero', () => {
+    expect(formatCurrency(-5.551115123125783e-17)).toBe('0,00 €');
+    expect(formatCurrency(-0.1 - 0.2 + 0.3)).toBe('0,00 €');
+    expect(formatCurrency(-0)).toBe('0,00 €');
+  });
 });
 
 describe('formatSignedCurrency', () => {
@@ -30,6 +36,11 @@ describe('formatSignedCurrency', () => {
 
   it('keeps the minus sign for negative amounts', () => {
     expect(formatSignedCurrency(-5)).toBe('-5,00 €');
+  });
+
+  it('normalizes tiny negative values that round to zero', () => {
+    expect(formatSignedCurrency(-5.551115123125783e-17)).toBe('+0,00 €');
+    expect(formatSignedCurrency(-0.1 - 0.2 + 0.3)).toBe('+0,00 €');
   });
 });
 

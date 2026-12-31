@@ -14,9 +14,15 @@ export interface AmountFormatConfig {
   decimalSeparator: DecimalSeparator;
 }
 
-export function formatCurrency(amount: number, currency = DEFAULT_CURRENCY, separator: DecimalSeparator = DECIMAL_SEPARATORS.comma): string {
-  const sign = amount < 0 ? AMOUNT_SIGNS.negative : '';
+function normalizeAmount(amount: number): number {
   const abs = roundTo2(Math.abs(amount));
+  return amount < 0 ? -abs : abs;
+}
+
+export function formatCurrency(amount: number, currency = DEFAULT_CURRENCY, separator: DecimalSeparator = DECIMAL_SEPARATORS.comma): string {
+  const normalized = normalizeAmount(amount);
+  const sign = normalized < 0 ? AMOUNT_SIGNS.negative : '';
+  const abs = Math.abs(normalized);
   const integer = Math.floor(abs);
   const dec = Math.round((abs - integer) * 100);
 
@@ -35,7 +41,7 @@ export function formatAmount(amount: number, config: AmountFormatConfig): string
 }
 
 export function formatSignedCurrency(amount: number, currency = DEFAULT_CURRENCY, separator: DecimalSeparator = DECIMAL_SEPARATORS.comma): string {
-  const sign = amount >= 0 ? AMOUNT_SIGNS.positive : '';
+  const sign = normalizeAmount(amount) >= 0 ? AMOUNT_SIGNS.positive : '';
   return `${sign}${formatCurrency(amount, currency, separator)}`;
 }
 

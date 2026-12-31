@@ -1,6 +1,7 @@
 import { parsePhotos } from './photoData';
 import { DATA_URI_PREFIX, dataUriPayload, parsePhotoFilePath } from './photoUri';
 import { base64DecodedBytes, estimateBackupBytes } from './byteSize';
+import { getDisplayCategoryName } from '../i18n';
 import type {
   BuildPhotoLibraryInput,
   PhotoCategoryGroup,
@@ -138,7 +139,8 @@ export function buildPhotoLibrary({
         photoCount: totals.photoCount,
       };
     })
-    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+    .sort((a, b) => getDisplayCategoryName({ id: a.id, name: a.name })
+      .localeCompare(getDisplayCategoryName({ id: b.id, name: b.name }), undefined, { sensitivity: 'base' }));
 
   const unique = new Map<string, PhotoEntry>();
   for (const group of groups) {

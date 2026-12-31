@@ -2,8 +2,10 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, fireEvent, userEvent } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import PersonalizationScreen from '../../src/screens/settings/PersonalizationScreen';
-import { buildAppMock, resetAppStub } from '../component/helpers/appStub';
+import { buildAppMock, resetAppStub, setAppData } from '../component/helpers/appStub';
 import { getConfigStub, resetStub } from '../component/helpers/configStub';
+import { setLanguage } from '../../src/i18n';
+import type { Account } from '../../src/database/types';
 
 vi.mock('../../src/context/AppContext', () => ({
   useApp: () => buildAppMock(),
@@ -16,6 +18,7 @@ describe('PersonalizationScreen', () => {
   });
 
   afterEach(() => {
+    setLanguage('en');
     resetStub();
     resetAppStub();
   });
@@ -56,5 +59,17 @@ describe('PersonalizationScreen', () => {
     const view = await render(<PersonalizationScreen />);
     await fireEvent.press(view.getByRole('switch', { name: 'Hide balances and totals' }));
     expect(getConfigStub().updateConfig).toHaveBeenCalledWith({ hideBalances: true });
+  });
+
+  it('orders account options by their localized display name', async () => {
+    const myWallet: Account = { id: 1, user_id: 1, name: 'My Wallet', initial_balance: 0, icon: 'wallet', color: '#22D3EE', is_total: 0, created_at: '2026-01-01' };
+    const mx: Account = { id: 40, user_id: 1, name: 'Mx', initial_balance: 0, icon: 'wallet', color: '#22D3EE', is_total: 0, created_at: '2026-01-01' };
+    setLanguage('es');
+    setAppData({ accounts: [mx, myWallet] });
+    const view = await render(<PersonalizationScreen />);
+
+    await fireEvent.press(view.getByLabelText('Cuenta predeterminada: Total'));
+    const labels = view.getAllByText(/^(Mi Cartera|Mx)$/).map(node => node.props.children);
+    expect(labels).toEqual(['Mi Cartera', 'Mx']);
   });
 });

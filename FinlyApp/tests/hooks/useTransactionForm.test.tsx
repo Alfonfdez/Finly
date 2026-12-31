@@ -6,6 +6,7 @@ import { buildAppMock, getAppStub, setAppData, resetAppStub } from '../component
 import type { Account, Category, Tag } from '../../src/database/types';
 import type { TransactionType, RecurrenceFrequency, RecurrenceScope } from '../../src/constants/types';
 import { setConfig, resetStub } from '../component/helpers/configStub';
+import { setLanguage } from '../../src/i18n';
 import { setPendingCategory } from '../../src/utils/pendingCategory';
 
 interface UseTransactionFormProps {
@@ -155,6 +156,7 @@ describe('useTransactionForm', () => {
 
   afterEach(() => {
     globalThis.requestAnimationFrame = originalRAF;
+    setLanguage('en');
     resetAppStub();
     resetStub();
     vi.restoreAllMocks();
@@ -457,6 +459,21 @@ describe('useTransactionForm', () => {
     // usage: 9, 4, 2 -> Home, Travel, Food
     expect(result.current.visibleCategories.map((c) => c.id)).toEqual([2, 3, 1]);
     expect(mockGetCategoryUsageCounts).toHaveBeenCalled();
+  });
+
+  it('orders zero-usage categories by their localized display name', async () => {
+    const groceries: Category = { id: 3, user_id: 1, name: 'Groceries', type: 'expense' } as Category;
+    const bebida: Category = { id: 40, user_id: 1, name: 'Bebida', type: 'expense' } as Category;
+    setLanguage('es');
+    setAppData({
+      accounts: [account],
+      categories: [bebida, groceries],
+      categoriesById: new Map([[3, groceries], [40, bebida]]),
+      tags: [],
+    });
+    const { result } = await setup({ initialCategoryId: 3 });
+
+    expect(result.current.visibleCategories.map((c) => c.id)).toEqual([3, 40]);
   });
 
   it('pins the category picked in "More" even when it is outside the usage top 7', async () => {
