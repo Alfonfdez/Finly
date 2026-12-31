@@ -138,6 +138,29 @@ describe('useNameDuplicateCheck', () => {
     expect(result.current.nameError).toBe('duplicate');
   });
 
+  it('keeps checking when an older in-flight check resolves during the new debounce', async () => {
+    vi.useFakeTimers();
+    let resolveFirst!: (value: boolean) => void;
+    const first = new Promise<boolean>((resolve) => { resolveFirst = resolve; });
+    const options = makeOptions();
+    options.existsByName.mockImplementationOnce(() => first).mockResolvedValueOnce(true);
+    const { result } = await renderWith(options);
+
+    await act(() => result.current.handleNameChange('First', vi.fn()));
+    await flushDebounce();
+    await act(() => result.current.handleNameChange('Second', vi.fn()));
+    await act(async () => {
+      resolveFirst(false);
+      await Promise.resolve();
+    });
+    expect(result.current.checkingName).toBe(true);
+    expect(result.current.nameError).toBeNull();
+
+    await flushDebounce();
+    expect(result.current.nameError).toBe('duplicate');
+    expect(result.current.checkingName).toBe(false);
+  });
+
   it('clearNameError clears the error', async () => {
     vi.useFakeTimers();
     const options = makeOptions();

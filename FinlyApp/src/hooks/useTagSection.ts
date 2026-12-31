@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useRef } from 'react';
 import { t } from '../i18n';
 import { matchesAllTerms } from '../utils/search';
 import { DEBOUNCE_MS, MAX_TAGS } from '../constants/types';
@@ -17,6 +17,8 @@ export function useTagSection({ tags, onCreate }: Options) {
   const [modalVisible, setModalVisible] = useState(false);
   const [newTag, setNewTag] = useState('');
   const [error, setError] = useState('');
+  const [creating, setCreating] = useState(false);
+  const creatingRef = useRef(false);
   const labels = t();
 
   const filteredTags = useMemo(() => tags.filter(tag =>
@@ -43,12 +45,23 @@ export function useTagSection({ tags, onCreate }: Options) {
 
   const handleCreate = async () => {
     const name = newTag.trim();
-    if (!name || error) return;
-    const success = await onCreate(name);
-    if (success) {
-      setNewTag('');
-      setError('');
-      setModalVisible(false);
+    if (!name || error || creatingRef.current) return;
+    if (tags.some(tag => tag.name.toLowerCase() === name.toLowerCase())) {
+      setError(labels.add_tag_error_duplicate);
+      return;
+    }
+    creatingRef.current = true;
+    setCreating(true);
+    try {
+      const success = await onCreate(name);
+      if (success) {
+        setNewTag('');
+        setError('');
+        setModalVisible(false);
+      }
+    } finally {
+      creatingRef.current = false;
+      setCreating(false);
     }
   };
 
@@ -70,7 +83,7 @@ export function useTagSection({ tags, onCreate }: Options) {
 
   const openModal = () => setModalVisible(true);
 
-  const isDisabled = !newTag.trim() || !!error;
+  const isDisabled = !newTag.trim() || !!error || creating;
   const atTagLimit = countAtLimit(tags.length, MAX_TAGS);
 
   return {

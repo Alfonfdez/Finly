@@ -158,6 +158,26 @@ describe('CommentInput', () => {
     expect(onBlur).toHaveBeenCalledTimes(1);
   });
 
+  it('ignores an older search result that resolves after the comment changes', async () => {
+    let resolveOld!: (value: string[]) => void;
+    const oldSearch = new Promise<string[]>((resolve) => { resolveOld = resolve; });
+    mockedSearchComments.mockImplementationOnce(() => oldSearch).mockResolvedValueOnce(['coffee shop']);
+    const onChange = vi.fn();
+    const view = await renderInput('co', onChange);
+    await focusInput(view);
+    await flushDebounce();
+
+    await view.rerender(<CommentInput comment="cof" onChange={onChange} />);
+    await act(async () => {
+      resolveOld(['coffee stale']);
+      await Promise.resolve();
+    });
+    expect(view.queryByText('coffee stale')).toBeNull();
+
+    await flushDebounce();
+    expect(view.getByText('coffee shop')).toBeTruthy();
+  });
+
   it('does not clip a legacy comment above the maximum', async () => {
     const comment = 'x'.repeat(4097);
     const view = await renderInput(comment);

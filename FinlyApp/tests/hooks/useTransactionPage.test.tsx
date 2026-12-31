@@ -10,6 +10,27 @@ const list = vi.fn(async (_q: TransactionFilters = {}) => [] as Transaction[]);
 const netByFilters = vi.fn(async (_q: TransactionFilters = {}) => 0);
 const getTagsByTransactionIds = vi.fn(async (_ids: number[]) => [] as { transaction_id: number; tag_id: number; name: string }[]);
 
+const focusMock = vi.hoisted(() => {
+  let focused = true;
+  const listeners = new Set<() => void>();
+  return {
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => { listeners.delete(listener); };
+    },
+    getSnapshot() {
+      return focused;
+    },
+    setFocused(value: boolean) {
+      focused = value;
+      for (const listener of listeners) listener();
+    },
+    reset() {
+      focused = true;
+    },
+  };
+});
+
 vi.mock('../../src/database', () => ({
   transactionRepository: {
     list: (q?: TransactionFilters) => list(q),
@@ -22,7 +43,15 @@ vi.mock('@react-navigation/native', async () => {
   const React = await import('react');
   return {
     useFocusEffect: (cb: () => void | (() => void)) => {
-      React.useEffect(cb, [cb]);
+      const focused = React.useSyncExternalStore(
+        focusMock.subscribe,
+        focusMock.getSnapshot,
+        focusMock.getSnapshot,
+      );
+      React.useEffect(() => {
+        if (!focused) return undefined;
+        return cb();
+      }, [cb, focused]);
     },
   };
 });
@@ -79,6 +108,7 @@ describe('useTransactionPage', () => {
     list.mockReset();
     netByFilters.mockReset().mockResolvedValue(0);
     getTagsByTransactionIds.mockReset().mockResolvedValue([]);
+    focusMock.reset();
   });
 
   afterEach(() => setLanguage('en'));
@@ -439,6 +469,20 @@ describe('useTransactionPage', () => {
     await act(async () => { result.current.loadMore(); });
     await waitFor(() => expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ offset: 90, limit: TRANSACTION_PAGE_SIZE + 1 })));
     expect(new Set(result.current.rows.map(row => row.id)).size).toBe(result.current.rows.length);
+  });
+
+  it('reloads on focus even when the list is currently empty', async () => {
+    list.mockResolvedValueOnce([]);
+    const { result } = await renderHook(() => useTransactionPage({ filters: baseFilters }));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.rows).toHaveLength(0);
+
+    list.mockResolvedValue([tx(1)]);
+    await act(async () => { focusMock.setFocused(false); });
+    await act(async () => { focusMock.setFocused(true); });
+
+    await waitFor(() => expect(result.current.rows.map(row => row.id)).toEqual([1]));
+    expect(result.current.balance).toBe(0);
   });
 
   it('fetches only once for two load-more events in the same tick', async () => {
