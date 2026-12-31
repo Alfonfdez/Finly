@@ -5312,3 +5312,10 @@
 - Extract ModifyAccount form state, prefill, validation, save and delete/config cleanup into useModifyAccountForm and useAccountDeleteFlow; ModifyAccountScreen now composes the hooks and renders AccountForm/delete modal.
 - Add LanguageFlag component tests (web/native paths, size) and useAccountDeleteFlow hook tests (delete cleanup, refresh, last-account state); npm run test:all green (254 files / 2055 tests).
 - Verified web 375px Settings Regional flags/language picker and Accounts ModifyAccount dirty/save/delete-disabled behavior; rebuilt release APK for Galaxy S24 Ultra and smoke-tested Regional + ModifyAccount; logcat clean.
+
+[2026-12-31] refactor | FinlyApp/src/hooks/useModifyRecurringScreen.ts, FinlyApp/src/hooks/useHomeTagBreakdowns.ts, FinlyApp/src/hooks/dataScreenAction.ts, FinlyApp/src/hooks/useBackupExport.ts, FinlyApp/src/hooks/useBackupImport.ts, FinlyApp/src/hooks/useDataResets.ts, FinlyApp/src/hooks/useDataScreenActions.ts, FinlyApp/src/components/transactionForm/RecurringTransactionNotice.tsx, FinlyApp/src/screens/ModifyRecurringScreen.tsx, FinlyApp/src/screens/HomeScreen.tsx, FinlyApp/src/screens/ModifyTransactionScreen.tsx
+- Extract ModifyRecurringScreen rule loading, scope/past state, skip-warning promise flow, delete and save-rule persistence into useModifyRecurringScreen; screen now renders TransactionForm and modals from the hook.
+- Extract Home tag-breakdown query/effect into useHomeTagBreakdowns; HomeScreen now consumes the hook with the same period/account/tag/version dependencies.
+- Split useDataScreenActions into dataScreenAction tokens plus useBackupExport, useBackupImport and useDataResets; parent hook keeps the shared pendingAction busy lock and DataScreen API unchanged.
+- Extract recurring transaction notice JSX/styles into components/transactionForm/RecurringTransactionNotice; ModifyTransactionScreen keeps the same topNotice behavior.
+- Verified test:all (254 files / 2055 tests), web 375px tag/Data dialogs/ModifyTransaction smoke, and rebuilt release APK for Galaxy S24 Ultra smoke (tag filter, Data delete dialog, ModifyTransaction); logcat clean.
