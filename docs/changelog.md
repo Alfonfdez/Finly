@@ -5331,3 +5331,8 @@
 - Extract count/usage queries (countByCategoryIds, countByCategoryIdsMap, countByAccountIdsMap, countByTagIdsMap, getCategoryUsageCounts) from transactionRepo.stats.ts into transactionRepo.counts.ts and spread transactionCountReads into transactionRepo.reads.
 - Preserve all SQL, batching, updated_at and release-after-commit semantics; public transactionRepository API unchanged.
 - Verified test:all (257 files / 2061 tests), web smoke (Photos and AllTransactions), and rebuilt release APK for Galaxy S24 Ultra smoke (Photos and AllTransactions screens); logcat clean.
+
+[2026-12-31] refactor | FinlyApp/src/screens/HomeScreen.tsx
+- Replace Home's custom load-error block and local error/retry styles with the shared LoadErrorState component; retry still calls retryInitialLoad inside ScreenShell.
+- Remove now-unused View/Text, useFontSize, FONT_SIZES, FONT_WEIGHTS and BUTTON_BORDER_RADIUS references from HomeScreen; no i18n or behavior changes to the normal Home flow.
+- Verified test:all (257 files / 2061 tests), web 375px Home smoke with no console errors, and rebuilt release APK on the Galaxy S24 Ultra (Home renders with data intact; logcat clean).

@@ -1,10 +1,9 @@
 import { useState, useCallback } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { TouchableOpacity, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
 import { useConfig } from '../context/ConfigContext';
 import { useBalanceVisibility } from '../hooks/useBalanceVisibility';
-import { useFontSize } from '../hooks/useFontSize';
 import { usePeriodNavigation } from '../hooks/usePeriodNavigation';
 import { useHomeTagBreakdowns } from '../hooks/useHomeTagBreakdowns';
 import { formatDateForDB } from '../utils/dbDates';
@@ -23,10 +22,9 @@ import Fab from '../components/Fab';
 import HomeHeader from '../components/HomeHeader';
 import ScreenShell from '../components/ScreenShell';
 import ScreenLoading from '../components/ScreenLoading';
-import { PRESSED_OPACITY, BUTTON_BORDER_RADIUS } from '../components/componentStyles';
-import { FONT_SIZES } from '../constants/fontSizes';
+import LoadErrorState from '../components/LoadErrorState';
+import { PRESSED_OPACITY } from '../components/componentStyles';
 import { SPACING } from '../constants/spacing';
-import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 export default function HomeScreen() {
   const navigation = useNavigation<NavigationProp<'Home'>>();
@@ -36,7 +34,6 @@ export default function HomeScreen() {
     setSelectedDate, loading, loadError, retryInitialLoad, tags, activeTagIds, toggleTagId, clearTagFilter,
   } = useApp();
   const { config, activeColors: c, updateConfig } = useConfig();
-  const fs = useFontSize();
   const labels = t();
   const chartType = config.homeChartType;
 
@@ -110,18 +107,7 @@ export default function HomeScreen() {
   if (loadError) {
     return (
       <ScreenShell>
-        <View style={[styles.errorContainer, { backgroundColor: c.background }]}>
-          <Text style={[styles.errorTitle, { color: c.text, fontSize: fs(FONT_SIZES.heading) }]}>{labels.error_title}</Text>
-          <Text style={[styles.errorMessage, { color: c.textSecondary, fontSize: fs(FONT_SIZES.body) }]}>{labels.error_generic}</Text>
-          <TouchableOpacity
-            style={[styles.retryButton, { backgroundColor: c.primary }]}
-            onPress={retryInitialLoad}
-            accessibilityRole="button"
-            accessibilityLabel={labels.error_boundary_retry}
-          >
-            <Text style={[styles.retryText, { color: c.background, fontSize: fs(FONT_SIZES.label) }]}>{labels.error_boundary_retry}</Text>
-          </TouchableOpacity>
-        </View>
+        <LoadErrorState onRetry={retryInitialLoad} />
       </ScreenShell>
     );
   }
@@ -212,10 +198,5 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  errorContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: SPACING.xxl, gap: SPACING.smMid },
-  errorTitle: { fontWeight: FONT_WEIGHTS.bold, textAlign: 'center' },
-  errorMessage: { textAlign: 'center' },
-  retryButton: { marginTop: SPACING.sm, paddingHorizontal: SPACING.xxl, paddingVertical: SPACING.md, borderRadius: BUTTON_BORDER_RADIUS },
-  retryText: { fontWeight: FONT_WEIGHTS.semibold },
   chartContainer: { alignItems: 'center', marginVertical: SPACING.sm },
 });
