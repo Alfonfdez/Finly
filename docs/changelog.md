@@ -5325,3 +5325,9 @@
 - Add SelectableListAllRow wrapper for the repeated SelectAllRow conditional/label wiring across Accounts, Categories, Comments, Tags, Recurring, Photos and TransactionListBody; Photos keeps its custom labels.
 - Add DatedListRow and use it in TagsScreen and CommentsScreen for the shared title/subtitle/date row, checkbox/chevron and accessibility behavior.
 - Add component tests for ScreenLoading, SelectableListAllRow and DatedListRow; verify test:all (257 files / 2061 tests), web smoke, and rebuilt release APK on Galaxy S24 Ultra (Tags/Comments rows, select-all toggling); logcat clean.
+
+[2026-12-31] refactor | FinlyApp/src/database/repositories/transactionRepo.photos.ts, FinlyApp/src/database/repositories/transactionRepo.counts.ts, FinlyApp/src/database/repositories/transactionRepo.writes.ts, FinlyApp/src/database/repositories/transactionRepo.stats.ts, FinlyApp/src/database/repositories/transactionRepo.reads.ts, FinlyApp/src/database/repositories/transactionRepo.ts
+- Extract photo-reference maintenance (removePhotoUris/removePhotoRefs/replacePhotoUris) from transactionRepo.writes.ts into transactionRepo.photos.ts and spread transactionPhotoWrites into transactionRepo; transaction lifecycle photo cleanup stays in writes.
+- Extract count/usage queries (countByCategoryIds, countByCategoryIdsMap, countByAccountIdsMap, countByTagIdsMap, getCategoryUsageCounts) from transactionRepo.stats.ts into transactionRepo.counts.ts and spread transactionCountReads into transactionRepo.reads.
+- Preserve all SQL, batching, updated_at and release-after-commit semantics; public transactionRepository API unchanged.
+- Verified test:all (257 files / 2061 tests), web smoke (Photos and AllTransactions), and rebuilt release APK for Galaxy S24 Ultra smoke (Photos and AllTransactions screens); logcat clean.
