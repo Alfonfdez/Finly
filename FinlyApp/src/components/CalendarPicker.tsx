@@ -1,29 +1,8 @@
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import CalendarModal from './CalendarModal';
-import type { Period } from './calendars/types';
-import { PERIODS } from '../constants/types';
-import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
 import { useCalendarPicker } from '../hooks/useCalendarPicker';
-import { ICONS, ICON_SIZES } from '../constants/icons';
-import DateIcon from './DateIcon';
-import { BUTTON_BORDER_RADIUS, MIN_TOUCH_TARGET, TOUCH_TARGET_STYLE, HIT_SLOP } from './componentStyles';
-import { FONT_SIZES } from '../constants/fontSizes';
-import { SPACING } from '../constants/spacing';
-import { FONT_WEIGHTS } from '../constants/fontWeights';
-
-/** Both side slots share this width, so the date stays centred and the arrows never shift it. */
-const ARROW_SLOT = 76;
-/** The jump and next arrows split the right slot, so both stay inside it. */
-const ARROW_BOX = ARROW_SLOT / 2;
-/**
- * Web ignores `hitSlop` (react-native-web dropped it), so each arrow's own box
- * must reach the 44dp target. The negative margin keeps the 38dp layout width:
- * only the touch area grows, so the slot and the centred date stay put.
- */
-const ARROW_TOUCH = MIN_TOUCH_TARGET;
-const ARROW_TOUCH_INSET = (ARROW_TOUCH - ARROW_BOX) / 2;
+import CalendarPickerArrows from './calendars/CalendarPickerArrows';
+import CalendarPickerButton from './calendars/CalendarPickerButton';
+import type { Period } from './calendars/types';
 
 interface Props {
   period: Period;
@@ -41,8 +20,6 @@ export default function CalendarPicker({
   period, date, onDateChange, onRangeChange,
   rangeStart, rangeEnd, visible = false, onOpen, onClose,
 }: Props) {
-  const { activeColors: c } = useConfig();
-  const fs = useFontSize();
   const {
     labels, showNavigation, rangeLines, dateText, showNext, showJump,
     goBack, goForward, goToCurrent,
@@ -50,71 +27,22 @@ export default function CalendarPicker({
 
   return (
     <>
-      <View style={styles.row}>
-        {showNavigation && (
-          <View style={styles.slot}>
-            <TouchableOpacity
-              onPress={goBack}
-              hitSlop={HIT_SLOP}
-              style={TOUCH_TARGET_STYLE}
-              accessibilityRole="button"
-              accessibilityLabel={labels.a11y_previous_period}
-            >
-              <Ionicons name={ICONS.chevronBack} size={ICON_SIZES.header} color={c.primary} />
-            </TouchableOpacity>
-          </View>
-        )}
-
-        <View style={styles.center}>
-          <TouchableOpacity
-            style={[styles.button, period === PERIODS.custom && styles.buttonCustom, { backgroundColor: c.surface }]}
-            onPress={onOpen}
-            accessibilityRole="button"
-            accessibilityLabel={rangeLines ? `${rangeLines.start}, ${rangeLines.end}` : dateText}
-          >
-            <DateIcon kind="calendar" size={ICON_SIZES.inline} color={c.primary} />
-            {rangeLines ? (
-              <View style={styles.rangeText}>
-                <Text style={[styles.text, { color: c.primary, fontSize: fs(FONT_SIZES.body) }]}>{rangeLines.start}</Text>
-                <Text style={[styles.text, { color: c.primary, fontSize: fs(FONT_SIZES.body) }]}>{rangeLines.end}</Text>
-              </View>
-            ) : (
-              <Text style={[styles.text, { color: c.primary, fontSize: fs(FONT_SIZES.body) }]}>{dateText}</Text>
-            )}
-          </TouchableOpacity>
-        </View>
-
-        {showNavigation && (
-          <View style={[styles.slot, styles.slotRight]}>
-            {showJump && (
-              <TouchableOpacity
-                onPress={goToCurrent}
-                style={[styles.jumpButton, styles.arrowBox]}
-                accessibilityRole="button"
-                accessibilityLabel={labels.a11y_go_to_current_period}
-              >
-                <Ionicons name={ICONS.chevronForwardOutline} size={ICON_SIZES.header} color={c.primary} />
-                <Ionicons
-                  name={ICONS.chevronForwardOutline}
-                  size={ICON_SIZES.header}
-                  color={c.primary}
-                  style={styles.jumpOverlap}
-                />
-              </TouchableOpacity>
-            )}
-            {showNext && (
-              <TouchableOpacity
-                onPress={goForward}
-                style={styles.arrowBox}
-                accessibilityRole="button"
-                accessibilityLabel={labels.a11y_next_period}
-              >
-                <Ionicons name={ICONS.chevronForwardOutline} size={ICON_SIZES.header} color={c.primary} />
-              </TouchableOpacity>
-            )}
-          </View>
-        )}
-      </View>
+      <CalendarPickerArrows
+        showNavigation={showNavigation}
+        showJump={showJump}
+        showNext={showNext}
+        labels={labels}
+        goBack={goBack}
+        goForward={goForward}
+        goToCurrent={goToCurrent}
+      >
+        <CalendarPickerButton
+          period={period}
+          dateText={dateText}
+          rangeLines={rangeLines}
+          onOpen={onOpen}
+        />
+      </CalendarPickerArrows>
 
       <CalendarModal
         visible={visible}
@@ -129,48 +57,3 @@ export default function CalendarPicker({
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: SPACING.lg,
-    marginVertical: SPACING.xs,
-  },
-  slot: {
-    width: ARROW_SLOT,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-  },
-  slotRight: {
-    justifyContent: 'flex-end',
-  },
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  button: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.xsMid,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.smMid,
-    borderRadius: BUTTON_BORDER_RADIUS,
-  },
-  buttonCustom: {
-    maxWidth: '100%',
-  },
-  text: { fontWeight: FONT_WEIGHTS.semibold, textAlign: 'center', flexShrink: 1 },
-  rangeText: { flexShrink: 1, minWidth: 0 },
-  jumpButton: { flexDirection: 'row', alignItems: 'center' },
-  arrowBox: {
-    width: ARROW_TOUCH,
-    minHeight: MIN_TOUCH_TARGET,
-    marginHorizontal: -ARROW_TOUCH_INSET,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  jumpOverlap: { marginLeft: -SPACING.md },
-});
