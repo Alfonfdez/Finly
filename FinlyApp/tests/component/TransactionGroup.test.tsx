@@ -91,18 +91,20 @@ describe('TransactionRow', () => {
   });
 
   it('renders a calendar date before the comment when showDate is set', async () => {
+    const expectedDate = new Date().getFullYear() === 2026 ? '5 August' : '5 August 2026';
     const view = await render(<TransactionRow tx={makeTx({})} category={category} showDate />);
 
     expect(view.getByText('calendar-outline', { includeHiddenElements: true })).toBeTruthy();
-    const date = view.getByText('5 August');
+    const date = view.getByText(expectedDate);
     expect(flattenStyle(date.props.style).fontWeight).toBe('600');
     const json = JSON.stringify(view.toJSON());
-    expect(json.indexOf('5 August')).toBeLessThan(json.indexOf('Lunch'));
+    expect(json.indexOf(expectedDate)).toBeLessThan(json.indexOf('Lunch'));
   });
 
   it('does not render the row date without showDate', async () => {
+    const expectedDate = new Date().getFullYear() === 2026 ? '5 August' : '5 August 2026';
     const view = await render(<TransactionRow tx={makeTx({})} category={category} />);
-    expect(view.queryByText('5 August')).toBeNull();
+    expect(view.queryByText(expectedDate)).toBeNull();
   });
 
   it('renders tag chips for the transaction', async () => {
