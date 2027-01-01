@@ -6,7 +6,8 @@ import { SPACING } from '../../constants/spacing';
 import AccountTrigger from '../AccountTrigger';
 import RecurringViewChip from '../RecurringViewChip';
 import SortRow from '../SortRow';
-import SortToggle, { transactionSortFields } from '../SortToggle';
+import SortToggle from '../SortToggle';
+import { transactionSortFields } from '../../utils/sortFields';
 import type { Account } from '../../database/types';
 import type { RecurringView, SortBy, SortDirection } from '../../constants/types';
 

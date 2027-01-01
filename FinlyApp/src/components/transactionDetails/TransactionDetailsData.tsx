@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
@@ -9,11 +9,12 @@ import { TRANSACTION_TYPES } from '../../constants/types';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { TEST_IDS } from '../../constants/testIds';
 import { BADGE_KINDS, badgeShapeFor } from '../../utils/badgeShape';
-import IconBadge from '../IconBadge';
 import TagChip from '../TagChip';
 import AmountText from '../AmountText';
 import DataRow from '../DataRow';
-import { BADGE_SIZES, CARD_BORDER_RADIUS, CONTROL_BORDER_RADIUS, DETAIL_PHOTO_SIZE, SMALL_BORDER_RADIUS } from '../componentStyles';
+import EntityValueBadge from './EntityValueBadge';
+import DetailsPhotoGrid from './DetailsPhotoGrid';
+import { CARD_BORDER_RADIUS } from '../componentStyles';
 import { FONT_SIZES } from '../../constants/fontSizes';
 import { SPACING } from '../../constants/spacing';
 import { FONT_WEIGHTS } from '../../constants/fontWeights';
@@ -66,26 +67,22 @@ export default function TransactionDetailsData({
 
       <DataRow label={labels.details_account} icon={ICONS.wallet}>
         {account && (
-          <NamedEntityBadge
+          <EntityValueBadge
             icon={account.icon}
             color={account.color}
             shape={badgeShapeFor(config, BADGE_KINDS.account)}
             name={getDisplayAccountName(account)}
-            c={c}
-            fs={fs}
           />
         )}
       </DataRow>
 
       <DataRow label={labels.details_category} icon={ICONS.grid}>
         {category && (
-          <NamedEntityBadge
+          <EntityValueBadge
             icon={category.icon}
             color={category.color}
             shape={badgeShapeFor(config, BADGE_KINDS.category)}
             name={catName}
-            c={c}
-            fs={fs}
           />
         )}
       </DataRow>
@@ -134,42 +131,13 @@ export default function TransactionDetailsData({
 
       <DataRow label={labels.details_photo} icon={ICONS.image} noBorder>
         {hasPhoto ? (
-          <View style={styles.photoGrid}>
-            {parsedPhotos.map((uri, index) => (
-              <TouchableOpacity
-                key={`${uri}-${index}`}
-                onPress={() => onOpenPhoto(index)}
-                accessibilityRole="button"
-                accessibilityLabel={`${labels.details_photo} ${index + 1}`}
-              >
-                <Image source={{ uri }} style={styles.photoThumbnail} />
-              </TouchableOpacity>
-            ))}
-          </View>
+          <DetailsPhotoGrid photos={parsedPhotos} onOpenPhoto={onOpenPhoto} />
         ) : (
           <Text style={[styles.dataValue, { color: c.textSecondary, fontSize: fs(FONT_SIZES.label) }]}>
             {labels.details_none}
           </Text>
         )}
       </DataRow>
-    </View>
-  );
-}
-
-interface NamedEntityBadgeProps {
-  icon: string;
-  color: string;
-  shape: ReturnType<typeof badgeShapeFor>;
-  name: string;
-  c: ReturnType<typeof useConfig>['activeColors'];
-  fs: (size: number) => number;
-}
-
-function NamedEntityBadge({ icon, color, shape, name, c, fs }: NamedEntityBadgeProps) {
-  return (
-    <View style={styles.iconRow}>
-      <IconBadge icon={icon} color={color} shape={shape} size={BADGE_SIZES.inline} iconSize={ICON_SIZES.action} roundedRadius={SMALL_BORDER_RADIUS} />
-      <Text style={[styles.nameValue, { color: c.text, fontSize: fs(FONT_SIZES.label) }]}>{name}</Text>
     </View>
   );
 }
@@ -192,14 +160,5 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: SPACING.xsMid,
     justifyContent: 'flex-end',
-  },
-  photoGrid: {
-    flexDirection: 'row',
-    gap: SPACING.sm,
-  },
-  photoThumbnail: {
-    width: DETAIL_PHOTO_SIZE,
-    height: DETAIL_PHOTO_SIZE,
-    borderRadius: CONTROL_BORDER_RADIUS,
   },
 });
