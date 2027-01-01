@@ -5364,3 +5364,9 @@
 - Preserve route-param queries, category header/total hide-reveal, period labels, recurring view, sorting, search/select header registration, FAB and delete flow; add header/controls styling and accessibility unchanged.
 - Add transactionPeriodLabel unit tests and screen route-param/period-label tests; make CalendarModal and TransactionGroup date assertions timezone/current-year independent.
 - Verified test:all (259 files / 2085 tests), web 375px category drill-down Transactions header/period/controls smoke with no console errors, and rebuilt release APK on the Galaxy S24 Ultra (launch/Home smoke; logcat clean).
+
+[2027-01-01] refactor | FinlyApp/src/screens/CategoriesScreen.tsx, FinlyApp/src/screens/TagsScreen.tsx, FinlyApp/src/screens/CommentsScreen.tsx, FinlyApp/src/hooks/useCategoriesScreen.ts, FinlyApp/src/hooks/useTagsScreen.ts, FinlyApp/src/hooks/useCommentsScreen.ts, FinlyApp/src/components/categories/CategoriesHeader.tsx, FinlyApp/src/components/categories/CategoriesGridArea.tsx, FinlyApp/src/components/categories/CategoriesModals.tsx, FinlyApp/src/components/tags/TagRow.tsx, FinlyApp/src/components/comments/CommentRow.tsx
+- Decompose CategoriesScreen into useCategoriesScreen (type state, usage/sort/search, selection, bulk delete), CategoriesHeader, CategoriesGridArea and CategoriesModals; screen is now a thin composition root.
+- Decompose TagsScreen and CommentsScreen into dedicated screen hooks (usage counts, sort/search, selection, bulk delete, row navigation) plus TagRow and CommentRow presentational row adapters.
+- Keep existing markup, styles, test IDs, accessibility labels, queries, modals and navigation unchanged; existing screen suites pass without changes.
+- Verified test:all (259 files / 2085 tests), web 375px Categories/Tags/Comments smoke with no console errors, and rebuilt release APK with Galaxy S24 Ultra Categories/Tags/Comments smoke (logcat clean).

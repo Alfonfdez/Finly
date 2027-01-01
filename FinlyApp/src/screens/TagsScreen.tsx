@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback } from 'react';
 import { View, Text, FlatList, StyleSheet } from 'react-native';
 import ScreenShell from '../components/ScreenShell';
 import { COUNTER_STYLE } from '../components/componentStyles';
@@ -6,26 +6,16 @@ import CharCounter from '../components/form/CharCounter';
 import { useNavigation } from '@react-navigation/native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { useSelectAndSearch } from '../hooks/useSelectAndSearch';
 import { useSelectableList } from '../hooks/useSelectableList';
-import { useSearchFilter } from '../hooks/useSearchFilter';
-import { useSortPreference } from '../hooks/useSortPreference';
+import { useTagsScreen } from '../hooks/useTagsScreen';
 import { t } from '../i18n';
-import { useApp } from '../context/AppContext';
-import { tagRepository, transactionRepository } from '../database';
 import { type Tag } from '../database/types';
 import { ROUTES, type NavigationProp, MAX_TAGS } from '../constants/types';
 import { ICONS } from '../constants/icons';
 import { TEST_IDS } from '../constants/testIds';
 import { LIST_BOTTOM_FAB_PADDING, FAB_BOTTOM_OFFSET } from '../constants/layout';
-import { countAtLimit } from '../utils/limits';
-import { parseDbDate } from '../utils/dbDates';
-import { formatDayShort } from '../utils/dateFormat';
-import { useBulkDelete } from '../hooks/useBulkDelete';
-import { ERROR_PREFIXES } from '../utils/errors';
-import { defaultTagSortDirection, sortTags } from '../utils/tagSort';
 import Fab from '../components/Fab';
-import DatedListRow from '../components/DatedListRow';
+import TagRow from '../components/tags/TagRow';
 import ListOrEmpty from '../components/ListOrEmpty';
 import EmptyState, { emptyStateProps } from '../components/EmptyState';
 import SelectionActionBar from '../components/SelectionActionBar';
@@ -40,89 +30,52 @@ import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
 
 export default function TagsScreen() {
-  const { activeColors: c, config, updateConfig } = useConfig();
+  const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const labels = t();
   const navigation = useNavigation<NavigationProp<'Tags'>>();
-  const { tags, refreshTags } = useApp();
-
-  const select = useSelectAndSearch<number>();
-
   const {
-    searchActive, searchText, setSearchText,
-    selectMode, selectedIds,
-    toggleItem, exitSelectMode,
-    closeSearch,
-  } = select;
-
-  const filteredTags = useSearchFilter(tags, searchText, (tag) => [tag.name]);
-
-  const [usage, setUsage] = useState<Map<number, number>>(new Map());
-  // Creation order ascending (oldest first) keeps the list's historical order.
-  const sortBy = config.tagsSortBy;
-  const sortDirection = config.tagsSortDirection;
-
-  useEffect(() => {
-    let active = true;
-    transactionRepository.countByTagIdsMap(tags.map(t => t.id))
-      .then(map => {
-        if (active) setUsage(new Map(Object.entries(map).map(([id, count]) => [Number(id), count])));
-      })
-      .catch(() => { if (active) setUsage(new Map()); });
-    return () => { active = false; };
-  }, [tags]);
-
-  const { handleToggleSort, handleToggleDirection } = useSortPreference({
+    tags,
+    usage,
+    sortedTags,
+    visibleIds,
+    atTagLimit,
     sortBy,
     sortDirection,
-    defaultDirection: defaultTagSortDirection,
-    onChange: next => updateConfig({ tagsSortBy: next.by, tagsSortDirection: next.direction }),
-  });
-
-  const sortedTags = useMemo(
-    () => sortTags(filteredTags, sortBy, sortDirection, usage),
-    [filteredTags, sortBy, sortDirection, usage],
-  );
-
-  const visibleIds = useMemo(() => sortedTags.map(t => t.id), [sortedTags]);
+    handleToggleSort,
+    handleToggleDirection,
+    select,
+    searchActive,
+    searchText,
+    setSearchText,
+    selectMode,
+    selectedIds,
+    exitSelectMode,
+    closeSearch,
+    deleteModalVisible,
+    busy,
+    openDeleteModal,
+    closeDeleteModal,
+    confirmBulkDelete,
+    handleTagPress,
+    showHeader,
+  } = useTagsScreen(navigation);
 
   useSelectableList({
     navigation, select, visibleIds,
-    showHeader: tags.length > 0,
+    showHeader,
     headerRight: () => <SelectSearchHeader select={select} />,
   });
 
-  const atTagLimit = countAtLimit(tags.length, MAX_TAGS);
-
-  const {
-    deleteModalVisible, busy, openDeleteModal, closeDeleteModal, confirmBulkDelete,
-  } = useBulkDelete({
-    selectedIds,
-    visibleIds,
-    exitSelectMode,
-    deleteFn: (ids) => tagRepository.deleteMany(ids),
-    afterDelete: refreshTags,
-    errorPrefix: ERROR_PREFIXES.tagsDelete,
-  });
-
-  const renderItem = useCallback(({ item }: { item: Tag }) => {
-    const selected = selectedIds.has(item.id);
-    const created = parseDbDate(item.created_at);
-    const createdText = formatDayShort(created, labels.months_short);
-    const subtitle = labels.tags_used_in(usage.get(item.id) ?? 0);
-    const dateLabel = labels.tags_created_on(createdText);
-    return (
-      <DatedListRow
-        title={item.name}
-        subtitle={subtitle}
-        dateLabel={dateLabel}
-        accessibilityLabel={`${item.name}, ${subtitle}, ${dateLabel}`}
-        selected={selected}
-        selectMode={selectMode}
-        onPress={() => (selectMode ? toggleItem(item.id) : navigation.navigate(ROUTES.modifyTag, { tagId: item.id }))}
-      />
-    );
-  }, [selectedIds, selectMode, toggleItem, navigation, usage, labels]);
+  const renderItem = useCallback(({ item }: { item: Tag }) => (
+    <TagRow
+      tag={item}
+      usageCount={usage.get(item.id) ?? 0}
+      selected={selectedIds.has(item.id)}
+      selectMode={selectMode}
+      onPress={() => handleTagPress(item)}
+    />
+  ), [selectedIds, selectMode, handleTagPress, usage]);
 
   const renderEmpty = () => (
     <EmptyState {...emptyStateProps(searchActive, ICONS.tag, labels.tags_empty)} />
