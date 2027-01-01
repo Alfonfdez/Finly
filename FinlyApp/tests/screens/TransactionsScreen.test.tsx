@@ -129,6 +129,29 @@ describe('TransactionsScreen', () => {
     expect(list).toHaveBeenCalled();
   });
 
+  it('forwards category and period route params to the repository query', async () => {
+    routeParams.categoryId = 1;
+    routeParams.startDate = '2026-01-01 00:00:00';
+    routeParams.endDate = '2026-01-31 23:59:59';
+    await render(<TransactionsScreen />);
+
+    await waitFor(() => expect(list).toHaveBeenCalledWith({
+      category_id: 1,
+      start_date: '2026-01-01 00:00:00',
+      end_date: '2026-01-31 23:59:59',
+    }));
+  });
+
+  it('shows the route period label in the category header', async () => {
+    routeParams.categoryId = 1;
+    routeParams.period = 'month';
+    routeParams.startDate = '2026-03-01 00:00:00';
+    routeParams.endDate = '2026-03-31 23:59:59';
+    const view = await render(<TransactionsScreen />);
+
+    expect(view.getByText('Month · March 2026')).toBeTruthy();
+  });
+
   it('renders a transaction row when transactions are loaded', async () => {
     list.mockResolvedValue([tx(1, { description: 'Coffee', amount: 250 })]);
     setAppData({

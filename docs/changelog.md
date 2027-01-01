@@ -5358,3 +5358,9 @@
 - Catch up imported recurring rules immediately after a successful backup import by calling materializeDueRecurring (best-effort, logged) before resetAll; add import catch-up and failure tests.
 - Sort zero-usage transaction category chips, photo category groups and personalization account options by localized display names; add localized ordering tests.
 - Verified test:all (258 files / 2078 tests), web 375px Home/Data smoke with no console errors, and rebuilt release APK on the Galaxy S24 Ultra (Home and Data load; logcat clean).
+
+[2027-01-01] refactor | FinlyApp/src/screens/TransactionsScreen.tsx, FinlyApp/src/hooks/useTransactionsScreen.tsx, FinlyApp/src/components/transactions/TransactionCategoryHeader.tsx, FinlyApp/src/components/transactions/TransactionsControls.tsx, FinlyApp/src/utils/transactionPeriodLabel.ts, FinlyApp/tests/utils/transactionPeriodLabel.test.ts, FinlyApp/tests/screens/TransactionsScreen.test.tsx, FinlyApp/tests/component/CalendarModal.test.tsx, FinlyApp/tests/component/TransactionGroup.test.tsx
+- Decompose TransactionsScreen into useTransactionsScreen (route query, focus load, list/selection wiring, category total, period label, balance visibility), TransactionCategoryHeader, TransactionsControls and a pure formatTransactionPeriodLabel utility; screen is now a thin composition root.
+- Preserve route-param queries, category header/total hide-reveal, period labels, recurring view, sorting, search/select header registration, FAB and delete flow; add header/controls styling and accessibility unchanged.
+- Add transactionPeriodLabel unit tests and screen route-param/period-label tests; make CalendarModal and TransactionGroup date assertions timezone/current-year independent.
+- Verified test:all (259 files / 2085 tests), web 375px category drill-down Transactions header/period/controls smoke with no console errors, and rebuilt release APK on the Galaxy S24 Ultra (launch/Home smoke; logcat clean).

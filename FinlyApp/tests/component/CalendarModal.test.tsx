@@ -164,7 +164,11 @@ describe('CalendarModal', () => {
   it('disables OK while the custom range is waiting for its end date', async () => {
     const onSelectRange = vi.fn();
     const customDay = new Date(now.getFullYear(), now.getMonth(), 1);
-    const customDayLabel = `${customDay.getDate()} ${labels.months[customDay.getMonth()]}`;
+    const isCustomDayToday =
+      customDay.getFullYear() === now.getFullYear()
+      && customDay.getMonth() === now.getMonth()
+      && customDay.getDate() === now.getDate();
+    const customDayLabel = `${customDay.getDate()} ${labels.months[customDay.getMonth()]}${isCustomDayToday ? `, ${labels.a11y_today}` : ''}`;
     const view = await render(
       <CalendarModal
         visible
