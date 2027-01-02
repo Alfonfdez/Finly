@@ -5392,3 +5392,8 @@
 - Extract useAllTransactionsScreen for type/category/calendar state, period dates, filter hook, paginated list wiring, selection and account handlers.
 - Extract useAddCategoryScreen for category usage/sorting/search, header search toggle state, limit counter and pending-category selection.
 - Reduce HomeScreen, AllTransactionsScreen and AddCategoryScreen to JSX roots; preserve markup, labels, test IDs, navigation params and behavior. Verified test:all (260 files / 2088 tests), web 375px smoke and rebuilt release APK with Galaxy S24 Ultra smoke (logcat clean).
+
+[2027-01-02] refactor | FinlyApp/src/components/settings/OptionalFieldsCard.tsx, FinlyApp/src/screens/settings/PersonalizationScreen.tsx
+- Make OptionalFieldsCard config-driven with typed boolean config keys and field descriptors, replacing per-row checked/onToggle boilerplate.
+- Compact PersonalizationScreen optional-field sections using field descriptors; keep section order, checkbox order, labels, account/period pickers and config payloads unchanged.
+- Verify existing PersonalizationScreen tests pass unchanged (260 files / 2088 tests), web 375px sections/count/toggle smoke with no console errors, and rebuilt release APK with Galaxy S24 Ultra Personalization smoke (logcat clean).

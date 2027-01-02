@@ -91,50 +91,20 @@ export default function PersonalizationScreen() {
             onSelect={(v) => updateConfig({ addDefaultAccountId: v === CONFIG_NULL_SENTINEL ? null : Number(v) })}
           />
           <OptionalFieldsCard
-            items={[
-              {
-                key: 'addShowLabels',
-                checked: config.addShowLabels,
-                label: labels.settings_labels,
-                onToggle: () => updateConfig({ addShowLabels: !config.addShowLabels }),
-              },
-              {
-                key: 'addShowComments',
-                checked: config.addShowComments,
-                label: labels.settings_comments,
-                onToggle: () => updateConfig({ addShowComments: !config.addShowComments }),
-              },
-              {
-                key: 'addShowPhoto',
-                checked: config.addShowPhoto,
-                label: labels.settings_photo,
-                onToggle: () => updateConfig({ addShowPhoto: !config.addShowPhoto }),
-              },
+            fields={[
+              { key: 'addShowLabels', label: labels.settings_labels },
+              { key: 'addShowComments', label: labels.settings_comments },
+              { key: 'addShowPhoto', label: labels.settings_photo },
             ]}
           />
         </SettingsSection>
 
         <SettingsSection title={labels.modify_title} card={false}>
           <OptionalFieldsCard
-            items={[
-              {
-                key: 'modifyShowLabels',
-                checked: config.modifyShowLabels,
-                label: labels.settings_labels,
-                onToggle: () => updateConfig({ modifyShowLabels: !config.modifyShowLabels }),
-              },
-              {
-                key: 'modifyShowComments',
-                checked: config.modifyShowComments,
-                label: labels.settings_comments,
-                onToggle: () => updateConfig({ modifyShowComments: !config.modifyShowComments }),
-              },
-              {
-                key: 'modifyShowPhoto',
-                checked: config.modifyShowPhoto,
-                label: labels.settings_photo,
-                onToggle: () => updateConfig({ modifyShowPhoto: !config.modifyShowPhoto }),
-              },
+            fields={[
+              { key: 'modifyShowLabels', label: labels.settings_labels },
+              { key: 'modifyShowComments', label: labels.settings_comments },
+              { key: 'modifyShowPhoto', label: labels.settings_photo },
             ]}
           />
         </SettingsSection>
@@ -146,38 +116,18 @@ export default function PersonalizationScreen() {
             onSelect={(v) => updateConfig({ createRecurringDefaultAccountId: v === CONFIG_NULL_SENTINEL ? null : Number(v) })}
           />
           <OptionalFieldsCard
-            items={[
-              {
-                key: 'createRecurringShowLabels',
-                checked: config.createRecurringShowLabels,
-                label: labels.settings_labels,
-                onToggle: () => updateConfig({ createRecurringShowLabels: !config.createRecurringShowLabels }),
-              },
-              {
-                key: 'createRecurringShowComments',
-                checked: config.createRecurringShowComments,
-                label: labels.settings_comments,
-                onToggle: () => updateConfig({ createRecurringShowComments: !config.createRecurringShowComments }),
-              },
+            fields={[
+              { key: 'createRecurringShowLabels', label: labels.settings_labels },
+              { key: 'createRecurringShowComments', label: labels.settings_comments },
             ]}
           />
         </SettingsSection>
 
         <SettingsSection title={labels.recurring_edit_title} card={false}>
           <OptionalFieldsCard
-            items={[
-              {
-                key: 'editRecurringShowLabels',
-                checked: config.editRecurringShowLabels,
-                label: labels.settings_labels,
-                onToggle: () => updateConfig({ editRecurringShowLabels: !config.editRecurringShowLabels }),
-              },
-              {
-                key: 'editRecurringShowComments',
-                checked: config.editRecurringShowComments,
-                label: labels.settings_comments,
-                onToggle: () => updateConfig({ editRecurringShowComments: !config.editRecurringShowComments }),
-              },
+            fields={[
+              { key: 'editRecurringShowLabels', label: labels.settings_labels },
+              { key: 'editRecurringShowComments', label: labels.settings_comments },
             ]}
           />
         </SettingsSection>
