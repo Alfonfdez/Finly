@@ -1,17 +1,10 @@
-import { useState, useMemo, useEffect, useRef } from 'react';
-import { View, StyleSheet, Keyboard } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import ScreenShell from '../components/ScreenShell';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { useConfig } from '../context/ConfigContext';
-import { useNameDuplicateCheck } from '../hooks/useNameDuplicateCheck';
-import { useDeferredRefresh } from '../hooks/useDeferredRefresh';
-import { useBusyGuard } from '../hooks/useBusyGuard';
-import { useDeleteConfirmation } from '../hooks/useDeleteConfirmation';
-import { useIsDirty } from '../hooks/useIsDirty';
+import { useModifyTagScreen } from '../hooks/useModifyTagScreen';
 import { t } from '../i18n';
-import { useApp } from '../context/AppContext';
-import { tagRepository } from '../database';
-import { type RootStackParamList, type NavigationProp, USER_ID, MAX_TAG_NAME_LENGTH } from '../constants/types';
+import { type RootStackParamList, type NavigationProp, MAX_TAG_NAME_LENGTH } from '../constants/types';
 import { ICONS } from '../constants/icons';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
 import ModalEntitySubject from '../components/ModalEntitySubject';
@@ -19,7 +12,6 @@ import LabeledTextField from '../components/form/LabeledTextField';
 import { formStyles } from '../components/form/formStyles';
 import PrimaryButton from '../components/form/PrimaryButton';
 import FormActions from '../components/form/FormActions';
-import { ERROR_PREFIXES, runWithErrorAlert } from '../utils/errors';
 import { CARD_BORDER_RADIUS } from '../components/componentStyles';
 import { SPACING } from '../constants/spacing';
 import { FONT_WEIGHTS } from '../constants/fontWeights';
@@ -31,80 +23,22 @@ export default function ModifyTagScreen() {
   const labels = t();
   const navigation = useNavigation<NavigationProp<'ModifyTag'>>();
   const route = useRoute<ModifyTagRouteProp>();
-  const { tags, refreshTags } = useApp();
   const { tagId } = route.params;
 
-  const deferredRefreshTags = useDeferredRefresh(refreshTags);
-  const { busy, run } = useBusyGuard();
-
-  const tag = useMemo(
-    () => tags.find(t => t.id === tagId),
-    [tags, tagId],
-  );
-
-  const [name, setName] = useState('');
-  const userEditedRef = useRef(false);
-
-  const { nameError, checkingName, clearNameError, handleNameChange } = useNameDuplicateCheck({
-    existsByName: (value, excludeId) => tagRepository.existsByName(USER_ID, value, excludeId),
-    resolveDefaultEnglishName: () => null,
-    duplicateErrorKey: labels.create_tag_error_duplicate,
-    checkErrorKey: labels.error_generic,
-    excludeId: tagId,
-  });
-
-  useEffect(() => {
-    if (tag && !userEditedRef.current) {
-      setName(tag.name);
-      clearNameError();
-    }
-  }, [tag, clearNameError]);
-
-  const handleNameChangeLocal = (text: string) => {
-    userEditedRef.current = true;
-    handleNameChange(text, setName);
-  };
-
-  const handleSave = async () => {
-    Keyboard.dismiss();
-    const trimmed = name.trim();
-    if (!trimmed || nameError || checkingName) return;
-
-    await run(async () => {
-      await runWithErrorAlert(async () => {
-        await tagRepository.update(tagId, { name: trimmed });
-        navigation.goBack();
-        deferredRefreshTags();
-      }, ERROR_PREFIXES.tagUpdate);
-    });
-  };
-
   const {
-    visible: deleteModalVisible, busy: deleting, open: openDeleteModal,
-    close: closeDeleteModal, confirm: confirmDelete,
-  } = useDeleteConfirmation({
-    deleteFn: () => tagRepository.delete(tagId),
-    onSuccess: async () => {
-      navigation.goBack();
-      deferredRefreshTags();
-    },
-    errorPrefix: ERROR_PREFIXES.tagDelete,
-  });
-
-  const isEmpty = !name.trim();
-
-  /** The name the form opened with — Save only applies an actual change. */
-  const baseline = useMemo(() => (tag ? { name: tag.name.trim() } : null), [tag]);
-  const { isDirty, resetBaseline } = useIsDirty(baseline, { name: name.trim() });
-
-  useEffect(() => {
-    if (!tag || userEditedRef.current) return;
-    resetBaseline(baseline);
-  }, [tag, baseline, resetBaseline]);
-
-  const isDisabled = isEmpty || !!nameError || checkingName || !isDirty;
-
-  const hintText = isEmpty ? labels.create_tag_error_empty : nameError;
+    tag,
+    name,
+    handleNameChangeLocal,
+    handleSave,
+    busy,
+    deleting,
+    deleteModalVisible,
+    openDeleteModal,
+    closeDeleteModal,
+    confirmDelete,
+    isDisabled,
+    hintText,
+  } = useModifyTagScreen({ tagId, navigation });
 
   return (
     <ScreenShell>

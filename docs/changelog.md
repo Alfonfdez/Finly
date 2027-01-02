@@ -5376,3 +5376,8 @@
 - Decompose PersonalizationScreen with OptionalFieldsCard and DefaultAccountRow; keep account option ordering, selected fallbacks, checkbox order and config updates unchanged.
 - Decompose TransactionDetailsData into EntityValueBadge and DetailsPhotoGrid, and CalendarPicker into CalendarPickerButton and CalendarPickerArrows; keep styles, accessibility labels, test IDs and query behavior unchanged.
 - Add sortFields factory tests; verified test:all (260 files / 2088 tests), web 375px calendar/personalization/transaction-details smoke with no console errors, and rebuilt release APK with Galaxy S24 Ultra smoke (calendar modal, details, personalization; logcat clean).
+
+[2027-01-02] refactor | FinlyApp/src/screens/ModifyTagScreen.tsx, FinlyApp/src/screens/ModifyCommentScreen.tsx, FinlyApp/src/hooks/useModifyTagScreen.ts, FinlyApp/src/hooks/useModifyCommentScreen.ts
+- Extract useModifyTagScreen and useModifyCommentScreen hooks for form state, validation, dirty tracking, save/delete persistence and deferred refresh.
+- Reduce ModifyTagScreen and ModifyCommentScreen to JSX composition while preserving labels, styles, hints, accessibility, modals and navigation behavior.
+- Verify existing screen suites pass unchanged (260 files / 2088 tests), web 375px comment-edit smoke with no console errors, and rebuilt release APK with Galaxy S24 Ultra modify-tag and modify-comment smoke (logcat clean).
