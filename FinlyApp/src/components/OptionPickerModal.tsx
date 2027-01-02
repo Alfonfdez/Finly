@@ -91,7 +91,6 @@ export default function OptionPickerModal<T extends string>({
           placeholder={labels.settings_picker_search}
           value={search}
           onChangeText={setSearch}
-          onClose={() => setSearch('')}
           autoFocus
         />
       )}

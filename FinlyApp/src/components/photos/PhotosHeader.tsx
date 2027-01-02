@@ -14,7 +14,6 @@ interface Props {
   searchActive: boolean;
   query: string;
   onQueryChange: (text: string) => void;
-  onCloseSearch: () => void;
   searchPlaceholder: string;
 }
 
@@ -28,7 +27,6 @@ export default function PhotosHeader({
   searchActive,
   query,
   onQueryChange,
-  onCloseSearch,
   searchPlaceholder,
 }: Props) {
   return (
@@ -49,7 +47,6 @@ export default function PhotosHeader({
           placeholder={searchPlaceholder}
           value={query}
           onChangeText={onQueryChange}
-          onClose={onCloseSearch}
         />
       ) : null}
     </View>

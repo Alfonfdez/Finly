@@ -33,12 +33,13 @@ export function useSelectableList<T extends number | string>({
   ready = true,
   headerRight,
 }: UseSelectableListOptions<T>) {
-  const { selectMode, reconcileSelection } = select;
+  const { selectMode, searchActive, reconcileSelection } = select;
 
   useSelectableScreen({
     navigation,
     showHeader,
     selectMode,
+    searchActive,
     headerRight,
   });
 

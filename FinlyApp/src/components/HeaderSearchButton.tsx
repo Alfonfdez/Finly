@@ -20,9 +20,9 @@ export default function HeaderSearchButton({ active, onPress }: Props) {
       hitSlop={HIT_SLOP}
       style={[HEADER_BUTTONS, TOUCH_TARGET_STYLE]}
       accessibilityRole="button"
-      accessibilityLabel={labels.a11y_search}
+      accessibilityLabel={active ? labels.a11y_close_search : labels.a11y_search}
     >
-      <Ionicons name={ICONS.search} size={ICON_SIZES.header} color={active ? c.primary : c.text} />
+      <Ionicons name={active ? ICONS.closeOutline : ICONS.search} size={ICON_SIZES.header} color={c.text} />
     </TouchableOpacity>
   );
 }

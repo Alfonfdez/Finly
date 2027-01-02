@@ -23,7 +23,7 @@ describe('SearchBar', () => {
 
   it('renders a text input with placeholder and value', async () => {
     const view = await render(
-      <SearchBar placeholder="Search transactions" value="grocer" onChangeText={() => {}} onClose={() => {}} />,
+      <SearchBar placeholder="Search transactions" value="grocer" onChangeText={() => {}} />,
     );
 
     const input = view.getByPlaceholderText('Search transactions');
@@ -31,19 +31,27 @@ describe('SearchBar', () => {
     expect(input.props.accessibilityLabel).toBe('Search transactions');
   });
 
-  it('renders search and close icons', async () => {
-    const view = await render(
-      <SearchBar placeholder="Search" value="" onChangeText={() => {}} onClose={() => {}} />,
+  it('renders the search icon and the inline clear only when there is text', async () => {
+    const filled = await render(
+      <SearchBar placeholder="Search" value="coffee" onChangeText={() => {}} />,
     );
 
-    const icons = view.root!.queryAll((i) => i.type === 'RCTText').map((i) => i.children[0]);
+    const icons = filled.root!.queryAll((i) => i.type === 'RCTText').map((i) => i.children[0]);
     expect(icons).toContain('search-outline');
     expect(icons).toContain('close-circle');
+    expect(filled.getByLabelText('Clear search')).toBeTruthy();
+
+    const empty = await render(
+      <SearchBar placeholder="Search" value="" onChangeText={() => {}} />,
+    );
+    expect(empty.getByText('search-outline')).toBeTruthy();
+    expect(empty.queryByText('close-circle')).toBeNull();
+    expect(empty.queryByLabelText('Clear search')).toBeNull();
   });
 
   it('applies themed colors to the container', async () => {
     const view = await render(
-      <SearchBar placeholder="Search" value="" onChangeText={() => {}} onClose={() => {}} />,
+      <SearchBar placeholder="Search" value="" onChangeText={() => {}} />,
     );
 
     const style = flattenStyle(view.root!.props.style);
@@ -53,7 +61,7 @@ describe('SearchBar', () => {
 
   it('styles the input text with the configured color and scaled font size', async () => {
     const view = await render(
-      <SearchBar placeholder="Search" value="" onChangeText={() => {}} onClose={() => {}} />,
+      <SearchBar placeholder="Search" value="" onChangeText={() => {}} />,
     );
 
     const input = view.getByPlaceholderText('Search');
@@ -66,7 +74,7 @@ describe('SearchBar', () => {
   it('reports text changes through onChangeText', async () => {
     const onChangeText = vi.fn();
     const view = await render(
-      <SearchBar placeholder="Search" value="" onChangeText={onChangeText} onClose={() => {}} />,
+      <SearchBar placeholder="Search" value="" onChangeText={onChangeText} />,
     );
 
     const input = view.getByPlaceholderText('Search');
@@ -74,19 +82,19 @@ describe('SearchBar', () => {
     expect(onChangeText).toHaveBeenCalledWith('coffee');
   });
 
-  it('fires onClose when the close button is pressed', async () => {
-    const onClose = vi.fn();
+  it('clears the text through onChangeText when the inline clear is pressed', async () => {
+    const onChangeText = vi.fn();
     const view = await render(
-      <SearchBar placeholder="Search" value="" onChangeText={() => {}} onClose={onClose} />,
+      <SearchBar placeholder="Search" value="coffee" onChangeText={onChangeText} />,
     );
 
     await fireEvent.press(view.getByText('close-circle'));
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onChangeText).toHaveBeenCalledWith('');
   });
 
   it('is focused on mount when autoFocus is set', async () => {
     const view = await render(
-      <SearchBar placeholder="Search" value="" onChangeText={() => {}} onClose={() => {}} autoFocus />,
+      <SearchBar placeholder="Search" value="" onChangeText={() => {}} autoFocus />,
     );
 
     expect(view.getByPlaceholderText('Search').props.autoFocus).toBe(true);

@@ -62,7 +62,7 @@ export default function TransactionListBody({
     deleteModalVisible, busy, openDeleteModal, closeDeleteModal, confirmBulkDelete,
   } = list;
   const {
-    searchActive, searchText, setSearchText, closeSearch,
+    searchActive, searchText, setSearchText,
     selectMode, selectedIds, exitSelectMode,
   } = select;
 
@@ -75,7 +75,6 @@ export default function TransactionListBody({
         placeholder={labels.transactions_search}
         value={searchText}
         onChangeText={setSearchText}
-        onClose={closeSearch}
       />
 
       <View style={[styles.controls, { borderBottomColor: c.border }]}>

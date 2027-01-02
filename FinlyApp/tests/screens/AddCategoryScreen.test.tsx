@@ -189,7 +189,7 @@ describe('AddCategoryScreen', () => {
     await fireEvent.press(view.getByLabelText('Search'));
     expect(view.getByPlaceholderText('Search category')).toBeTruthy();
 
-    await fireEvent.press(view.getByLabelText('Search'));
+    await fireEvent.press(view.getByLabelText('Close search'));
     expect(view.queryByPlaceholderText('Search category')).toBeNull();
   });
 

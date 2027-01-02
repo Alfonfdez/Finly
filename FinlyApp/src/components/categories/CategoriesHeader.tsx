@@ -13,7 +13,6 @@ interface Props {
   searchActive: boolean;
   searchText: string;
   onChangeSearchText: (text: string) => void;
-  onCloseSearch: () => void;
   selectMode: boolean;
   typeCount: number;
 }
@@ -24,7 +23,6 @@ export default function CategoriesHeader({
   searchActive,
   searchText,
   onChangeSearchText,
-  onCloseSearch,
   selectMode,
   typeCount,
 }: Props) {
@@ -43,7 +41,6 @@ export default function CategoriesHeader({
         placeholder={labels.add_cat_search}
         value={searchText}
         onChangeText={onChangeSearchText}
-        onClose={onCloseSearch}
         style={styles.searchBarWrap}
       />
 

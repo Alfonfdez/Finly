@@ -52,7 +52,6 @@ export default function TagsScreen() {
     selectMode,
     selectedIds,
     exitSelectMode,
-    closeSearch,
     deleteModalVisible,
     busy,
     openDeleteModal,
@@ -89,7 +88,6 @@ export default function TagsScreen() {
         placeholder={labels.tags_search}
         value={searchText}
         onChangeText={setSearchText}
-        onClose={closeSearch}
       />
 
       {!selectMode && (

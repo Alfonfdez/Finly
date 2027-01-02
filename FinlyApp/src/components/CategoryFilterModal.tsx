@@ -60,7 +60,6 @@ export default function CategoryFilterModal({ visible, categories, selectedIds, 
             placeholder={labels.add_cat_search}
             value={searchText}
             onChangeText={setSearchText}
-            onClose={() => setSearchText('')}
           />
 
           <CategoryFilterPresets

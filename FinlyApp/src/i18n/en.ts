@@ -584,6 +584,7 @@ export const en = {
   a11y_select_mode: 'Enter select mode',
   a11y_exit_select_mode: 'Exit select mode',
   a11y_close_search: 'Close search',
+  a11y_clear_search: 'Clear search',
   a11y_previous_month: 'Previous month',
   a11y_next_month: 'Next month',
   a11y_previous_year: 'Previous year',

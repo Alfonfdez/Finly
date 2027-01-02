@@ -586,6 +586,7 @@ export const ca: Language = {
   a11y_select_mode: 'Entrar en mode selecció',
   a11y_exit_select_mode: 'Sortir del mode selecció',
   a11y_close_search: 'Tanca la cerca',
+  a11y_clear_search: 'Esborrar cerca',
   a11y_previous_month: 'Mes anterior',
   a11y_next_month: 'Mes següent',
   a11y_previous_year: 'Any anterior',

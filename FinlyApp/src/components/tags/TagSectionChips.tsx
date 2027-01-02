@@ -50,7 +50,7 @@ export default function TagSectionChips({
           />
           <ClearButton
             onPress={onSearchClear}
-            accessibilityLabel={labels.a11y_close_search}
+            accessibilityLabel={labels.a11y_clear_search}
           />
         </View>
       )}

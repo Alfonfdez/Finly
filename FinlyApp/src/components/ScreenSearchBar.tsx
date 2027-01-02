@@ -7,13 +7,12 @@ interface Props {
   placeholder: string;
   value: string;
   onChangeText: (text: string) => void;
-  onClose: () => void;
   autoFocus?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
 export default function ScreenSearchBar({
-  visible, placeholder, value, onChangeText, onClose, autoFocus = true, style,
+  visible, placeholder, value, onChangeText, autoFocus = true, style,
 }: Props) {
   if (!visible) return null;
 
@@ -23,7 +22,6 @@ export default function ScreenSearchBar({
         placeholder={placeholder}
         value={value}
         onChangeText={onChangeText}
-        onClose={onClose}
         autoFocus={autoFocus}
       />
     </View>

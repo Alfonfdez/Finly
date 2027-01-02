@@ -30,7 +30,7 @@ export default function PhotosScreen() {
   const select = useSelectAndSearch<string>();
   const {
     selectMode, selectedIds, searchActive, searchText, setSearchText,
-    closeSearch, exitSelectMode, toggleItem,
+    exitSelectMode, toggleItem,
   } = select;
 
   const interactions = usePhotoScreenInteractions({
@@ -97,7 +97,6 @@ export default function PhotosScreen() {
       searchActive={searchActive}
       query={searchText}
       onQueryChange={setSearchText}
-      onCloseSearch={closeSearch}
       searchPlaceholder={labels.photos_search_placeholder}
     />
   );

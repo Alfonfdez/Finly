@@ -62,7 +62,6 @@ export default function AccountsScreen() {
     searchActive, searchText, setSearchText,
     selectMode, selectedIds,
     exitSelectMode,
-    closeSearch,
   } = select;
 
   useSelectableList({
@@ -119,7 +118,6 @@ export default function AccountsScreen() {
         placeholder={labels.accounts_search}
         value={searchText}
         onChangeText={setSearchText}
-        onClose={closeSearch}
       />
 
       <SortRow bordered>
