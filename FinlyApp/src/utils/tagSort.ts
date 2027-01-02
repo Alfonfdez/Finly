@@ -34,3 +34,21 @@ export function sortTags(
     return diff !== 0 ? diff : a.id - b.id;
   });
 }
+
+/** Map each tag id to its position in an already-sorted tag list. */
+export function tagRankById(sortedTags: Tag[]): Map<number, number> {
+  return new Map(sortedTags.map((tag, index) => [tag.id, index]));
+}
+
+/** Order lightweight tag rows by a rank map; unknown/untagged rows go last. */
+export function sortTagRowsByRank<T extends { tag_id: number }>(
+  rows: T[],
+  rankById: Map<number, number>,
+): T[] {
+  const missing = Number.MAX_SAFE_INTEGER;
+  return [...rows].sort((a, b) => {
+    const rankA = rankById.get(a.tag_id) ?? missing;
+    const rankB = rankById.get(b.tag_id) ?? missing;
+    return rankA !== rankB ? rankA - rankB : a.tag_id - b.tag_id;
+  });
+}

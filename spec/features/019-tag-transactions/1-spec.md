@@ -15,7 +15,7 @@
 - "+" chip opens the inline create modal (same as current).
 - When the 50-tag maximum (`MAX_TAGS`) is reached, the "+ Add tag" chip is hidden (the form still allows selecting the existing 50 tags).
 - Selected tags passed as `tagIds: number[]` instead of local state.
-- Tags are displayed in creation order (oldest first, newest last), so newly created tags appear at the end just before the "+ Add tag" pill.
+- Tags are displayed in the saved Tags-screen sort order (default creation order, oldest first). Search filters the chips without changing their order, and tapping a chip only toggles its selection — chips never reorder while interacting.
 
 ### 2. Inline tag creation (modal)
 
@@ -58,6 +58,7 @@
 
 - If a transaction has no tags, no tag chips are shown (no empty state).
 - Tag chips use `surface` background + `textSecondary` text (visually distinct from selected state in TagSection).
+- Transaction row tag chips follow the saved Tags-screen sort order (unknown ids last).
 - Tags are displayed in both TransactionsScreen (014) and AllTransactionsScreen (015).
 
 ### 6b. Tag display in TransactionDetailsScreen
@@ -73,6 +74,7 @@ Tags       | [Urgent] [Recurring]
 
 - If no tags, show the Tags row with `textSecondary` placeholder (e.g., `—`), same pattern as "No comment".
 - Tag chips use `primary` + `20` opacity background + `primary` text color (visually distinct from the compact `surface`/`textSecondary` chips on transaction rows — detail view chips are slightly more prominent).
+- Tag chips follow the saved Tags-screen sort order (unknown/untagged ids last); the repository read uses a deterministic `tag_id` order as a fallback.
 - Tags row uses the same `DataRow` component as other rows.
 
 ### 7. Tag filter in navigation

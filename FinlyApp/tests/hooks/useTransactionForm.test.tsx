@@ -204,6 +204,29 @@ describe('useTransactionForm', () => {
     expect(result.current.selectedTags).toEqual([]);
   });
 
+  it('orders tags by the saved Tags-screen sort and keeps that order while toggling', async () => {
+    const beta = { id: 1, user_id: 1, name: 'Beta', created_at: '2026-01-01 00:00:00' } as Tag;
+    const alpha = { id: 2, user_id: 1, name: 'Alpha', created_at: '2026-01-02 00:00:00' } as Tag;
+    setAppData({ tags: [beta, alpha], tagUsage: new Map([[1, 5], [2, 1]]) });
+    setConfig({ tagsSortBy: 'name', tagsSortDirection: 'asc' });
+    const { result } = await setup();
+
+    expect(result.current.tags.map(tag => tag.name)).toEqual(['Alpha', 'Beta']);
+    await act(() => result.current.handleToggleTag(1));
+    expect(result.current.selectedTags).toEqual([1]);
+    expect(result.current.tags.map(tag => tag.name)).toEqual(['Alpha', 'Beta']);
+  });
+
+  it('orders tags by shared usage when the Tags screen sorts by usage', async () => {
+    const alpha = { id: 1, user_id: 1, name: 'Alpha', created_at: '2026-01-01 00:00:00' } as Tag;
+    const beta = { id: 2, user_id: 1, name: 'Beta', created_at: '2026-01-02 00:00:00' } as Tag;
+    setAppData({ tags: [alpha, beta], tagUsage: new Map([[1, 1], [2, 5]]) });
+    setConfig({ tagsSortBy: 'usage', tagsSortDirection: 'desc' });
+    const { result } = await setup();
+
+    expect(result.current.tags.map(tag => tag.name)).toEqual(['Beta', 'Alpha']);
+  });
+
   it('handleSelectAccount selects the account and closes the modal', async () => {
     const { result } = await setup();
     await act(() => result.current.setModalAccountVisible(true));

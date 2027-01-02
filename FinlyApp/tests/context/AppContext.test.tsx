@@ -14,6 +14,7 @@ const mockTagList = vi.fn();
 const mockCategoryTotals = vi.fn();
 const mockTotalByPeriod = vi.fn();
 const mockGetBalances = vi.fn();
+const mockCountByTagIdsMap = vi.fn(async (_ids: number[]): Promise<Record<number, number>> => ({}));
 const mockAutoMerge = vi.fn(async () => ({ files: 0, freedBytes: 0 }));
 
 vi.mock('../../src/database', () => ({
@@ -32,6 +33,7 @@ vi.mock('../../src/database', () => ({
       mockCategoryTotals(accountId, start, end, tagIds),
     totalByPeriod: (accountId: number | null, type: unknown, start: unknown, end: unknown) =>
       mockTotalByPeriod(accountId, type, start, end),
+    countByTagIdsMap: (ids: number[]) => mockCountByTagIdsMap(ids),
   },
   autoMergeDuplicatePhotos: () => mockAutoMerge(),
 }));
@@ -57,6 +59,7 @@ describe('AppProvider', () => {
     mockCategoryTotals.mockResolvedValue(new Map());
     mockTotalByPeriod.mockResolvedValue(0);
     mockGetBalances.mockResolvedValue([{ account_id: 1, balance: 100 }]);
+    mockCountByTagIdsMap.mockReset().mockResolvedValue({});
     mockAutoMerge.mockResolvedValue({ files: 0, freedBytes: 0 });
     resetStub();
   });
@@ -73,6 +76,20 @@ describe('AppProvider', () => {
     expect(result.current.categories).toEqual([catFood]);
     expect(result.current.tags).toEqual([]);
     expect(mockAccountList).toHaveBeenCalled();
+  });
+
+  it('loads tag usage and refreshes it when transactions change', async () => {
+    const tagA = { id: 10, user_id: 1, name: 'Work', created_at: '2026-01-01' } as Tag;
+    const tagB = { id: 20, user_id: 1, name: 'Home', created_at: '2026-01-02' } as Tag;
+    mockTagList.mockResolvedValue([tagA, tagB]);
+    mockCountByTagIdsMap.mockResolvedValue({ 10: 3, 20: 1 });
+    const { result } = await renderHook(() => useApp(), { wrapper });
+    await waitFor(() => expect(result.current.tagUsage.get(10)).toBe(3));
+    expect(result.current.tagUsage.get(20)).toBe(1);
+
+    mockCountByTagIdsMap.mockResolvedValue({ 10: 4, 20: 1 });
+    await act(async () => { result.current.refresh(); });
+    await waitFor(() => expect(result.current.tagUsage.get(10)).toBe(4));
   });
 
   it('runs legacy duplicate photo cleanup once after loading and refreshes when files merge', async () => {

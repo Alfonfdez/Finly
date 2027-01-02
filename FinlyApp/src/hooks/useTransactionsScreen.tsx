@@ -6,6 +6,7 @@ import { useBalanceVisibility } from './useBalanceVisibility';
 import { useFocusLoad } from './useFocusLoad';
 import { useRecurringRuleNames } from './useRecurringRuleNames';
 import { useSelectAndSearch } from './useSelectAndSearch';
+import { useTagOrder } from './useTagOrder';
 import { useTransactionListScreen } from './useTransactionListScreen';
 import { transactionRepository } from '../database';
 import type { Transaction } from '../database/types';
@@ -26,6 +27,7 @@ export function useTransactionsScreen() {
   const route = useRoute<TransactionsRouteProp>();
   const { categories, categoriesById, accounts, activeAccount, accountsWithBalance, tags, loading: appLoading, refresh } = useApp();
   const { config } = useConfig();
+  const { sortedTags } = useTagOrder(tags);
   const recurringNames = useRecurringRuleNames();
 
   const categoryId = route.params?.categoryId;
@@ -102,7 +104,7 @@ export function useTransactionsScreen() {
     routeType: route.params?.type,
     categoriesById,
     recurringNames,
-    tags,
+    tags: sortedTags,
     accountsWithBalance,
     appLoading,
     loading,

@@ -4,6 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useBalanceVisibility } from './useBalanceVisibility';
 import { usePeriodNavigation } from './usePeriodNavigation';
 import { useHomeTagBreakdowns } from './useHomeTagBreakdowns';
+import { useTagOrder } from './useTagOrder';
 import { formatDateForDB } from '../utils/dbDates';
 import { resolvePeriodRange } from '../utils/dateMath';
 import { ROUTES, type NavigationProp, TRANSACTION_TYPES, CHART_TYPES } from '../constants/types';
@@ -17,6 +18,7 @@ export function useHomeScreen(navigation: NavigationProp<'Home'>) {
   } = useApp();
   const { config, activeColors: c, updateConfig } = useConfig();
   const chartType = config.homeChartType;
+  const { sortedTags } = useTagOrder(tags);
 
   const [modalVisible, setModalVisible] = useState(false);
   const [calendarVisible, setCalendarVisible] = useState(false);
@@ -30,6 +32,7 @@ export function useHomeScreen(navigation: NavigationProp<'Home'>) {
     firstDayOfWeek: config.firstDayOfWeek,
     activeTagIds,
     tags,
+    tagOrder: sortedTags,
     categories,
     transactionsVersion,
   });
@@ -103,7 +106,7 @@ export function useHomeScreen(navigation: NavigationProp<'Home'>) {
     loading,
     loadError,
     retryInitialLoad,
-    tags,
+    tags: sortedTags,
     activeTagIds,
     toggleTagId,
     clearTagFilter,

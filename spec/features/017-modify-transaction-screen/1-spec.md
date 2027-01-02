@@ -76,7 +76,7 @@
 ### 7. Tags
 
 - Title: "Tags" (multilingual) — i18n key `add_tags` (existing).
-- **The tags currently associated with the transaction appear pre-selected** when the screen loads.
+- **The tags currently associated with the transaction appear pre-selected** when the screen loads. Chips follow the saved Tags-screen sort order; tapping a chip toggles selection without reordering.
 - Tags are persisted in `transaction_tags`: saving the transaction replaces its junction rows with the selected set (see 019).
 - Search button that shows/hides an input with placeholder "Search and create tags".
 - "+ Add tag" button that opens a modal to create a new tag (same behavior as 004).

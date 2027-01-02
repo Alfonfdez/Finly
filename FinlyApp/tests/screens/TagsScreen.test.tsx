@@ -25,15 +25,11 @@ function HeaderHost() {
 
 const renderWithHeader = () => render(<><HeaderHost /><TagsScreen /></>);
 
-const mockCountByTagIdsMap = vi.fn(async (_ids: number[]): Promise<Record<number, number>> => ({}));
 const mockDeleteMany = vi.fn(async (_ids: number[]) => {});
 
 vi.mock('../../src/database', () => ({
   tagRepository: {
     deleteMany: (ids: number[]) => mockDeleteMany(ids),
-  },
-  transactionRepository: {
-    countByTagIdsMap: (ids: number[]) => mockCountByTagIdsMap(ids),
   },
 }));
 
@@ -60,9 +56,8 @@ describe('TagsScreen', () => {
     nav.setOptions.mockClear();
     nav.navigate.mockClear();
     resetStub();
-    mockCountByTagIdsMap.mockReset().mockResolvedValue({});
     mockDeleteMany.mockReset().mockResolvedValue(undefined);
-    setAppData({ tags: [tag(1, 'Travel')] });
+    setAppData({ tags: [tag(1, 'Travel')], tagUsage: new Map() });
   });
 
   afterEach(() => {
@@ -104,14 +99,13 @@ describe('TagsScreen', () => {
   });
 
   it('shows the usage count under each tag', async () => {
-    mockCountByTagIdsMap.mockResolvedValue({ 1: 3 });
+    setAppData({ tagUsage: new Map([[1, 3]]) });
     const view = await render(<TagsScreen />);
     await waitFor(() => expect(view.getByText('Used in 3 transactions')).toBeTruthy());
   });
 
   it('sorts by usage when the Usage field is tapped', async () => {
-    setAppData({ tags: [tag(1, 'Alpha'), tag(2, 'Beta')] });
-    mockCountByTagIdsMap.mockResolvedValue({ 1: 1, 2: 5 });
+    setAppData({ tags: [tag(1, 'Alpha'), tag(2, 'Beta')], tagUsage: new Map([[1, 1], [2, 5]]) });
     const view = await render(<TagsScreen />);
     await waitFor(() => expect(view.getByText('Used in 5 transactions')).toBeTruthy());
 
@@ -129,8 +123,7 @@ describe('TagsScreen', () => {
   });
 
   it('restores the persisted sort on mount', async () => {
-    setAppData({ tags: [tag(1, 'Alpha'), tag(2, 'Beta')] });
-    mockCountByTagIdsMap.mockResolvedValue({ 1: 1, 2: 5 });
+    setAppData({ tags: [tag(1, 'Alpha'), tag(2, 'Beta')], tagUsage: new Map([[1, 1], [2, 5]]) });
     setConfig({ tagsSortBy: 'usage', tagsSortDirection: 'desc' });
     const view = await render(<TagsScreen />);
     await waitFor(() => expect(view.getByText('Used in 5 transactions')).toBeTruthy());

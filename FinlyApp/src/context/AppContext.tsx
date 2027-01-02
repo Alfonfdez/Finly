@@ -8,6 +8,7 @@ import { useAppFilters } from './useAppFilters';
 import { useTransactionWindow } from './useTransactionWindow';
 import { useAppLifecycle, useAppPostLoadEffects } from './useAppLifecycle';
 import { useAppReset, type ResetAllOptions } from './useAppReset';
+import { useTagUsage } from './useTagUsage';
 
 export type { ResetAllOptions } from './useAppReset';
 
@@ -23,6 +24,7 @@ interface AppState {
   loading: boolean;
   loadError: boolean;
   categoriesById: Map<number, Category>;
+  tagUsage: Map<number, number>;
 }
 
 interface AppContextType extends AppState {
@@ -94,6 +96,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     categories: data.categories,
   });
 
+  const tagUsage = useTagUsage(data.tags, transactionsVersion);
+
   useAppPostLoadEffects(data.loading, refresh);
 
   const resetAll = useAppReset({
@@ -138,6 +142,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     toggleTagId: selection.toggleTagId,
     clearTagFilter: selection.clearTagFilter,
     categoriesById: data.categoriesById,
+    tagUsage,
   }), [
     activeAccount, activeType, activePeriod, selectedDate, customDate,
     data.accounts, data.categories, data.tags, data.loading, data.loadError, data.categoriesById,
@@ -147,6 +152,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     totalIncome, totalExpenses, totalIncomeAll, totalExpensesAll,
     transactionsVersion, refresh, resetAll, dataRefreshing, setDataRefreshing,
     activeTagIds, selection.toggleTagId, selection.clearTagFilter,
+    tagUsage,
   ]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

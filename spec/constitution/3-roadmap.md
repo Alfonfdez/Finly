@@ -2432,3 +2432,13 @@ Match Listly: tapping an option while the search keyboard is open selects it on 
 - Spec 003 updated; tests cover first-tap selection with search text preserved and keyboard not dismissed, plus settings scroll tap pass-through. `npm run test:all` green (264 files / 2110 tests); web 375 px and Galaxy S24 Ultra verified single-tap currency selection with keyboard still shown on device; logcat clean.
 
 Spec: spec/features/003-settings-screen/.
+
+## Global tag order from the Tags screen sort
+Status: completed.
+
+Apply the saved Tags-screen sort (name / created / usage, both directions) to every tag list instead of creation-order-only pickers:
+- Shared tag-order plumbing: `tagRankById` / `sortTagRowsByRank` helpers in `utils/tagSort.ts`, app-level `tagUsage` in `AppContext` (new `context/useTagUsage.ts`, refreshed on tag or transaction changes, reused by `useTagsScreen`) and `hooks/useTagOrder.ts` for sorted tags + rank.
+- Applied to Add/Modify/Recurring tag chips (search preserves order, tapping never reorders), Home/Transactions/AllTransactions filter bars (fixed All/Untagged first), Home category tag breakdown (sorted before truncation, untagged last), transaction row tag chips (`TransactionListContent`) and Transaction details chips; `getTagsByTransactionIds` now has an explicit deterministic `ORDER BY`.
+- Specs 004/016/017/018/019/020 updated; tests cover shared usage loading/refresh, sort helpers, form ordering and stable toggling, filter bars, breakdown ordering/truncation, row chips and details. `npm run test:all` green (266 files / 2120 tests); web 375 px verified tags screen name sort, form chips/stable tap, Home filter and breakdown order, transaction rows and details; Galaxy S24 Ultra verified sorted tags list, Home filter order and Add transaction chip order/stable selection; logcat clean.
+
+Spec: spec/features/018-tag-management/ (plus 004, 016, 017, 019, 020).
