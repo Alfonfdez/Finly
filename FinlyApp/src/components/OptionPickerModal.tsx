@@ -58,10 +58,16 @@ export default function OptionPickerModal<T extends string>({
     return options.filter(op => matchesAllTerms(search, op.label));
   }, [options, search]);
 
+  const canConfirm =
+    tempValue !== null
+    && tempValue !== selected
+    && filtered.some(option => option.value === tempValue);
+
   const handleConfirm = useCallback(() => {
-    if (tempValue !== null) onSelect(tempValue);
+    if (!canConfirm || tempValue === null) return;
+    onSelect(tempValue);
     onClose();
-  }, [tempValue, onSelect, onClose]);
+  }, [canConfirm, tempValue, onSelect, onClose]);
 
   const renderItem = useCallback(({ item }: { item: Option<T> }) => {
     const isSelected = item.value === tempValue;
@@ -103,6 +109,7 @@ export default function OptionPickerModal<T extends string>({
       <ModalFooter
         cancelLabel={labels.cancel}
         confirmLabel={labels.transactions_confirm}
+        confirmDisabled={!canConfirm}
         onCancel={onClose}
         onConfirm={handleConfirm}
       />

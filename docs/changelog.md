@@ -5411,3 +5411,7 @@
 [2027-01-02] fix | FinlyApp/src/components/ClearButton.tsx, FinlyApp/tests/component/ClearButton.test.tsx, FinlyApp/tests/component/OptionPickerSearchField.test.tsx, spec/constitution/3-roadmap.md
 - Remove ClearButton's 44px layout min-size so search bars keep a constant height when the clear button appears; box dimensions follow the icon size and a 12px hitSlop preserves the touch target.
 - Add regression tests for ClearButton box/hitSlop and OptionPickerSearchField clear size; verified test:all (264 files / 2105 tests), web 375px picker height 38->38px and screen search 42->42px, and rebuilt release APK picker smoke (logcat clean).
+
+[2027-01-02] fix | FinlyApp/src/components/OptionPickerModal.tsx, FinlyApp/tests/component/OptionPickerModal.test.tsx, spec/features/003-settings-screen/1-spec.md, spec/constitution/3-roadmap.md
+- Disable OptionPickerModal Select while the draft equals the current selection or is hidden by the search filter; only a different visible option can be confirmed, matching Listly.
+- Update OptionPickerModal tests/spec 003/roadmap; verified test:all (264 files / 2107 tests), web 375px Currency picker disabled/enabled/cancel flow, and rebuilt release APK with Galaxy S24 Ultra disabled-Select smoke (logcat clean).

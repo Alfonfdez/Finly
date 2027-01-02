@@ -2412,3 +2412,13 @@ Compact fixed-top search field for the shared option picker, matching Listly:
 - Spec 003 updated for the compact picker search behavior. Tests: new OptionPickerSearchField suite (5 cases), ClearButton box/hitSlop case and OptionPickerModal clear-keeps-modal-open case; `npm run test:all` green (264 files / 2105 tests). Web 375 px verified picker search height 38→38 px and screen search height 42→42 px while typing; Galaxy S24 Ultra verified currency picker search/filter/clear/cancel; logcat clean.
 
 Spec: spec/features/003-settings-screen/.
+
+## Option picker Select disabled until a different option is chosen
+Status: completed.
+
+Option picker confirmation parity with Listly:
+- `OptionPickerModal` derives `canConfirm = tempValue !== null && tempValue !== selected && filtered.some(option => option.value === tempValue)`; `ModalFooter` receives `confirmDisabled={!canConfirm}` and `handleConfirm` no-ops unless `canConfirm`.
+- Opening a picker on its current selection disables Select; choosing a different visible option enables it; choosing the original again or filtering the drafted option out disables it; canceling leaves the current value untouched. Applies to Settings pickers and RecurringViewChip.
+- Spec 003 updated; tests cover disabled initial confirm, enable on different option, disable on reselect/original, disable when filtered out, and unchanged existing search/cancel/confirm cases. `npm run test:all` green (264 files / 2107 tests); web 375 px and Galaxy S24 Ultra verified Currency picker disabled/enabled states and cancel without changes; logcat clean.
+
+Spec: spec/features/003-settings-screen/.

@@ -49,23 +49,66 @@ describe('OptionPickerModal', () => {
     expect(view.getByText('Gamma')).toBeTruthy();
   });
 
-  it('confirms the current selection when nothing was tapped', async () => {
+  it('disables Select while the current selection is unchanged', async () => {
     const { view, onSelect, onClose } = await renderPicker();
 
-    await fireEvent.press(view.getByText(t().transactions_confirm));
+    const confirm = view.getByRole('button', { name: t().transactions_confirm });
+    expect(confirm.props.accessibilityState.disabled).toBe(true);
+    await fireEvent.press(confirm);
 
-    expect(onSelect).toHaveBeenCalledWith('alpha');
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('confirms a newly tapped option', async () => {
     const { view, onSelect, onClose } = await renderPicker();
 
     await fireEvent.press(view.getByText('Beta'));
-    await fireEvent.press(view.getByText(t().transactions_confirm));
+    const confirm = view.getByRole('button', { name: t().transactions_confirm });
+    expect(confirm.props.accessibilityState.disabled).toBe(false);
+    await fireEvent.press(confirm);
 
     expect(onSelect).toHaveBeenCalledWith('beta');
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('disables Select again when the original option is tapped back', async () => {
+    const { view, onSelect } = await renderPicker();
+
+    await fireEvent.press(view.getByText('Beta'));
+    expect(view.getByRole('button', { name: t().transactions_confirm }).props.accessibilityState.disabled).toBe(false);
+    await fireEvent.press(view.getByText('Alpha'));
+    expect(view.getByRole('button', { name: t().transactions_confirm }).props.accessibilityState.disabled).toBe(true);
+
+    await fireEvent.press(view.getByRole('button', { name: t().transactions_confirm }));
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it('disables Select when the drafted option is hidden by the search filter', async () => {
+    const many = Array.from({ length: 12 }, (_, index) => ({
+      label: `Option ${index + 1}`,
+      value: `v${index + 1}` as Value,
+    }));
+    const onSelect = vi.fn();
+    const onClose = vi.fn();
+    const view = await render(
+      <OptionPickerModal<Value>
+        visible
+        title="Many"
+        options={many}
+        selected={'v1' as Value}
+        onSelect={onSelect}
+        onClose={onClose}
+      />,
+    );
+
+    await fireEvent.press(view.getByText('Option 2'));
+    expect(view.getByRole('button', { name: t().transactions_confirm }).props.accessibilityState.disabled).toBe(false);
+    await fireEvent.changeText(view.getByPlaceholderText(t().settings_picker_search), 'Option 1');
+    expect(view.getByRole('button', { name: t().transactions_confirm }).props.accessibilityState.disabled).toBe(true);
+    await fireEvent.press(view.getByRole('button', { name: t().transactions_confirm }));
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('confirms the tapped value even when two options share a label', async () => {
