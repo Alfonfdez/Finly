@@ -11,18 +11,20 @@ const navigation = { setOptions: mockSetOptions };
 interface Props {
   showHeader: boolean;
   selectMode: boolean;
+  searchActive: boolean;
 }
 
-function useHook({ showHeader, selectMode }: Props) {
+function useHook({ showHeader, selectMode, searchActive }: Props) {
   useSelectableScreen({
     navigation,
     showHeader,
     selectMode,
+    searchActive,
     headerRight,
   });
 }
 
-const DEFAULT_PROPS: Props = { showHeader: true, selectMode: false };
+const DEFAULT_PROPS: Props = { showHeader: true, selectMode: false, searchActive: false };
 
 describe('useSelectableScreen', () => {
   beforeEach(() => {
@@ -56,7 +58,17 @@ describe('useSelectableScreen', () => {
     expect(mockSetOptions).toHaveBeenCalledTimes(1);
 
     await act(async () => {
-      rerender({ showHeader: true, selectMode: true });
+      rerender({ showHeader: true, selectMode: true, searchActive: false });
+    });
+    expect(mockSetOptions).toHaveBeenCalledTimes(2);
+  });
+
+  it('re-registers the header when search toggles', async () => {
+    const { rerender } = await renderHook(useHook, { initialProps: DEFAULT_PROPS });
+    expect(mockSetOptions).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      rerender({ showHeader: true, selectMode: false, searchActive: true });
     });
     expect(mockSetOptions).toHaveBeenCalledTimes(2);
   });
@@ -75,7 +87,7 @@ describe('useSelectableScreen', () => {
     expect(mockSetOptions).toHaveBeenCalledTimes(1);
 
     await act(async () => {
-      rerender({ showHeader: false, selectMode: false });
+      rerender({ showHeader: false, selectMode: false, searchActive: false });
     });
     expect(mockSetOptions).toHaveBeenCalledTimes(2);
     expect(mockSetOptions).toHaveBeenLastCalledWith({ headerRight: null });

@@ -1,4 +1,4 @@
-import { TouchableOpacity, StyleSheet } from 'react-native';
+import { TouchableOpacity, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { ICONS, ICON_SIZES } from '../constants/icons';
@@ -9,15 +9,16 @@ interface Props {
   accessibilityLabel: string;
   /** When false the button reserves the same space but is inert and invisible (keeps layout stable). */
   visible?: boolean;
+  style?: StyleProp<ViewStyle>;
 }
 
 /** Standard inline "clear a value" affordance: a filled circle-x on the right of a field/input. */
-export default function ClearButton({ onPress, accessibilityLabel, visible = true }: Props) {
+export default function ClearButton({ onPress, accessibilityLabel, visible = true, style }: Props) {
   const { activeColors: c } = useConfig();
 
   return (
     <TouchableOpacity
-      style={[styles.button, TOUCH_TARGET_STYLE]}
+      style={[styles.button, TOUCH_TARGET_STYLE, style]}
       onPress={onPress}
       disabled={!visible}
       hitSlop={HIT_SLOP}

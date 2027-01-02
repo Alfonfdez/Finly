@@ -47,7 +47,6 @@ export default function CommentsScreen() {
     selectMode,
     selectedComments,
     exitSelectMode,
-    closeSearch,
     deleteModalVisible,
     busy,
     openDeleteModal,
@@ -101,7 +100,6 @@ export default function CommentsScreen() {
           placeholder={labels.comments_search_placeholder}
           value={searchText}
           onChangeText={setSearchText}
-          onClose={closeSearch}
         />
 
         {!selectMode && (

@@ -36,7 +36,6 @@ export default function CategoriesScreen() {
     selectMode,
     selectedIds,
     exitSelectMode,
-    closeSearch,
     bulk,
     handleCategorySelect,
     handleAddMore,
@@ -59,7 +58,6 @@ export default function CategoriesScreen() {
         searchActive={searchActive}
         searchText={searchText}
         onChangeSearchText={setSearchText}
-        onCloseSearch={closeSearch}
         selectMode={selectMode}
         typeCount={typeCount}
       />

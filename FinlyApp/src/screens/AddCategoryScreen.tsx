@@ -41,7 +41,6 @@ export default function AddCategoryScreen() {
     searchActive,
     searchText,
     setSearchText,
-    closeSearch,
     toggleSearch,
     typeCount,
     atCategoryLimit,
@@ -68,7 +67,6 @@ export default function AddCategoryScreen() {
           placeholder={labels.add_cat_search}
           value={searchText}
           onChangeText={setSearchText}
-          onClose={closeSearch}
           style={styles.searchBarWrap}
         />
 

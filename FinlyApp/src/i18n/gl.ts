@@ -586,6 +586,7 @@ export const gl: Language = {
   a11y_select_mode: 'Entrar en modo selección',
   a11y_exit_select_mode: 'Saír do modo selección',
   a11y_close_search: 'Pechar a busca',
+  a11y_clear_search: 'Borrar busca',
   a11y_previous_month: 'Mes anterior',
   a11y_next_month: 'Mes seguinte',
   a11y_previous_year: 'Ano anterior',

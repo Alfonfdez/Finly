@@ -586,6 +586,7 @@ export const eu: Language = {
   a11y_select_mode: 'Hautapen moduan sartu',
   a11y_exit_select_mode: 'Hautapen modutik atera',
   a11y_close_search: 'Bilaketa itxi',
+  a11y_clear_search: 'Garbitu bilaketa',
   a11y_previous_month: 'Aurreko hilabetea',
   a11y_next_month: 'Hurrengo hilabetea',
   a11y_previous_year: 'Aurreko urtea',

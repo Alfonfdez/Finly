@@ -67,7 +67,6 @@ export default function RecurringScreen() {
     searchActive, searchText, setSearchText,
     selectMode, selectedIds,
     exitSelectMode,
-    closeSearch,
   } = select;
 
   useSelectableList({
@@ -120,7 +119,6 @@ export default function RecurringScreen() {
         placeholder={labels.recurring_search}
         value={searchText}
         onChangeText={setSearchText}
-        onClose={closeSearch}
       />
 
       <RecurringControls

@@ -9,13 +9,14 @@ import { ICONS, ICON_SIZES } from '../constants/icons';
 interface Props {
   select: {
     selectMode: boolean;
+    searchActive: boolean;
     toggleSelectMode: () => void;
     toggleSearch: () => void;
   };
 }
 
 export default function SelectSearchHeader({ select }: Props) {
-  const { selectMode, toggleSelectMode, toggleSearch } = select;
+  const { selectMode, searchActive, toggleSelectMode, toggleSearch } = select;
   const { activeColors: c } = useConfig();
   const labels = t();
 
@@ -26,9 +27,9 @@ export default function SelectSearchHeader({ select }: Props) {
         onPress={toggleSearch}
         style={HEADER_BUTTONS}
         accessibilityRole="button"
-        accessibilityLabel={labels.a11y_search}
+        accessibilityLabel={searchActive ? labels.a11y_close_search : labels.a11y_search}
       >
-        <Ionicons name={ICONS.search} size={ICON_SIZES.header} color={c.text} />
+        <Ionicons name={searchActive ? ICONS.closeOutline : ICONS.search} size={ICON_SIZES.header} color={c.text} />
       </TouchableOpacity>
     </View>
   );

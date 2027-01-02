@@ -586,6 +586,7 @@ export const de: Language = {
   a11y_select_mode: 'Auswahlmodus aktivieren',
   a11y_exit_select_mode: 'Auswahlmodus beenden',
   a11y_close_search: 'Suche schließen',
+  a11y_clear_search: 'Suche löschen',
   a11y_previous_month: 'Vorheriger Monat',
   a11y_next_month: 'Nächster Monat',
   a11y_previous_year: 'Vorheriges Jahr',
