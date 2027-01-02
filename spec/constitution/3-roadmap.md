@@ -2422,3 +2422,13 @@ Option picker confirmation parity with Listly:
 - Spec 003 updated; tests cover disabled initial confirm, enable on different option, disable on reselect/original, disable when filtered out, and unchanged existing search/cancel/confirm cases. `npm run test:all` green (264 files / 2107 tests); web 375 px and Galaxy S24 Ultra verified Currency picker disabled/enabled states and cancel without changes; logcat clean.
 
 Spec: spec/features/003-settings-screen/.
+
+## Option picker single-tap selection while searching
+Status: completed.
+
+Match Listly: tapping an option while the search keyboard is open selects it on the first tap and keeps the search field focused (keyboard stays open):
+- `OptionPickerModal` lists options in a `ScrollView` with `keyboardShouldPersistTaps="handled"` and row presses only set the draft value; no keyboard dismissal/blur is triggered.
+- The enclosing settings `ScrollView`s on Regional and Personalization use `keyboardShouldPersistTaps="handled"` so their responder no longer swallows the tap or blurs the modal search field.
+- Spec 003 updated; tests cover first-tap selection with search text preserved and keyboard not dismissed, plus settings scroll tap pass-through. `npm run test:all` green (264 files / 2110 tests); web 375 px and Galaxy S24 Ultra verified single-tap currency selection with keyboard still shown on device; logcat clean.
+
+Spec: spec/features/003-settings-screen/.

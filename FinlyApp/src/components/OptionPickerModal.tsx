@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo } from 'react';
-import { View, Text, FlatList, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useResetOnOpen } from '../hooks/useResetOnOpen';
@@ -69,10 +69,13 @@ export default function OptionPickerModal<T extends string>({
     onClose();
   }, [canConfirm, tempValue, onSelect, onClose]);
 
-  const renderItem = useCallback(({ item }: { item: Option<T> }) => {
+  const keyExtractor = useCallback((item: Option<T>) => String(item.value), []);
+
+  const renderOption = useCallback((item: Option<T>) => {
     const isSelected = item.value === tempValue;
     return (
       <ListItemRow
+        key={keyExtractor(item)}
         title={item.label}
         leading={
           <View style={styles.leadingRow}>
@@ -85,9 +88,7 @@ export default function OptionPickerModal<T extends string>({
         onPress={() => setTempValue(item.value)}
       />
     );
-  }, [tempValue, c]);
-
-  const keyExtractor = useCallback((item: Option<T>) => String(item.value), []);
+  }, [tempValue, c, keyExtractor]);
 
   return (
     <ModalShell visible={visible} onClose={onClose} maxHeight="85%">
@@ -100,11 +101,9 @@ export default function OptionPickerModal<T extends string>({
           {labels.settings_picker_no_results}
         </Text>
       ) : (
-        <FlatList
-          data={filtered}
-          keyExtractor={keyExtractor}
-          renderItem={renderItem}
-        />
+        <ScrollView keyboardShouldPersistTaps="handled" style={styles.list}>
+          {filtered.map(renderOption)}
+        </ScrollView>
       )}
       <ModalFooter
         cancelLabel={labels.cancel}
@@ -118,6 +117,7 @@ export default function OptionPickerModal<T extends string>({
 }
 
 const styles = StyleSheet.create({
+  list: { flexGrow: 0, flexShrink: 1 },
   row: { paddingHorizontal: 0 },
   leadingRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
   iconWrap: { justifyContent: 'center', alignItems: 'center' },
