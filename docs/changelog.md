@@ -5381,3 +5381,8 @@
 - Extract useModifyTagScreen and useModifyCommentScreen hooks for form state, validation, dirty tracking, save/delete persistence and deferred refresh.
 - Reduce ModifyTagScreen and ModifyCommentScreen to JSX composition while preserving labels, styles, hints, accessibility, modals and navigation behavior.
 - Verify existing screen suites pass unchanged (260 files / 2088 tests), web 375px comment-edit smoke with no console errors, and rebuilt release APK with Galaxy S24 Ultra modify-tag and modify-comment smoke (logcat clean).
+
+[2027-01-02] refactor | FinlyApp/src/screens/CreateCategoryScreen.tsx, FinlyApp/src/screens/CreateAccountScreen.tsx, FinlyApp/src/hooks/useCreateCategoryForm.ts, FinlyApp/src/hooks/useCreateAccountForm.ts
+- Extract useCreateCategoryForm and useCreateAccountForm hooks for form state, duplicate checks, color/icon selection, validation hints, create persistence and deferred refresh.
+- Reduce CreateCategoryScreen and CreateAccountScreen to JSX composition while preserving fields, hints, disabled rules, labels and create payloads.
+- Verify existing screen suites pass unchanged (260 files / 2088 tests), web 375px create-account/create-category smoke with no console errors, and rebuilt release APK with Galaxy S24 Ultra smoke (logcat clean).
