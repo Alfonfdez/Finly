@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useState } from 'react';
+import { useLayoutEffect } from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import ScreenShell from '../components/ScreenShell';
 import { COUNTER_STYLE, LIMIT_TEXT_STYLE } from '../components/componentStyles';
@@ -6,12 +6,9 @@ import CharCounter from '../components/form/CharCounter';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { useApp } from '../context/AppContext';
-import { useCategoryUsage } from '../hooks/useCategoryUsage';
-import { useSearchFilter } from '../hooks/useSearchFilter';
-import { useSortPreference } from '../hooks/useSortPreference';
+import { useAddCategoryScreen } from '../hooks/useAddCategoryScreen';
 import { ICONS } from '../constants/icons';
-import { t, getDisplayCategoryName } from '../i18n';
+import { t } from '../i18n';
 import HeaderSearchButton from '../components/HeaderSearchButton';
 import HeaderSpacer from '../components/HeaderSpacer';
 import ScreenSearchBar from '../components/ScreenSearchBar';
@@ -22,19 +19,14 @@ import SortToggle from '../components/SortToggle';
 import { categorySortFields } from '../utils/sortFields';
 import type { RootStackParamList, NavigationProp } from '../constants/types';
 import { MAX_CATEGORIES_PER_TYPE, ROUTES } from '../constants/types';
-import { categoriesOfType, countCategoriesOfType } from '../utils/categoryUtils';
-import { defaultCategorySortDirection, sortCategories } from '../utils/categorySort';
-import { countAtLimit } from '../utils/limits';
 import { isAndroid } from '../utils/platform';
-import { setPendingCategory } from '../utils/pendingCategory';
 import { FONT_SIZES } from '../constants/fontSizes';
 import { SPACING } from '../constants/spacing';
 
 type AddCategoryRouteProp = RouteProp<RootStackParamList, 'AddCategory'>;
 
 export default function AddCategoryScreen() {
-  const { activeColors: c, config, updateConfig } = useConfig();
-  const { categories } = useApp();
+  const { activeColors: c } = useConfig();
   const labels = t();
   const fs = useFontSize();
   const navigation = useNavigation<NavigationProp<'AddCategory'>>();
@@ -42,32 +34,23 @@ export default function AddCategoryScreen() {
 
   const type = route.params.type;
 
-  const sortBy = config.addCategorySortBy;
-  const sortDirection = config.addCategorySortDirection;
-  const usage = useCategoryUsage(categories);
-  // No memo: display names are localized, so the order must refresh with the language.
-  const categoriesByType = sortCategories(categoriesOfType(categories, type), sortBy, sortDirection, usage);
-
-  const { handleToggleSort, handleToggleDirection } = useSortPreference({
+  const {
+    usage,
+    filteredCategories,
+    canSearch,
+    searchActive,
+    searchText,
+    setSearchText,
+    closeSearch,
+    toggleSearch,
+    typeCount,
+    atCategoryLimit,
     sortBy,
     sortDirection,
-    defaultDirection: defaultCategorySortDirection,
-    onChange: next => updateConfig({ addCategorySortBy: next.by, addCategorySortDirection: next.direction }),
-  });
-
-  const [searchActive, setSearchActive] = useState(false);
-  const [searchText, setSearchText] = useState('');
-  const canSearch = categoriesByType.length > 1;
-
-  const closeSearch = useCallback(() => {
-    setSearchActive(false);
-    setSearchText('');
-  }, []);
-
-  const toggleSearch = useCallback(() => {
-    if (searchActive) closeSearch();
-    else setSearchActive(true);
-  }, [closeSearch, searchActive]);
+    handleToggleSort,
+    handleToggleDirection,
+    handleSelectCategory,
+  } = useAddCategoryScreen({ type, navigation });
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -76,16 +59,6 @@ export default function AddCategoryScreen() {
         : isAndroid ? () => <HeaderSpacer /> : undefined,
     });
   }, [canSearch, navigation, searchActive, toggleSearch]);
-
-  const filteredCategories = useSearchFilter(categoriesByType, searchText, (cat) => [getDisplayCategoryName(cat)]);
-
-  const typeCount = countCategoriesOfType(categories, type);
-  const atCategoryLimit = countAtLimit(typeCount, MAX_CATEGORIES_PER_TYPE);
-
-  const handleSelectCategory = (categoryId: number) => {
-    setPendingCategory(categoryId, type);
-    navigation.goBack();
-  };
 
   return (
     <ScreenShell>

@@ -1,20 +1,9 @@
-import { useState, useMemo, useCallback } from 'react';
 import ScreenShell from '../components/ScreenShell';
 import { useNavigation } from '@react-navigation/native';
-import { useApp } from '../context/AppContext';
-import { useConfig } from '../context/ConfigContext';
-import { useBalanceVisibility } from '../hooks/useBalanceVisibility';
-import { useRecurringRuleNames } from '../hooks/useRecurringRuleNames';
-import { useSelectAndSearch } from '../hooks/useSelectAndSearch';
 import { useSelectableList } from '../hooks/useSelectableList';
-import { usePaginatedTransactionListScreen } from '../hooks/usePaginatedTransactionListScreen';
-import { usePeriodNavigation } from '../hooks/usePeriodNavigation';
-import { useAllTransactionsCategoryFilter } from '../hooks/useAllTransactionsCategoryFilter';
-import { ROUTES, TRANSACTION_TYPES, TYPE_FILTERS, TRANSACTION_SORT_SCOPES, type NavigationProp, type TransactionTypeFilter } from '../constants/types';
+import { useAllTransactionsScreen } from '../hooks/useAllTransactionsScreen';
+import { ROUTES, TRANSACTION_TYPES, TYPE_FILTERS, type NavigationProp } from '../constants/types';
 import { ICONS } from '../constants/icons';
-import { transactionRepository } from '../database';
-import { resolvePeriodRange } from '../utils/dateMath';
-import { showErrorAlert } from '../utils/errors';
 import { t } from '../i18n';
 import Fab from '../components/Fab';
 import CategoryFilterModal from '../components/CategoryFilterModal';
@@ -27,62 +16,37 @@ import AllTransactionsPeriod from '../components/allTransactions/AllTransactions
 
 export default function AllTransactionsScreen() {
   const navigation = useNavigation<NavigationProp<'AllTransactions'>>();
-  const {
-    categories, categoriesById, accounts, activeAccount, accountsWithBalance, tags,
-    loading: appLoading, dataRefreshing, activePeriod, selectedDate, customDate, setSelectedDate,
-    refresh, selectAccount,
-  } = useApp();
-  const { config, loading: configLoading, updateConfig } = useConfig();
   const labels = t();
-  const recurringNames = useRecurringRuleNames();
-  const { isBalanceHidden, toggleReveal } = useBalanceVisibility(config.hideBalances);
-
-  const [typeTab, setTypeTab] = useState<TransactionTypeFilter>(TYPE_FILTERS.all);
-  const [categoryModalVisible, setCategoryModalVisible] = useState(false);
-  const [calendarVisible, setCalendarVisible] = useState(false);
-
-  const { selectedCategoryIds, categoryButtonLabel, applyCategoryFilter } = useAllTransactionsCategoryFilter({
-    typeTab,
+  const {
+    list,
+    select,
+    appLoading,
     categories,
     categoriesById,
-    config,
-    updateConfig,
-    appLoading,
-    configLoading,
-    dataRefreshing,
-  });
-
-  const periodDates = useMemo(
-    () => resolvePeriodRange(activePeriod, selectedDate, customDate, config.firstDayOfWeek),
-    [activePeriod, selectedDate, customDate, config.firstDayOfWeek],
-  );
-
-  const select = useSelectAndSearch<number>();
-
-  const accountsById = useMemo(() => new Map(accounts.map(account => [account.id, account])), [accounts]);
-
-  const list = usePaginatedTransactionListScreen({
-    navigation,
-    select,
-    query: {
-      accounts,
-      activeAccount,
-      tags,
-      tagsLoaded: !appLoading,
-      sortScope: TRANSACTION_SORT_SCOPES.allTransactions,
-    },
-    typeTab,
-    selectedCategoryIds,
-    periodDates,
-    categoriesById,
-    accountsById,
     recurringNames,
-    searchLanguage: config.language,
-    enabled: !configLoading && !appLoading,
-    deleteFn: (ids) => transactionRepository.deleteMany(ids),
-    onAfterDelete: refresh,
-    onError: () => showErrorAlert(),
-  });
+    tags,
+    accountsWithBalance,
+    activePeriod,
+    selectedDate,
+    customDate,
+    setSelectedDate,
+    typeTab,
+    setTypeTab,
+    selectedCategoryIds,
+    categoryButtonLabel,
+    categoryModalVisible,
+    calendarVisible,
+    isBalanceHidden,
+    toggleReveal,
+    openCategoryModal,
+    closeCategoryModal,
+    openCalendar,
+    closeCalendar,
+    handleApplyCategoryFilter,
+    handleSelectAccount,
+    handlePeriodChange,
+    handleRangeChange,
+  } = useAllTransactionsScreen(navigation);
   const { filters, loading, error, retry } = list;
 
   useSelectableList({
@@ -93,13 +57,6 @@ export default function AllTransactionsScreen() {
   });
 
   const accountBalance = list.balance;
-
-  const handleApplyCategoryFilter = useCallback((ids: number[]) => {
-    applyCategoryFilter(ids);
-    setCategoryModalVisible(false);
-  }, [applyCategoryFilter]);
-
-  const { handlePeriodChange, handleRangeChange } = usePeriodNavigation(() => setCalendarVisible(true));
 
   if (error && !loading) {
     return (
@@ -119,11 +76,7 @@ export default function AllTransactionsScreen() {
         loading={loading}
         tags={tags}
         accountsWithBalance={accountsWithBalance}
-        onSelectAccount={(id) => {
-          filters.selectAccount(id);
-          const account = accountsWithBalance.find(a => a.id === id);
-          if (account) selectAccount(account);
-        }}
+        onSelectAccount={handleSelectAccount}
         emptyIcon={ICONS.receipt}
         emptyMessage={labels.transactions_empty}
         pagination={list.pagination}
@@ -146,7 +99,7 @@ export default function AllTransactionsScreen() {
             recurringView={filters.recurringView}
             onRecurringViewChange={filters.setRecurringView}
             categoryButtonLabel={categoryButtonLabel}
-            onOpenCategoryFilter={() => setCategoryModalVisible(true)}
+            onOpenCategoryFilter={openCategoryModal}
             sortBy={filters.sortBy}
             sortDirection={filters.sortDirection}
             onToggleSort={filters.handleToggleSort}
@@ -165,8 +118,8 @@ export default function AllTransactionsScreen() {
             rangeStart={customDate.start}
             rangeEnd={customDate.end}
             calendarVisible={calendarVisible}
-            onOpenCalendar={() => setCalendarVisible(true)}
-            onCloseCalendar={() => setCalendarVisible(false)}
+            onOpenCalendar={openCalendar}
+            onCloseCalendar={closeCalendar}
           />
         }
         extraModals={
@@ -176,7 +129,7 @@ export default function AllTransactionsScreen() {
             selectedIds={selectedCategoryIds}
             type={typeTab}
             onApply={handleApplyCategoryFilter}
-            onClose={() => setCategoryModalVisible(false)}
+            onClose={closeCategoryModal}
           />
         }
         fab={
