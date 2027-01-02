@@ -1,22 +1,11 @@
-import { useState } from 'react';
-import { View, Text, StyleSheet, Keyboard } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import ScreenShell from '../components/ScreenShell';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { useConfig } from '../context/ConfigContext';
-import { useApp } from '../context/AppContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { useNameDuplicateCheck } from '../hooks/useNameDuplicateCheck';
-import { useColorSelection } from '../hooks/useColorSelection';
-import { useDeferredRefresh } from '../hooks/useDeferredRefresh';
-import { useBusyGuard } from '../hooks/useBusyGuard';
-import { t, getDefaultCategoryIdByName, getDefaultEnglishName } from '../i18n';
-import { categoryRepository } from '../database';
-import { type RootStackParamList, type NavigationProp, TRANSACTION_TYPES, MAX_CATEGORY_NAME_LENGTH, MAX_CATEGORIES_PER_TYPE, USER_ID } from '../constants/types';
-import { setPendingCategory } from '../utils/pendingCategory';
-import { countCategoriesOfType } from '../utils/categoryUtils';
-import { countAtLimit } from '../utils/limits';
-import { ERROR_PREFIXES, runWithErrorAlert } from '../utils/errors';
-import { getIconColorHintText } from '../utils/formHints';
+import { useCreateCategoryForm } from '../hooks/useCreateCategoryForm';
+import { t } from '../i18n';
+import { type RootStackParamList, type NavigationProp, TRANSACTION_TYPES, MAX_CATEGORY_NAME_LENGTH, MAX_CATEGORIES_PER_TYPE } from '../constants/types';
 import { CATEGORY_ICONS } from '../constants/categoryIcons';
 import { ICONS } from '../constants/icons';
 import IconColorSection from '../components/IconColorSection';
@@ -33,7 +22,6 @@ type CreateCategoryRouteProp = RouteProp<RootStackParamList, 'CreateCategory'>;
 
 export default function CreateCategoryScreen() {
   const { activeColors: c, config } = useConfig();
-  const { refreshCategories, categories } = useApp();
   const fs = useFontSize();
   const labels = t();
   const navigation = useNavigation<NavigationProp<'CreateCategory'>>();
@@ -42,60 +30,23 @@ export default function CreateCategoryScreen() {
   const type = route.params?.type ?? TRANSACTION_TYPES.expense;
   const fromTransaction = route.params?.fromTransaction === true;
 
-  const [name, setName] = useState('');
-  const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
-  const { selectedColor, customColor, handleColorSelect } = useColorSelection();
-
-  const deferredRefreshCategories = useDeferredRefresh(refreshCategories);
-  const { busy, run } = useBusyGuard();
-
-  const { nameError, checkingName, handleNameChange } = useNameDuplicateCheck({
-    existsByName: (value, excludeId) => categoryRepository.existsByName(USER_ID, value, excludeId),
-    resolveDefaultEnglishName: (value) => {
-      const defaultId = getDefaultCategoryIdByName(value);
-      return defaultId !== null ? getDefaultEnglishName(defaultId) : null;
-    },
-    duplicateErrorKey: labels.create_cat_error_name_duplicate,
-    checkErrorKey: labels.error_generic,
-  });
-
-  const typeCount = countCategoriesOfType(categories, type);
-  const atCategoryLimit = countAtLimit(typeCount, MAX_CATEGORIES_PER_TYPE);
-  const typeLabel = type === TRANSACTION_TYPES.expense ? labels.create_cat_expense : labels.create_cat_income;
-
-  const canCreate = name.trim().length > 0 && !nameError && !checkingName && selectedIcon !== null && selectedColor !== null && !atCategoryLimit;
-
-  const hintText = getIconColorHintText(
+  const {
     name,
     nameError,
     selectedIcon,
     selectedColor,
-    {
-      empty: labels.create_cat_error_name_empty,
-      iconColor: labels.create_cat_hint_icon_color,
-      icon: labels.create_cat_hint_icon,
-      color: labels.create_cat_hint_color,
-    },
-  );
+    customColor,
+    canCreate,
+    atCategoryLimit,
+    hintText,
+    busy,
+    handleNameChange,
+    handleSelectIcon,
+    handleColorSelect,
+    handleCreate,
+  } = useCreateCategoryForm({ type, fromTransaction, navigation });
 
-  const handleCreate = async () => {
-    Keyboard.dismiss();
-    if (!canCreate || selectedIcon === null || selectedColor === null) return;
-    await run(async () => {
-      await runWithErrorAlert(async () => {
-        const created = await categoryRepository.create({
-          user_id: USER_ID,
-          name: name.trim(),
-          icon: selectedIcon,
-          color: selectedColor,
-          type,
-        });
-        if (fromTransaction) setPendingCategory(created.id, type);
-        navigation.goBack();
-        deferredRefreshCategories();
-      }, ERROR_PREFIXES.categoryCreate);
-    });
-  };
+  const typeLabel = type === TRANSACTION_TYPES.expense ? labels.create_cat_expense : labels.create_cat_income;
 
   return (
     <ScreenShell>
@@ -107,7 +58,7 @@ export default function CreateCategoryScreen() {
             labelStyle={formStyles.firstSection}
             placeholder={labels.create_cat_name_placeholder}
             value={name}
-            onChangeText={(v) => handleNameChange(v, setName)}
+            onChangeText={handleNameChange}
             maxLength={MAX_CATEGORY_NAME_LENGTH}
             autoCapitalize="words"
             autoCorrect={false}
@@ -127,7 +78,7 @@ export default function CreateCategoryScreen() {
             symbolTitle={labels.create_cat_symbols}
             colorTitle={labels.create_cat_color}
             selectedIcon={selectedIcon}
-            onSelectIcon={setSelectedIcon}
+            onSelectIcon={handleSelectIcon}
             selectedColor={selectedColor}
             customColor={customColor}
             onSelectColor={handleColorSelect}
