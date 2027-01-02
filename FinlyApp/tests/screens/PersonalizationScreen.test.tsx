@@ -61,6 +61,12 @@ describe('PersonalizationScreen', () => {
     expect(getConfigStub().updateConfig).toHaveBeenCalledWith({ hideBalances: true });
   });
 
+  it('lets taps through the settings scroll view while a picker search is focused', async () => {
+    const view = await render(<PersonalizationScreen />);
+    const persistTaps = view.root!.queryAll((node) => node.props.keyboardShouldPersistTaps === 'handled');
+    expect(persistTaps.length).toBeGreaterThan(0);
+  });
+
   it('orders account options by their localized display name', async () => {
     const myWallet: Account = { id: 1, user_id: 1, name: 'My Wallet', initial_balance: 0, icon: 'wallet', color: '#22D3EE', is_total: 0, created_at: '2026-01-01' };
     const mx: Account = { id: 40, user_id: 1, name: 'Mx', initial_balance: 0, icon: 'wallet', color: '#22D3EE', is_total: 0, created_at: '2026-01-01' };

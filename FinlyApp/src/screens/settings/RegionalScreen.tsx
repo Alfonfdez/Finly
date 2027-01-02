@@ -61,7 +61,7 @@ export default function RegionalScreen() {
 
   return (
     <ScreenShell>
-      <ScrollView style={[settingsStyles.container, { backgroundColor: c.background }]} contentContainerStyle={settingsStyles.content}>
+      <ScrollView style={[settingsStyles.container, { backgroundColor: c.background }]} contentContainerStyle={settingsStyles.content} keyboardShouldPersistTaps="handled">
         <SettingsSection title={labels.settings_language} card={false}>
           <SettingsPickerRow
             label={labels.settings_language}

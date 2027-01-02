@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { Keyboard } from 'react-native';
 import { render, fireEvent } from '@testing-library/react-native';
 import { resetStub, setConfig } from './helpers/configStub';
 import OptionPickerModal from '../../src/components/OptionPickerModal';
@@ -109,6 +110,36 @@ describe('OptionPickerModal', () => {
     await fireEvent.press(view.getByRole('button', { name: t().transactions_confirm }));
     expect(onSelect).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('selects an option on the first tap while searching and keeps search focused', async () => {
+    const many = Array.from({ length: 12 }, (_, index) => ({
+      label: `Option ${index + 1}`,
+      value: `v${index + 1}` as Value,
+    }));
+    const view = await render(
+      <OptionPickerModal<Value>
+        visible
+        title="Many"
+        options={many}
+        selected={'v1' as Value}
+        onSelect={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+    const dismiss = vi.spyOn(Keyboard, 'dismiss').mockImplementation(() => {});
+
+    const persistTaps = view.root!.queryAll((node) => node.props.keyboardShouldPersistTaps === 'handled');
+    expect(persistTaps.length).toBeGreaterThan(0);
+
+    const input = view.getByPlaceholderText(t().settings_picker_search);
+    await fireEvent.changeText(input, 'Option 2');
+    await fireEvent.press(view.getByText('Option 2'));
+
+    expect(dismiss).not.toHaveBeenCalled();
+    expect(input.props.value).toBe('Option 2');
+    expect(view.getByRole('button', { name: t().transactions_confirm }).props.accessibilityState.disabled).toBe(false);
+    dismiss.mockRestore();
   });
 
   it('confirms the tapped value even when two options share a label', async () => {

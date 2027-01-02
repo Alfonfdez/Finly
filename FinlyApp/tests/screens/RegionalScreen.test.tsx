@@ -28,4 +28,10 @@ describe('RegionalScreen', () => {
     expect(view.getByText('Decimal separator')).toBeTruthy();
     expect(view.getByText('First day of week')).toBeTruthy();
   });
+
+  it('lets taps through the settings scroll view while a picker search is focused', async () => {
+    const view = await render(<RegionalScreen />);
+    const persistTaps = view.root!.queryAll((node) => node.props.keyboardShouldPersistTaps === 'handled');
+    expect(persistTaps.length).toBeGreaterThan(0);
+  });
 });

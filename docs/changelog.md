@@ -5415,3 +5415,8 @@
 [2027-01-02] fix | FinlyApp/src/components/OptionPickerModal.tsx, FinlyApp/tests/component/OptionPickerModal.test.tsx, spec/features/003-settings-screen/1-spec.md, spec/constitution/3-roadmap.md
 - Disable OptionPickerModal Select while the draft equals the current selection or is hidden by the search filter; only a different visible option can be confirmed, matching Listly.
 - Update OptionPickerModal tests/spec 003/roadmap; verified test:all (264 files / 2107 tests), web 375px Currency picker disabled/enabled/cancel flow, and rebuilt release APK with Galaxy S24 Ultra disabled-Select smoke (logcat clean).
+
+[2027-01-02] fix | FinlyApp/src/components/OptionPickerModal.tsx, FinlyApp/src/screens/settings/RegionalScreen.tsx, FinlyApp/src/screens/settings/PersonalizationScreen.tsx, FinlyApp/tests/component/OptionPickerModal.test.tsx, FinlyApp/tests/screens/RegionalScreen.test.tsx, FinlyApp/tests/screens/PersonalizationScreen.test.tsx, spec/features/003-settings-screen/1-spec.md, spec/constitution/3-roadmap.md
+- Match Listly: OptionPickerModal options render in a ScrollView with keyboardShouldPersistTaps=handled and row taps only update the draft, so a tapped option selects on the first tap while search focus/keyboard stay put.
+- Add keyboardShouldPersistTaps=handled to the Regional and Personalization settings ScrollViews so their responder no longer swallows the first tap/blurs the modal search.
+- Update tests/spec/roadmap; verified test:all (264 files / 2110 tests), web 375px single-click selection smoke, and rebuilt release APK with Galaxy S24 Ultra single-tap selection while keyboard remains shown (logcat clean).

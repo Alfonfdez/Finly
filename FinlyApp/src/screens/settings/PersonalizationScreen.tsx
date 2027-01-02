@@ -69,7 +69,7 @@ export default function PersonalizationScreen() {
 
   return (
     <ScreenShell>
-      <ScrollView style={[settingsStyles.container, { backgroundColor: c.background }]} contentContainerStyle={settingsStyles.content}>
+      <ScrollView style={[settingsStyles.container, { backgroundColor: c.background }]} contentContainerStyle={settingsStyles.content} keyboardShouldPersistTaps="handled">
         <SettingsSection title={labels.settings_home_screen} card={false}>
           <DefaultAccountRow
             options={homeAccounts}
