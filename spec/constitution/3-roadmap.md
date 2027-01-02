@@ -2402,3 +2402,13 @@ Selection and search UX parity across every selectable list surface (Listly 045 
 - Tests: 250 files / 2032 tests green; web 375 px verified category checkbox chips/primary border, AllTransactions select-all + search pruning, Comments checkbox roles, Photos aria-checked/chips; Galaxy S24 Ultra verified every selectable surface shows Select all with counts, checkbox classes/checked states on categories/accounts/photos, and stacked select-all row at app Large text + OS font scale 1.4 (effective 1.61, label above count); restored OS/app scale, regression flows smoke/004/015/016/023 pass, logcat clean.
 
 Spec: spec/features/033-selection-search-ux/.
+
+## Option picker search field
+Status: completed.
+
+Compact fixed-top search field for the shared option picker, matching Listly:
+- New `OptionPickerSearchField`: filled `search` icon at 16, `Search` placeholder/accessibility label, `autoCorrect={false}`, no `autoFocus`, compact 8/10/8/8 metrics, and a clear button that appears only with text and clears/refocuses the input.
+- `OptionPickerModal` uses it instead of the screen `SearchBar`; `ClearButton` gained an optional compact glyph size and sizes its layout box from that size with a 12px hitSlop instead of a 44px layout minimum, so search rows keep a constant height when the clear button appears; `ICONS` gained `searchFilled`; `settings_picker_search` is now the bare Search label in all 9 languages.
+- Spec 003 updated for the compact picker search behavior. Tests: new OptionPickerSearchField suite (5 cases), ClearButton box/hitSlop case and OptionPickerModal clear-keeps-modal-open case; `npm run test:all` green (264 files / 2105 tests). Web 375 px verified picker search height 38→38 px and screen search height 42→42 px while typing; Galaxy S24 Ultra verified currency picker search/filter/clear/cancel; logcat clean.
+
+Spec: spec/features/003-settings-screen/.

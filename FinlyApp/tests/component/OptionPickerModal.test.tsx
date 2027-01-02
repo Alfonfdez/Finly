@@ -119,6 +119,34 @@ describe('OptionPickerModal', () => {
     expect(view.getByText(t().settings_picker_no_results)).toBeTruthy();
   });
 
+  it('uses the compact search field and clearing text keeps the modal open', async () => {
+    const many = Array.from({ length: 12 }, (_, index) => ({
+      label: `Option ${index + 1}`,
+      value: `v${index + 1}` as Value,
+    }));
+    const onClose = vi.fn();
+    const view = await render(
+      <OptionPickerModal<Value>
+        visible
+        title="Many"
+        options={many}
+        selected={'v1' as Value}
+        onSelect={vi.fn()}
+        onClose={onClose}
+      />,
+    );
+    const input = view.getByPlaceholderText(t().settings_picker_search);
+    expect(input.props.autoFocus).toBeUndefined();
+
+    await fireEvent.changeText(input, 'Option 12');
+    expect(view.getByText('Option 12')).toBeTruthy();
+    await fireEvent.press(view.getByLabelText(t().a11y_clear_search));
+
+    expect(input.props.value).toBe('');
+    expect(view.getByText('Option 1')).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('finds an accented label without the accent', async () => {
     const options = Array.from({ length: 12 }, (_, index) => ({
       label: index === 0 ? 'Café' : `Option ${index + 1}`,

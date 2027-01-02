@@ -26,6 +26,7 @@ export const ICONS = {
   refresh: 'refresh-outline',
   remove: 'remove',
   search: 'search-outline',
+  searchFilled: 'search',
   share: 'share-outline',
   trash: 'trash-outline',
   // Navigation

@@ -8,7 +8,7 @@ import { matchesAllTerms } from '../utils/search';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import ListItemRow from './ListItemRow';
-import SearchBar from './SearchBar';
+import OptionPickerSearchField from './settings/OptionPickerSearchField';
 import ModalFooter from './ModalFooter';
 import RadioButton from './RadioButton';
 import { RADIO_BUTTON_SIZE } from './componentStyles';
@@ -87,12 +87,7 @@ export default function OptionPickerModal<T extends string>({
     <ModalShell visible={visible} onClose={onClose} maxHeight="85%">
       <ModalHeader title={title} icon={icon} />
       {isSearchable && (
-        <SearchBar
-          placeholder={labels.settings_picker_search}
-          value={search}
-          onChangeText={setSearch}
-          autoFocus
-        />
+        <OptionPickerSearchField value={search} onChangeText={setSearch} />
       )}
       {filtered.length === 0 ? (
         <Text style={[styles.empty, { color: c.textSecondary, fontSize: fs(FONT_SIZES.body) }]}>

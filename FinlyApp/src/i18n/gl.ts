@@ -29,7 +29,7 @@ export const gl: Language = {
   settings_default_account: 'Conta predeterminada',
   settings_default_period: 'Período predeterminado',
   settings_not_selected: 'Non seleccionado',
-  settings_picker_search: 'Buscar...',
+  settings_picker_search: 'Buscar',
   settings_picker_no_results: 'Non se encontraron resultados',
   settings_optional_fields: ' Campos opcionais',
   settings_labels: 'Etiquetas',

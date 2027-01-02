@@ -29,7 +29,7 @@ export const eu: Language = {
   settings_default_account: 'Lehenetsitako kontua',
   settings_default_period: 'Lehenetsitako epea',
   settings_not_selected: 'Ez da hautatu',
-  settings_picker_search: 'Bilatu...',
+  settings_picker_search: 'Bilatu',
   settings_picker_no_results: 'Ez da emaitzarik aurkitu',
   settings_optional_fields: 'Aukerako eremuak',
   settings_labels: 'Etiketak',

@@ -29,7 +29,7 @@ export const pt: Language = {
   settings_default_account: 'Conta padrão',
   settings_default_period: 'Período padrão',
   settings_not_selected: 'Não selecionado',
-  settings_picker_search: 'Pesquisar...',
+  settings_picker_search: 'Pesquisar',
   settings_picker_no_results: 'Nenhum resultado encontrado',
   settings_optional_fields: 'Campos opcionais',
   settings_labels: 'Etiquetas',
