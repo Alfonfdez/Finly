@@ -5386,3 +5386,9 @@
 - Extract useCreateCategoryForm and useCreateAccountForm hooks for form state, duplicate checks, color/icon selection, validation hints, create persistence and deferred refresh.
 - Reduce CreateCategoryScreen and CreateAccountScreen to JSX composition while preserving fields, hints, disabled rules, labels and create payloads.
 - Verify existing screen suites pass unchanged (260 files / 2088 tests), web 375px create-account/create-category smoke with no console errors, and rebuilt release APK with Galaxy S24 Ultra smoke (logcat clean).
+
+[2027-01-02] refactor | FinlyApp/src/screens/HomeScreen.tsx, FinlyApp/src/screens/AllTransactionsScreen.tsx, FinlyApp/src/screens/AddCategoryScreen.tsx, FinlyApp/src/hooks/useHomeScreen.ts, FinlyApp/src/hooks/useAllTransactionsScreen.ts, FinlyApp/src/hooks/useAddCategoryScreen.ts
+- Extract useHomeScreen for Home state, tag breakdowns, balance visibility, period/account/category handlers and derived totals.
+- Extract useAllTransactionsScreen for type/category/calendar state, period dates, filter hook, paginated list wiring, selection and account handlers.
+- Extract useAddCategoryScreen for category usage/sorting/search, header search toggle state, limit counter and pending-category selection.
+- Reduce HomeScreen, AllTransactionsScreen and AddCategoryScreen to JSX roots; preserve markup, labels, test IDs, navigation params and behavior. Verified test:all (260 files / 2088 tests), web 375px smoke and rebuilt release APK with Galaxy S24 Ultra smoke (logcat clean).
