@@ -2,26 +2,34 @@ import { TouchableOpacity, StyleSheet, type StyleProp, type ViewStyle } from 're
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { ICONS, ICON_SIZES } from '../constants/icons';
-import { TOUCH_TARGET_STYLE, HIT_SLOP } from './componentStyles';
+import { HIT_SLOP_LARGE } from './componentStyles';
 
 interface Props {
   onPress: () => void;
   accessibilityLabel: string;
   /** When false the button reserves the same space but is inert and invisible (keeps layout stable). */
   visible?: boolean;
+  /** Glyph and visual box size; hitSlop keeps the touch target comfortable without affecting layout. */
+  size?: number;
   style?: StyleProp<ViewStyle>;
 }
 
 /** Standard inline "clear a value" affordance: a filled circle-x on the right of a field/input. */
-export default function ClearButton({ onPress, accessibilityLabel, visible = true, style }: Props) {
+export default function ClearButton({
+  onPress,
+  accessibilityLabel,
+  visible = true,
+  size = ICON_SIZES.control,
+  style,
+}: Props) {
   const { activeColors: c } = useConfig();
 
   return (
     <TouchableOpacity
-      style={[styles.button, TOUCH_TARGET_STYLE, style]}
+      style={[styles.button, { width: size, height: size }, style]}
       onPress={onPress}
       disabled={!visible}
-      hitSlop={HIT_SLOP}
+      hitSlop={HIT_SLOP_LARGE}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityElementsHidden={!visible}
@@ -29,7 +37,7 @@ export default function ClearButton({ onPress, accessibilityLabel, visible = tru
     >
       <Ionicons
         name={ICONS.clearCircle}
-        size={ICON_SIZES.control}
+        size={size}
         color={c.textSecondary}
         style={visible ? undefined : styles.hidden}
       />
@@ -39,8 +47,6 @@ export default function ClearButton({ onPress, accessibilityLabel, visible = tru
 
 const styles = StyleSheet.create({
   button: {
-    width: ICON_SIZES.control,
-    height: ICON_SIZES.control,
     alignItems: 'center',
     justifyContent: 'center',
   },

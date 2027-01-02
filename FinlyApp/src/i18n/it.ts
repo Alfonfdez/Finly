@@ -29,7 +29,7 @@ export const it: Language = {
   settings_default_account: 'Conto predefinito',
   settings_default_period: 'Periodo predefinito',
   settings_not_selected: 'Non selezionato',
-  settings_picker_search: 'Cerca...',
+  settings_picker_search: 'Cerca',
   settings_picker_no_results: 'Nessun risultato',
   settings_optional_fields: 'Campi opzionali',
   settings_labels: 'Etichette',
