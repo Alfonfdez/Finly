@@ -18,6 +18,7 @@ interface AppStubState {
   dataRefreshing: boolean;
   transactionsVersion: number;
   categoriesById: Map<number, Category>;
+  tagUsage: Map<number, number>;
   refresh: ReturnType<typeof vi.fn>;
   retryInitialLoad: ReturnType<typeof vi.fn>;
   refreshAccounts: ReturnType<typeof vi.fn>;
@@ -58,6 +59,7 @@ function createStub(): AppStubState {
     dataRefreshing: false,
     transactionsVersion: 0,
     categoriesById: new Map(),
+    tagUsage: new Map(),
     refresh: vi.fn(),
     retryInitialLoad: vi.fn(async () => {}),
     refreshAccounts: vi.fn(async () => {}),
@@ -89,6 +91,7 @@ function createStub(): AppStubState {
       state.dataRefreshing = fresh.dataRefreshing;
       state.transactionsVersion = fresh.transactionsVersion;
       state.categoriesById = fresh.categoriesById;
+      state.tagUsage = fresh.tagUsage;
       state.refresh.mockClear();
       state.retryInitialLoad.mockClear();
       state.refreshAccounts.mockClear();
@@ -139,6 +142,7 @@ export function buildAppMock() {
     dataRefreshing: s.dataRefreshing,
     transactionsVersion: s.transactionsVersion,
     categoriesById: s.categoriesById,
+    tagUsage: s.tagUsage,
     refresh: s.refresh,
     retryInitialLoad: s.retryInitialLoad,
     refreshAccounts: s.refreshAccounts,

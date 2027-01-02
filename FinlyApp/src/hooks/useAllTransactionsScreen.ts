@@ -4,6 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useBalanceVisibility } from './useBalanceVisibility';
 import { useRecurringRuleNames } from './useRecurringRuleNames';
 import { useSelectAndSearch } from './useSelectAndSearch';
+import { useTagOrder } from './useTagOrder';
 import { usePaginatedTransactionListScreen } from './usePaginatedTransactionListScreen';
 import { usePeriodNavigation } from './usePeriodNavigation';
 import { useAllTransactionsCategoryFilter } from './useAllTransactionsCategoryFilter';
@@ -20,6 +21,7 @@ export function useAllTransactionsScreen(navigation: NavigationProp<'AllTransact
     refresh, selectAccount,
   } = useApp();
   const { config, loading: configLoading, updateConfig } = useConfig();
+  const { sortedTags } = useTagOrder(tags);
   const recurringNames = useRecurringRuleNames();
   const { isBalanceHidden, toggleReveal } = useBalanceVisibility(config.hideBalances);
 
@@ -96,7 +98,7 @@ export function useAllTransactionsScreen(navigation: NavigationProp<'AllTransact
     categories,
     categoriesById,
     recurringNames,
-    tags,
+    tags: sortedTags,
     accountsWithBalance,
     activePeriod,
     selectedDate,

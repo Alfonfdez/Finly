@@ -4,8 +4,9 @@ import { StyleSheet } from 'react-native';
 import type { ReactNode } from 'react';
 import TransactionDetailsScreen from '../../src/screens/TransactionDetailsScreen';
 import { buildAppMock, setAppData, resetAppStub } from '../component/helpers/appStub';
+import { resetStub, setConfig } from '../component/helpers/configStub';
 import { TEST_IDS } from '../../src/constants/testIds';
-import type { Account, Category, Transaction } from '../../src/database/types';
+import type { Account, Category, Tag, Transaction } from '../../src/database/types';
 
 const getById = vi.fn(async (_id: number) => null as Transaction | null);
 const getTagsByTransactionIds = vi.fn(async (_ids: number[]) => [] as { tag_id: number; name: string }[]);
@@ -75,6 +76,7 @@ function tx(overrides: Partial<Transaction> = {}): Transaction {
 
 describe('TransactionDetailsScreen', () => {
   beforeEach(() => {
+    resetStub();
     getById.mockReset().mockResolvedValue(null);
     getTagsByTransactionIds.mockReset().mockResolvedValue([]);
     remove.mockReset().mockResolvedValue(undefined);
@@ -175,6 +177,22 @@ describe('TransactionDetailsScreen', () => {
     // The chips wrap inside the value column (1:2 split), so the label cannot collapse.
     const container = view.getByTestId(TEST_IDS.detailsTags);
     expect((StyleSheet.flatten(container.props.style) as { flex?: number }).flex).toBe(2);
+  });
+
+  it('orders tag chips by the saved Tags-screen sort', async () => {
+    const work = { id: 10, user_id: 1, name: 'Work', created_at: '2026-01-01 00:00:00' } as Tag;
+    const home = { id: 20, user_id: 1, name: 'Home', created_at: '2026-01-02 00:00:00' } as Tag;
+    setConfig({ tagsSortBy: 'name', tagsSortDirection: 'asc' });
+    setAppData({ tags: [work, home], tagUsage: new Map() });
+    getById.mockResolvedValue(tx());
+    getTagsByTransactionIds.mockResolvedValue([
+      { tag_id: 10, name: 'Work' },
+      { tag_id: 20, name: 'Home' },
+    ]);
+    const view = await render(<TransactionDetailsScreen />);
+
+    await view.findByText('Lunch');
+    expect(view.getAllByText(/^(Work|Home)$/).map(node => String(node.props.children))).toEqual(['Home', 'Work']);
   });
   it('renders a primary-colored symbol for each row', async () => {
     getById.mockResolvedValue(tx());

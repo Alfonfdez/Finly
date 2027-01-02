@@ -76,6 +76,8 @@ export const transactionReads = {
         .from(transactionTags)
         .innerJoin(tags, eq(tags.id, transactionTags.tag_id))
         .where(inArray(transactionTags.transaction_id, batch))
+        // Stable baseline: presentation re-sorts tags by the user's saved order.
+        .orderBy(asc(transactionTags.transaction_id), asc(transactionTags.tag_id))
         .all();
       links.push(...rows);
     }

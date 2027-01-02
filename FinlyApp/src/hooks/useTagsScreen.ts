@@ -1,21 +1,22 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useApp } from '../context/AppContext';
 import { useConfig } from '../context/ConfigContext';
 import { useBulkDelete } from './useBulkDelete';
 import { useSearchFilter } from './useSearchFilter';
 import { useSelectAndSearch } from './useSelectAndSearch';
 import { useSortPreference } from './useSortPreference';
-import { tagRepository, transactionRepository } from '../database';
+import { useTagOrder } from './useTagOrder';
+import { tagRepository } from '../database';
 import { type Tag } from '../database/types';
 import { ROUTES, type NavigationProp, MAX_TAGS } from '../constants/types';
 import { countAtLimit } from '../utils/limits';
 import { ERROR_PREFIXES } from '../utils/errors';
-import { defaultTagSortDirection, sortTags } from '../utils/tagSort';
+import { defaultTagSortDirection } from '../utils/tagSort';
 
 /** State, sorting, selection and bulk-delete wiring for TagsScreen. */
 export function useTagsScreen(navigation: NavigationProp<'Tags'>) {
   const { config, updateConfig } = useConfig();
-  const { tags, refreshTags } = useApp();
+  const { tags, refreshTags, tagUsage: usage } = useApp();
 
   const select = useSelectAndSearch<number>();
   const {
@@ -25,22 +26,10 @@ export function useTagsScreen(navigation: NavigationProp<'Tags'>) {
     closeSearch,
   } = select;
 
-  const filteredTags = useSearchFilter(tags, searchText, (tag) => [tag.name]);
-
-  const [usage, setUsage] = useState<Map<number, number>>(new Map());
-  // Creation order ascending (oldest first) keeps the list's historical order.
   const sortBy = config.tagsSortBy;
   const sortDirection = config.tagsSortDirection;
-
-  useEffect(() => {
-    let active = true;
-    transactionRepository.countByTagIdsMap(tags.map(t => t.id))
-      .then(map => {
-        if (active) setUsage(new Map(Object.entries(map).map(([id, count]) => [Number(id), count])));
-      })
-      .catch(() => { if (active) setUsage(new Map()); });
-    return () => { active = false; };
-  }, [tags]);
+  const { sortedTags: orderedTags } = useTagOrder(tags);
+  const sortedTags = useSearchFilter(orderedTags, searchText, (tag) => [tag.name]);
 
   const { handleToggleSort, handleToggleDirection } = useSortPreference({
     sortBy,
@@ -48,11 +37,6 @@ export function useTagsScreen(navigation: NavigationProp<'Tags'>) {
     defaultDirection: defaultTagSortDirection,
     onChange: next => updateConfig({ tagsSortBy: next.by, tagsSortDirection: next.direction }),
   });
-
-  const sortedTags = useMemo(
-    () => sortTags(filteredTags, sortBy, sortDirection, usage),
-    [filteredTags, sortBy, sortDirection, usage],
-  );
 
   const visibleIds = useMemo(() => sortedTags.map(t => t.id), [sortedTags]);
 

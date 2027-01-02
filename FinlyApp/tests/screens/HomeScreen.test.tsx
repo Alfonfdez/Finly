@@ -130,4 +130,14 @@ describe('HomeScreen', () => {
     await view.rerender(<HomeScreen />);
     await waitFor(() => expect(breakdown).toHaveBeenCalledTimes(2));
   });
+
+  it('orders the tag filter chips by the saved Tags-screen sort', async () => {
+    const beta = { id: 1, user_id: 1, name: 'Beta', created_at: '2026-01-01 00:00:00' };
+    const alpha = { id: 2, user_id: 1, name: 'Alpha', created_at: '2026-01-02 00:00:00' };
+    setConfig({ tagsSortBy: 'name', tagsSortDirection: 'asc' });
+    setAppData({ tags: [beta, alpha] });
+    const view = await render(<HomeScreen />);
+    await view.findByText('Wallet');
+    expect(view.getAllByText(/^(Alpha|Beta)$/).map(node => String(node.props.children))).toEqual(['Alpha', 'Beta']);
+  });
 });

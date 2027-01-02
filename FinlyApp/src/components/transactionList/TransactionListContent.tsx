@@ -1,12 +1,13 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { View, SectionList, FlatList, StyleSheet, ActivityIndicator } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { LIST_BOTTOM_FAB_PADDING } from '../../constants/layout';
 import { TEST_IDS } from '../../constants/testIds';
 import { SORT_BY, type IconName } from '../../constants/types';
-import type { Category, Transaction } from '../../database/types';
+import type { Category, Tag, Transaction } from '../../database/types';
 import type { useTransactionListScreen } from '../../hooks/useTransactionListScreen';
 import type { useSelectAndSearch } from '../../hooks/useSelectAndSearch';
+import { sortTagRowsByRank, tagRankById } from '../../utils/tagSort';
 import EmptyState, { emptyStateProps } from '../EmptyState';
 import ListOrEmpty from '../ListOrEmpty';
 import { TransactionRow, TransactionDateHeader } from '../TransactionGroup';
@@ -26,6 +27,7 @@ interface Props {
   select: SelectController;
   categoriesById: Map<number, Category>;
   recurringNames: Map<number, string>;
+  tagOrder: Tag[];
   loading: boolean;
   emptyIcon: IconName;
   emptyMessage: string;
@@ -37,6 +39,7 @@ export default function TransactionListContent({
   select,
   categoriesById,
   recurringNames,
+  tagOrder,
   loading,
   emptyIcon,
   emptyMessage,
@@ -49,19 +52,23 @@ export default function TransactionListContent({
   } = list;
   const { searchActive, searchText, selectMode, selectedIds } = select;
   const isSearching = searchActive && !!searchText.trim();
+  const tagRank = useMemo(() => tagRankById(tagOrder), [tagOrder]);
 
-  const renderItem = useCallback(({ item }: { item: Transaction }) => (
-    <TransactionRow
-      tx={item}
-      category={categoriesById.get(item.category_id)}
-      tags={filters.tagsByTransaction.get(item.id)}
-      recurringName={item.recurring_rule_id != null ? recurringNames.get(item.recurring_rule_id) : undefined}
-      onPress={handleTransactionPress}
-      selectMode={selectMode}
-      selected={selectedIds.has(item.id)}
-      showDate={filters.sortBy === SORT_BY.amount}
-    />
-  ), [categoriesById, filters.tagsByTransaction, filters.sortBy, recurringNames, handleTransactionPress, selectMode, selectedIds]);
+  const renderItem = useCallback(({ item }: { item: Transaction }) => {
+    const tags = filters.tagsByTransaction.get(item.id);
+    return (
+      <TransactionRow
+        tx={item}
+        category={categoriesById.get(item.category_id)}
+        tags={tags ? sortTagRowsByRank(tags, tagRank) : undefined}
+        recurringName={item.recurring_rule_id != null ? recurringNames.get(item.recurring_rule_id) : undefined}
+        onPress={handleTransactionPress}
+        selectMode={selectMode}
+        selected={selectedIds.has(item.id)}
+        showDate={filters.sortBy === SORT_BY.amount}
+      />
+    );
+  }, [categoriesById, filters.tagsByTransaction, filters.sortBy, recurringNames, handleTransactionPress, selectMode, selectedIds, tagRank]);
 
   const renderSectionHeader = useCallback(({ section }: { section: { date: string } }) => (
     <TransactionDateHeader date={section.date} />

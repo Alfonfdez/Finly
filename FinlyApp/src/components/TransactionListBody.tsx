@@ -98,6 +98,7 @@ export default function TransactionListBody({
         select={select}
         categoriesById={categoriesById}
         recurringNames={recurringNames}
+        tagOrder={tags}
         loading={loading}
         emptyIcon={emptyIcon}
         emptyMessage={emptyMessage}

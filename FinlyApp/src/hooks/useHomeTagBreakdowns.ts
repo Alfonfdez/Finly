@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { formatDateForDB } from '../utils/dbDates';
 import { resolvePeriodRange } from '../utils/dateMath';
 import { transactionRepository as transactionRepo } from '../database';
 import { isTotalAccount } from '../database/helpers';
 import { categoriesOfType } from '../utils/categoryUtils';
 import { isUntaggedTag } from '../utils/tagFilter';
+import { sortTagRowsByRank, tagRankById } from '../utils/tagSort';
 import { ERROR_PREFIXES, logError } from '../utils/errors';
 import type { Account, Category, Tag } from '../database/types';
 import type { FirstDay, Period, TransactionType } from '../constants/types';
@@ -24,6 +25,7 @@ interface Params {
   firstDayOfWeek: FirstDay;
   activeTagIds: number[];
   tags: Tag[];
+  tagOrder: Tag[];
   categories: Category[];
   transactionsVersion: number;
 }
@@ -37,6 +39,7 @@ export function useHomeTagBreakdowns({
   firstDayOfWeek,
   activeTagIds,
   tags,
+  tagOrder,
   categories,
   transactionsVersion,
 }: Params) {
@@ -83,5 +86,13 @@ export function useHomeTagBreakdowns({
     // `transactionsVersion`, while the reference category/tag lists do not change.
   }, [activeAccount, categories, activeType, activePeriod, selectedDate, customDate, activeTagIds, tags, firstDayOfWeek, transactionsVersion]);
 
-  return tagBreakdowns;
+  return useMemo(() => {
+    if (tagOrder.length === 0) return tagBreakdowns;
+    const rankById = tagRankById(tagOrder);
+    const ordered = new Map<number, TagBreakdown[]>();
+    for (const [categoryId, rows] of tagBreakdowns) {
+      ordered.set(categoryId, sortTagRowsByRank(rows, rankById));
+    }
+    return ordered;
+  }, [tagBreakdowns, tagOrder]);
 }

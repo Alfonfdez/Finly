@@ -4,9 +4,11 @@ import { useApp } from '../context/AppContext';
 import { useDeferredRefresh } from './useDeferredRefresh';
 import { useDeleteConfirmation } from './useDeleteConfirmation';
 import { useFocusLoad } from './useFocusLoad';
+import { useTagOrder } from './useTagOrder';
 import { formatDateTimeShort } from '../utils/dateFormat';
 import { parseDbDate } from '../utils/dbDates';
 import { parsePhotos } from '../utils/photoUtils';
+import { sortTagRowsByRank } from '../utils/tagSort';
 import { ERROR_PREFIXES } from '../utils/errors';
 import { t } from '../i18n';
 import { transactionRepository, recurringRepository } from '../database';
@@ -18,7 +20,8 @@ export function useTransactionDetails() {
   const navigation = useNavigation<NavigationProp<'TransactionDetails'>>();
   const route = useRoute<DetailsRouteProp>();
   const { transactionId } = route.params;
-  const { categories, accounts, refresh } = useApp();
+  const { categories, accounts, refresh, tags } = useApp();
+  const { rankById } = useTagOrder(tags);
   const labels = t();
 
   const deferredRefresh = useDeferredRefresh(refresh);
@@ -84,6 +87,10 @@ export function useTransactionDetails() {
   }, [transactionId]);
 
   const { data: tagNames } = useFocusLoad(loadTags, [] as { tag_id: number; name: string }[]);
+  const orderedTagNames = useMemo(
+    () => sortTagRowsByRank(tagNames, rankById),
+    [tagNames, rankById],
+  );
 
   const { visible: deleteModalVisible, open: openDeleteModal, close: closeDeleteModal, confirm: confirmDelete } = useDeleteConfirmation({
     deleteFn: async () => {
@@ -115,7 +122,7 @@ export function useTransactionDetails() {
     transactionDate,
     ruleName,
     ruleId: transaction?.recurring_rule_id ?? null,
-    tagNames,
+    tagNames: orderedTagNames,
     createdDate,
     updatedDate,
     photoViewerVisible,

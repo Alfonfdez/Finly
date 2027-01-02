@@ -122,6 +122,34 @@ describe('TransactionsScreen', () => {
     expect(view.getByText('No transactions')).toBeTruthy();
   });
 
+  it('orders the tag filter chips by the saved Tags-screen sort', async () => {
+    const beta = { id: 1, user_id: 1, name: 'Beta', created_at: '2026-01-01 00:00:00' };
+    const alpha = { id: 2, user_id: 1, name: 'Alpha', created_at: '2026-01-02 00:00:00' };
+    setConfig({ tagsSortBy: 'name', tagsSortDirection: 'asc' });
+    setAppData({ tags: [beta, alpha] });
+    const view = await render(<TransactionsScreen />);
+    await waitFor(() => expect(view.getByText('No transactions')).toBeTruthy());
+    expect(view.getAllByText(/^(Alpha|Beta)$/).map(node => String(node.props.children))).toEqual(['Alpha', 'Beta']);
+  });
+
+  it('orders transaction row tag chips by the saved Tags-screen sort', async () => {
+    const zeta = { id: 1, user_id: 1, name: 'Zeta', created_at: '2026-01-01 00:00:00' };
+    const alpha = { id: 2, user_id: 1, name: 'Alpha', created_at: '2026-01-02 00:00:00' };
+    setConfig({ tagsSortBy: 'name', tagsSortDirection: 'asc' });
+    setAppData({ tags: [zeta, alpha] });
+    routeParams.categoryId = 1;
+    list.mockResolvedValue([tx(1, { description: 'Coffee' })]);
+    getTagsByTransactionIds.mockResolvedValue([
+      { transaction_id: 1, tag_id: 1, name: 'Zeta' },
+      { transaction_id: 1, tag_id: 2, name: 'Alpha' },
+    ]);
+    const view = await render(<TransactionsScreen />);
+
+    await waitFor(() => expect(view.getByText('Coffee')).toBeTruthy());
+    const rowTags = view.getAllByText(/^(Zeta|Alpha)$/).map(node => String(node.props.children));
+    expect(rowTags.slice(-2)).toEqual(['Alpha', 'Zeta']);
+  });
+
   it('loads transactions through the repository on focus', async () => {
     list.mockResolvedValue([tx(1, { description: 'Coffee' })]);
     setAppData({ transactions: [], activeAccount: account });

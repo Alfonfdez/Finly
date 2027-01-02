@@ -3,6 +3,7 @@ import { type ScrollView, type TextInput } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useConfig } from '../context/ConfigContext';
 import { useApp } from '../context/AppContext';
+import { useTagOrder } from './useTagOrder';
 import {
   type TransactionType,
   CATEGORY_USAGE_WINDOW_DAYS,
@@ -46,7 +47,8 @@ export function useTransactionFields({
   onError,
 }: UseTransactionFieldsProps) {
   const { config } = useConfig();
-  const { accounts, categories, accountsWithBalance, tags, refreshTags } = useApp();
+  const { accounts, categories, accountsWithBalance, tags: allTags, refreshTags } = useApp();
+  const { sortedTags: tags } = useTagOrder(allTags);
 
   const selectableAccounts = useMemo(
     () => accountsWithBalance.filter(a => !isTotalAccount(a)),

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { defaultTagSortDirection, sortTags } from '../../src/utils/tagSort';
+import { defaultTagSortDirection, sortTagRowsByRank, sortTags, tagRankById } from '../../src/utils/tagSort';
 import { SORT_DIRECTIONS, TAG_SORT_BY } from '../../src/constants/types';
 import type { Tag } from '../../src/database/types';
 
@@ -43,5 +43,18 @@ describe('tagSort', () => {
     const input = [a, b];
     expect(sortTags(input, TAG_SORT_BY.name, SORT_DIRECTIONS.asc, usage).map(t => t.id)).toEqual([1, 2]);
     expect(input.map(t => t.id)).toEqual([2, 1]);
+  });
+
+  it('orders lightweight tag rows by the sorted tag rank, with unknown ids last', () => {
+    const sortedTags = sortTags([tag(1, { name: 'Beta' }), tag(2, { name: 'Alpha' }), tag(3, { name: 'Gamma' })], TAG_SORT_BY.name, SORT_DIRECTIONS.asc, usage);
+    const rank = tagRankById(sortedTags);
+    const rows = [
+      { tag_id: 3, name: 'Gamma' },
+      { tag_id: -1, name: 'Untagged' },
+      { tag_id: 1, name: 'Beta' },
+      { tag_id: 2, name: 'Alpha' },
+    ];
+    expect(sortTagRowsByRank(rows, rank).map(row => row.name)).toEqual(['Alpha', 'Beta', 'Gamma', 'Untagged']);
+    expect(rows.map(row => row.tag_id)).toEqual([3, -1, 1, 2]);
   });
 });

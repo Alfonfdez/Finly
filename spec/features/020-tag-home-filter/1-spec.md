@@ -15,7 +15,7 @@
 - **Multi-select**: multiple chips can be active simultaneously. OR logic — selecting [Urgent] + [Family] shows transactions that have either tag.
 - **"All" chip** (always first, sticky): when tapped, clears all selections (resets to unfiltered). Visually active when no chips are selected.
 - **"Untagged" chip** (always second, after "All"): represents transactions with zero tags. Exclusive with regular tags — tapping [Untagged] deselects all regular tags, and tapping a regular tag deselects [Untagged].
-- Remaining chips are the user's tags ordered by name.
+- Remaining chips are the user's tags ordered by the saved Tags-screen sort (default creation order, oldest first).
 - Tapping a chip toggles its selection state.
 - When no tags exist in the database, the filter bar is not rendered (hidden).
 - Visual: selected chip = `primary` background + `background` text; unselected = `surface` background + `text` text.
@@ -24,7 +24,7 @@
 ### 2. Per-category tag breakdown
 
 - In the CategoryList, each category row shows an expandable section.
-- **Collapsed** (default): shows the top 3 tags used in that category's transactions for the active period, displayed as small chips (name only, no icon). If fewer than 3 tags, shows all. The "Untagged" chip is included if the category has untagged transactions.
+- **Collapsed** (default): shows the top 3 tags used in that category's transactions for the active period, displayed as small chips (name only, no icon). If fewer than 3 tags, shows all. The "Untagged" chip is included if the category has untagged transactions. Rows follow the saved Tags-screen sort, with "Untagged" last, and the 3-chip truncation is applied after sorting.
 - **Expanded**: shows all tags used in that category's transactions, plus a "View all (N)" text if there are more than 3. The count includes "Untagged" as a distinct entry.
 - Tapping the "View all (N)" text expands the tag section in-place (no navigation).
 - Tapping the category row still navigates to TransactionsScreen (existing behavior).

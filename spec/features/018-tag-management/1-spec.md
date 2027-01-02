@@ -42,6 +42,7 @@
 - FlatList of all tags ordered by creation date (oldest first).
 - Each row: tag name, a "Used in N transactions" line (`tags_used_in`) and a "Created <date>" line (`tags_created_on`), plus a chevron right.
 - A sort strip (`SortToggle` in a `SortRow`) above the list sorts by **name**, **created** or **usage** (number of transactions using the tag); each field has a natural default direction (name ascending, created/usage descending) and tapping the active field flips it. The choice is **remembered** (`tagsSortBy` / `tagsSortDirection` in the `config` table) and restored on the next visit and after restarting the app.
+- The saved sort is the **single tag order** used everywhere tags are listed: the Add/Modify/Recurring transaction tag chips (search preserves the order and tapping a chip never reorders it), the tag filter bars on Home, Transactions and AllTransactions (after the fixed "All" and "Untagged" chips), the Home category tag breakdown (untagged last, truncation applied after sorting) and the Transaction details tag chips. Usage counts are shared app-level state (`tagUsage` in `AppContext`), refreshed when tags or transaction data change, so "usage" sorting matches on every screen.
 - Pressing a tag navigates to `ModifyTag` screen.
 - Floating "+" FAB centered at bottom that navigates to `CreateTag` screen.
 - When the 100-tag maximum (`MAX_TAGS`) is reached, the "+" FAB is hidden and the message "Maximum of 100 tags reached" is shown centered in its place.
@@ -103,6 +104,7 @@
 - [x] The header shows a hamburger menu button and "Tags" title in the active language.
 - [x] All tags are displayed in a list ordered by creation date by default (oldest first, newest at the bottom).
 - [x] Each tag row shows "Used in N transactions" and "Created <date>", and a sort strip sorts by name, created or usage (the choice is remembered across visits and restarts).
+- [x] The saved tag sort also orders the form tag chips, the tag filter bars, the Home category tag breakdown and the transaction details tag chips; tapping a form chip never reorders it.
 - [x] Pressing a tag navigates to "Modify tag" with the tag id.
 - [x] The "+" FAB navigates to "Create tag".
 - [x] At the 100-tag maximum, the "+" FAB is hidden and "Maximum of 100 tags reached" is shown in its place.
